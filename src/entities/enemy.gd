@@ -92,8 +92,8 @@ func step(delta: float) -> void:
 		queue_redraw()
 
 
-## Aim-assist and ricochet may pick this enemy. Burrowed Diggers (chunk 8)
-## override this.
+## Aim-assist and ricochet may pick this enemy. The Digger overrides this:
+## it is targetable only while surfaced.
 func is_targetable() -> bool:
 	return alive
 
@@ -188,6 +188,17 @@ func _on_strike_ended() -> void:
 	queue_redraw()
 
 
+## Where the body sprite is drawn relative to the node (the ground position).
+## The Flyer lifts it above its shadow.
+func _body_offset() -> Vector2:
+	return Vector2.ZERO
+
+
+## Size of the ground shadow; the Flyer shrinks it while hovering.
+func _shadow_scale() -> float:
+	return 1.0
+
+
 ## Placeholder body color; subclasses override.
 func _body_color() -> Color:
 	return Color(0.7, 0.7, 0.7)
@@ -198,9 +209,10 @@ func _draw() -> void:
 		return
 	_drawn_state = int(cycle.state)
 	var shadow := PackedVector2Array()
+	var shadow_scale: float = _shadow_scale()
 	for i: int in 24:
 		var a: float = TAU * float(i) / 24.0
-		shadow.append(Vector2(cos(a) * 13.0, sin(a) * 6.0 + 7.0))
+		shadow.append(Vector2(cos(a) * 13.0, sin(a) * 6.0 + 7.0) * shadow_scale)
 	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
 
 	var color: Color = _body_color()
@@ -213,5 +225,6 @@ func _draw() -> void:
 			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.1, 0.1, 0.2 + 0.25 * t))
 		MeleeCycle.State.STRIKE:
 			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
-	draw_circle(Vector2.ZERO, 10.0, color)
-	draw_line(Vector2.ZERO, facing * 14.0, Color.WHITE, 2.0)
+	var lift: Vector2 = _body_offset()
+	draw_circle(lift, 10.0, color)
+	draw_line(lift, lift + facing * 14.0, Color.WHITE, 2.0)

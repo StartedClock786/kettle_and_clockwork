@@ -1,0 +1,130 @@
+class_name Digger
+extends Enemy
+## The Digger (plan section 4.4). Moves underground toward the nearest player
+## as a mound, invulnerable and untargetable. Within the surface trigger
+## distance (48 px) it stops and the mound flashes red for 0.5 s (the
+## telegraph), then it surfaces with a pop-up strike (damage 14, once per
+## surfacing) and stays up for 2.5 s, the only time it can be hit or picked by
+## aim-assist and ricochets. Then it burrows again.
+##
+## The timing lives in the pure [BurrowCycle]; this node only moves, switches
+## the hitbox and draws. It does not use the base class's MeleeCycle. Timing
+## values are read from the live tuning every tick, so the F1 panel applies at
+## once.
+
+var burrow: BurrowCycle
+
+var _anim: float = 0.0
+
+
+func _init() -> void:
+	enemy_id = &"digger"
+
+
+func _ready() -> void:
+	super._ready()
+	burrow = BurrowCycle.new(stats.telegraph_time, stats.surfaced_time, stats.attack_active)
+	burrow.telegraph_started.connect(_on_telegraph_started)
+	burrow.surfaced.connect(_on_surfaced)
+	burrow.strike_ended.connect(_on_strike_ended)
+	burrow.burrowed.connect(_on_burrowed)
+
+
+func step(delta: float) -> void:
+	if not alive:
+		return
+	burrow.telegraph_time = stats.telegraph_time
+	burrow.surfaced_time = stats.surfaced_time
+	burrow.strike_time = stats.attack_active
+	target = _nearest_player()
+	_to_target = Vector2.ZERO
+	var in_reach: bool = false
+	if target != null:
+		_to_target = target.global_position - global_position
+		in_reach = _to_target.length() <= stats.surface_trigger_distance
+	burrow.tick(delta, in_reach)
+
+	var motion := Vector2.ZERO
+	if burrow.state == BurrowCycle.State.BURROWED and not in_reach and not _to_target.is_zero_approx():
+		motion = _to_target.normalized() * stats.move_speed * delta
+		facing = _to_target.normalized()
+	if _knockback_remaining > 0.0:
+		var push_time: float = minf(delta, _knockback_remaining)
+		motion += _knockback_velocity * push_time
+		_knockback_remaining -= push_time
+	BodyMotion.move(self, motion)
+	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+	_anim = fmod(_anim + delta, 1.0)
+	queue_redraw()
+
+
+## Only a surfaced Digger can be aimed at or picked by a ricochet.
+func is_targetable() -> bool:
+	return alive and burrow != null and burrow.is_exposed()
+
+
+## Burrowed or telegraphing: the hit does nothing at all (no damage, no
+## knockback, no damage number). Surfaced: a normal hit.
+func receive_hit(hitbox: Hitbox) -> void:
+	if not is_targetable():
+		return
+	super.receive_hit(hitbox)
+
+
+func _die() -> void:
+	super._die()
+	burrow.reset()
+
+
+func _on_telegraph_started() -> void:
+	if not _to_target.is_zero_approx():
+		facing = _to_target.normalized()
+	_hitbox.position = facing * stats.hitbox_reach
+
+
+func _on_surfaced() -> void:
+	_hitbox.damage = stats.damage
+	_hitbox.position = facing * stats.hitbox_reach
+	_hitbox.activate()
+
+
+func _on_strike_ended() -> void:
+	_hitbox.deactivate()
+
+
+func _on_burrowed() -> void:
+	_hitbox.deactivate()
+
+
+func _body_color() -> Color:
+	return Color(0.62, 0.45, 0.28)
+
+
+func _draw() -> void:
+	if burrow == null or not alive:
+		return
+	var reach: Vector2 = facing * stats.hitbox_reach
+	match burrow.state:
+		BurrowCycle.State.BURROWED:
+			_draw_mound(Color(0.42, 0.3, 0.18), 1.0 + 0.08 * sin(_anim * TAU * 2.0))
+		BurrowCycle.State.TELEGRAPH:
+			# The red wind-up flash, on the mound, plus the danger zone.
+			var t: float = burrow.telegraph_progress()
+			var flash: float = 0.5 + 0.5 * sin(_anim * TAU * 6.0)
+			_draw_mound(Color(0.42, 0.3, 0.18).lerp(Color(1.0, 0.1, 0.1), 0.4 + 0.6 * t * flash), 1.15)
+			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.1, 0.1, 0.2 + 0.25 * t))
+		BurrowCycle.State.SURFACED:
+			_draw_mound(Color(0.35, 0.25, 0.15), 1.25)
+			if burrow.is_striking():
+				draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
+			draw_circle(Vector2(0, -4), 10.0, _body_color())
+			draw_line(Vector2(0, -4), Vector2(0, -4) + facing * 14.0, Color.WHITE, 2.0)
+
+
+## A flat dirt mound, scaled by [param size].
+func _draw_mound(color: Color, size: float) -> void:
+	var mound := PackedVector2Array()
+	for i: int in 20:
+		var a: float = PI + PI * float(i) / 19.0
+		mound.append(Vector2(cos(a) * 14.0 * size, sin(a) * 7.0 * size + 6.0))
+	draw_colored_polygon(mound, color)
