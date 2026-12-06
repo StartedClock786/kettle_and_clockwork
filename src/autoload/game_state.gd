@@ -253,6 +253,34 @@ func is_challenge_failed(challenge_id: StringName) -> bool:
 	return challenges_failed.has(challenge_id)
 
 
+# --- Loot Runner (Slice 2 plan section 4.7) ---
+
+## The Runner of [param region_id] was caught. The first catch ever (saved
+## as [member RegionState.runner_caught], at once) returns true: that one
+## drops a Core. Later catches return false.
+func catch_runner(region_id: StringName) -> bool:
+	var state: RegionState = data.region(region_id)
+	if state.runner_caught:
+		return false
+	state.runner_caught = true
+	save()
+	return true
+
+
+func is_runner_caught(region_id: StringName) -> bool:
+	return data.regions.has(region_id) and data.region(region_id).runner_caught
+
+
+## The Runner of [param region_id] escaped: he stays gone until a rest in
+## that region. Session only.
+func escape_runner(region_id: StringName) -> void:
+	runner_escaped[region_id] = true
+
+
+func is_runner_escaped(region_id: StringName) -> bool:
+	return bool(runner_escaped.get(region_id, false))
+
+
 # --- Campfires ---
 
 ## Records a Campfire as discovered and saves the first time. Returns true

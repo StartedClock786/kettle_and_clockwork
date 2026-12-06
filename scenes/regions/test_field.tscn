@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/flyer.tscn" id="12_flyer"]
 [ext_resource type="PackedScene" path="res://scenes/digger.tscn" id="13_digger"]
 [ext_resource type="Script" path="res://src/economy/audit_challenge.gd" id="14_audit"]
+[ext_resource type="Script" path="res://src/economy/runner_spawner.gd" id="15_runner"]
 
 [node name="TestField" type="Node2D"]
 y_sort_enabled = true
@@ -251,3 +252,16 @@ position = Vector2(144, 640)
 
 [node name="TuningPanel" type="CanvasLayer" parent="."]
 script = ExtResource("6_panel")
+
+[node name="RunnerSpawner" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("15_runner")
+
+[node name="SpawnWest" type="Marker2D" parent="RunnerSpawner"]
+position = Vector2(280, 160)
+
+[node name="SpawnEastTop" type="Marker2D" parent="RunnerSpawner"]
+position = Vector2(3776, 160)
+
+[node name="SpawnEastBottom" type="Marker2D" parent="RunnerSpawner"]
+position = Vector2(3776, 1200)

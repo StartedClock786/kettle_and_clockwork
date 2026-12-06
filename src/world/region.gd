@@ -15,7 +15,8 @@ extends Node2D
 ##   party leaves and comes back, until a rest in this region; the first
 ##   clear of each cluster ever pays its base material (plan section 4.5);
 ## - mini challenges ([AuditChallenge]) re-arm on a rest here, and a running
-##   one fails when the party leaves.
+##   one fails when the party leaves;
+## - the Loot Runner ([RunnerSpawner]) respawns on a rest here.
 ##
 ## SceneRouter injects [member router] and [member game_state] before the
 ## region enters the tree; without them (a region opened on its own, such as
@@ -178,6 +179,19 @@ func challenge(challenge_id: StringName) -> AuditChallenge:
 	return null
 
 
+## The region's Loot Runner spawner, or null.
+func runner_spawner() -> RunnerSpawner:
+	var out: Array[RunnerSpawner] = []
+	_collect(self, out, RunnerSpawner)
+	return out[0] if not out.is_empty() else null
+
+
+## The Loot Runner in play here, or null.
+func loot_runner() -> LootRunner:
+	var spawner: RunnerSpawner = runner_spawner()
+	return spawner.runner if spawner != null else null
+
+
 ## Encounter clusters, in scene order (the Test Field: "1" to "8", left to
 ## right).
 func clusters() -> Array[EncounterCluster]:
@@ -217,7 +231,7 @@ func place_players(spawn_id: StringName) -> bool:
 # --- Campfire ---
 
 ## Rest at [param fire]: heals and revives every player and resets their
-## cooldowns, resets every cluster here, and lets GameState record the
+## cooldowns, resets every cluster here, respawns the Loot Runner, and lets GameState record the
 ## respawn Campfire, clear this region's session state and save.
 func rest_at(fire: Campfire) -> void:
 	sweep_loot()
@@ -228,6 +242,9 @@ func rest_at(fire: Campfire) -> void:
 		game_state.rest_at(fire.campfire_id, region_id)
 	for ch: AuditChallenge in challenges():
 		ch.after_rest()
+	var spawner: RunnerSpawner = runner_spawner()
+	if spawner != null:
+		spawner.after_rest()
 
 
 ## Records [param fire] as discovered (saved the first time).

@@ -16,3 +16,17 @@ extends Resource
 @export var escape_time: float = 14.0
 ## Idle wander radius around his spawn point until spotted.
 @export var wander_radius: float = 60.0
+
+
+## Copies the brain values into [param brain] (a fresh [RunnerBrain] if none
+## is passed) and returns it. The Runner calls this every tick, so F1 edits
+## apply at once.
+func apply_to(brain: RunnerBrain = null) -> RunnerBrain:
+	var b: RunnerBrain = brain if brain != null else RunnerBrain.new()
+	b.spot_radius = spot_radius
+	b.flee_speed = flee_speed
+	b.run_time = run_time
+	b.stumble_time = stumble_time
+	b.escape_time = escape_time
+	b.wander_radius = wander_radius
+	return b

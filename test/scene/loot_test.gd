@@ -247,6 +247,11 @@ func test_loot_tuning_edits_apply_to_the_next_kill() -> void:
 
 func test_a_ten_kill_pass_is_reproducible_from_the_loot_seed() -> void:
 	_field()
+	# Entering the field draws once from the loot RNG (the Loot Runner's
+	# spawn point, chunk 8), so both passes start from a fresh seed.
+	var seeded := RandomNumberGenerator.new()
+	seeded.seed = 4242
+	_gs.set_rng(seeded)
 	var first: Array = []
 	for i: int in 10:
 		first.append(_kinds(_kill_one()))
