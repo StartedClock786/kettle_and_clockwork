@@ -63,3 +63,16 @@ func test_p2_actions_exist_but_are_not_bound_in_slice_1() -> void:
 
 func test_action_names_use_the_prefix() -> void:
 	assert_str(String(InputSetupScript.action("p2", "dash"))).is_equal("p2_dash")
+
+
+# --- chunk 10: debug actions ---
+
+func test_f1_toggles_the_tuning_panel() -> void:
+	assert_bool(InputMap.has_action(&"debug_tuning_panel")).is_true()
+	assert_int(_first_key(&"debug_tuning_panel")).is_equal(KEY_F1)
+
+
+func test_debug_registration_is_idempotent() -> void:
+	_setup.register_all()
+	_setup.register_all()
+	assert_int(InputMap.action_get_events(&"debug_tuning_panel").size()).is_equal(1)

@@ -32,6 +32,13 @@ const P1_KEYS: Dictionary = {
 	"swap": KEY_Q,
 }
 
+## Debug actions: not per player, never part of normal play.
+## F1 toggles the tuning panel (plan section 4.6).
+const DEBUG_TUNING_PANEL: StringName = &"debug_tuning_panel"
+const DEBUG_KEYS: Dictionary = {
+	DEBUG_TUNING_PANEL: KEY_F1,
+}
+
 
 func _ready() -> void:
 	register_all()
@@ -42,6 +49,19 @@ func register_all() -> void:
 	register_player(P1_PREFIX, P1_KEYS)
 	# Reserved for 2P: the names exist (so code can read them) but stay unbound.
 	register_player(P2_PREFIX, {})
+	register_debug()
+
+
+## Registers the debug actions (F1 tuning panel). Safe to call more than once.
+func register_debug() -> void:
+	for action_name: StringName in DEBUG_KEYS:
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+		else:
+			InputMap.action_erase_events(action_name)
+		var event := InputEventKey.new()
+		event.physical_keycode = DEBUG_KEYS[action_name] as Key
+		InputMap.action_add_event(action_name, event)
 
 
 ## Registers one player's actions. Every action name is created even if a key

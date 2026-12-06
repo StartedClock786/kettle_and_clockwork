@@ -16,8 +16,8 @@ signal swapped(index: int)
 ## clusters from this signal.
 signal wiped
 ## The opportunity cue turned on or off (plan section 4.4): the partner's
-## skill is ready and an intact shield is within range. The HUD (chunk 10)
-## flashes the partner portrait from this.
+## skill is ready and an intact shield is within range. The HUD flashes the
+## partner portrait from this.
 signal opportunity_cue_changed(active: bool)
 
 const HERO_COLORS: Dictionary = {
@@ -41,6 +41,8 @@ var spawn_position: Vector2 = Vector2.ZERO
 var opportunity_cue: bool = false
 ## Black fade over this player's screen after a wipe (null without a HUD).
 var wipe_fade: WipeFade
+## This player's own HUD: HP, partner portrait, pips (null without a HUD).
+var hud_view: PlayerHud
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -64,6 +66,10 @@ func _ready() -> void:
 	_hurtbox.hit_received.connect(receive_hit)
 	var hud: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
 	if hud != null:
+		# The HUD goes in first so the wipe fade draws over it.
+		hud_view = PlayerHud.new()
+		hud.add_child(hud_view)
+		hud_view.bind(self)
 		wipe_fade = WipeFade.new()
 		wipe_fade.name = "WipeFade"
 		hud.add_child(wipe_fade)
@@ -80,7 +86,14 @@ func setup_party(ids: Array[StringName]) -> void:
 	_sync_tuning()
 	party.swapped.connect(_on_party_swapped)
 	party.wiped.connect(_on_party_wiped)
+	refresh_hud()
 	queue_redraw()
+
+
+## Redraws this player's HUD from the party (no-op without a HUD).
+func refresh_hud() -> void:
+	if hud_view != null and party != null:
+		hud_view.refresh(party)
 
 
 ## The active hero's kit, or null if that hero has none yet.
@@ -135,6 +148,7 @@ func aim_direction() -> Vector2:
 ## Damage to the active hero. Returns the HP actually removed.
 func take_damage(amount: float) -> float:
 	var applied: float = party.apply_damage(amount)
+	refresh_hud()
 	queue_redraw()
 	return applied
 
@@ -156,6 +170,7 @@ func receive_hit(hitbox: Hitbox) -> void:
 func rest() -> void:
 	_cancel_kits()
 	party.rest()
+	refresh_hud()
 	queue_redraw()
 
 
@@ -165,6 +180,7 @@ func respawn() -> void:
 	party.reset_to_start()
 	global_position = spawn_position
 	velocity = Vector2.ZERO
+	refresh_hud()
 	queue_redraw()
 
 
@@ -237,6 +253,9 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	update_opportunity_cue()
 	if wipe_fade != null:
 		wipe_fade.step(delta)
+	if hud_view != null:
+		hud_view.step(delta)
+	refresh_hud()
 
 	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \
 			or party.active != _drawn_active:
@@ -275,6 +294,7 @@ func _on_party_swapped(from_index: int, to_index: int) -> void:
 	# already started keep ticking in the background (HeroSlot).
 	if from_index < kits.size() and kits[from_index] != null:
 		kits[from_index].cancel()
+	refresh_hud()
 	queue_redraw()
 	swapped.emit(to_index)
 
