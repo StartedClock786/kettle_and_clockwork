@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/entities/test_arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/shielded.tscn" id="5_shielded"]
 [ext_resource type="PackedScene" path="res://scenes/flyer.tscn" id="6_flyer"]
 [ext_resource type="PackedScene" path="res://scenes/digger.tscn" id="7_digger"]
+[ext_resource type="PackedScene" path="res://scenes/training_dummy.tscn" id="8_dummy"]
+[ext_resource type="Script" path="res://src/entities/encounter_cluster.gd" id="9_cluster"]
 
 [node name="TestArena" type="Node2D"]
 y_sort_enabled = true
@@ -18,23 +20,62 @@ z_index = -1
 [node name="Campfire" parent="." instance=ExtResource("3_fire")]
 position = Vector2(176, 368)
 
+[node name="TrainingDummy" parent="." instance=ExtResource("8_dummy")]
+position = Vector2(320, 368)
+
 [node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
 position = Vector2(112, 368)
 
-[node name="Walker" parent="." instance=ExtResource("4_walker")]
-position = Vector2(640, 368)
+[node name="ClusterA" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(800, 368)
+script = ExtResource("9_cluster")
+cluster_name = &"A"
 
-[node name="Walker2" parent="." instance=ExtResource("4_walker")]
-position = Vector2(704, 320)
+[node name="Shielded" parent="ClusterA" instance=ExtResource("5_shielded")]
+position = Vector2(-40, 0)
 
-[node name="Walker3" parent="." instance=ExtResource("4_walker")]
-position = Vector2(704, 416)
+[node name="Walker" parent="ClusterA" instance=ExtResource("4_walker")]
+position = Vector2(24, -56)
 
-[node name="Shielded" parent="." instance=ExtResource("5_shielded")]
-position = Vector2(600, 368)
+[node name="Walker2" parent="ClusterA" instance=ExtResource("4_walker")]
+position = Vector2(40, 0)
 
-[node name="Flyer" parent="." instance=ExtResource("6_flyer")]
-position = Vector2(1408, 224)
+[node name="Walker3" parent="ClusterA" instance=ExtResource("4_walker")]
+position = Vector2(24, 56)
 
-[node name="Digger" parent="." instance=ExtResource("7_digger")]
-position = Vector2(1600, 512)
+[node name="ClusterB" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(1440, 368)
+script = ExtResource("9_cluster")
+cluster_name = &"B"
+
+[node name="Walker" parent="ClusterB" instance=ExtResource("4_walker")]
+position = Vector2(-40, -40)
+
+[node name="Walker2" parent="ClusterB" instance=ExtResource("4_walker")]
+position = Vector2(-40, 40)
+
+[node name="Flyer" parent="ClusterB" instance=ExtResource("6_flyer")]
+position = Vector2(40, -72)
+
+[node name="Flyer2" parent="ClusterB" instance=ExtResource("6_flyer")]
+position = Vector2(40, 72)
+
+[node name="ClusterC" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(2080, 368)
+script = ExtResource("9_cluster")
+cluster_name = &"C"
+
+[node name="Shielded" parent="ClusterC" instance=ExtResource("5_shielded")]
+position = Vector2(-40, 0)
+
+[node name="Walker" parent="ClusterC" instance=ExtResource("4_walker")]
+position = Vector2(24, 0)
+
+[node name="Digger" parent="ClusterC" instance=ExtResource("7_digger")]
+position = Vector2(40, -88)
+
+[node name="Digger2" parent="ClusterC" instance=ExtResource("7_digger")]
+position = Vector2(40, 88)

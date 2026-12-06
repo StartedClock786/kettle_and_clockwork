@@ -36,7 +36,7 @@ func step(delta: float) -> void:
 	burrow.telegraph_time = stats.telegraph_time
 	burrow.surfaced_time = stats.surfaced_time
 	burrow.strike_time = stats.attack_active
-	target = _nearest_player()
+	target = _pick_target()
 	_to_target = Vector2.ZERO
 	var in_reach: bool = false
 	if target != null:

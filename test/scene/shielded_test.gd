@@ -534,10 +534,13 @@ func test_gunslinger_alone_kills_a_shielded_within_30_s() -> void:
 
 # --- arena ---
 
-func test_arena_has_a_shielded_enemy() -> void:
-	var arena: Node = scene_runner("res://scenes/test_arena.tscn").scene()
-	var found: int = 0
-	for e: Node in arena.get_tree().get_nodes_in_group(&"enemies"):
-		if e is Shielded:
-			found += 1
-	assert_int(found).is_equal(1)
+func test_arena_has_one_shielded_enemy_in_clusters_a_and_c() -> void:
+	var arena: TestArena = scene_runner("res://scenes/test_arena.tscn").scene() as TestArena
+	var per_cluster: Dictionary = {}
+	for c: EncounterCluster in arena.clusters():
+		var n: int = 0
+		for e: Enemy in c.members:
+			if e is Shielded:
+				n += 1
+		per_cluster[String(c.cluster_name)] = n
+	assert_dict(per_cluster).is_equal({"A": 1, "B": 0, "C": 1})

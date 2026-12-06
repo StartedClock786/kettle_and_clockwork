@@ -26,6 +26,10 @@ var alive: bool = true
 ## a shield gets it ticked here, absorbs front-arc hits with it, and has it
 ## broken by a shield-breaking hit.
 var shield: ShieldState
+## A dormant enemy stands still and does not attack: it has not noticed a
+## player yet. Its [EncounterCluster] sets this and clears it on aggro.
+## Enemies placed outside a cluster are awake from the start.
+var dormant: bool = false
 
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _knockback_remaining: float = 0.0
@@ -42,7 +46,7 @@ func _ready() -> void:
 	collision_layer = CollisionLayers.ENEMIES
 	collision_mask = CollisionLayers.WORLD | CollisionLayers.ENEMIES
 	add_to_group(&"enemies")
-	stats = Tuning.enemy(enemy_id)
+	stats = _load_stats()
 	health = Health.new(stats.max_hp)
 	cycle = MeleeCycle.new(stats.windup, stats.attack_active, stats.attack_interval)
 	cycle.windup_started.connect(_on_windup_started)
@@ -70,7 +74,7 @@ func step(delta: float) -> void:
 		return
 	if shield != null:
 		shield.tick(delta)
-	target = _nearest_player()
+	target = _pick_target()
 	var can_attack: bool = false
 	_to_target = Vector2.ZERO
 	if target != null:
@@ -155,6 +159,16 @@ func _die() -> void:
 	_hurtbox.set_deferred("monitorable", false)
 	hide()
 	died.emit(self)
+
+
+## The stats this enemy runs on. The training dummy overrides this.
+func _load_stats() -> EnemyStats:
+	return Tuning.enemy(enemy_id)
+
+
+## The player to chase this tick: none while dormant, else the nearest.
+func _pick_target() -> Node2D:
+	return null if dormant else _nearest_player()
 
 
 func _nearest_player() -> Node2D:

@@ -280,13 +280,15 @@ func test_walker_is_blocked_by_the_arena_wall() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(ARENA)
 	var arena: TestArena = runner.scene() as TestArena
 	await _physics_frames(3)
-	var w: Walker = arena.get_node("Walker") as Walker
+	var w: Walker = arena.get_node("ClusterA/Walker") as Walker
 	var p: Player = arena.get_node("PlayerRig") as Player
-	w.global_position = arena.tile_center(Vector2i(60, 10))
-	p.global_position = Vector2(2000, 300)  # beyond the right wall's inner edge? no: stays inside
-	p.global_position = arena.tile_center(Vector2i(62, 10))
+	w.dormant = false  # awake, so it chases into the wall
+	w.global_position = arena.tile_center(Vector2i(TestArena.COLS - 4, 10))
+	p.global_position = arena.tile_center(Vector2i(TestArena.COLS - 1, 10))  # inside the wall tile
+	var start_x: float = w.global_position.x
 	for i: int in 100:
 		w.step(DT)
+	assert_float(w.global_position.x).is_greater(start_x + 30.0)  # it did walk
 	assert_float(w.global_position.x).is_less(arena.world_size().x - 32.0)
 
 
@@ -512,7 +514,7 @@ func test_damaged_signal_reports_the_resolved_damage() -> void:
 func test_arena_removes_a_walker_that_dies() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(ARENA)
 	var arena: TestArena = runner.scene() as TestArena
-	var w: Walker = arena.get_node("Walker") as Walker
+	var w: Walker = arena.get_node("ClusterA/Walker") as Walker
 	w.receive_hit(_hit_from(&"brute", 100.0))
 	await _physics_frames(2)
 	assert_bool(is_instance_valid(w)).is_false()

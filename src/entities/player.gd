@@ -11,8 +11,9 @@ extends CharacterBody2D
 
 ## The active hero changed (Quick-Swap or auto-tag).
 signal swapped(index: int)
-## Both heroes fell. The player has already been reset to its spawn point;
-## whoever owns the encounters resets them from this signal (chunk 9).
+## Both heroes fell. The player has already been reset to its spawn point and
+## its screen fades back in from black; the arena resets the encounter
+## clusters from this signal.
 signal wiped
 ## The opportunity cue turned on or off (plan section 4.4): the partner's
 ## skill is ready and an intact shield is within range. The HUD (chunk 10)
@@ -38,6 +39,8 @@ var aim_state := AimState.new()
 var spawn_position: Vector2 = Vector2.ZERO
 ## True while the opportunity cue applies. Updated every [method step].
 var opportunity_cue: bool = false
+## Black fade over this player's screen after a wipe (null without a HUD).
+var wipe_fade: WipeFade
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -59,6 +62,11 @@ func _ready() -> void:
 	add_to_group(&"players")
 	spawn_position = global_position
 	_hurtbox.hit_received.connect(receive_hit)
+	var hud: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
+	if hud != null:
+		wipe_fade = WipeFade.new()
+		wipe_fade.name = "WipeFade"
+		hud.add_child(wipe_fade)
 	if party == null:
 		setup_party(hero_ids)
 
@@ -227,6 +235,8 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 
 	party.tick(delta)
 	update_opportunity_cue()
+	if wipe_fade != null:
+		wipe_fade.step(delta)
 
 	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \
 			or party.active != _drawn_active:
@@ -271,6 +281,8 @@ func _on_party_swapped(from_index: int, to_index: int) -> void:
 
 func _on_party_wiped() -> void:
 	respawn()
+	if wipe_fade != null:
+		wipe_fade.play()
 	wiped.emit()
 
 

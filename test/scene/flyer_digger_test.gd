@@ -624,14 +624,18 @@ func test_digger_targets_the_nearest_of_two_players() -> void:
 
 # --- arena ---
 
-func test_arena_has_one_flyer_and_one_digger() -> void:
-	var arena: Node = scene_runner("res://scenes/test_arena.tscn").scene()
-	var flyers: int = 0
-	var diggers: int = 0
-	for e: Node in arena.get_tree().get_nodes_in_group(&"enemies"):
-		if e is Flyer:
-			flyers += 1
-		elif e is Digger:
-			diggers += 1
-	assert_int(flyers).is_equal(1)
-	assert_int(diggers).is_equal(1)
+func test_arena_has_flyers_in_cluster_b_and_diggers_in_cluster_c() -> void:
+	var arena: TestArena = scene_runner("res://scenes/test_arena.tscn").scene() as TestArena
+	var flyers: Dictionary = {}
+	var diggers: Dictionary = {}
+	for c: EncounterCluster in arena.clusters():
+		var key: String = String(c.cluster_name)
+		flyers[key] = 0
+		diggers[key] = 0
+		for e: Enemy in c.members:
+			if e is Flyer:
+				flyers[key] += 1
+			elif e is Digger:
+				diggers[key] += 1
+	assert_dict(flyers).is_equal({"A": 0, "B": 2, "C": 0})
+	assert_dict(diggers).is_equal({"A": 0, "B": 0, "C": 2})
