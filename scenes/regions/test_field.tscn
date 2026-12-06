@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
+[ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
+[ext_resource type="PackedScene" path="res://scenes/campfire.tscn" id="3_fire"]
+[ext_resource type="Script" path="res://src/world/spawn_marker.gd" id="4_spawn"]
+[ext_resource type="Script" path="res://src/world/region_gate.gd" id="5_gate"]
+[ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6_panel"]
+
+[node name="TestField" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_region")
+region_id = &"test_field"
+is_combat_region = true
+cols = 120
+rows = 40
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -1
+
+[node name="WestGate" type="Area2D" parent="."]
+position = Vector2(48, 640)
+script = ExtResource("5_gate")
+target_scene = &"camp"
+target_spawn = &"east_entry"
+label = "Camp"
+
+[node name="WestEntry" type="Marker2D" parent="."]
+position = Vector2(144, 640)
+script = ExtResource("4_spawn")
+spawn_id = &"west_entry"
+
+[node name="Campfire" parent="." instance=ExtResource("3_fire")]
+position = Vector2(320, 640)
+campfire_id = &"field"
+
+[node name="FieldFireSpawn" type="Marker2D" parent="."]
+position = Vector2(272, 640)
+script = ExtResource("4_spawn")
+spawn_id = &"field_fire"
+
+[node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
+position = Vector2(144, 640)
+
+[node name="TuningPanel" type="CanvasLayer" parent="."]
+script = ExtResource("6_panel")

@@ -1,10 +1,21 @@
 class_name Campfire
 extends Area2D
-## Campfire stub. Interacting heals and revives the player's whole party and
-## resets its cooldowns. It also emits [signal rested] so whoever owns the
-## encounters (chunk 9) can reset them: signals up, calls down.
+## A Campfire. Slice 2 plan section 4.1.
+##
+## In a region ([Region] ancestor) with a [member campfire_id], Interact
+## discovers it (saved) and opens this player's Campfire menu: Rest, Audit
+## Ledger, Travel. Rest heals and revives every player, resets their
+## cooldowns and the region's clusters, records this Campfire as the respawn
+## point and saves.
+##
+## Without a region or an id it is the Slice 1 stub (the test arena):
+## Interact rests that player at once. Either way a rest emits
+## [signal rested]: signals up, calls down.
 
 signal rested(player: Player)
+
+## The id in the save and in [WorldMap] (&"camp", &"field"). Empty = stub.
+@export var campfire_id: StringName = &""
 
 
 func _ready() -> void:
@@ -13,9 +24,33 @@ func _ready() -> void:
 	add_to_group(&"interactables")
 
 
+## True when this Campfire has the full menu (it is placed in a region).
+func has_menu() -> bool:
+	return campfire_id != &"" and Region.of(self) != null
+
+
+func display_name() -> String:
+	if WorldMap.has_campfire(campfire_id):
+		return WorldMap.campfire_name(campfire_id)
+	return "Campfire"
+
+
 ## Called by a player's interact sensor.
 func interact(player: Player) -> void:
-	player.rest()
+	if not has_menu():
+		rest(player)
+		return
+	Region.of(self).discover(self)
+	CampfireMenu.open_for(player, self)
+
+
+## Rest here. [param player] is who chose it.
+func rest(player: Player) -> void:
+	var region: Region = Region.of(self) if campfire_id != &"" else null
+	if region != null:
+		region.rest_at(self)
+	else:
+		player.rest()
 	rested.emit(player)
 
 

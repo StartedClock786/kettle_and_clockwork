@@ -1,0 +1,279 @@
+class_name Region
+extends Node2D
+## Root of a region scene (Camp Hub, Test Field). Slice 2 plan sections 3
+## and 4.1. Builds its placeholder tiles, makes sure every player has a rig,
+## sets camera limits, and wires its Campfires, gates and players:
+##
+## - a gate sends the party to another scene through SceneRouter;
+## - a Campfire rest heals every player, resets the region's clusters and
+##   tells GameState (which saves and records the respawn Campfire);
+## - a wipe sends the party back to the last rested Campfire (any scene),
+##   where it rests.
+##
+## SceneRouter injects [member router] and [member game_state] before the
+## region enters the tree; without them (a region opened on its own, such as
+## from the editor or a scene-runner test) it uses the autoloads.
+
+const RIG_SCENE: String = "res://scenes/player_rig.tscn"
+const TILE: int = PlaceholderTileset.TILE_SIZE
+
+## Scene id from [WorldMap] (also the region id in the save).
+@export var region_id: StringName = &""
+## True for regions with kills and loot (Test Field): they get a saved
+## RegionState and a ledger row. The Camp Hub is not one.
+@export var is_combat_region: bool = false
+@export var cols: int = 40
+@export var rows: int = 24
+## Interior wall tiles (tile coordinates).
+@export var pillars: Array[Vector2i] = []
+
+var router: Node = null
+var game_state: Node = null
+
+var _leaving: bool = false
+
+@onready var ground: TileMapLayer = $Ground
+
+
+## The Region a node belongs to, or null.
+static func of(node: Node) -> Region:
+	var n: Node = node
+	while n != null:
+		if n is Region:
+			return n as Region
+		n = n.get_parent()
+	return null
+
+
+func _ready() -> void:
+	if game_state == null:
+		game_state = get_node_or_null(^"/root/GameState")
+	if router == null:
+		router = get_node_or_null(^"/root/SceneRouter")
+	build_tiles()
+	_ensure_rigs()
+	_apply_camera_limits()
+	if is_combat_region and game_state != null:
+		game_state.region(region_id)  # visiting creates the saved RegionState
+	for gate: RegionGate in gates():
+		gate.entered_by.connect(_on_gate_entered.bind(gate))
+	for p: Player in players():
+		p.wiped.connect(_on_player_wiped)
+
+
+# --- layout ---
+
+## Fills the tile layer: border walls, pillars, floor everywhere else.
+func build_tiles() -> void:
+	ground.tile_set = PlaceholderTileset.build()
+	ground.clear()
+	for y: int in rows:
+		for x: int in cols:
+			var cell := Vector2i(x, y)
+			var is_wall: bool = x == 0 or y == 0 or x == cols - 1 or y == rows - 1 \
+					or pillars.has(cell)
+			ground.set_cell(cell, PlaceholderTileset.SOURCE_ID,
+				PlaceholderTileset.WALL if is_wall else PlaceholderTileset.FLOOR)
+
+
+func world_size() -> Vector2:
+	return Vector2(cols * TILE, rows * TILE)
+
+
+func display_name() -> String:
+	return WorldMap.scene_name(region_id)
+
+
+# --- lookups ---
+
+## Every player rig, ordered by player index.
+func players() -> Array[Player]:
+	var out: Array[Player] = []
+	for child: Node in get_children():
+		if child is Player:
+			out.append(child as Player)
+	out.sort_custom(func(a: Player, b: Player) -> bool: return a.player_index < b.player_index)
+	return out
+
+
+func player(index: int) -> Player:
+	for p: Player in players():
+		if p.player_index == index:
+			return p
+	return null
+
+
+func spawn_markers() -> Array[SpawnMarker]:
+	var out: Array[SpawnMarker] = []
+	_collect(self, out, SpawnMarker)
+	return out
+
+
+func spawn_marker(spawn_id: StringName) -> SpawnMarker:
+	for m: SpawnMarker in spawn_markers():
+		if m.spawn_id == spawn_id:
+			return m
+	return null
+
+
+func campfires() -> Array[Campfire]:
+	var out: Array[Campfire] = []
+	_collect(self, out, Campfire)
+	return out
+
+
+func campfire(campfire_id: StringName) -> Campfire:
+	for c: Campfire in campfires():
+		if c.campfire_id == campfire_id:
+			return c
+	return null
+
+
+func gates() -> Array[RegionGate]:
+	var out: Array[RegionGate] = []
+	_collect(self, out, RegionGate)
+	return out
+
+
+## Encounter clusters (none until chunk 6).
+func clusters() -> Array[EncounterCluster]:
+	var out: Array[EncounterCluster] = []
+	_collect(self, out, EncounterCluster)
+	return out
+
+
+# --- arriving ---
+
+## Puts every player at [param spawn_id] (player 2 just below player 1) and
+## makes that their wipe fallback. False if there is no such marker.
+func place_players(spawn_id: StringName) -> bool:
+	var marker: SpawnMarker = spawn_marker(spawn_id)
+	if marker == null:
+		push_error("Region %s has no spawn marker '%s'." % [region_id, spawn_id])
+		return false
+	for p: Player in players():
+		p.global_position = marker.position_for(p.player_index)
+		p.spawn_position = p.global_position
+		p.velocity = Vector2.ZERO
+		var camera: Camera2D = p.get_node_or_null(^"Camera2D") as Camera2D
+		if camera != null:
+			camera.reset_smoothing()
+	return true
+
+
+# --- Campfire ---
+
+## Rest at [param fire]: heals and revives every player and resets their
+## cooldowns, resets every cluster here, and lets GameState record the
+## respawn Campfire, clear this region's session state and save.
+func rest_at(fire: Campfire) -> void:
+	for p: Player in players():
+		p.rest()
+	reset_encounters()
+	if game_state != null:
+		game_state.rest_at(fire.campfire_id, region_id)
+
+
+## Records [param fire] as discovered (saved the first time).
+func discover(fire: Campfire) -> void:
+	if game_state != null and fire.campfire_id != &"":
+		game_state.discover_campfire(fire.campfire_id)
+
+
+## Asks the router to move the party to another Campfire (deferred: this is
+## called from a menu inside the input step).
+func travel_to(campfire_id: StringName) -> void:
+	if router == null or _leaving:
+		return
+	_leaving = true
+	router.travel_to_campfire.call_deferred(campfire_id)
+
+
+func reset_encounters() -> void:
+	for c: EncounterCluster in clusters():
+		c.reset()
+
+
+# --- party state carried between scenes ---
+
+## Writes every player's party HP into the session (before a scene change).
+func capture_session() -> void:
+	if game_state == null:
+		return
+	for p: Player in players():
+		game_state.store_party(p.player_index, p.party_snapshot())
+
+
+## Restores every player's party HP from the session (after arriving).
+func restore_session() -> void:
+	if game_state == null:
+		return
+	for p: Player in players():
+		var snapshot: Dictionary = game_state.party_snapshot(p.player_index)
+		if not snapshot.is_empty():
+			p.apply_party_snapshot(snapshot)
+
+
+## Called by the router just before this scene is removed. Chunk 4 sweeps
+## ground loot here.
+func before_exit() -> void:
+	capture_session()
+
+
+# --- internals ---
+
+func _on_gate_entered(_player: Player, gate: RegionGate) -> void:
+	if router == null or _leaving:
+		return
+	_leaving = true
+	router.go_to.call_deferred(gate.target_scene, gate.target_spawn)
+
+
+func _on_player_wiped() -> void:
+	if router == null or _leaving:
+		return
+	_leaving = true
+	router.respawn_after_wipe.call_deferred()
+
+
+## Lets the region take gates and wipes again (the router calls this when it
+## keeps the same scene, for example a same-scene Travel or wipe).
+func clear_leaving() -> void:
+	_leaving = false
+
+
+func _ensure_rigs() -> void:
+	var wanted: int = 1
+	if game_state != null:
+		wanted = maxi(int(game_state.player_count), 1)
+	var have: Array[Player] = players()
+	var index: int = have.size() + 1
+	while players().size() < wanted:
+		var rig: Player = (load(RIG_SCENE) as PackedScene).instantiate() as Player
+		rig.player_index = index
+		rig.name = "PlayerRig%d" % index
+		var first: Player = player(1)
+		if first != null:
+			rig.position = first.position + SpawnMarker.PLAYER_SPACING * float(index - 1)
+		add_child(rig)
+		index += 1
+
+
+func _apply_camera_limits() -> void:
+	var size: Vector2 = world_size()
+	for p: Player in players():
+		var camera: Camera2D = p.get_node_or_null(^"Camera2D") as Camera2D
+		if camera == null:
+			continue
+		camera.limit_left = 0
+		camera.limit_top = 0
+		camera.limit_right = int(size.x)
+		camera.limit_bottom = int(size.y)
+
+
+func _collect(node: Node, out: Array, type: Variant) -> void:
+	for child: Node in node.get_children():
+		if is_instance_of(child, type):
+			out.append(child)
+		if not child is Player:
+			_collect(child, out, type)

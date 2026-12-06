@@ -13,14 +13,14 @@ const MSG_CORRUPT: String = "The save file was damaged and couldn't be loaded. "
 		+ "It was kept as save_slot_1.corrupt.json."
 const MSG_CONFIRM: String = "Start a new game? Your saved progress will be deleted."
 
-## The scene play starts in. Chunk 3 replaces this with SceneRouter and the
-## Camp Hub; until then the test arena (with its Campfire) is "camp".
-@export_file("*.tscn") var start_scene: String = "res://scenes/main.tscn"
 ## Tests turn this off and listen to [signal game_started] instead.
 @export var change_scene_on_start: bool = true
 
 ## The GameState to use; defaults to the autoload. Tests inject their own.
 var game_state: Node = null
+## The SceneRouter that takes the game into the world at the save's respawn
+## Campfire (the Camp Campfire on New Game); defaults to the autoload.
+var router: Node = null
 
 var continue_button: Button
 var new_game_button: Button
@@ -33,6 +33,8 @@ var confirm_no: Button
 func _ready() -> void:
 	if game_state == null:
 		game_state = get_node_or_null(^"/root/GameState")
+	if router == null:
+		router = get_node_or_null(^"/root/SceneRouter")
 	_build()
 	refresh()
 
@@ -89,8 +91,8 @@ func _new_game() -> void:
 
 func _start() -> void:
 	game_started.emit()
-	if change_scene_on_start and is_inside_tree():
-		get_tree().change_scene_to_file.call_deferred(start_scene)
+	if change_scene_on_start and router != null:
+		router.start_game.call_deferred()
 
 
 func _show_confirm(on: bool) -> void:

@@ -43,6 +43,10 @@ var opportunity_cue: bool = false
 var wipe_fade: WipeFade
 ## This player's own HUD: HP, partner portrait, pips (null without a HUD).
 var hud_view: PlayerHud
+## An open menu (such as the Campfire menu). While set, the player stands
+## still, attacks nothing, and the menu reads this player's input through
+## its [code]handle_input(prefix)[/code].
+var modal: Node = null
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -184,6 +188,45 @@ func respawn() -> void:
 	queue_redraw()
 
 
+## This player's party for carrying across a scene change: HP per hero id
+## and the active hero's index. See [method apply_party_snapshot].
+func party_snapshot() -> Dictionary:
+	var hp: Dictionary = {}
+	for slot: HeroSlot in party.slots:
+		hp[slot.hero_id()] = slot.health.current
+	return {"hp": hp, "active": party.active}
+
+
+## Restores [method party_snapshot]. Heroes missing from it keep their HP; HP
+## is clamped to each hero's max. A dead active hero hands over to a living
+## partner, as an auto-tag would.
+func apply_party_snapshot(snapshot: Dictionary) -> void:
+	var hp: Dictionary = snapshot.get("hp", {}) as Dictionary
+	for slot: HeroSlot in party.slots:
+		if hp.has(slot.hero_id()):
+			slot.health.current = clampf(float(hp[slot.hero_id()]), 0.0, slot.health.max_hp)
+	var active: int = clampi(int(snapshot.get("active", party.active)), 0, party.slots.size() - 1)
+	if party.slots[active].is_dead() and not party.slots[1 - active].is_dead():
+		active = 1 - active
+	party.active = active
+	refresh_hud()
+	queue_redraw()
+
+
+func open_modal(menu: Node) -> void:
+	modal = menu
+	_cancel_kits()
+
+
+func close_modal(menu: Node) -> void:
+	if modal == menu:
+		modal = null
+
+
+func has_modal() -> bool:
+	return modal != null and is_instance_valid(modal)
+
+
 ## Uses the nearest interactable in range (such as a Campfire). Returns true
 ## when something was interacted with.
 func try_interact() -> bool:
@@ -204,6 +247,10 @@ func try_interact() -> bool:
 
 func _physics_process(delta: float) -> void:
 	var prefix: String = input_prefix()
+	if has_modal():
+		modal.call(&"handle_input", prefix)
+		step(delta, Vector2.ZERO, Vector2.ZERO, false)
+		return
 	var move_input: Vector2 = Input.get_vector(
 		InputSetup.action(prefix, "move_left"), InputSetup.action(prefix, "move_right"),
 		InputSetup.action(prefix, "move_up"), InputSetup.action(prefix, "move_down"))

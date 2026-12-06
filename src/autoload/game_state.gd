@@ -35,6 +35,12 @@ var clusters_cleared: Dictionary = {}
 var runner_escaped: Dictionary = {}
 ## Challenge ids failed since the last rest.
 var challenges_failed: Array[StringName] = []
+## Player index -> index of the active hero, carried with [member party_hp]
+## across scene changes.
+var party_active: Dictionary = {}
+## How many players the regions give rigs to. Slice 2 renders 1P only; tests
+## set 2 for the 2P-readiness checks.
+var player_count: int = 1
 
 
 func _init() -> void:
@@ -156,9 +162,67 @@ func region(region_id: StringName) -> RegionState:
 ## Clears every session-only value (as after a rest or a fresh start).
 func reset_session() -> void:
 	party_hp.clear()
+	party_active.clear()
 	clusters_cleared.clear()
 	runner_escaped.clear()
 	challenges_failed.clear()
+
+
+## Keeps one player's party (HP per hero, active hero) for the next scene.
+## [param snapshot] is [method Player.party_snapshot]'s Dictionary.
+func store_party(player_index: int, snapshot: Dictionary) -> void:
+	party_hp[player_index] = (snapshot.get("hp", {}) as Dictionary).duplicate()
+	party_active[player_index] = int(snapshot.get("active", 0))
+
+
+## The stored party of one player in [method store_party]'s form, or an
+## empty Dictionary (meaning full HP, first hero active).
+func party_snapshot(player_index: int) -> Dictionary:
+	if not party_hp.has(player_index):
+		return {}
+	return {
+		"hp": (party_hp[player_index] as Dictionary).duplicate(),
+		"active": int(party_active.get(player_index, 0)),
+	}
+
+
+# --- Campfires ---
+
+## Records a Campfire as discovered and saves the first time. Returns true
+## the first time.
+func discover_campfire(campfire_id: StringName) -> bool:
+	if not data.discover_campfire(campfire_id):
+		return false
+	save()
+	return true
+
+
+## A rest at [param campfire_id] in [param region_id]: discovers it, makes it
+## the respawn point, clears the session state of that region (clusters
+## cleared, Runner escaped, failed challenges) and every stored party HP
+## (everyone is healed), then saves. Slice 2 plan section 4.1.
+func rest_at(campfire_id: StringName, region_id: StringName) -> void:
+	data.discover_campfire(campfire_id)
+	data.respawn_campfire = campfire_id
+	party_hp.clear()
+	party_active.clear()
+	clusters_cleared.erase(region_id)
+	runner_escaped.erase(region_id)
+	var keep: Array[StringName] = []
+	for id: StringName in challenges_failed:
+		if _challenge_region(id) != region_id:
+			keep.append(id)
+	challenges_failed = keep
+	save()
+
+
+func _challenge_region(challenge_id: StringName) -> StringName:
+	var tuning: Node = get_node_or_null(^"/root/Tuning") if is_inside_tree() else null
+	if tuning != null:
+		var def: ChallengeDef = tuning.call(&"challenge", challenge_id) as ChallengeDef
+		if def != null:
+			return def.region_id
+	return &""
 
 
 func _start(p_data: SaveData) -> void:

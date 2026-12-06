@@ -193,7 +193,6 @@ func test_title_scene_uses_the_title_script() -> void:
 	var packed: PackedScene = load(TITLE)
 	var node: Node = auto_free(packed.instantiate())
 	assert_bool(node is TitleScreen).is_true()
-	assert_str((node as TitleScreen).start_scene).is_equal("res://scenes/main.tscn")
 	assert_bool((node as TitleScreen).change_scene_on_start).is_true()
 
 
@@ -202,6 +201,6 @@ func test_project_starts_on_the_title_screen() -> void:
 		.is_equal("res://scenes/ui/title.tscn")
 
 
-func test_start_scene_exists() -> void:
-	var t: TitleScreen = auto_free(TitleScreen.new()) as TitleScreen
-	assert_bool(ResourceLoader.exists(t.start_scene)).is_true()
+func test_title_uses_the_scene_router_autoload_by_default() -> void:
+	var t: TitleScreen = _title()
+	assert_object(t.router).is_same(get_node(^"/root/SceneRouter"))
