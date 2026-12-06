@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MatchupTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/matchup_table.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+dealt = {
+"brute/walker": 1.0,
+"brute/shielded": 1.0,
+"brute/flyer": 0.8,
+"brute/digger": 1.0,
+"gunslinger/walker": 1.0,
+"gunslinger/shielded": 1.0,
+"gunslinger/flyer": 1.2,
+"gunslinger/digger": 1.15
+}
+taken = {
+"brute/walker": 0.85,
+"brute/shielded": 1.0,
+"brute/flyer": 1.2,
+"brute/digger": 1.0,
+"gunslinger/walker": 1.2,
+"gunslinger/shielded": 1.0,
+"gunslinger/flyer": 0.9,
+"gunslinger/digger": 1.15
+}

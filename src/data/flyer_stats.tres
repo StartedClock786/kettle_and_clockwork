@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/enemy_stats.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = &"flyer"
+max_hp = 25.0
+move_speed = 90.0
+windup = 0.5
+damage = 8.0
+attack_interval = 1.6
+hover_height = 14.0

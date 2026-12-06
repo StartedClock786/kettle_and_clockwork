@@ -1,0 +1,330 @@
+# Kettle & Clockwork: Slice 1 Implementation Plan
+
+*Paste this document at the start of a new thread. It is self-contained: the implementing thread needs nothing else except the Master Design Document and the Design Decision Log if it wants background. Every number and rule below is a decision, not a suggestion. Where a value is "tunable", it is a default that lives in a data resource and can change without touching code.*
+
+## 1. What we are building
+
+Slice 1 is a **proof of concept (PoC)**: a combat and keyboard toybox in a single test arena. Two heroes (Brute, Gunslinger), four enemy archetypes (Walker, Shielded, Flyer, Digger), Quick-Swap, cooldown skills, Dash, 8-way aim with soft aim-assist, and a small tuning panel.
+
+**The fun loop to prove (Thread 1):** you face a group with one shielded enemy. The Brute smashes the shield, you Quick-Swap to the Gunslinger, and ricochets chain through the crowd. This is the ideal play, never forced: the Brute alone can clear everything, and the Gunslinger alone can clear everything (the shield absorbs damage but never blocks it entirely).
+
+**Definition of done for Slice 1:**
+
+1. All chunks below are complete and the full automated test suite is green from the command line.
+2. The 10-second combo above works in the test arena, and each hero can also clear every cluster alone.
+3. The tuning panel can change every value in section 4.
+4. The architecture checks for later 2P split-screen (section 3, rule 8) all pass.
+5. The playtest checklist in chunk 11 is filled in.
+
+**Out of scope (deliberately deferred, not open questions):** loot, Shards, Cores, poop gag, Loot Runner, camp hub, merchants, quests, bosses, other heroes and regions, split-screen rendering, gamepad bindings, audio, final art, gaps and gap-failure rules (Slice 3 decides these), save files, and mini challenges.
+
+## 2. Technical decisions
+
+| Topic | Decision |
+| --- | --- |
+| Engine | **Godot 4.7.2** (latest stable found at time of writing). Use the newest 4.7.x patch; do not use 4.8 dev builds. |
+| Language | **Typed GDScript** everywhere (`var x: int`, typed function signatures, `class_name` on reusable classes). |
+| Rendering | Pure 2D: `Node2D` + `CharacterBody2D` + `TileMapLayer`. Arena root has `y_sort_enabled = true` so entities sort by Y. |
+| Physics | Default 60 ticks. Top-down: `CharacterBody2D` with `motion_mode = MOTION_MODE_FLOATING`, no gravity. |
+| Test framework | **gdUnit4 6.x** (installed under `addons/gdUnit4`). Third-party verification shows gdUnit4 6.2.3 passing against Godot 4.7.2. Fallback if it fails to install in chunk 0: **GUT 9.7.1**; the test design below works for either. |
+| Art | Placeholder only. Entities draw themselves with `_draw()` (colored shapes, ellipse shadow, facing line). A script generates the placeholder tileset PNG. No external art. |
+| Version control | Git from chunk 0, one commit per chunk minimum. |
+
+**Collision layers** (set names in Project Settings):
+
+| Layer | Name |
+| --- | --- |
+| 1 | world |
+| 2 | players |
+| 3 | enemies |
+| 4 | player\_attacks |
+| 5 | enemy\_attacks |
+| 6 | pickups (reserved) |
+| 7 | triggers |
+
+**Folder layout:**
+
+```
+res://addons/gdUnit4/
+res://src/core/        pure logic, RefCounted only, no node access
+res://src/data/        Resource scripts and .tres tuning files
+res://src/autoload/    Tuning, InputSetup
+res://src/entities/    Player, Enemy bases, projectiles, hitboxes
+res://src/heroes/      BruteKit, GunslingerKit
+res://src/enemies/     Walker, Shielded, Flyer, Digger
+res://src/ui/          HUD, tuning panel, damage numbers
+res://scenes/          .tscn files
+res://test/unit/       pure-logic tests
+res://test/scene/      scene and integration tests
+res://tools/           editor scripts (tile generator)
+res://docs/            TESTING.md, this plan
+```
+
+## 3. Architecture rules (the implementing thread must follow these)
+
+1. **Logic lives in pure `RefCounted` classes under `src/core/`** (cooldowns, damage math, aim, ricochet targeting, party state). Nodes are thin and call into them. This is what makes the code unit-testable without a scene.
+2. **Time is injected.** Every stateful class has `tick(delta: float)`. Tests call `tick` directly; no test waits on real time.
+3. **Randomness is injected.** Use a seeded `RandomNumberGenerator` passed in, never global `randf()`.
+4. **Tuning values come from resources**, never magic numbers in scripts. Autoload `Tuning` loads `HeroStats`, `EnemyStats`, `MatchupTable` and `GlobalTuning` from `src/data/*.tres`. The tuning panel edits these loaded resources at runtime.
+5. **Input is per player.** Actions are named `p1_move_left`, `p1_aim_up`, `p1_attack`, and so on. Code reads actions through the player's prefix string, never hardcoded `p1_`.
+6. **Signals up, calls down.** Components emit signals (`died`, `damaged`, `cluster_cleared`); parents wire them. No autoload signal bus in Slice 1.
+7. **Collision filtering via layers and masks only**, as defined above.
+8. **2P-readiness rules** (checked by tests in chunk 11): no `get_first_node_in_group("players")` assumptions (enemies target the nearest node in group `players`); camera and HUD are children of a `PlayerRig` scene (Player + Camera2D + HUD `CanvasLayer`), not global singletons; nothing assumes exactly one player exists.
+
+## 4. Gameplay specification and tuning defaults (all resolved)
+
+### 4.1 Controls (1P, keyboard)
+
+| Action | Key | Notes |
+| --- | --- | --- |
+| Move | W A S D | 8-way, normalized |
+| Aim | I J K L | Combined keys give diagonals (8-way). If no aim key is held, aim = last move direction. |
+| Basic attack | Space | Tap = normal. Hold behavior is hero-specific. |
+| Signature skill | E | Tap/hold supported by the input layer. The Gunslinger ignores hold. |
+| Dash | Left Shift |  |
+| Interact | F |  |
+| Quick-Swap | Q |  |
+
+All actions are registered in code by autoload `InputSetup` (so they are testable). `p2_*` action names are reserved but not bound in Slice 1.
+
+**Aim-assist:** aim is snapped to 8 directions; then if an enemy lies inside a cone of **30° half-angle** and within **320 px**, the aim direction rotates to the enemy with the smallest angle (ties: nearest). Untargetable enemies (burrowed Diggers) are ignored. Applies to the Brute's punch direction and the Gunslinger's shots.
+
+### 4.2 Heroes
+
+| Value | Brute | Gunslinger |
+| --- | --- | --- |
+| Max HP | 140 | 80 |
+| Move speed (px/s) | 150 | 190 |
+| Dash | 90 px over 0.15 s, cooldown 1.2 s, invulnerable for the whole dash (both heroes) | same |
+| Basic attack | Arc punch: 90° arc, radius 56 px, wind-up 0.10 s, active 0.12 s, damage 18, attack interval 0.45 s, knockback 120 | Shot: projectile speed 420 px/s, range 360 px, damage 10, interval 0.30 s |
+| Signature skill | **Shockwave** (see below), cooldown 6.0 s | **Fan Volley**: 5 shots in a 60° fan, damage 8 each, each can ricochet, cooldown 7.0 s |
+
+**Brute Shockwave:** tap releases a small shockwave (cone 120°, radius 80 px, damage 20, no shield break). Hold up to 0.8 s to charge (slowed to 50% speed while charging); releasing at full charge fires a large shockwave (radius 130 px, damage 35) that **breaks shields**. Releasing earlier than 0.8 s is a tap. The cooldown starts on release.
+
+**Ricochet rules (Gunslinger):**
+
+- A shot that hits an enemy spawns a bounce to the nearest valid enemy within **140 px** (`bounce_range`), at **80%** of the previous hit's damage (`bounce_damage_mult`).
+- Default `max_bounces = 1` (the design's later upgrades make it 2 and 3; both values must be tested but only 1 is the default).
+- Valid target: alive, targetable, not already hit by this same shot chain, not the enemy just hit.
+- **Shielded enemies do not chain** when hit on the shield's front arc (the bullet ends there). Hit from the back or side, or with a broken shield, they chain normally.
+- Bounce travel is instant-visual (a fast 0.05 s tween on a bullet sprite); damage applies on arrival.
+
+### 4.3 Party and Quick-Swap
+
+- Party of 2 per player. Each hero has its own HP and its own cooldowns (skill, dash, attack interval).
+- **Cooldowns tick in the background** for the stowed hero.
+- Quick-Swap cooldown: **2.0 s**, shared by the party. Swap is instant with 0.15 s of invulnerability on the incoming hero.
+- Active hero reaching 0 HP: partner auto-tags in **ignoring the swap cooldown**, and the swap cooldown is set to 2.0 s. The fallen hero stays at 0 HP until rest.
+- Both heroes at 0 HP: party wipe. Fade out, reset to arena start, heal both to full, reset all clusters (stand-in for the Campfire reset).
+- **Both heroes low while swap is on cooldown:** there is **no panic button** in Slice 1. The tension is intentional; auto-tag at 0 HP is the safety net.
+- **Campfire stub:** Interact at the stub heals both heroes to full and resets all clusters.
+
+### 4.4 Enemies
+
+All enemies telegraph melee with a **red wind-up flash**. Damage numbers appear on every hit.
+
+| Enemy | HP | Speed | Behavior | Attack |
+| --- | --- | --- | --- | --- |
+| Walker | 40 | 70 | Walks straight at the nearest player | Melee, wind-up 0.40 s, damage 10, interval 1.2 s |
+| Shielded | 60 | 50 | Walks toward the player; the shield faces the player and turns at 180°/s | Melee, wind-up 0.50 s, damage 12, interval 1.4 s |
+| Flyer | 25 | 90 | Hovers (sprite 14 px above a ground shadow; the body and hitbox are at the shadow position, so melee can hit it) and swoops | Swoop, wind-up 0.50 s, damage 8, interval 1.6 s |
+| Digger | 35 | 110 underground | Burrowed: invulnerable and untargetable, shown as a moving mound. Within 48 px of the target it stops and shows a 0.5 s mound telegraph, then surfaces. Surfaced for 2.5 s (can attack once, damage 14), then re-burrows. Only vulnerable while surfaced. | Pop-up strike |
+
+**Shield rules:**
+
+- Front arc is **±60°** of the shield facing. Damage from the front arc is reduced by **60%** (`shield_absorb`). Hits from outside the arc are unreduced.
+- Shield state: **intact** or **broken**. The Brute's charged shockwave sets it broken for **6.0 s**; while broken, absorb is 0 and chaining works.
+- Shielded enemies are sparse: at most **1 per cluster**, except cluster C in the arena (see chunk 9).
+- **Opportunity cue:** when the swap partner's skill is ready and an intact-shield enemy is within 400 px of the active player, the partner's HUD portrait flashes and the shield glows (pulsing outline) in the world. Both cues disappear when the shield breaks or the skill is used.
+
+**Encounter clusters:** a cluster is a named group with an aggro radius of **200 px**. When any member notices a player (within the radius) or takes damage, the whole cluster aggros. When all members die it emits `cluster_cleared` once. A Campfire reset respawns the members and re-arms the cluster. Clusters are the design unit; there are no rooms.
+
+### 4.5 Matchup table ("different, never bad")
+
+Multipliers on damage **dealt by the hero to the enemy** and damage **taken by the hero from the enemy**. All are within the design's \~15–25% band.
+
+| Hero | vs | Dealt | Taken |
+| --- | --- | --- | --- |
+| Brute | Walker | 1.00 | 0.85 |
+| Brute | Shielded | 1.00 | 1.00 |
+| Brute | Flyer | 0.80 | 1.20 |
+| Brute | Digger | 1.00 | 1.00 |
+| Gunslinger | Walker | 1.00 | 1.20 |
+| Gunslinger | Shielded | 1.00 | 1.00 |
+| Gunslinger | Flyer | 1.20 | 0.90 |
+| Gunslinger | Digger | 1.15 | 1.15 |
+
+**Tell (so the player can feel it):** damage numbers are tinted green when the matchup multiplier is above 1.0, grey when below, white when 1.0. The enemy archetype's own visual cue (shield, shadow, mound, red wind-up) is the other tell.
+
+### 4.6 Tuning panel
+
+A debug overlay toggled with **F1**. It exposes sliders for: `shield_absorb`, `shield_break_duration`, `bounce_range`, `bounce_damage_mult`, `max_bounces`, `swap_cooldown`, `aim_cone_half_angle`, `aim_assist_range`, and every matchup multiplier. A "Print values" button writes the current values to the Output log so they can be pasted back into the `.tres` files. Changes are runtime only and are not saved.
+
+## 5. Test strategy
+
+- **Pyramid:** many fast unit tests on `src/core/` classes, a smaller set of scene tests with gdUnit4's scene runner (simulating frames and input), and one full-arena integration test.
+- **Every chunk ships its tests in the same commit as its code.** A chunk is not done until its listed tests pass and the full suite is green.
+- **CLI is the source of truth.** Chunk 0 must find the exact headless gdUnit4 command from the installed addon's own documentation, run it, and record it in `docs/TESTING.md`. All later acceptance checks use that command.
+- **Input tests** use the scene runner to simulate actions (`p1_attack`, and so on) rather than raw keys, plus one test per action proving the `InputSetup` binding exists.
+- **No real-time waits.** Use `tick(delta)` or scene-runner frame stepping.
+- **Regression rule:** a bug found in playtest gets a failing test first, then the fix.
+
+## 6. Implementation chunks
+
+Each chunk lists goal, deliverables, tests, and acceptance. Do them in order; do not start a chunk while the previous suite is red.
+
+### Chunk 0: Project bootstrap and test harness
+
+**Goal:** an empty, runnable, testable project.
+
+- Create the Godot 4.7.x project, git repo, `.gitignore` (`.godot/`, exports), the folder layout, layer names, and `docs/TESTING.md`.
+- Install gdUnit4 6.x into `addons/` and enable it.
+- Autoload `InputSetup` registering all `p1_*` actions per section 4.1.
+- **Tests:** a smoke test (`assert_bool(true)`); one test that every `p1_*` action exists in `InputMap`.
+- **Acceptance:** the headless CLI command runs the suite and exits 0; the command is recorded in `TESTING.md`; the project opens and runs an empty scene.
+
+### Chunk 1: Core logic library (pure)
+
+**Goal:** all math and state that needs no nodes.
+
+- `Cooldown` (`duration`, `start()`, `tick`, `is_ready()`, `fraction()`).
+- `Health` (`max`, `current`, `damage()`, `heal()`, `is_dead()`).
+- `AimUtil`: `snap_8(v)`, `assist(origin, dir, candidates, cone_deg, range)`.
+- `ShieldState`: `facing`, `broken_remaining`, `tick`, `absorbs(hit_dir)`.
+- `DamageCalc.resolve(...)` returning a result with `final`, `absorbed`, `matchup_mult`, `tint`.
+- `RicochetPlanner.next_target(from, hit_ids, candidates, range)`.
+- Resource scripts `HeroStats`, `EnemyStats`, `MatchupTable`, `GlobalTuning`, the `.tres` files with section 4 defaults, and autoload `Tuning`.
+- **Tests:** cooldown start/tick/ready/never-negative; health clamp at 0 and max; `snap_8` for all 8 directions and edge angles; aim-assist in/out of the cone, ties, range limit, ignoring untargetable; shield front arc boundaries (exactly ±60°), absorb 60%, broken shield absorbs 0, break timer expiry; damage with every matchup row; ricochet picks nearest, skips already-hit, returns null out of range; `Tuning` loads all defaults.
+- **Acceptance:** suite green; no file in `src/core/` references `Node`.
+
+### Chunk 2: Player movement, dash, camera, arena shell
+
+**Goal:** a controllable placeholder hero in an arena.
+
+- `PlayerRig` scene (Player `CharacterBody2D` + `Camera2D` with smoothing + HUD layer placeholder), `player_index`/input prefix, 8-way movement, aim vector (last-move fallback), Dash with i-frames and cooldown.
+- Test arena scene with a `TileMapLayer` (placeholder tileset generated by `tools/make_placeholder_tiles.gd`), wall collision, Y-sort.
+- **Tests:** movement speed and normalization (diagonal not faster); aim fallback to last move direction; dash distance 90 px ±2, i-frame window, dash cooldown blocks re-dash; player blocked by wall; scene-runner input test for `p1_move_*` and `p1_dash`.
+- **Acceptance:** suite green; manual: walk and dash around the arena.
+
+### Chunk 3: Party and Quick-Swap
+
+**Goal:** two heroes per player with swap rules.
+
+- `PartyState` (pure): two hero health/cooldown sets, active index, swap cooldown, `request_swap()`, `apply_damage()`, auto-tag, wipe detection, `tick`.
+- Player integration: swap changes active hero stats, color, and kit slot; incoming 0.15 s invulnerability; Campfire stub with Interact.
+- **Tests:** swap succeeds when ready, rejected on cooldown (2.0 s); background cooldowns keep ticking while stowed; auto-tag ignores swap cooldown and sets it to 2.0 s; fallen hero is not swappable-in; wipe when both at 0; Campfire heals and resets; scene test `p1_swap`.
+- **Acceptance:** suite green; manual: swap between two colored placeholders.
+
+### Chunk 4: Combat plumbing and the Walker
+
+**Goal:** hit/hurt system and the first enemy.
+
+- `Hitbox` and `Hurtbox` components on the layers in section 2; `DamageCalc` integration; floating damage numbers with matchup tint; enemy base class (`Health`, wind-up telegraph, target selection = nearest node in group `players`); the Walker.
+- **Tests:** hitbox hits only the correct layer; one hit per target per attack activation; Walker targets the nearest of two players; Walker wind-up then damage timing; player damage applies the Brute/Gunslinger taken multiplier; enemy death emits `died` once; damage-number tint per multiplier.
+- **Acceptance:** suite green; manual: a Walker chases, telegraphs, and hurts you.
+
+### Chunk 5: Brute kit
+
+**Goal:** punch and shockwave.
+
+- `BruteKit`: arc punch with aim-assist; Shockwave tap/hold charge (0.8 s), 50% move slow while charging, cooldown on release; armor-break call into `ShieldState.break()` (no shielded enemy yet; test with a stub target).
+- **Tests:** punch arc hits inside 90°/56 px and misses outside; attack interval; tap vs hold threshold at 0.8 s; charged release breaks a stub shield for 6.0 s; tap does not break; charge slow factor; skill cooldown starts on release and ticks in the background after swap.
+- **Acceptance:** suite green; manual: the Brute clears a Walker group.
+
+### Chunk 6: Gunslinger kit and ricochet
+
+**Goal:** shots, chain, fan volley.
+
+- `GunslingerKit`: projectile scene, range limit, aim-assist, ricochet via `RicochetPlanner` (80% damage, `max_bounces` from tuning), Fan Volley skill.
+- **Tests:** projectile despawns at 360 px; bounce reaches the nearest other enemy within 140 px; never the same target twice in a chain; `max_bounces` of 1, 2 and 3 produce 1, 2, 3 bounces with decaying damage 0.8, 0.64, 0.512 of base; no bounce when out of range; fan volley spawns 5 projectiles across 60°; fire interval 0.30 s.
+- **Acceptance:** suite green; manual: bullets chain through a Walker cluster.
+
+### Chunk 7: Shielded enemy and the opportunity cue
+
+**Goal:** the core loop's centerpiece.
+
+- Shielded enemy with turning shield, front-arc absorb, shield glow when the cue applies; hero-vs-shield rules; Gunslinger bullets end on a front-arc shield hit but chain from the back, side or broken shield.
+- Opportunity cue logic (pure function: partner skill ready + intact shield within 400 px) driving a portrait flash signal and the shield glow.
+- **Tests:** front hit reduced by 60%, side/back unreduced; shield turns at 180°/s; charged shockwave breaks it for 6 s then it restores; no chain from front hit, chain after break; cue true/false across all four combinations (skill ready/not, shield present/broken/absent/out of range); **solo-clear tests:** a scene test where only the Brute and only the Gunslinger (never swapping) kill a Shielded enemy within 30 s of simulated time.
+- **Acceptance:** suite green; manual: break the shield with the Brute, swap, and chain with the Gunslinger.
+
+### Chunk 8: Flyer and Digger
+
+**Goal:** the remaining archetypes.
+
+- Flyer: hover offset, ground shadow, swoop; hitbox at the shadow position.
+- Digger: burrow state machine (burrowed, telegraph, surfaced, re-burrow), untargetable and invulnerable while burrowed, mound visual and telegraph.
+- **Tests:** a melee hit at the shadow position damages the Flyer; Digger takes zero damage while burrowed and is skipped by aim-assist and ricochet; state timings (0.5 s telegraph, 2.5 s surfaced); Digger attack happens at most once per surfacing; matchup rows verified for Flyer and Digger.
+- **Acceptance:** suite green; manual: each archetype behaves and reads clearly.
+
+### Chunk 9: Encounter clusters and the arena layout
+
+**Goal:** the test arena as designed content.
+
+- `EncounterCluster` (aggro radius 200 px, group aggro, `cluster_cleared`, reset).
+- Arena layout, left to right: **Start area** with the Campfire stub and a training dummy; **Cluster A:** 3 Walkers + 1 Shielded; **Cluster B:** 2 Walkers + 2 Flyers; **Cluster C:** 1 Shielded + 2 Diggers + 1 Walker. Wipe and Campfire reset restore everything.
+- **Tests:** one member noticing triggers the whole cluster; damage triggers aggro; `cluster_cleared` emits exactly once; reset respawns all and re-arms; wipe resets clusters.
+- **Acceptance:** suite green; manual: clear all three clusters with each hero alone and with swapping.
+
+### Chunk 10: HUD and tuning panel
+
+**Goal:** the minimum interface, and the tuning loop.
+
+- HUD per `PlayerRig`: active hero HP bar, partner portrait with HP, skill-ready pips for skill and dash, swap cooldown indicator, opportunity-cue flash. Kept deliberately tiny.
+- F1 tuning panel per section 4.6 including "Print values".
+- **Tests:** HUD reflects `PartyState` (HP changes, swap, cooldown fractions); cue flash fires and clears; every panel slider writes through to `Tuning` and the live gameplay value changes (for example, raising `shield_absorb` changes the next damage result); "Print values" output contains every tuned key.
+- **Acceptance:** suite green; manual: tweak `bounce_range` live and see the difference.
+
+### Chunk 11: Slice 1 acceptance
+
+**Goal:** prove the PoC and the 2P-readiness rules.
+
+- **2P-readiness tests:** two `PlayerRig` instances run in one scene without errors; each reads only its own `p1_`/`p2_` prefixed input; enemies target the nearest of two players; each rig has its own camera and HUD; no code path calls `get_first_node_in_group("players")` (a search test over `src/`).
+- **Full-arena integration test:** scripted inputs run the 10-second combo (Brute charge, shockwave, swap, volley) and assert: shield broken, at least one chain bounce, Cluster A cleared.
+- Fill in the playtest checklist below, tag the commit `slice1-poc`.
+- **Acceptance:** all tests green from the CLI; checklist filled; Definition of Done in section 1 satisfied.
+
+**Playtest checklist (answer yes/no and write one line of what you changed in tuning, if anything):**
+
+1. Does the Brute-then-Gunslinger combo feel good and visibly faster or safer than solo?
+2. Can each hero clear every cluster alone without it being tedious? (If shields feel tedious, lower `shield_absorb` before touching enemy counts.)
+3. Does ricochet trivialize Cluster A or B? (If yes, lower `bounce_range` or `bounce_damage_mult` first.)
+4. Can you notice the matchup difference, for example the Brute against Flyers and the Gunslinger against Walkers, from the tinted numbers alone?
+5. Is "always swap" optimal, or do you stay on one hero for stretches? (Tune `swap_cooldown` between 1.5 s and 3.0 s.)
+6. Do you ever get both heroes low with swap on cooldown, and does it feel tense rather than unfair?
+7. Is the aim-assist cone invisible when it works and never annoying when it doesn't?
+
+## 7. Rules for the implementing thread
+
+1. Work chunk by chunk, in order. Commit tests and code together.
+2. If a rule in this document seems wrong while implementing, **do not silently change it**: stop, state the conflict and a proposed fix, and wait for a decision. Any approved change is added to a "Changes" log at the end of this document.
+3. Keep placeholder art trivial. Do not spend time on visuals beyond readability of telegraphs and shadows.
+4. After each chunk, update the status table below.
+
+**Chunk status**
+
+| Chunk | Status |
+| --- | --- |
+| 0 Bootstrap and test harness | **Done** (Godot 4.7.2, gdUnit4 6.2.3, 20 tests green; CLI in `docs/TESTING.md`) |
+| 1 Core logic library | **Done** (97 tests green in total; mutation-checked) |
+| 2 Movement, dash, camera, arena | **Done** (146 tests green in total; the manual walk-and-dash check in a window is still yours, I could only run headless) |
+| 3 Party and Quick-Swap | **Done** (211 tests green in total; the manual swap check in a window is still yours, press Q and watch the colour change) |
+| 4 Combat plumbing and Walker | **Done** (273 tests green in total; the manual check in a window is still yours: run the project, walk right and let the Walker reach you) |
+| 5 Brute kit | Not started |
+| 6 Gunslinger kit and ricochet | Not started |
+| 7 Shielded enemy and cue | Not started |
+| 8 Flyer and Digger | Not started |
+| 9 Clusters and arena layout | Not started |
+| 10 HUD and tuning panel | Not started |
+| 11 Slice 1 acceptance | Not started |
+
+**Changes log**
+
+*No rule changes so far. Chunk 0 implementation notes (not decisions, for the next thread):*
+
+- *The CLI needs two flags beyond the addon's `runtest.sh`: `--headless` (engine) and `--ignoreHeadlessMode` (gdUnit4). Full command is in `docs/TESTING.md`. Because headless Godot delivers no real `InputEvent`s, later input tests must simulate actions, as section 5 already says.*
+- *gdUnit4 parameterized tests evaluate parameters as text, so `KEY_*` constants do not resolve (the test passes vacuously). Use strings or literals in parameter sets.*
+- *Chunk 1 naming notes (no rule changes): `ShieldState.break()` is named `break_shield(duration)` because `break` is a reserved word in GDScript; `DamageCalc.resolve` returns a `DamageResult` whose field is `final_damage` (avoids any clash with a possible `final` keyword). `AimUtil` and `RicochetPlanner` take a small pure `TargetInfo` (id, position, targetable, alive) instead of raw positions, so untargetable and dead enemies can be tested without a scene. `Cooldown.fraction()` is the fraction still remaining (1.0 just started, 0.0 ready), which is what the HUD in chunk 10 will want. `ShieldState.absorbs(hit_dir)` takes the direction from the shield owner toward the attacker; the +/-60 degree boundary counts as front. `Tuning` hands out private deep copies of each `.tres`, so panel edits never touch files on disk or leak between instances.*
+- *Chunk 2 notes (no rule changes). (a) The `PlayerRig` scene's root is the `Player` body itself (`CharacterBody2D`), with `Camera2D` and the HUD `CanvasLayer` as its children. That keeps rule 8 (each rig owns its camera and HUD) and keeps Y-sorting correct, because a separate parent at the origin would sort every player as y = 0. (b) New folder `res://assets/tiles/` holds the generated placeholder PNG (the folder layout in section 2 did not list one); the `TileSet` is built in code by `PlaceholderTileset`, and `TestArena` fills the tiles at runtime from constants (64x22 tiles of 32 px, border walls plus three pillars). Chunk 9 builds the real layout on top of this. (c) `InputSetup` now also creates the `p2_*` action names, still unbound, so a second rig can read its own prefix without errors. (d) Movement and dash use `move_and_collide` with a manual slide, so the distance moved depends only on the injected delta. The dash cooldown counts from the first dash tick (1.2 s start to start). Aim falls back to the last move direction, starting facing right. (e) Testing gotchas: `physics_frame` fires before nodes process that tick, so input tests hold an action for two frames; and `Tuning` is a shared live autoload, so tests must never edit it without resetting (the scene tests reset it in `after_test`).*
+- *Chunk 3 notes (no rule changes, but a few gaps the plan left open were decided here). (a) Per-hero state lives in a pure `HeroSlot` (HP, skill, attack and dash cooldowns); `PartyState` owns two slots, the shared swap cooldown and the invulnerability timer. `PartyState.tick` ticks every cooldown of both heroes, so `DashState` was split into `advance` (motion only) and `step` (tick plus advance), and gained `cancel`. The chunk 2 `hero_id`/`apply_stats` on `Player` are replaced by `hero_ids` and `party`. (b) An auto-tag also gives the incoming hero the 0.15 s invulnerability; the plan only said this for a normal swap. (c) A Quick-Swap cancels the outgoing hero's active dash. (d) `rest()` (Campfire) heals, revives and resets every cooldown including the swap cooldown, and keeps the active hero; a wipe uses `reset_to_start()`, which is a rest plus the first hero (Brute) active again, and puts the player back at its spawn point. (e) Not done yet: the wipe fade (the player respawns instantly) and the cluster reset on wipe or rest; both wait for the pieces they need. `Player.wiped` and `Campfire.rested` are the signals chunk 9 will wire to the clusters. (f) The Campfire stub is an `Area2D` on the triggers layer at tile (5, 11); the player finds it through a child `InteractSensor` area and uses the nearest interactable. (g) Swap cooldown and swap invulnerability are read from `Tuning.globals` every tick, so the F1 panel will apply live. (h) The "kit slot" from the chunk text is the active `HeroSlot` (its skill and attack cooldowns); the kits plug into it in chunks 5 and 6. (i) Regression found by a test: ticking a 6.0 s `Cooldown` 360 times at 1/60 s left ~1e-14, so it was ready one tick late. `Cooldown.tick` now snaps values under 1e-6 to zero.*
+- *Chunk 4 notes (no rule changes; the plan gave no numbers for some melee details, so these are my defaults, all in `EnemyStats` and tunable without code). (a) Hit/hurt: a `Hitbox` is off until `activate()` and hits each overlapping `Hurtbox` once per activation; which side it can hit is decided only by layer and mask (enemy attacks: layer `enemy_attacks`, mask `players`; player attacks, chunk 5: layer `player_attacks`, mask `enemies`). Hurtboxes are `Area2D`s on the owner's own layer (`players` or `enemies`) and never detect anything. (b) New melee fields: `attack_range` 34 px (distance at which the attack starts), `attack_active` 0.12 s (strike window), `hitbox_reach` 18 px and `hitbox_radius` 20 px (the strike area sits in front of the enemy, in the direction it faced when the wind-up began). The attack interval counts from the start of one attack to the start of the next, and an attack commits: if the player steps away during the wind-up the Walker still swings, which is what makes it dodgeable. (c) The pure `MeleeCycle` (chase, wind-up, strike) holds all attack timing; the `Enemy` base class is a thin wrapper, and `Walker` only sets its id and colour. Enemies block each other and the walls but not players, and chase in a straight line (no pathfinding in Slice 1). (d) Matchups apply both ways through `DamageCalc`: `Enemy.receive_hit` uses the hero's "dealt" value, `Player.receive_hit` uses the active hero's "taken" value. Damage numbers are tinted by the multiplier and shown for every hit that lands; nothing is shown (and nothing applied) while the player is invulnerable. (e) A dead enemy emits `died` once, switches off its hitbox and collision and hides; its owner frees it (the arena does this for now). (f) The arena now holds one Walker at tile (20, 11) as a placeholder; it chases from the start, because aggro radius and clusters arrive in chunk 9. (g) Found by mutation testing, now covered: an enemy killed mid-swing used to keep a live hitbox, and a Walker kept walking into the player between attacks.*

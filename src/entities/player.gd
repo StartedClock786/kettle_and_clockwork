@@ -1,0 +1,214 @@
+class_name Player
+extends CharacterBody2D
+## The player body. This node is the root of the PlayerRig scene: the rig's
+## Camera2D, interact sensor and HUD CanvasLayer are its children, so every
+## player owns its own camera and HUD, and Y-sorting uses the body's position.
+##
+## All input is read through this player's prefix ("p1", "p2", ...). Per-tick
+## logic lives in [method step], which takes its inputs as arguments so tests
+## can drive it without real input or real time. The party (two heroes, swap,
+## damage) is the pure [PartyState].
+
+## The active hero changed (Quick-Swap or auto-tag).
+signal swapped(index: int)
+## Both heroes fell. The player has already been reset to its spawn point;
+## whoever owns the encounters resets them from this signal (chunk 9).
+signal wiped
+
+const HERO_COLORS: Dictionary = {
+	&"brute": Color(0.90, 0.45, 0.25),
+	&"gunslinger": Color(0.30, 0.75, 0.80),
+}
+const FALLBACK_COLOR: Color = Color(0.7, 0.7, 0.7)
+
+@export var player_index: int = 1
+## The two party heroes: first is active at the start.
+@export var hero_ids: Array[StringName] = [&"brute", &"gunslinger"]
+
+var party: PartyState
+var aim_state := AimState.new()
+## Where a wipe sends the player. Captured when the player enters the scene.
+var spawn_position: Vector2 = Vector2.ZERO
+
+var _drawn_aim: Vector2 = Vector2.ZERO
+var _drawn_invulnerable: bool = false
+var _drawn_active: int = -1
+
+@onready var _sensor: Area2D = $InteractSensor
+@onready var _hurtbox: Hurtbox = $Hurtbox
+
+
+## Input prefix for this player, e.g. "p1".
+func input_prefix() -> String:
+	return "p%d" % player_index
+
+
+func _ready() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	collision_layer = CollisionLayers.PLAYERS
+	collision_mask = CollisionLayers.WORLD
+	add_to_group(&"players")
+	spawn_position = global_position
+	_hurtbox.hit_received.connect(receive_hit)
+	if party == null:
+		setup_party(hero_ids)
+
+
+## Builds the party from the tuning data. The hero stats are the live Tuning
+## resources, so tuning edits apply immediately.
+func setup_party(ids: Array[StringName]) -> void:
+	assert(ids.size() == 2, "A party has exactly two heroes.")
+	party = PartyState.new(Tuning.hero(ids[0]), Tuning.hero(ids[1]))
+	_sync_tuning()
+	party.swapped.connect(_on_party_swapped)
+	party.wiped.connect(_on_party_wiped)
+	queue_redraw()
+
+
+func active_stats() -> HeroStats:
+	return party.active_slot().stats
+
+
+func active_hero_id() -> StringName:
+	return party.active_slot().hero_id()
+
+
+func is_invulnerable() -> bool:
+	return party != null and party.is_invulnerable()
+
+
+func aim_direction() -> Vector2:
+	return aim_state.aim
+
+
+## Damage to the active hero. Returns the HP actually removed.
+func take_damage(amount: float) -> float:
+	var applied: float = party.apply_damage(amount)
+	queue_redraw()
+	return applied
+
+
+## A hit from an enemy Hitbox (connected to the Hurtbox). Applies the active
+## hero's "taken" matchup multiplier and shows a tinted damage number. Nothing
+## happens while the player is invulnerable (dashing, or just swapped in).
+func receive_hit(hitbox: Hitbox) -> void:
+	if is_invulnerable():
+		return
+	var mult: float = Tuning.matchups.get_taken(active_hero_id(), hitbox.source_id)
+	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult)
+	var number_at: Vector2 = global_position + Vector2(0, -24)
+	take_damage(result.final_damage)
+	DamageNumber.spawn(self, number_at, result.final_damage, result.tint)
+
+
+## Campfire rest: heal, revive and reset cooldowns.
+func rest() -> void:
+	party.rest()
+	queue_redraw()
+
+
+## Wipe recovery: full rest, first hero active, back to the spawn point.
+func respawn() -> void:
+	party.reset_to_start()
+	global_position = spawn_position
+	velocity = Vector2.ZERO
+	queue_redraw()
+
+
+## Uses the nearest interactable in range (such as a Campfire). Returns true
+## when something was interacted with.
+func try_interact() -> bool:
+	var nearest: Area2D = null
+	var nearest_dist: float = INF
+	for area: Area2D in _sensor.get_overlapping_areas():
+		if not area.is_in_group(&"interactables") or not area.has_method("interact"):
+			continue
+		var dist: float = global_position.distance_squared_to(area.global_position)
+		if dist < nearest_dist:
+			nearest = area
+			nearest_dist = dist
+	if nearest == null:
+		return false
+	nearest.call("interact", self)
+	return true
+
+
+func _physics_process(delta: float) -> void:
+	var prefix: String = input_prefix()
+	var move_input: Vector2 = Input.get_vector(
+		InputSetup.action(prefix, "move_left"), InputSetup.action(prefix, "move_right"),
+		InputSetup.action(prefix, "move_up"), InputSetup.action(prefix, "move_down"))
+	var aim_input: Vector2 = Input.get_vector(
+		InputSetup.action(prefix, "aim_left"), InputSetup.action(prefix, "aim_right"),
+		InputSetup.action(prefix, "aim_up"), InputSetup.action(prefix, "aim_down"))
+	var dash_pressed: bool = Input.is_action_just_pressed(InputSetup.action(prefix, "dash"))
+	var swap_pressed: bool = Input.is_action_just_pressed(InputSetup.action(prefix, "swap"))
+	if Input.is_action_just_pressed(InputSetup.action(prefix, "interact")):
+		try_interact()
+	step(delta, move_input, aim_input, dash_pressed, swap_pressed)
+
+
+## One tick of player logic. [param move_input] and [param aim_input] are raw
+## direction inputs (any length); [param dash_pressed] and [param swap_pressed]
+## are true on the tick the button was pressed.
+func step(delta: float, move_input: Vector2, aim_input: Vector2,
+		dash_pressed: bool, swap_pressed: bool = false) -> void:
+	_sync_tuning()
+	aim_state.update(move_input, aim_input)
+	if swap_pressed:
+		party.request_swap()
+
+	var slot: HeroSlot = party.active_slot()
+	if dash_pressed:
+		var dash_dir: Vector2 = move_input if not move_input.is_zero_approx() else aim_state.last_move
+		slot.dash.try_start(dash_dir)
+
+	var was_dashing: bool = slot.dash.is_dashing()
+	var motion: Vector2 = slot.dash.advance(delta)
+	if not was_dashing:
+		motion = MoveUtil.velocity(move_input, slot.stats.move_speed) * delta
+	BodyMotion.move(self, motion)
+	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+
+	party.tick(delta)
+
+	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \
+			or party.active != _drawn_active:
+		queue_redraw()
+
+
+## Party values that come from live tuning.
+func _sync_tuning() -> void:
+	party.swap_cooldown_time = Tuning.globals.swap_cooldown
+	party.swap_invulnerability_time = Tuning.globals.swap_invulnerability
+
+
+func _on_party_swapped(_from_index: int, to_index: int) -> void:
+	queue_redraw()
+	swapped.emit(to_index)
+
+
+func _on_party_wiped() -> void:
+	respawn()
+	wiped.emit()
+
+
+func _draw() -> void:
+	_drawn_aim = aim_state.aim
+	_drawn_invulnerable = is_invulnerable()
+	_drawn_active = party.active if party != null else -1
+	# Ground shadow.
+	var shadow := PackedVector2Array()
+	for i: int in 24:
+		var a: float = TAU * float(i) / 24.0
+		shadow.append(Vector2(cos(a) * 13.0, sin(a) * 6.0 + 7.0))
+	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
+	# Body (colored per hero) and facing line.
+	var color: Color = FALLBACK_COLOR
+	if party != null:
+		color = HERO_COLORS.get(active_hero_id(), FALLBACK_COLOR) as Color
+	if _drawn_invulnerable:
+		color = color.lerp(Color.WHITE, 0.6)
+		color.a = 0.7
+	draw_circle(Vector2.ZERO, 10.0, color)
+	draw_line(Vector2.ZERO, _drawn_aim * 20.0, Color.WHITE, 2.0)

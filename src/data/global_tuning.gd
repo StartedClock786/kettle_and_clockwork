@@ -1,0 +1,26 @@
+class_name GlobalTuning
+extends Resource
+## Values shared across heroes and enemies. Plan sections 4.1 to 4.4.
+
+@export_group("Shield")
+## Fraction of damage absorbed by an intact shield front.
+@export var shield_absorb: float = 0.6
+@export var shield_break_duration: float = 6.0
+@export var shield_arc_half_angle_deg: float = 60.0
+
+@export_group("Ricochet")
+@export var bounce_range: float = 140.0
+@export var bounce_damage_mult: float = 0.8
+@export var max_bounces: int = 1
+
+@export_group("Swap")
+@export var swap_cooldown: float = 2.0
+@export var swap_invulnerability: float = 0.15
+
+@export_group("Aim assist")
+@export var aim_cone_half_angle: float = 30.0
+@export var aim_assist_range: float = 320.0
+
+@export_group("Encounters")
+@export var cluster_aggro_radius: float = 200.0
+@export var opportunity_cue_range: float = 400.0

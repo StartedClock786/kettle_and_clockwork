@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/entities/test_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
+[ext_resource type="PackedScene" path="res://scenes/campfire.tscn" id="3_fire"]
+[ext_resource type="PackedScene" path="res://scenes/walker.tscn" id="4_walker"]
+
+[node name="TestArena" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_arena")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -1
+
+[node name="Campfire" parent="." instance=ExtResource("3_fire")]
+position = Vector2(176, 368)
+
+[node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
+position = Vector2(112, 368)
+
+[node name="Walker" parent="." instance=ExtResource("4_walker")]
+position = Vector2(640, 368)

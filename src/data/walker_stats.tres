@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/enemy_stats.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = &"walker"
+max_hp = 40.0
+move_speed = 70.0
+windup = 0.4
+damage = 10.0
+attack_interval = 1.2

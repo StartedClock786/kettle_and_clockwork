@@ -1,0 +1,163 @@
+class_name Enemy
+extends CharacterBody2D
+## Base class for enemies. Chases the nearest node in group "players", telegraphs
+## melee with a red wind-up, and takes damage through its Hurtbox with the
+## hero-vs-enemy matchup multiplier. Subclasses set [member enemy_id].
+##
+## All per-tick logic is in [method step], so tests can drive it with an
+## injected delta.
+
+## Emitted once when health reaches 0.
+signal died(enemy: Enemy)
+## Emitted for every hit that landed, with the resolved damage.
+signal damaged(result: DamageResult)
+
+@export var enemy_id: StringName = &"walker"
+
+var stats: EnemyStats
+var health: Health
+var cycle: MeleeCycle
+## The player currently chased (nearest), or null.
+var target: Node2D
+## Direction of the current attack, locked when the wind-up starts.
+var facing: Vector2 = Vector2.RIGHT
+var alive: bool = true
+
+var _to_target: Vector2 = Vector2.ZERO
+var _drawn_state: int = -1
+
+@onready var _hitbox: Hitbox = $Hitbox
+@onready var _hurtbox: Hurtbox = $Hurtbox
+
+
+func _ready() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	collision_layer = CollisionLayers.ENEMIES
+	collision_mask = CollisionLayers.WORLD | CollisionLayers.ENEMIES
+	add_to_group(&"enemies")
+	stats = Tuning.enemy(enemy_id)
+	health = Health.new(stats.max_hp)
+	cycle = MeleeCycle.new(stats.windup, stats.attack_active, stats.attack_interval)
+	cycle.windup_started.connect(_on_windup_started)
+	cycle.strike_started.connect(_on_strike_started)
+	cycle.strike_ended.connect(_on_strike_ended)
+
+	_hitbox.source_id = enemy_id
+	_hitbox.source = self
+	_hitbox.damage = stats.damage
+	# Each enemy needs its own shape, because scene sub-resources are shared.
+	var hit_shape: CollisionShape2D = _hitbox.get_node("CollisionShape2D") as CollisionShape2D
+	var circle: CircleShape2D = (hit_shape.shape as CircleShape2D).duplicate() as CircleShape2D
+	circle.radius = stats.hitbox_radius
+	hit_shape.shape = circle
+	_hurtbox.hit_received.connect(receive_hit)
+
+
+func _physics_process(delta: float) -> void:
+	step(delta)
+
+
+## One tick: pick the nearest player, advance the attack cycle, then chase.
+func step(delta: float) -> void:
+	if not alive:
+		return
+	target = _nearest_player()
+	var can_attack: bool = false
+	_to_target = Vector2.ZERO
+	if target != null:
+		_to_target = target.global_position - global_position
+		can_attack = _to_target.length() <= stats.attack_range
+	cycle.tick(delta, can_attack)
+
+	var motion := Vector2.ZERO
+	if cycle.state == MeleeCycle.State.CHASE and not can_attack and not _to_target.is_zero_approx():
+		motion = _to_target.normalized() * stats.move_speed * delta
+	BodyMotion.move(self, motion)
+	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+
+	if int(cycle.state) != _drawn_state or cycle.is_planted():
+		queue_redraw()
+
+
+## A hit from a Hitbox (connected to the Hurtbox). Applies the hero-vs-enemy
+## "dealt" matchup multiplier and shows a tinted damage number.
+func receive_hit(hitbox: Hitbox) -> void:
+	if not alive:
+		return
+	var mult: float = Tuning.matchups.get_dealt(hitbox.source_id, enemy_id)
+	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult)
+	health.damage(result.final_damage)
+	DamageNumber.spawn(self, global_position + Vector2(0, -24), result.final_damage, result.tint)
+	damaged.emit(result)
+	if health.is_dead():
+		_die()
+
+
+func _die() -> void:
+	alive = false
+	cycle.reset()
+	_hitbox.deactivate()
+	collision_layer = 0
+	_hurtbox.set_deferred("monitorable", false)
+	hide()
+	died.emit(self)
+
+
+func _nearest_player() -> Node2D:
+	var players: Array[Node2D] = []
+	var positions: Array[Vector2] = []
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		var player: Node2D = node as Node2D
+		if player != null:
+			players.append(player)
+			positions.append(player.global_position)
+	var index: int = NearestTarget.index_of(global_position, positions)
+	return players[index] if index >= 0 else null
+
+
+func _on_windup_started() -> void:
+	if not _to_target.is_zero_approx():
+		facing = _to_target.normalized()
+	_hitbox.position = facing * stats.hitbox_reach
+	queue_redraw()
+
+
+func _on_strike_started() -> void:
+	_hitbox.damage = stats.damage
+	_hitbox.position = facing * stats.hitbox_reach
+	_hitbox.activate()
+	queue_redraw()
+
+
+func _on_strike_ended() -> void:
+	_hitbox.deactivate()
+	queue_redraw()
+
+
+## Placeholder body color; subclasses override.
+func _body_color() -> Color:
+	return Color(0.7, 0.7, 0.7)
+
+
+func _draw() -> void:
+	if cycle == null:
+		return
+	_drawn_state = int(cycle.state)
+	var shadow := PackedVector2Array()
+	for i: int in 24:
+		var a: float = TAU * float(i) / 24.0
+		shadow.append(Vector2(cos(a) * 13.0, sin(a) * 6.0 + 7.0))
+	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
+
+	var color: Color = _body_color()
+	var reach: Vector2 = facing * stats.hitbox_reach
+	match cycle.state:
+		MeleeCycle.State.WINDUP:
+			# Red wind-up flash plus the danger zone, growing more opaque.
+			var t: float = cycle.windup_progress()
+			color = color.lerp(Color(1.0, 0.1, 0.1), 0.4 + 0.6 * t)
+			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.1, 0.1, 0.2 + 0.25 * t))
+		MeleeCycle.State.STRIKE:
+			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
+	draw_circle(Vector2.ZERO, 10.0, color)
+	draw_line(Vector2.ZERO, facing * 14.0, Color.WHITE, 2.0)
