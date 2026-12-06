@@ -97,6 +97,13 @@ func is_targetable() -> bool:
 	return alive
 
 
+## True when a bullet that hit this enemy from [param hit_from] ends here
+## instead of ricocheting on. False by default; the Shielded enemy (chunk 7)
+## returns true for hits on its intact shield's front arc.
+func stops_ricochet(_hit_from: Vector2) -> bool:
+	return false
+
+
 ## Plain-data view of this enemy for the pure aim and ricochet logic.
 func target_info() -> TargetInfo:
 	return TargetInfo.new(get_instance_id(), global_position, is_targetable(), alive)

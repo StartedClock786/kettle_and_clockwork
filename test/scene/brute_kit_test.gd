@@ -71,11 +71,11 @@ func _charged_release(p: Player, aim: Vector2 = Vector2.ZERO) -> void:
 
 # --- setup ---
 
-func test_brute_has_a_brute_kit_and_the_gunslinger_none_yet() -> void:
+func test_brute_has_a_brute_kit_and_the_gunslinger_its_own() -> void:
 	var p: Player = _rig()
 	assert_int(p.kits.size()).is_equal(2)
 	assert_object(p.kits[0]).is_instanceof(BruteKit)
-	assert_object(p.kits[1]).is_null()
+	assert_object(p.kits[1]).is_instanceof(GunslingerKit)
 	assert_bool(p.active_kit() == p.kits[0]).is_true()
 	assert_bool(p.kits[0].get_parent() == p).is_true()
 
@@ -458,13 +458,13 @@ func test_skill_cooldown_ticks_in_the_background_after_a_swap() -> void:
 	assert_array(waves).is_equal([false])
 
 
-func test_stowed_gunslinger_with_no_kit_does_not_drive_the_brute_kit() -> void:
+func test_stowed_brute_kit_is_not_driven_while_the_gunslinger_is_active() -> void:
 	var p: Player = _rig()
 	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)  # to the Gunslinger
 	var punches: Array = _count(_kit(p).punched)
 	await _drive(p, 30, true, false)
 	assert_array(punches).is_empty()
-	assert_object(p.active_kit()).is_null()
+	assert_object(p.active_kit()).is_instanceof(GunslingerKit)
 
 
 # --- swap and rest cancel ---
