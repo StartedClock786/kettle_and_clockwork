@@ -5,8 +5,10 @@ extends Node2D
 ## sets camera limits, and wires its Campfires, gates and players:
 ##
 ## - a gate sends the party to another scene through SceneRouter;
-## - a Campfire rest heals every player, resets the region's clusters and
-##   tells GameState (which saves and records the respawn Campfire);
+## - a Campfire rest sweeps ground loot into the wallet, heals every player,
+##   resets the region's clusters and tells GameState (which saves and
+##   records the respawn Campfire);
+## - leaving the region (gate, Travel) and a wipe also sweep ground loot;
 ## - a wipe sends the party back to the last rested Campfire (any scene),
 ##   where it rests.
 ##
@@ -135,6 +137,21 @@ func gates() -> Array[RegionGate]:
 	return out
 
 
+## The region's LootDirector (combat regions), or null.
+func loot_director() -> LootDirector:
+	var out: Array[LootDirector] = []
+	_collect(self, out, LootDirector)
+	return out[0] if not out.is_empty() else null
+
+
+## Puts every Shard, Core and material still on the ground into the wallet
+## and clears the ground (plan section 2: dropped loot is never lost).
+func sweep_loot() -> void:
+	var director: LootDirector = loot_director()
+	if director != null:
+		director.sweep()
+
+
 ## Encounter clusters (none until chunk 6).
 func clusters() -> Array[EncounterCluster]:
 	var out: Array[EncounterCluster] = []
@@ -167,6 +184,7 @@ func place_players(spawn_id: StringName) -> bool:
 ## cooldowns, resets every cluster here, and lets GameState record the
 ## respawn Campfire, clear this region's session state and save.
 func rest_at(fire: Campfire) -> void:
+	sweep_loot()
 	for p: Player in players():
 		p.rest()
 	reset_encounters()
@@ -214,9 +232,10 @@ func restore_session() -> void:
 			p.apply_party_snapshot(snapshot)
 
 
-## Called by the router just before this scene is removed. Chunk 4 sweeps
-## ground loot here.
+## Called by the router just before this scene is removed: sweeps the
+## ground loot into the wallet and keeps the party HP.
 func before_exit() -> void:
+	sweep_loot()
 	capture_session()
 
 
@@ -230,6 +249,7 @@ func _on_gate_entered(_player: Player, gate: RegionGate) -> void:
 
 
 func _on_player_wiped() -> void:
+	sweep_loot()
 	if router == null or _leaving:
 		return
 	_leaving = true

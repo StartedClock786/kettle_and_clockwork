@@ -1,0 +1,224 @@
+class_name LootDirector
+extends Node2D
+## Turns kills into drops for one region. Slice 2 plan sections 4.2 and 4.3.
+##
+## Every enemy that enters the region is watched. When one with
+## [member Enemy.counts_for_loot] dies, the region's kill count goes up by
+## exactly 1, [method LootCurve.decide] picks the one primary drop from the
+## region's Shard tally (luck smoothing), the tally goes up for a Shard, an
+## independent roll may add a Brass Scrap, and the pickups hop out of the
+## death position. Enemies that do not count (the Loot Runner, later bosses)
+## change nothing here.
+##
+## Collected pickups go into GameState's shared wallet (or heal the toucher)
+## and flash the wallet on the toucher's screen only. [method sweep] puts
+## every Shard, Core and material still on the ground into the wallet (rest,
+## wipe, leaving the region, quitting), so dropped loot is never lost.
+##
+## [member game_state] and [member loot] default to the autoloads; tests
+## inject their own. The loot RNG is GameState's (plan section 3, rule 5).
+
+## A counted kill was recorded: its kill number, primary drop and whether a
+## Brass Scrap dropped too. Chunk 5 hangs the bark and the first-poop beat
+## on this.
+signal kill_recorded(k: int, drop: LootCurve.Drop, material: bool)
+## A pickup was put on the ground.
+signal pickup_spawned(pickup: Pickup)
+## A pickup was taken by [param player].
+signal pickup_collected(pickup: Pickup, player: Player)
+
+## Spread between two drops of one kill.
+const GOLDEN_ANGLE: float = 2.399963
+
+## Region id in the save. Empty = the id of the [Region] this is in.
+@export var region_id: StringName = &""
+
+var game_state: Node = null
+## The loot values; null = the live [code]Tuning.loot[/code].
+var loot: LootTuning = null
+var curve: LootCurve = LootCurve.new()
+var rules: PickupRules = PickupRules.new()
+## False makes new pickups wait for [method step] (tests drive time).
+var auto_step: bool = true
+
+var _region: Region = null
+
+
+func _ready() -> void:
+	y_sort_enabled = true
+	_region = Region.of(self)
+	if region_id == &"" and _region != null:
+		region_id = _region.region_id
+	if game_state == null and _region != null:
+		game_state = _region.game_state
+	if game_state == null:
+		game_state = get_node_or_null(^"/root/GameState")
+	_refresh_tuning()
+	get_tree().node_added.connect(_on_node_added)
+	var root: Node = _watch_root()
+	if root != null:
+		_watch_tree(root)
+
+
+func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
+
+
+func _notification(what: int) -> void:
+	# Quitting saves (GameState) before this sweep runs, so save again.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if sweep() and game_state != null:
+			game_state.save()
+
+
+## The live loot values.
+func loot_tuning() -> LootTuning:
+	if loot != null:
+		return loot
+	var tuning: Node = get_node_or_null(^"/root/Tuning") if is_inside_tree() else null
+	return tuning.get(&"loot") as LootTuning if tuning != null else LootTuning.new()
+
+
+## The region's saved state (kill count, Shard tally).
+func region_state() -> RegionState:
+	return game_state.region(region_id) if game_state != null else null
+
+
+## Starts watching [param enemy] for its death (safe to call twice).
+func watch(enemy: Enemy) -> void:
+	if not enemy.died.is_connected(_on_enemy_died):
+		enemy.died.connect(_on_enemy_died)
+
+
+# --- kills ---
+
+## Records a kill of a counted enemy at [param at] and drops its loot.
+## Returns the kill number, or 0 if nothing was recorded.
+func record_kill(at: Vector2) -> int:
+	var state: RegionState = region_state()
+	if state == null:
+		return 0
+	_refresh_tuning()
+	var k: int = state.record_kill()
+	var drop: LootCurve.Drop = curve.decide(k, state.shards_dropped, game_state.rng)
+	if drop == LootCurve.Drop.SHARD:
+		state.record_shard_drop()
+	var material: bool = curve.material_roll(k, game_state.rng)
+	var angle: float = GOLDEN_ANGLE * k
+	spawn(_kind_of(drop), at, Vector2.from_angle(angle) * rules.hop_distance)
+	if material:
+		spawn(PickupRules.Kind.BRASS_SCRAP, at,
+			Vector2.from_angle(angle + PI) * rules.hop_distance)
+	kill_recorded.emit(k, drop, material)
+	return k
+
+
+static func _kind_of(drop: LootCurve.Drop) -> PickupRules.Kind:
+	match drop:
+		LootCurve.Drop.SHARD:
+			return PickupRules.Kind.SHARD
+		LootCurve.Drop.POOP:
+			return PickupRules.Kind.POOP
+		_:
+			return PickupRules.Kind.HEALTH
+
+
+# --- pickups ---
+
+## Puts a pickup of [param kind] on the ground at [param at] (global),
+## landing at [param at] + [param landing]. Also used by the Loot Runner's
+## Core (chunk 8).
+func spawn(kind: PickupRules.Kind, at: Vector2, landing: Vector2 = Vector2.ZERO) -> Pickup:
+	var pickup: Pickup = Pickup.create(kind, at, landing, rules)
+	pickup.auto_step = auto_step
+	pickup.collected.connect(_on_pickup_collected)
+	add_child(pickup, true)
+	pickup.global_position = at
+	pickup_spawned.emit(pickup)
+	return pickup
+
+
+## Every pickup still on the ground.
+func pickups() -> Array[Pickup]:
+	var out: Array[Pickup] = []
+	for child: Node in get_children():
+		var p: Pickup = child as Pickup
+		if p != null and not p.done:
+			out.append(p)
+	return out
+
+
+## Ticks every pickup (for tests with [member auto_step] off).
+func step(delta: float) -> void:
+	for p: Pickup in pickups():
+		p.step(delta)
+
+
+## Puts every Shard, Core and material on the ground into the wallet and
+## clears the ground (Health and Poop just go). Returns true if the wallet
+## changed. Rest, wipe, leaving the region and quitting call this.
+func sweep() -> bool:
+	var changed: bool = false
+	for p: Pickup in pickups():
+		if p.is_valuable() and game_state != null:
+			_credit(p.kind)
+			changed = true
+		p.remove()
+	if changed and _region != null:
+		for player: Player in _region.players():
+			player.flash_wallet(game_state.wallet())
+	return changed
+
+
+func _on_pickup_collected(pickup: Pickup, player: Player) -> void:
+	if pickup.kind == PickupRules.Kind.HEALTH:
+		player.heal_active_fraction(rules.health_heal_percent)
+	elif pickup.is_valuable() and game_state != null:
+		_credit(pickup.kind)
+		player.flash_wallet(game_state.wallet())
+	pickup_collected.emit(pickup, player)
+
+
+func _credit(kind: PickupRules.Kind) -> void:
+	match kind:
+		PickupRules.Kind.SHARD:
+			game_state.add_shards(1)
+		PickupRules.Kind.CORE:
+			game_state.add_cores(1)
+		PickupRules.Kind.BRASS_SCRAP:
+			game_state.add_material(Wallet.BRASS_SCRAP, 1)
+
+
+# --- internals ---
+
+func _refresh_tuning() -> void:
+	var l: LootTuning = loot_tuning()
+	l.apply_to(curve)
+	l.apply_pickups_to(rules)
+
+
+func _watch_root() -> Node:
+	return _region if _region != null else get_parent()
+
+
+func _watch_tree(node: Node) -> void:
+	for child: Node in node.get_children():
+		_on_node_added(child)
+		_watch_tree(child)
+
+
+func _on_node_added(node: Node) -> void:
+	var enemy: Enemy = node as Enemy
+	if enemy == null:
+		return
+	var root: Node = _watch_root()
+	if root != null and root != enemy and not root.is_ancestor_of(enemy):
+		return
+	watch(enemy)
+
+
+func _on_enemy_died(enemy: Enemy) -> void:
+	if not enemy.counts_for_loot:
+		return
+	record_kill(enemy.global_position)

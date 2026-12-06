@@ -43,6 +43,9 @@ var opportunity_cue: bool = false
 var wipe_fade: WipeFade
 ## This player's own HUD: HP, partner portrait, pips (null without a HUD).
 var hud_view: PlayerHud
+## The wallet counter that fades in at the top corner of this player's
+## screen when this player changed the wallet (null without a HUD).
+var wallet_flash: WalletFlash
 ## An open menu (such as the Campfire menu). While set, the player stands
 ## still, attacks nothing, and the menu reads this player's input through
 ## its [code]handle_input(prefix)[/code].
@@ -74,6 +77,8 @@ func _ready() -> void:
 		hud_view = PlayerHud.new()
 		hud.add_child(hud_view)
 		hud_view.bind(self)
+		wallet_flash = WalletFlash.new()
+		hud.add_child(wallet_flash)
 		wipe_fade = WipeFade.new()
 		wipe_fade.name = "WipeFade"
 		hud.add_child(wipe_fade)
@@ -168,6 +173,34 @@ func receive_hit(hitbox: Hitbox) -> void:
 	var number_at: Vector2 = global_position + Vector2(0, -24)
 	take_damage(result.final_damage)
 	DamageNumber.spawn(self, number_at, result.final_damage, result.tint)
+
+
+## Whether this player may take a pickup of [param kind] now. Health only
+## when the active hero is hurt (it stays on the ground for later).
+func can_take_pickup(kind: PickupRules.Kind) -> bool:
+	if party == null:
+		return false
+	if kind == PickupRules.Kind.HEALTH:
+		var hp: Health = party.active_slot().health
+		return PickupRules.can_take_health(hp.current, hp.max_hp)
+	return true
+
+
+## Heals the active hero by [param fraction] of its max HP. Returns the HP
+## actually restored.
+func heal_active_fraction(fraction: float) -> float:
+	var hp: Health = party.active_slot().health
+	if hp.is_dead():
+		return 0.0
+	var healed: float = hp.heal(hp.max_hp * fraction)
+	refresh_hud()
+	return healed
+
+
+## Shows the wallet counter on this player's screen for 2 s.
+func flash_wallet(wallet: Wallet) -> void:
+	if wallet_flash != null:
+		wallet_flash.show_wallet(wallet)
 
 
 ## Campfire rest: heal, revive and reset cooldowns.
@@ -302,6 +335,8 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 		wipe_fade.step(delta)
 	if hud_view != null:
 		hud_view.step(delta)
+	if wallet_flash != null:
+		wallet_flash.step(delta)
 	refresh_hud()
 
 	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \

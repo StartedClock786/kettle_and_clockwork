@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/world/spawn_marker.gd" id="4_spawn"]
 [ext_resource type="Script" path="res://src/world/region_gate.gd" id="5_gate"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6_panel"]
+[ext_resource type="Script" path="res://src/economy/loot_director.gd" id="7_loot"]
 
 [node name="TestField" type="Node2D"]
 y_sort_enabled = true
@@ -38,6 +39,10 @@ campfire_id = &"field"
 position = Vector2(272, 640)
 script = ExtResource("4_spawn")
 spawn_id = &"field_fire"
+
+[node name="LootDirector" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("7_loot")
 
 [node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
 position = Vector2(144, 640)

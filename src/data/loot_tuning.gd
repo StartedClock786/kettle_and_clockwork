@@ -30,6 +30,26 @@ extends Resource
 ## Shards paid by a won mini challenge (plus 1 Wax Seal).
 @export var challenge_shards: int = 5
 
+@export_group("Pickups")
+## A player this close (px) pulls Shards, Cores, materials and Health in.
+@export var magnet_radius: float = 72.0
+## Speed (px/s) of a pulled pickup.
+@export var magnet_speed: float = 360.0
+## A player this close (px) collects a pickup.
+@export var collect_radius: float = 16.0
+## Fraction of the active hero's max HP a Health pickup heals.
+@export var health_heal_percent: float = 0.15
+## Seconds a Health pickup stays on the ground (blinks before it goes).
+@export var health_lifetime: float = 15.0
+## Seconds of blinking at the end of a Health pickup's life.
+@export var health_blink: float = 3.0
+## Seconds a poop stays on the ground.
+@export var poop_lifetime: float = 4.0
+## Seconds of the hop out of a kill.
+@export var hop_time: float = 0.2
+## Furthest (px) a drop lands from the kill.
+@export var hop_distance: float = 24.0
+
 
 ## Copies the curve values into [param curve] and returns it. Pass nothing
 ## to get a fresh [LootCurve].
@@ -43,3 +63,19 @@ func apply_to(curve: LootCurve = null) -> LootCurve:
 	c.material_chance = material_chance
 	c.luck_band = luck_band
 	return c
+
+
+## Copies the pickup values (section 4.3) into [param rules] and returns it.
+## Pass nothing to get a fresh [PickupRules].
+func apply_pickups_to(rules: PickupRules = null) -> PickupRules:
+	var r: PickupRules = rules if rules != null else PickupRules.new()
+	r.magnet_radius = magnet_radius
+	r.magnet_speed = magnet_speed
+	r.collect_radius = collect_radius
+	r.health_heal_percent = health_heal_percent
+	r.health_lifetime = health_lifetime
+	r.health_blink = health_blink
+	r.poop_lifetime = poop_lifetime
+	r.hop_time = hop_time
+	r.hop_distance = hop_distance
+	return r
