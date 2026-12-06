@@ -6,6 +6,8 @@
 
 Slice 2 starts only after Slice 1 is done: chunks 7 to 11 (including 9b) complete, the suite green from the CLI, the playtest checklist filled in, and the commit tagged `slice1-poc`. Slice 1 tuning changes from the playtest are expected and do not change this plan. Slice 2 reuses Slice 1's `EncounterCluster`, `Enemy` base, `PlayerRig`, `PartyState`, Campfire stub, kits, `Tuning` and the F1 panel.
 
+*Gate passed 6 Dec 2026: the user declared Slice 1 final, and `main` at `0861fa2` was tagged `slice1-poc`.*
+
 ## 1. What we are building
 
 Slice 2 is the **economy and home-base slice**. It proves that combat pays out, that the payout can be spent, and that the anti-grind cap reads as a joke, not a wall. It opens with one combat change from Slice 1 play: basic attacks stop being autopilot.
@@ -386,7 +388,7 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 
 | Chunk | Status |
 | --- | --- |
-| 0 Branch, resources, layers | Not started (blocked on `slice1-poc`) |
+| 0 Branch, resources, layers | **Done** (commit `e4aa214` on branch `slice2`; 24 new tests, 781 green in total; 6 of 6 targeted mutations caught) |
 | 0b Basic attack rework | Not started |
 | 1 Core economy logic | **Done** (done ahead of 0 and 0b at the user's request, on branch `slice2-chunk1-economy` from `main`; 59 new tests, 757 green in total; 15 of 15 targeted mutations caught) |
 | 2 Save system and GameState | Not started |
@@ -420,3 +422,13 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 - *`Wallet` costs are Dictionaries of id to amount (`&"cores"`, `&"shards"`, or a material id such as `&"brass_scrap"`, `&"wax_seal"`). `add_shards` returns how many Cores it made (for the wallet flash). `spend` checks everything first, so it never half-spends. `UpgradeState.buy` and `Wallet` emit no signals; `GameState` (chunk 2) emits `wallet_changed` and `upgrades_changed`.*
 - *`RegionState.record_kill()` returns the new k; `mark_cluster_cleared` and `complete_challenge` return true only the first time (when the base material or challenge reward is paid).*
 - *Test fixture: `test/unit/gunsmith_catalog_fixture.gd` builds the four section 4.6 upgrades and the Slice 1 base values in code for the pure tests.*
+
+*Chunk 0 implementation notes (no rule changes, for the next thread):*
+
+- *Branching: `main` at `0861fa2` is tagged `slice1-poc` (Slice 1 declared final by the user on 6 Dec 2026). The `slice2` branch starts from `slice2-chunk1-economy` (which is `slice1-poc` plus chunk 1), so chunk 1 is already in it. The tag exists in the local clone; pushing it was refused by the session's network proxy (HTTP 403 on tag pushes, branch pushes work), so it still has to be pushed from a normal machine: `git tag -a slice1-poc 0861fa2 -m "Slice 1 proof of concept complete" && git push origin slice1-poc`.*
+- *Files (all in `src/data/`): `LootTuning` (`loot_tuning.tres`; every section 4.2 key, grouped Curve / Luck smoothing / Cap legibility and challenges), `RunnerStats` (`runner_stats.tres`; `enemy_id` = `runner`, HP 30, spot 220 px, flee 175 px/s, run 2.2 s, stumble 0.9 s, escape 14 s, plus `wander_radius` = 60 px from section 4.7's idle wander), `UpgradeCatalog` (`upgrade_catalog.tres`) with `UpgradeDef` sub-resources whose effects are `StatModDef` sub-resources, and `ChallengeDef` (`challenge_test_field_c4.tres`: TIME_LIMIT 25 s on cluster `4`; `challenge_test_field_c6.tres`: HERO_ONLY `gunslinger` on cluster `6`). Each `ChallengeDef` carries `challenge_id` (the id saved in `challenges_completed`), `region_id`, `cluster_name`, `template`, `seconds`, `hero_id` and `notice_text`. Chunk 6 must name the Test Field clusters `1` to `8` so the `cluster_name` matches.*
+- *`Tuning` gained `loot`, `runner`, `upgrades` and `challenges` (id → `ChallengeDef`, ids in `Tuning.CHALLENGE_IDS`, plus `Tuning.challenge(id)`), loaded as private deep copies like the Slice 1 resources (a test proves edits to nested upgrade costs and effects do not leak). The Runner's matchup multipliers come from the `MatchupTable` default of 1.0 for an unknown id; no matchup rows were added.*
+- *Bridges to the pure classes: `LootTuning.apply_to(curve)` copies the seven curve values into a `LootCurve` (fresh one if none is passed); chunk 4 should call it before each decision so F1 edits apply to the next kill. `UpgradeDef.to_spec()` and `UpgradeCatalog.to_specs()` feed `UpgradeState`; a test checks the `.tres` matches `gunsmith_catalog_fixture.gd` field by field and that the resolved stats are 3 bounces, 12 damage, 7 shots and 80°. `UpgradeCatalog.validate()` returns one line per problem (empty or duplicate id, empty cost, unknown cost id, amount not a positive int, missing or self `requires`, effect without a key); the shipped catalog returns none. `for_merchant(&"gunsmith")` lists the Gunsmith's four in order. Display names and effect texts are placeholders.*
+- *Layer 6 `pickups` was already named in Project Settings (and covered by `collision_layers_test.gd`) since Slice 1 chunk 0, with `CollisionLayers.PICKUPS`; nothing to change.*
+- *`Enemy.counts_for_loot` is an `@export` (default true), so a scene can set it and `EncounterCluster.reset()` keeps it when respawning.*
+- *`EncounterCluster.living_positions()` is now the one source of member positions, used by both the Slice 1 aggro `step()` and the new `distance_to_nearest_member(point)` (returns `INF` when no member is alive). The pure measure is `ClusterState.nearest_distance(positions, point)`, exactly consistent with `ClusterState.any_within`. Living means `alive`, not just "still in `members`": a member is briefly still listed while its `died` signal runs, and chunk 4 and 7 listeners on `died` must not see it (a test covers this; it was the one mutation the first tests missed).*
