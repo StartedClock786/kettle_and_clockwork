@@ -46,6 +46,8 @@ var hud_view: PlayerHud
 ## The wallet counter that fades in at the top corner of this player's
 ## screen when this player changed the wallet (null without a HUD).
 var wallet_flash: WalletFlash
+## The world-space bubble for this player's barks and quips (section 4.4).
+var speech_bubble: SpeechBubble
 ## An open menu (such as the Campfire menu). While set, the player stands
 ## still, attacks nothing, and the menu reads this player's input through
 ## its [code]handle_input(prefix)[/code].
@@ -71,6 +73,8 @@ func _ready() -> void:
 	add_to_group(&"players")
 	spawn_position = global_position
 	_hurtbox.hit_received.connect(receive_hit)
+	speech_bubble = SpeechBubble.new()
+	add_child(speech_bubble)
 	var hud: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
 	if hud != null:
 		# The HUD goes in first so the wipe fade draws over it.
@@ -201,6 +205,13 @@ func heal_active_fraction(fraction: float) -> float:
 func flash_wallet(wallet: Wallet) -> void:
 	if wallet_flash != null:
 		wallet_flash.show_wallet(wallet)
+
+
+## The active hero says [param line] in this player's speech bubble for
+## [param seconds] (a bark or a poop quip).
+func say(line: String, seconds: float) -> void:
+	if speech_bubble != null:
+		speech_bubble.say(line, seconds)
 
 
 ## Campfire rest: heal, revive and reset cooldowns.

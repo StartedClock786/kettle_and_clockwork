@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Slice 2 chunk 3 (plan sections 3 and 4.1): SceneRouter, spawn markers,
 ## gates, the Camp Hub and Test Field shells, Campfires (discover, Rest,
-## Travel, ledger placeholder), the kettle spot, wipe back to the last rested
+## Travel, ledger), the kettle spot, wipe back to the last rested
 ## Campfire, party HP carried across scene changes, and the saves on rest and
 ## scene change.
 ##
@@ -441,7 +441,7 @@ func test_rest_resets_the_cooldowns() -> void:
 	assert_bool(p.party.swap_cd.is_ready()).is_true()
 
 
-func test_ledger_placeholder_lists_visited_regions_without_numbers() -> void:
+func test_ledger_lists_visited_regions_without_numbers() -> void:
 	_start()
 	var menu: CampfireMenu = _open_menu(&"camp")
 	menu.select_item("Audit Ledger")

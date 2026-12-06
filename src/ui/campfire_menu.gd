@@ -13,8 +13,7 @@ enum Page { MAIN, LEDGER, TRAVEL }
 const MAIN_ITEMS: Array[String] = ["Rest", "Audit Ledger", "Travel"]
 const BACK: String = "Back"
 const HERE: String = " (here)"
-const LEDGER_EMPTY: String = "No regions audited yet."
-const LEDGER_PLACEHOLDER: String = "(Full audit arrives soon.)"
+const LEDGER_EMPTY: String = AuditLedger.EMPTY
 
 var player: Player
 var campfire: Campfire
@@ -46,9 +45,9 @@ static func open_for(p_player: Player, p_campfire: Campfire) -> CampfireMenu:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(260, 0)
+	custom_minimum_size = Vector2(300, 0)
 	set_anchors_preset(Control.PRESET_CENTER)
-	position = Vector2(-130, -90)
+	position = Vector2(-150, -110)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 4)
 	add_child(box)
@@ -78,19 +77,31 @@ func items() -> Array[String]:
 	return MAIN_ITEMS.duplicate()
 
 
-## Read-only text lines of the current page (the ledger rows).
+## Read-only text lines of the current page: on the ledger, one block per
+## region the save has visited (name, phase, Auditor, Audit Notices
+## approved), never the kill count. Slice 2 plan section 4.4.
 func info_lines() -> Array[String]:
 	if page != Page.LEDGER:
 		return []
-	var out: Array[String] = []
 	var gs: Node = _game_state()
-	if gs != null:
-		for id: StringName in gs.data.region_ids():
-			out.append(WorldMap.scene_name(id))
-	if out.is_empty():
-		out.append(LEDGER_EMPTY)
-	out.append(LEDGER_PLACEHOLDER)
-	return out
+	if gs == null:
+		return [LEDGER_EMPTY]
+	return ledger_lines(gs.data)
+
+
+## The ledger for [param data], with the live loot curve (so tuned phase
+## boundaries show) and the Audit Notices placed in each region.
+static func ledger_lines(data: SaveData) -> Array[String]:
+	var names: Dictionary = {}
+	var notices: Dictionary = {}
+	for id: StringName in data.region_ids():
+		names[id] = WorldMap.scene_name(id)
+		notices[id] = 0
+	for challenge_id: StringName in Tuning.challenges:
+		var def: ChallengeDef = Tuning.challenge(challenge_id)
+		if def != null and notices.has(def.region_id):
+			notices[def.region_id] = int(notices[def.region_id]) + 1
+	return AuditLedger.lines(data, Tuning.loot.apply_to(), names, notices)
 
 
 ## Campfire ids Travel offers: discovered ones known to the world map.

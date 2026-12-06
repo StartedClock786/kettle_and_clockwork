@@ -29,3 +29,5 @@ charge_move_mult = 0.5
 charge_knockback = 120.0
 charge_cone_deg = 120.0
 skill_active = 0.1
+bark_line = "Pockets feel lighter round here."
+poop_quips = Array[String](["That is not a Shard.", "Smells like overtime."])

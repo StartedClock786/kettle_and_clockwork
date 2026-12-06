@@ -19,8 +19,8 @@ extends Node2D
 ## inject their own. The loot RNG is GameState's (plan section 3, rule 5).
 
 ## A counted kill was recorded: its kill number, primary drop and whether a
-## Brass Scrap dropped too. Chunk 5 hangs the bark and the first-poop beat
-## on this.
+## Brass Scrap dropped too. [member last_killer] holds the player credited
+## with it while this is emitted ([CapBeats] barks from that player).
 signal kill_recorded(k: int, drop: LootCurve.Drop, material: bool)
 ## A pickup was put on the ground.
 signal pickup_spawned(pickup: Pickup)
@@ -40,6 +40,11 @@ var curve: LootCurve = LootCurve.new()
 var rules: PickupRules = PickupRules.new()
 ## False makes new pickups wait for [method step] (tests drive time).
 var auto_step: bool = true
+
+## The player credited with the kill being recorded (the one whose attack
+## landed last, else the nearest player), or null. Set before
+## [signal kill_recorded] is emitted.
+var last_killer: Player = null
 
 var _region: Region = null
 
@@ -94,8 +99,9 @@ func watch(enemy: Enemy) -> void:
 # --- kills ---
 
 ## Records a kill of a counted enemy at [param at] and drops its loot.
+## [param killer] is the player credited (null = the nearest player).
 ## Returns the kill number, or 0 if nothing was recorded.
-func record_kill(at: Vector2) -> int:
+func record_kill(at: Vector2, killer: Player = null) -> int:
 	var state: RegionState = region_state()
 	if state == null:
 		return 0
@@ -110,6 +116,7 @@ func record_kill(at: Vector2) -> int:
 	if material:
 		spawn(PickupRules.Kind.BRASS_SCRAP, at,
 			Vector2.from_angle(angle + PI) * rules.hop_distance)
+	last_killer = killer if killer != null else nearest_player(at)
 	kill_recorded.emit(k, drop, material)
 	return k
 
@@ -147,6 +154,18 @@ func pickups() -> Array[Pickup]:
 		if p != null and not p.done:
 			out.append(p)
 	return out
+
+
+## The player rig nearest to [param at] (global), or null if there is none.
+func nearest_player(at: Vector2) -> Player:
+	var best: Player = null
+	var best_d: float = INF
+	for p: Player in _players():
+		var d: float = p.global_position.distance_squared_to(at)
+		if d < best_d:
+			best_d = d
+			best = p
+	return best
 
 
 ## Ticks every pickup (for tests with [member auto_step] off).
@@ -221,4 +240,24 @@ func _on_node_added(node: Node) -> void:
 func _on_enemy_died(enemy: Enemy) -> void:
 	if not enemy.counts_for_loot:
 		return
-	record_kill(enemy.global_position)
+	record_kill(enemy.global_position, _killer_of(enemy))
+
+
+## The player whose attack landed last on [param enemy] (a hitbox's source
+## is the player rig), or null.
+func _killer_of(enemy: Enemy) -> Player:
+	var source: Node = enemy.last_hit_source
+	if source == null or not is_instance_valid(source):
+		return null
+	return source as Player
+
+
+func _players() -> Array[Player]:
+	if _region != null:
+		return _region.players()
+	var out: Array[Player] = []
+	if is_inside_tree():
+		for node: Node in get_tree().get_nodes_in_group(&"players"):
+			if node is Player:
+				out.append(node as Player)
+	return out

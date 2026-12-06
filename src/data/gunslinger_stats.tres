@@ -18,3 +18,5 @@ skill_cooldown = 7.0
 fan_count = 5
 fan_spread_deg = 60.0
 fan_damage = 8.0
+bark_line = "Slim pickings. These folks are tapped out."
+poop_quips = Array[String](["Wiping that off my boot.", "Even the varmints are broke."])

@@ -40,6 +40,10 @@ var shield: ShieldState
 ## player yet. Its [EncounterCluster] sets this and clears it on aggro.
 ## Enemies placed outside a cluster are awake from the start.
 var dormant: bool = false
+## The node behind the last hit that reached this enemy (a player rig for
+## hero attacks), so a kill can be credited to its player (Slice 2 rule 8:
+## the kill-90 bark comes from the triggering player). Null if never hit.
+var last_hit_source: Node2D = null
 
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _knockback_remaining: float = 0.0
@@ -144,6 +148,8 @@ func target_info() -> TargetInfo:
 func receive_hit(hitbox: Hitbox) -> void:
 	if not alive:
 		return
+	if hitbox.source != null:
+		last_hit_source = hitbox.source
 	var hit_dir: Vector2 = hitbox.incoming_dir(global_position)
 	var front_hit: bool = shield != null and shield.absorbs(hit_dir)
 	var breaking: bool = hitbox.breaks_shield and shield != null

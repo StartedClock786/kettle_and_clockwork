@@ -29,6 +29,12 @@ extends Resource
 @export var bark_kill: int = 90
 ## Shards paid by a won mini challenge (plus 1 Wax Seal).
 @export var challenge_shards: int = 5
+## Seconds a bark or poop quip stays in its speech bubble.
+@export var speech_time: float = 2.5
+## Seconds between two poop quips of one player.
+@export var quip_interval: float = 6.0
+## Seconds the first-poop "OVER QUOTA" stamp stays on screen.
+@export var stamp_time: float = 1.2
 
 @export_group("Pickups")
 ## A player this close (px) pulls Shards, Cores, materials and Health in.

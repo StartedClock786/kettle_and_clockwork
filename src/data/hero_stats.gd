@@ -48,3 +48,10 @@ extends Resource
 @export var fan_count: int = 0
 @export var fan_spread_deg: float = 0.0
 @export var fan_damage: float = 0.0
+
+@export_group("Lines")
+## Said once per region per save when the kill count reaches
+## [member LootTuning.bark_kill] (Slice 2 plan section 4.4). Placeholder.
+@export var bark_line: String = ""
+## Said on stepping into a poop, one picked by the loot RNG. Placeholders.
+@export var poop_quips: Array[String] = []
