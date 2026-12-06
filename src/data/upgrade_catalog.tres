@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="UpgradeCatalog" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/data/upgrade_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/data/upgrade_def.gd" id="2_def"]
+[ext_resource type="Script" path="res://src/data/stat_mod_def.gd" id="3_mod"]
+
+[sub_resource type="Resource" id="mod_r2"]
+script = ExtResource("3_mod")
+key = &"gunslinger.max_bounces"
+add = 1.0
+mult = 1.0
+
+[sub_resource type="Resource" id="up_r2"]
+script = ExtResource("2_def")
+id = &"gs_ricochet_2"
+merchant = &"gunsmith"
+display_name = "Ricochet II"
+effect_text = "Bullets bounce twice."
+cost = {
+&"brass_scrap": 2,
+&"cores": 1
+}
+requires = &""
+optional = false
+effects = Array[ExtResource("3_mod")]([SubResource("mod_r2")])
+
+[sub_resource type="Resource" id="mod_r3"]
+script = ExtResource("3_mod")
+key = &"gunslinger.max_bounces"
+add = 1.0
+mult = 1.0
+
+[sub_resource type="Resource" id="up_r3"]
+script = ExtResource("2_def")
+id = &"gs_ricochet_3"
+merchant = &"gunsmith"
+display_name = "Ricochet III"
+effect_text = "Bullets bounce three times."
+cost = {
+&"brass_scrap": 3,
+&"cores": 1
+}
+requires = &"gs_ricochet_2"
+optional = false
+effects = Array[ExtResource("3_mod")]([SubResource("mod_r3")])
+
+[sub_resource type="Resource" id="mod_heavy"]
+script = ExtResource("3_mod")
+key = &"gunslinger.shot_damage"
+add = 0.0
+mult = 1.2
+
+[sub_resource type="Resource" id="up_heavy"]
+script = ExtResource("2_def")
+id = &"gs_heavy_rounds"
+merchant = &"gunsmith"
+display_name = "Heavier Rounds"
+effect_text = "Shots deal 20% more damage."
+cost = {
+&"brass_scrap": 2,
+&"cores": 1
+}
+requires = &""
+optional = false
+effects = Array[ExtResource("3_mod")]([SubResource("mod_heavy")])
+
+[sub_resource type="Resource" id="mod_wide_count"]
+script = ExtResource("3_mod")
+key = &"gunslinger.volley_count"
+add = 2.0
+mult = 1.0
+
+[sub_resource type="Resource" id="mod_wide_fan"]
+script = ExtResource("3_mod")
+key = &"gunslinger.volley_fan_deg"
+add = 20.0
+mult = 1.0
+
+[sub_resource type="Resource" id="up_wide"]
+script = ExtResource("2_def")
+id = &"gs_wide_volley"
+merchant = &"gunsmith"
+display_name = "Wide Volley"
+effect_text = "Fan Volley fires 7 bullets across 80 degrees."
+cost = {
+&"cores": 1,
+&"wax_seal": 1
+}
+requires = &""
+optional = true
+effects = Array[ExtResource("3_mod")]([SubResource("mod_wide_count"), SubResource("mod_wide_fan")])
+
+[resource]
+script = ExtResource("1_cat")
+upgrades = Array[ExtResource("2_def")]([SubResource("up_r2"), SubResource("up_r3"), SubResource("up_heavy"), SubResource("up_wide")])

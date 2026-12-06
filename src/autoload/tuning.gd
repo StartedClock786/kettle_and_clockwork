@@ -7,11 +7,19 @@ extends Node
 const HERO_IDS: Array[StringName] = [&"brute", &"gunslinger"]
 const ENEMY_IDS: Array[StringName] = [&"walker", &"shielded", &"flyer", &"digger"]
 const DATA_DIR: String = "res://src/data/"
+## Mini challenges, loaded from challenge_<id>.tres (Slice 2 section 4.5).
+const CHALLENGE_IDS: Array[StringName] = [&"test_field_c4", &"test_field_c6"]
 
 var heroes: Dictionary = {}
 var enemies: Dictionary = {}
 var matchups: MatchupTable
 var globals: GlobalTuning
+## Slice 2: loot curve, Loot Runner, upgrade catalog and mini challenges.
+var loot: LootTuning
+var runner: RunnerStats
+var upgrades: UpgradeCatalog
+## challenge_id -> ChallengeDef.
+var challenges: Dictionary = {}
 
 
 func _ready() -> void:
@@ -28,6 +36,12 @@ func load_all() -> void:
 		enemies[id] = _load_copy("%s%s_stats.tres" % [DATA_DIR, id]) as EnemyStats
 	matchups = _load_copy(DATA_DIR + "matchups.tres") as MatchupTable
 	globals = _load_copy(DATA_DIR + "global_tuning.tres") as GlobalTuning
+	loot = _load_copy(DATA_DIR + "loot_tuning.tres") as LootTuning
+	runner = _load_copy(DATA_DIR + "runner_stats.tres") as RunnerStats
+	upgrades = _load_copy(DATA_DIR + "upgrade_catalog.tres") as UpgradeCatalog
+	challenges.clear()
+	for id: StringName in CHALLENGE_IDS:
+		challenges[id] = _load_copy("%schallenge_%s.tres" % [DATA_DIR, id]) as ChallengeDef
 
 
 func hero(id: StringName) -> HeroStats:
@@ -36,6 +50,10 @@ func hero(id: StringName) -> HeroStats:
 
 func enemy(id: StringName) -> EnemyStats:
 	return enemies.get(id) as EnemyStats
+
+
+func challenge(id: StringName) -> ChallengeDef:
+	return challenges.get(id) as ChallengeDef
 
 
 func _load_copy(path: String) -> Resource:

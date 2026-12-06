@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LootTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/loot_tuning.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+shard_chance_early = 0.7
+shard_chance_late = 0.1
+taper_start = 50
+cap = 100
+poop_chance_capped = 0.3
+material_chance = 0.05
+luck_band = 3.0
+bark_kill = 90
+challenge_shards = 5

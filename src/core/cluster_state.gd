@@ -72,3 +72,14 @@ static func any_within(a: Array[Vector2], b: Array[Vector2], radius: float) -> b
 			if p.distance_squared_to(q) <= r2:
 				return true
 	return false
+
+
+## Distance from [param point] to the nearest of [param positions], or INF
+## when there are none. The same per-member measure as [method any_within]:
+## [code]any_within(positions, [point], r)[/code] is true exactly when this
+## is at most [code]r[/code].
+static func nearest_distance(positions: Array[Vector2], point: Vector2) -> float:
+	var best: float = INF
+	for p: Vector2 in positions:
+		best = minf(best, p.distance_squared_to(point))
+	return sqrt(best) if best < INF else INF

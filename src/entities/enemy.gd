@@ -19,6 +19,10 @@ const BREAK_TEXT: String = "BREAK"
 const BREAK_COLOR: Color = Color(1.0, 0.75, 0.3)
 
 @export var enemy_id: StringName = &"walker"
+## Whether killing it counts toward its region's kill count and drops loot
+## (Slice 2 section 3). The Loot Runner and later bosses, mini-bosses and
+## challenge-spawned targets set it to false.
+@export var counts_for_loot: bool = true
 
 var stats: EnemyStats
 var health: Health

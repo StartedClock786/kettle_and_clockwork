@@ -48,10 +48,7 @@ func _physics_process(_delta: float) -> void:
 func step() -> void:
 	if state.is_aggroed or state.is_cleared:
 		return
-	var mine: Array[Vector2] = []
-	for enemy: Enemy in members:
-		if is_instance_valid(enemy) and enemy.alive:
-			mine.append(enemy.global_position)
+	var mine: Array[Vector2] = living_positions()
 	var players: Array[Vector2] = []
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
 		var player: Node2D = node as Node2D
@@ -75,6 +72,24 @@ func living_members() -> Array[Enemy]:
 		if is_instance_valid(enemy) and enemy.alive:
 			out.append(enemy)
 	return out
+
+
+## Global positions of the living members, the points every per-member
+## distance check uses (aggro, Audit Notice, spacing).
+func living_positions() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for enemy: Enemy in living_members():
+		out.append(enemy.global_position)
+	return out
+
+
+## Distance from [param point] (global) to the nearest living member, or INF
+## when none is alive. Slice 2 never measures to a cluster centre; every
+## "how close is a player to this cluster?" goes through here. Agrees with
+## the aggro check: the cluster notices a player exactly when this is at
+## most the aggro radius.
+func distance_to_nearest_member(point: Vector2) -> float:
+	return ClusterState.nearest_distance(living_positions(), point)
 
 
 ## Wakes the whole cluster at once (also used by tests and later content).

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RunnerStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/runner_stats.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = &"runner"
+max_hp = 30.0
+spot_radius = 220.0
+flee_speed = 175.0
+run_time = 2.2
+stumble_time = 0.9
+escape_time = 14.0
+wander_radius = 60.0
