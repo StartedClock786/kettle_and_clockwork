@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Kettle & Clockwork"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/ui/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
 InputSetup="*res://src/autoload/input_setup.gd"
 Tuning="*res://src/autoload/tuning.gd"
+GameState="*res://src/autoload/game_state.gd"
 
 [display]
 
