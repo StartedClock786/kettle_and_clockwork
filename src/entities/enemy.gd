@@ -12,6 +12,12 @@ signal died(enemy: Enemy)
 ## Emitted for every hit that landed, with the resolved damage.
 signal damaged(result: DamageResult)
 
+
+## Shown instead of a damage number when a charged Shockwave shatters a
+## shield on its front arc (the shield soaks the whole hit).
+const BREAK_TEXT: String = "BREAK"
+const BREAK_COLOR: Color = Color(1.0, 0.75, 0.3)
+
 @export var enemy_id: StringName = &"walker"
 
 var stats: EnemyStats
@@ -114,7 +120,8 @@ func stops_ricochet(hit_dir: Vector2) -> bool:
 func shield_info() -> ShieldInfo:
 	if shield == null:
 		return null
-	return ShieldInfo.new(get_instance_id(), global_position, alive and not shield.is_broken())
+	return ShieldInfo.new(get_instance_id(), global_position, alive and not shield.is_broken(),
+		shield.facing, shield.arc_half_angle_deg)
 
 
 ## Plain-data view of this enemy for the pure aim and ricochet logic.
@@ -125,13 +132,18 @@ func target_info() -> TargetInfo:
 ## A hit from a Hitbox (connected to the Hurtbox). Applies the hero-vs-enemy
 ## "dealt" matchup multiplier, then the shield: a hit on an intact shield's
 ## front arc loses [member GlobalTuning.shield_absorb] of its damage. A
-## shield-breaking hit breaks the shield first, so it lands in full. A hit
-## with knockback pushes the enemy away from the attacker. Shows a tinted
-## damage number.
+## shield-breaking hit (the charged Shockwave) breaks the shield; if it lands
+## on the intact front arc the shield soaks all of it (0 damage, "BREAK"
+## instead of a number), from the side or back it lands in full (plan chunk
+## 9b). A hit with knockback pushes the enemy away from the attacker. Shows a
+## tinted damage number.
 func receive_hit(hitbox: Hitbox) -> void:
 	if not alive:
 		return
-	if hitbox.breaks_shield and shield != null:
+	var hit_dir: Vector2 = hitbox.incoming_dir(global_position)
+	var front_hit: bool = shield != null and shield.absorbs(hit_dir)
+	var breaking: bool = hitbox.breaks_shield and shield != null
+	if breaking:
 		shield.break_shield(hitbox.shield_break_duration)
 	if hitbox.knockback > 0.0 and hitbox.source != null:
 		var away: Vector2 = global_position - hitbox.source.global_position
@@ -140,11 +152,15 @@ func receive_hit(hitbox: Hitbox) -> void:
 			_knockback_remaining = Tuning.globals.knockback_duration
 	var mult: float = Tuning.matchups.get_dealt(hitbox.source_id, enemy_id)
 	var absorb: float = 0.0
-	if shield != null and shield.absorbs(hitbox.incoming_dir(global_position)):
-		absorb = Tuning.globals.shield_absorb
+	if front_hit:
+		absorb = 1.0 if breaking else Tuning.globals.shield_absorb
 	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult, absorb)
 	health.damage(result.final_damage)
-	DamageNumber.spawn(self, global_position + Vector2(0, -24), result.final_damage, result.tint)
+	var number_at: Vector2 = global_position + Vector2(0, -24)
+	if breaking and front_hit:
+		DamageNumber.spawn_text(self, number_at, BREAK_TEXT, BREAK_COLOR)
+	else:
+		DamageNumber.spawn(self, number_at, result.final_damage, result.tint)
 	damaged.emit(result)
 	if health.is_dead():
 		_die()

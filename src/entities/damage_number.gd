@@ -35,6 +35,21 @@ static func spawn(host: Node, world_position: Vector2, amount: float, tint_color
 	return number
 
 
+## Like [method spawn], but shows [param label] (for example "BREAK")
+## instead of an amount.
+static func spawn_text(host: Node, world_position: Vector2, label: String, tint_color: Color) -> DamageNumber:
+	var parent: Node = host.get_parent()
+	if parent == null:
+		return null
+	var number := DamageNumber.new()
+	number.text = label
+	number.tint = tint_color
+	number.z_index = 100
+	parent.add_child(number)
+	number.global_position = world_position
+	return number
+
+
 func _process(delta: float) -> void:
 	advance(delta)
 

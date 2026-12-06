@@ -25,5 +25,6 @@ charge_time = 0.8
 charge_radius = 130.0
 charge_damage = 35.0
 charge_move_mult = 0.5
-charge_cone_deg = 360.0
+charge_knockback = 120.0
+charge_cone_deg = 120.0
 skill_active = 0.1

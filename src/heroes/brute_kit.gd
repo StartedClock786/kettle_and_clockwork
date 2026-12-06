@@ -8,10 +8,13 @@ extends HeroKit
 ## Holding attack repeats the punch at that interval.
 ##
 ## Shockwave: press to start charging (only when the skill is ready). While
-## charging the Brute moves at 50% speed and cannot punch. Letting go before
-## 0.8 s fires the tap wave (120 degree cone toward the aim, 80 px, 20 damage);
-## at 0.8 s or later it fires the charged wave (full ring, 130 px, 35 damage)
-## that breaks shields. The skill cooldown starts on release.
+## charging the Brute moves at 50% speed and cannot punch, and a faint cone
+## outline shows where the wave will go. Letting go before 0.8 s fires the tap
+## wave (120 degree cone, 80 px, 20 damage); at 0.8 s or later it fires the
+## charged wave (120 degree cone, 130 px, 35 damage, knockback) that breaks
+## shields. Both waves point along the aim-assisted aim, locked on release,
+## and neither passes through an intact shield that faces the Brute (shield
+## cover, plan section 4.4). The skill cooldown starts on release.
 
 ## A punch started, toward [param dir] (after aim-assist).
 signal punched(dir: Vector2)
@@ -26,6 +29,9 @@ var punch_hitbox: Hitbox
 var wave_hitbox: Hitbox
 ## True while the last fired shockwave was the charged one (for drawing).
 var last_wave_charged: bool = false
+## Where a wave would go right now while charging (aim-assisted), for the
+## cone outline.
+var charge_aim: Vector2 = Vector2.RIGHT
 
 var _wave_remaining: float = 0.0
 
@@ -62,6 +68,8 @@ func step(delta: float, aim: Vector2, attack_held: bool, skill_held: bool) -> vo
 	var release: ChargeState.Release = charge.update(skill_held, delta, slot.skill_cd.is_ready())
 	if release != ChargeState.Release.NONE:
 		fire_shockwave(release == ChargeState.Release.CHARGED, aim)
+	if charge.is_charging():
+		charge_aim = wave_direction(aim)
 
 	if attack_held and not charge.is_charging() and punch.is_idle() and slot.attack_cd.is_ready():
 		start_punch(aim)
@@ -89,6 +97,12 @@ func start_punch(aim: Vector2) -> void:
 	punched.emit(punch_dir)
 
 
+## The direction a shockwave fired now would take: [param aim] bent by
+## aim-assist, or the last punch direction when there is no aim.
+func wave_direction(aim: Vector2) -> Vector2:
+	return assisted(aim) if not aim.is_zero_approx() else punch_dir
+
+
 ## Fires a shockwave now and starts the skill cooldown.
 func fire_shockwave(charged: bool, aim: Vector2) -> void:
 	var s: HeroStats = stats()
@@ -98,10 +112,12 @@ func fire_shockwave(charged: bool, aim: Vector2) -> void:
 	wave_hitbox.damage = s.charge_damage if charged else s.tap_damage
 	wave_hitbox.arc_deg = s.charge_cone_deg if charged else s.tap_cone_deg
 	wave_hitbox.arc_radius = s.charge_radius if charged else s.tap_radius
-	wave_hitbox.arc_dir = aim if not aim.is_zero_approx() else punch_dir
+	wave_hitbox.arc_dir = wave_direction(aim)
 	wave_hitbox.breaks_shield = charged
 	wave_hitbox.shield_break_duration = Tuning.globals.shield_break_duration
-	wave_hitbox.knockback = 0.0
+	wave_hitbox.knockback = s.charge_knockback if charged else 0.0
+	wave_hitbox.shield_cover = true
+	wave_hitbox.cover_half_width = Tuning.globals.shield_block_half_width
 	HeroKit.set_hitbox_radius(wave_hitbox, wave_hitbox.arc_radius)
 	wave_hitbox.activate()
 	_wave_remaining = s.skill_active
@@ -150,12 +166,26 @@ func _draw() -> void:
 		StrikeCycle.State.ACTIVE:
 			_draw_arc_fan(punch_dir, s.attack_arc_deg, s.attack_range, Color(1.0, 0.85, 0.4, 0.5))
 	if charge.is_charging():
+		# Faint outline of the cone the wave will fill; it grows with the
+		# charge and turns orange when full.
 		var t: float = charge.progress()
-		var ring: Color = Color(1.0, 0.6, 0.2, 0.9) if charge.is_full() else Color(1, 1, 1, 0.5)
-		draw_arc(Vector2.ZERO, lerpf(14.0, s.charge_radius, t), 0.0, TAU, 40, ring, 2.0)
+		var line: Color = Color(1.0, 0.6, 0.2, 0.9) if charge.is_full() else Color(1, 1, 1, 0.4)
+		var cone_deg: float = s.charge_cone_deg if charge.is_full() else s.tap_cone_deg
+		_draw_cone_outline(charge_aim, cone_deg, lerpf(s.tap_radius * 0.5, s.charge_radius, t), line)
 	if _wave_remaining > 0.0:
 		var color: Color = Color(1.0, 0.5, 0.1, 0.45) if last_wave_charged else Color(1, 1, 1, 0.35)
 		_draw_arc_fan(wave_hitbox.arc_dir, wave_hitbox.arc_deg, wave_hitbox.arc_radius, color)
+
+
+func _draw_cone_outline(dir: Vector2, arc_deg: float, radius: float, color: Color) -> void:
+	if arc_deg >= 360.0:
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, color, 2.0)
+		return
+	var half: float = deg_to_rad(arc_deg) / 2.0
+	var a: float = dir.angle()
+	draw_line(Vector2.ZERO, Vector2.from_angle(a - half) * radius, color, 1.5)
+	draw_line(Vector2.ZERO, Vector2.from_angle(a + half) * radius, color, 1.5)
+	draw_arc(Vector2.ZERO, radius, a - half, a + half, 20, color, 1.5)
 
 
 func _draw_arc_fan(dir: Vector2, arc_deg: float, radius: float, color: Color) -> void:

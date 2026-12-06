@@ -7,6 +7,9 @@ extends Resource
 @export var shield_absorb: float = 0.6
 @export var shield_break_duration: float = 6.0
 @export var shield_arc_half_angle_deg: float = 60.0
+## Shield cover against shockwaves: a shield whose centre is within this many
+## px of the line from the Brute to a target shelters that target.
+@export var shield_block_half_width: float = 24.0
 
 @export_group("Ricochet")
 @export var bounce_range: float = 140.0

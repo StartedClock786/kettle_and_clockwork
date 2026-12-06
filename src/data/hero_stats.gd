@@ -33,8 +33,12 @@ extends Resource
 @export var charge_radius: float = 0.0
 @export var charge_damage: float = 0.0
 @export var charge_move_mult: float = 1.0
-## Width of the charged shockwave in degrees; 360 is a full ring around the hero.
-@export var charge_cone_deg: float = 360.0
+## Total width of the charged wave's cone, in degrees (120 means 60 to
+## each side of the aim). 360 or more would be a full ring.
+@export var charge_cone_deg: float = 120.0
+## Push speed (px/s) the charged wave gives what it hits, for
+## [member GlobalTuning.knockback_duration] seconds.
+@export var charge_knockback: float = 0.0
 ## How long a shockwave's hitbox stays on, in seconds.
 @export var skill_active: float = 0.1
 ## Gunslinger fan volley.

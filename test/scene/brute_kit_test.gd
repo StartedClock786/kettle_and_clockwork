@@ -306,24 +306,27 @@ func test_nothing_fires_while_still_holding() -> void:
 	assert_bool(_kit(p).charge.is_charging()).is_true()
 
 
-func test_charged_wave_is_a_full_ring_of_130_px_for_35() -> void:
+func test_charged_wave_is_a_120_degree_cone_of_130_px_for_35() -> void:
+	# Chunk 9b: the charged wave is a cone along the aim, not a ring.
 	var p: Player = _rig()
 	var ahead: Walker = _walker(_at(0, 120))
+	var edge: Walker = _walker(_at(60, 100))
 	var behind: Walker = _walker(_at(180, 125))
 	var above: Walker = _walker(_at(-90, 60))
-	var too_far: Walker = _walker(_at(90, 140))
+	var too_far: Walker = _walker(_at(0, 140))
 	await _charged_release(p)
 	await _settle(p, 10)
 	assert_float(_hp(ahead)).is_equal(5.0)
-	assert_float(_hp(behind)).is_equal(5.0)
-	assert_float(_hp(above)).is_equal(5.0)
+	assert_float(_hp(edge)).is_equal(5.0)
+	assert_float(_hp(behind)).is_equal(40.0)
+	assert_float(_hp(above)).is_equal(40.0)
 	assert_float(_hp(too_far)).is_equal(40.0)
 
 
 func test_charged_wave_breaks_a_stub_shield_for_6_s() -> void:
 	var p: Player = _rig()
-	var stub: Walker = _walker(_at(180, 60))
-	stub.shield = ShieldState.new(Vector2.RIGHT)
+	var stub: Walker = _walker(_at(0, 60))
+	stub.shield = ShieldState.new(Vector2.LEFT)
 	await _charged_release(p)
 	await get_tree().physics_frame
 	await get_tree().physics_frame

@@ -30,7 +30,17 @@ var arc_dir: Vector2 = Vector2.RIGHT
 var arc_deg: float = 360.0
 var arc_radius: float = INF
 
+## Shield cover (plan section 4.4, Brute shockwaves only): when true, a target
+## sheltered behind an intact shield that faces this hit's source is skipped
+## for the whole activation (no damage, no knockback, no number). The shields
+## are captured when the hitbox activates, so a shield this same hit breaks
+## still shelters what is behind it.
+var shield_cover: bool = false
+## Line half-width for shield cover, in px (taken from tuning at activation).
+var cover_half_width: float = 24.0
+
 var _active: bool = false
+var _cover_shields: Array[ShieldInfo] = []
 var _hit_ids: Dictionary = {}
 
 
@@ -48,6 +58,9 @@ func is_active() -> bool:
 ## Starts a new attack window. Everything overlapping can be hit once again.
 func activate() -> void:
 	_hit_ids.clear()
+	_cover_shields.clear()
+	if shield_cover:
+		_cover_shields = _capture_shields()
 	_active = true
 	monitoring = true
 	set_physics_process(true)
@@ -89,5 +102,39 @@ func poll() -> void:
 		if _hit_ids.has(id) or not in_arc(hurtbox):
 			continue
 		_hit_ids[id] = true
+		if is_covered(hurtbox):
+			continue
 		hit.emit(hurtbox)
 		hurtbox.receive(self)
+
+
+## True when shield cover shelters [param hurtbox]'s owner from this hit.
+func is_covered(hurtbox: Hurtbox) -> bool:
+	if not shield_cover or _cover_shields.is_empty():
+		return false
+	var owner_node: Node = hurtbox.get_parent()
+	var target_id: int = owner_node.get_instance_id() if owner_node != null else 0
+	return ShieldCover.covered(_cover_origin(), hurtbox.global_position, target_id,
+		_cover_shields, cover_half_width)
+
+
+## The shields this activation checks for cover (empty unless [member
+## shield_cover] is on).
+func cover_shields() -> Array[ShieldInfo]:
+	return _cover_shields
+
+
+func _cover_origin() -> Vector2:
+	return source.global_position if is_instance_valid(source) else global_position
+
+
+func _capture_shields() -> Array[ShieldInfo]:
+	var out: Array[ShieldInfo] = []
+	if not is_inside_tree():
+		return out
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if node.has_method("shield_info"):
+			var info: ShieldInfo = node.call("shield_info") as ShieldInfo
+			if info != null and info.intact:
+				out.append(info)
+	return out

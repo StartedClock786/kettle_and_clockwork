@@ -243,8 +243,8 @@ func test_charged_shockwave_breaks_it_for_6_s_then_it_restores() -> void:
 	await _settle(p, 3)
 	assert_bool(s.shield.is_broken()).is_true()
 	assert_float(s.shield.broken_remaining).is_equal_approx(6.0, 0.0001)
-	# The breaking hit lands in full (the shield breaks first).
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 35.0, 0.0001)
+	# Chunk 9b: the breaking hit on the front arc is soaked whole by the shield.
+	assert_float(_hp(s)).is_equal(SHIELDED_HP)
 	p.global_position = ORIGIN + Vector2(-5000, 0)
 	for i: int in 359:
 		s.step(DT)
