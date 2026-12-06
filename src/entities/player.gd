@@ -26,6 +26,9 @@ const FALLBACK_COLOR: Color = Color(0.7, 0.7, 0.7)
 @export var hero_ids: Array[StringName] = [&"brute", &"gunslinger"]
 
 var party: PartyState
+## One kit per party slot (same index as party.slots); null for a hero that has
+## no kit yet.
+var kits: Array[HeroKit] = []
 var aim_state := AimState.new()
 ## Where a wipe sends the player. Captured when the player enters the scene.
 var spawn_position: Vector2 = Vector2.ZERO
@@ -59,10 +62,18 @@ func _ready() -> void:
 func setup_party(ids: Array[StringName]) -> void:
 	assert(ids.size() == 2, "A party has exactly two heroes.")
 	party = PartyState.new(Tuning.hero(ids[0]), Tuning.hero(ids[1]))
+	_build_kits()
 	_sync_tuning()
 	party.swapped.connect(_on_party_swapped)
 	party.wiped.connect(_on_party_wiped)
 	queue_redraw()
+
+
+## The active hero's kit, or null if that hero has none yet.
+func active_kit() -> HeroKit:
+	if party == null or party.active >= kits.size():
+		return null
+	return kits[party.active]
 
 
 func active_stats() -> HeroStats:
@@ -103,12 +114,14 @@ func receive_hit(hitbox: Hitbox) -> void:
 
 ## Campfire rest: heal, revive and reset cooldowns.
 func rest() -> void:
+	_cancel_kits()
 	party.rest()
 	queue_redraw()
 
 
 ## Wipe recovery: full rest, first hero active, back to the spawn point.
 func respawn() -> void:
+	_cancel_kits()
 	party.reset_to_start()
 	global_position = spawn_position
 	velocity = Vector2.ZERO
@@ -143,22 +156,32 @@ func _physics_process(delta: float) -> void:
 		InputSetup.action(prefix, "aim_up"), InputSetup.action(prefix, "aim_down"))
 	var dash_pressed: bool = Input.is_action_just_pressed(InputSetup.action(prefix, "dash"))
 	var swap_pressed: bool = Input.is_action_just_pressed(InputSetup.action(prefix, "swap"))
+	var attack_held: bool = Input.is_action_pressed(InputSetup.action(prefix, "attack"))
+	var skill_held: bool = Input.is_action_pressed(InputSetup.action(prefix, "skill"))
 	if Input.is_action_just_pressed(InputSetup.action(prefix, "interact")):
 		try_interact()
-	step(delta, move_input, aim_input, dash_pressed, swap_pressed)
+	step(delta, move_input, aim_input, dash_pressed, swap_pressed, attack_held, skill_held)
 
 
 ## One tick of player logic. [param move_input] and [param aim_input] are raw
 ## direction inputs (any length); [param dash_pressed] and [param swap_pressed]
-## are true on the tick the button was pressed.
+## are true on the tick the button was pressed. [param attack_held] and
+## [param skill_held] are button levels (held this tick); the kit finds the
+## presses and releases itself.
 func step(delta: float, move_input: Vector2, aim_input: Vector2,
-		dash_pressed: bool, swap_pressed: bool = false) -> void:
+		dash_pressed: bool, swap_pressed: bool = false,
+		attack_held: bool = false, skill_held: bool = false) -> void:
 	_sync_tuning()
 	aim_state.update(move_input, aim_input)
 	if swap_pressed:
 		party.request_swap()
 
 	var slot: HeroSlot = party.active_slot()
+	var speed_mult: float = 1.0
+	var kit: HeroKit = active_kit()
+	if kit != null:
+		kit.step(delta, aim_state.aim, attack_held, skill_held)
+		speed_mult = kit.move_mult()
 	if dash_pressed:
 		var dash_dir: Vector2 = move_input if not move_input.is_zero_approx() else aim_state.last_move
 		slot.dash.try_start(dash_dir)
@@ -166,7 +189,7 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	var was_dashing: bool = slot.dash.is_dashing()
 	var motion: Vector2 = slot.dash.advance(delta)
 	if not was_dashing:
-		motion = MoveUtil.velocity(move_input, slot.stats.move_speed) * delta
+		motion = MoveUtil.velocity(move_input, slot.stats.move_speed * speed_mult) * delta
 	BodyMotion.move(self, motion)
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
 
@@ -183,7 +206,32 @@ func _sync_tuning() -> void:
 	party.swap_invulnerability_time = Tuning.globals.swap_invulnerability
 
 
-func _on_party_swapped(_from_index: int, to_index: int) -> void:
+## One kit per hero, children of this player. Rebuilt with the party.
+func _build_kits() -> void:
+	for old: HeroKit in kits:
+		if old != null:
+			old.queue_free()
+	kits.clear()
+	for slot: HeroSlot in party.slots:
+		var kit: HeroKit = HeroKits.create(slot.hero_id())
+		if kit != null:
+			kit.name = "%sKit" % String(slot.hero_id()).capitalize()
+			add_child(kit)
+			kit.setup(self, slot)
+		kits.append(kit)
+
+
+func _cancel_kits() -> void:
+	for kit: HeroKit in kits:
+		if kit != null:
+			kit.cancel()
+
+
+func _on_party_swapped(from_index: int, to_index: int) -> void:
+	# The outgoing hero drops a punch or a charge in progress. Cooldowns that
+	# already started keep ticking in the background (HeroSlot).
+	if from_index < kits.size() and kits[from_index] != null:
+		kits[from_index].cancel()
 	queue_redraw()
 	swapped.emit(to_index)
 

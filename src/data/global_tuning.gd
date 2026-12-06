@@ -21,6 +21,11 @@ extends Resource
 @export var aim_cone_half_angle: float = 30.0
 @export var aim_assist_range: float = 320.0
 
+@export_group("Hits")
+## How long a knockback push lasts. A hit's knockback value is the push speed
+## in px/s, so the Brute's 120 moves an enemy about 24 px.
+@export var knockback_duration: float = 0.2
+
 @export_group("Encounters")
 @export var cluster_aggro_radius: float = 200.0
 @export var opportunity_cue_range: float = 400.0

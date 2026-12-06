@@ -33,6 +33,10 @@ extends Resource
 @export var charge_radius: float = 0.0
 @export var charge_damage: float = 0.0
 @export var charge_move_mult: float = 1.0
+## Width of the charged shockwave in degrees; 360 is a full ring around the hero.
+@export var charge_cone_deg: float = 360.0
+## How long a shockwave's hitbox stays on, in seconds.
+@export var skill_active: float = 0.1
 ## Gunslinger fan volley.
 @export var fan_count: int = 0
 @export var fan_spread_deg: float = 0.0

@@ -20,3 +20,9 @@ position = Vector2(112, 368)
 
 [node name="Walker" parent="." instance=ExtResource("4_walker")]
 position = Vector2(640, 368)
+
+[node name="Walker2" parent="." instance=ExtResource("4_walker")]
+position = Vector2(704, 320)
+
+[node name="Walker3" parent="." instance=ExtResource("4_walker")]
+position = Vector2(704, 416)

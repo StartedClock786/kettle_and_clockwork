@@ -22,6 +22,12 @@ var target: Node2D
 ## Direction of the current attack, locked when the wind-up starts.
 var facing: Vector2 = Vector2.RIGHT
 var alive: bool = true
+## A directional shield, or null. The Shielded enemy (chunk 7) owns one; any
+## enemy with a shield gets it broken by a shield-breaking hit and ticked here.
+var shield: ShieldState
+
+var _knockback_velocity: Vector2 = Vector2.ZERO
+var _knockback_remaining: float = 0.0
 
 var _to_target: Vector2 = Vector2.ZERO
 var _drawn_state: int = -1
@@ -61,6 +67,8 @@ func _physics_process(delta: float) -> void:
 func step(delta: float) -> void:
 	if not alive:
 		return
+	if shield != null:
+		shield.tick(delta)
 	target = _nearest_player()
 	var can_attack: bool = false
 	_to_target = Vector2.ZERO
@@ -72,6 +80,10 @@ func step(delta: float) -> void:
 	var motion := Vector2.ZERO
 	if cycle.state == MeleeCycle.State.CHASE and not can_attack and not _to_target.is_zero_approx():
 		motion = _to_target.normalized() * stats.move_speed * delta
+	if _knockback_remaining > 0.0:
+		var push_time: float = minf(delta, _knockback_remaining)
+		motion += _knockback_velocity * push_time
+		_knockback_remaining -= push_time
 	BodyMotion.move(self, motion)
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
 
@@ -79,11 +91,31 @@ func step(delta: float) -> void:
 		queue_redraw()
 
 
+## Aim-assist and ricochet may pick this enemy. Burrowed Diggers (chunk 8)
+## override this.
+func is_targetable() -> bool:
+	return alive
+
+
+## Plain-data view of this enemy for the pure aim and ricochet logic.
+func target_info() -> TargetInfo:
+	return TargetInfo.new(get_instance_id(), global_position, is_targetable(), alive)
+
+
 ## A hit from a Hitbox (connected to the Hurtbox). Applies the hero-vs-enemy
-## "dealt" matchup multiplier and shows a tinted damage number.
+## "dealt" matchup multiplier and shows a tinted damage number. A
+## shield-breaking hit breaks this enemy's shield, if it has one; a hit with
+## knockback pushes the enemy away from the attacker.
 func receive_hit(hitbox: Hitbox) -> void:
 	if not alive:
 		return
+	if hitbox.breaks_shield and shield != null:
+		shield.break_shield(hitbox.shield_break_duration)
+	if hitbox.knockback > 0.0 and hitbox.source != null:
+		var away: Vector2 = global_position - hitbox.source.global_position
+		if not away.is_zero_approx():
+			_knockback_velocity = away.normalized() * hitbox.knockback
+			_knockback_remaining = Tuning.globals.knockback_duration
 	var mult: float = Tuning.matchups.get_dealt(hitbox.source_id, enemy_id)
 	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult)
 	health.damage(result.final_damage)
@@ -96,6 +128,7 @@ func receive_hit(hitbox: Hitbox) -> void:
 func _die() -> void:
 	alive = false
 	cycle.reset()
+	_knockback_remaining = 0.0
 	_hitbox.deactivate()
 	collision_layer = 0
 	_hurtbox.set_deferred("monitorable", false)
