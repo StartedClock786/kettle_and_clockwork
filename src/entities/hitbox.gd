@@ -64,6 +64,14 @@ func _physics_process(_delta: float) -> void:
 		poll()
 
 
+## Direction from [param target_pos] toward where this hit comes from (for
+## shields: ShieldState.absorbs takes exactly this). Melee and waves come from
+## their [member source]; [Projectile] overrides this with its flight path.
+func incoming_dir(target_pos: Vector2) -> Vector2:
+	var from: Vector2 = source.global_position if is_instance_valid(source) else global_position
+	return (from - target_pos).normalized()
+
+
 ## True when [param hurtbox]'s center is inside this hitbox's arc filter.
 func in_arc(hurtbox: Hurtbox) -> bool:
 	return ArcUtil.contains(global_position, arc_dir, hurtbox.global_position, arc_deg, arc_radius)

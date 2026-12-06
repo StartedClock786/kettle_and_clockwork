@@ -21,6 +21,21 @@ func tick(delta: float) -> void:
 	broken_remaining = maxf(broken_remaining - delta, 0.0)
 
 
+## Turns [member facing] toward [param target_dir] by at most
+## [param max_step_deg] degrees, taking the shorter way round. A zero
+## direction leaves the facing alone. Never overshoots.
+func turn_toward(target_dir: Vector2, max_step_deg: float) -> void:
+	if target_dir.is_zero_approx() or max_step_deg <= 0.0:
+		return
+	var goal: Vector2 = target_dir.normalized()
+	var diff: float = facing.angle_to(goal)
+	var max_step: float = deg_to_rad(max_step_deg)
+	if absf(diff) <= max_step + ANGLE_EPSILON:
+		facing = goal
+	else:
+		facing = facing.rotated(signf(diff) * max_step).normalized()
+
+
 func is_broken() -> bool:
 	return broken_remaining > 0.0
 

@@ -71,6 +71,14 @@ func _ready() -> void:
 		add_child(shape)
 
 
+## A flying bullet comes from straight behind itself, whatever its offset from
+## the target's centre; a ricochet hop comes from where the hop started.
+func incoming_dir(target_pos: Vector2) -> Vector2:
+	if state == State.BOUNCING:
+		return (_bounce_from - target_pos).normalized()
+	return -flight.direction if flight != null else super.incoming_dir(target_pos)
+
+
 func is_done() -> bool:
 	return state == State.DONE
 
@@ -133,7 +141,7 @@ func _step_bouncing(delta: float) -> void:
 
 ## After any hit: end here, or hop to the next ricochet target.
 func _after_hit(enemy: Enemy) -> void:
-	if enemy.stops_ricochet(global_position):
+	if enemy.stops_ricochet(incoming_dir(enemy.global_position)):
 		_finish()
 		return
 	var next: TargetInfo = chain.next_target(enemy.global_position, _enemy_targets(), bounce_range)

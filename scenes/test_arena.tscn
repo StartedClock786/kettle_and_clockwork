@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/entities/test_arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
 [ext_resource type="PackedScene" path="res://scenes/campfire.tscn" id="3_fire"]
 [ext_resource type="PackedScene" path="res://scenes/walker.tscn" id="4_walker"]
+[ext_resource type="PackedScene" path="res://scenes/shielded.tscn" id="5_shielded"]
 
 [node name="TestArena" type="Node2D"]
 y_sort_enabled = true
@@ -26,3 +27,6 @@ position = Vector2(704, 320)
 
 [node name="Walker3" parent="." instance=ExtResource("4_walker")]
 position = Vector2(704, 416)
+
+[node name="Shielded" parent="." instance=ExtResource("5_shielded")]
+position = Vector2(600, 368)

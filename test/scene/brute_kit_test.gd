@@ -276,7 +276,8 @@ func test_tap_does_not_break_a_shield() -> void:
 	await _drive(p, 5, false, true)
 	await _drive(p, 1)
 	await _settle(p, 10)
-	assert_float(_hp(stub)).is_equal(20.0)  # it was hit
+	# It was hit, on its intact front (since chunk 7 the shield absorbs 60%).
+	assert_float(_hp(stub)).is_equal_approx(40.0 - 20.0 * 0.4, 0.0001)
 	assert_bool(stub.shield.is_broken()).is_false()
 
 

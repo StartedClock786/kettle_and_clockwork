@@ -22,8 +22,9 @@ var target: Node2D
 ## Direction of the current attack, locked when the wind-up starts.
 var facing: Vector2 = Vector2.RIGHT
 var alive: bool = true
-## A directional shield, or null. The Shielded enemy (chunk 7) owns one; any
-## enemy with a shield gets it broken by a shield-breaking hit and ticked here.
+## A directional shield, or null. The Shielded enemy owns one; any enemy with
+## a shield gets it ticked here, absorbs front-arc hits with it, and has it
+## broken by a shield-breaking hit.
 var shield: ShieldState
 
 var _knockback_velocity: Vector2 = Vector2.ZERO
@@ -97,11 +98,19 @@ func is_targetable() -> bool:
 	return alive
 
 
-## True when a bullet that hit this enemy from [param hit_from] ends here
-## instead of ricocheting on. False by default; the Shielded enemy (chunk 7)
-## returns true for hits on its intact shield's front arc.
-func stops_ricochet(_hit_from: Vector2) -> bool:
-	return false
+## True when a bullet that hit this enemy ends here instead of ricocheting
+## on. [param hit_dir] points from this enemy toward where the hit came from.
+## Only a hit on an intact shield's front arc stops a chain.
+func stops_ricochet(hit_dir: Vector2) -> bool:
+	return shield != null and shield.absorbs(hit_dir)
+
+
+## Plain-data view of this enemy's shield for the opportunity cue, or null
+## when it has none.
+func shield_info() -> ShieldInfo:
+	if shield == null:
+		return null
+	return ShieldInfo.new(get_instance_id(), global_position, alive and not shield.is_broken())
 
 
 ## Plain-data view of this enemy for the pure aim and ricochet logic.
@@ -110,9 +119,11 @@ func target_info() -> TargetInfo:
 
 
 ## A hit from a Hitbox (connected to the Hurtbox). Applies the hero-vs-enemy
-## "dealt" matchup multiplier and shows a tinted damage number. A
-## shield-breaking hit breaks this enemy's shield, if it has one; a hit with
-## knockback pushes the enemy away from the attacker.
+## "dealt" matchup multiplier, then the shield: a hit on an intact shield's
+## front arc loses [member GlobalTuning.shield_absorb] of its damage. A
+## shield-breaking hit breaks the shield first, so it lands in full. A hit
+## with knockback pushes the enemy away from the attacker. Shows a tinted
+## damage number.
 func receive_hit(hitbox: Hitbox) -> void:
 	if not alive:
 		return
@@ -124,7 +135,10 @@ func receive_hit(hitbox: Hitbox) -> void:
 			_knockback_velocity = away.normalized() * hitbox.knockback
 			_knockback_remaining = Tuning.globals.knockback_duration
 	var mult: float = Tuning.matchups.get_dealt(hitbox.source_id, enemy_id)
-	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult)
+	var absorb: float = 0.0
+	if shield != null and shield.absorbs(hitbox.incoming_dir(global_position)):
+		absorb = Tuning.globals.shield_absorb
+	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult, absorb)
 	health.damage(result.final_damage)
 	DamageNumber.spawn(self, global_position + Vector2(0, -24), result.final_damage, result.tint)
 	damaged.emit(result)

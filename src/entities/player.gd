@@ -14,6 +14,10 @@ signal swapped(index: int)
 ## Both heroes fell. The player has already been reset to its spawn point;
 ## whoever owns the encounters resets them from this signal (chunk 9).
 signal wiped
+## The opportunity cue turned on or off (plan section 4.4): the partner's
+## skill is ready and an intact shield is within range. The HUD (chunk 10)
+## flashes the partner portrait from this.
+signal opportunity_cue_changed(active: bool)
 
 const HERO_COLORS: Dictionary = {
 	&"brute": Color(0.90, 0.45, 0.25),
@@ -32,6 +36,8 @@ var kits: Array[HeroKit] = []
 var aim_state := AimState.new()
 ## Where a wipe sends the player. Captured when the player enters the scene.
 var spawn_position: Vector2 = Vector2.ZERO
+## True while the opportunity cue applies. Updated every [method step].
+var opportunity_cue: bool = false
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -86,6 +92,32 @@ func active_hero_id() -> StringName:
 
 func is_invulnerable() -> bool:
 	return party != null and party.is_invulnerable()
+
+
+## True when the swap partner could come in and use its skill right now: it is
+## alive and its skill cooldown is ready.
+func partner_skill_ready() -> bool:
+	if party == null:
+		return false
+	var partner: HeroSlot = party.stowed_slot()
+	return not partner.is_dead() and partner.skill_cd.is_ready()
+
+
+## Recomputes the opportunity cue from the enemies' shields and emits
+## [signal opportunity_cue_changed] when it flips.
+func update_opportunity_cue() -> void:
+	var shields: Array[ShieldInfo] = []
+	if is_inside_tree():
+		for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+			if node.has_method("shield_info"):
+				var info: ShieldInfo = node.call("shield_info") as ShieldInfo
+				if info != null:
+					shields.append(info)
+	var now: bool = OpportunityCue.applies(partner_skill_ready(), global_position,
+		shields, Tuning.globals.opportunity_cue_range)
+	if now != opportunity_cue:
+		opportunity_cue = now
+		opportunity_cue_changed.emit(now)
 
 
 func aim_direction() -> Vector2:
@@ -194,6 +226,7 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
 
 	party.tick(delta)
+	update_opportunity_cue()
 
 	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \
 			or party.active != _drawn_active:
