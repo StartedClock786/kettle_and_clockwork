@@ -495,7 +495,8 @@ const SOLO_LIMIT_TICKS: int = 30 * 60
 
 
 ## Fights a Shielded enemy with only the active hero. Each tick the hero aims
-## at the enemy and holds attack; [param keep_at] is the distance it closes to.
+## at the enemy and presses attack every other tick (one press = one attack,
+## Slice 2 chunk 0b); [param keep_at] is the distance it closes to.
 ## The enemy is live (chases, turns its shield, attacks). Returns the ticks used.
 func _solo_fight(p: Player, s: Shielded, keep_at: float) -> int:
 	var swaps: Array = _count(p.swapped)
@@ -503,7 +504,7 @@ func _solo_fight(p: Player, s: Shielded, keep_at: float) -> int:
 	while s.alive and ticks < SOLO_LIMIT_TICKS:
 		var to: Vector2 = s.global_position - p.global_position
 		var move: Vector2 = to if to.length() > keep_at else Vector2.ZERO
-		p.step(DT, move, to, false, false, true, false)
+		p.step(DT, move, to, false, false, ticks % 2 == 0, false)
 		s.step(DT)
 		await get_tree().physics_frame
 		ticks += 1

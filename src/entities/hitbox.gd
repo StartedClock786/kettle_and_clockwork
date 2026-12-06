@@ -39,6 +39,12 @@ var shield_cover: bool = false
 ## Line half-width for shield cover, in px (taken from tuning at activation).
 var cover_half_width: float = 24.0
 
+## Optional target filter (the Brute's single-target punch): when
+## [member filter_targets] is on, only hurtboxes whose owner's instance id is
+## a key of [member target_ids] can be hit.
+var filter_targets: bool = false
+var target_ids: Dictionary = {}
+
 var _active: bool = false
 var _cover_shields: Array[ShieldInfo] = []
 var _hit_ids: Dictionary = {}
@@ -99,13 +105,21 @@ func poll() -> void:
 		if hurtbox == null:
 			continue
 		var id: int = hurtbox.get_instance_id()
-		if _hit_ids.has(id) or not in_arc(hurtbox):
+		if _hit_ids.has(id) or not in_arc(hurtbox) or not is_allowed(hurtbox):
 			continue
 		_hit_ids[id] = true
 		if is_covered(hurtbox):
 			continue
 		hit.emit(hurtbox)
 		hurtbox.receive(self)
+
+
+## True when the target filter lets [param hurtbox] be hit.
+func is_allowed(hurtbox: Hurtbox) -> bool:
+	if not filter_targets:
+		return true
+	var owner_node: Node = hurtbox.get_parent()
+	return owner_node != null and target_ids.has(owner_node.get_instance_id())
 
 
 ## True when shield cover shelters [param hurtbox]'s owner from this hit.

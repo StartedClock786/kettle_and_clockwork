@@ -318,7 +318,9 @@ func test_tap_fires_one_shot() -> void:
 	assert_int(shots.size()).is_equal(1)
 
 
-func test_holding_attack_fires_every_0_30_s() -> void:
+## Slice 2 chunk 0b: one press = one shot; the 0.30 s interval is the
+## fastest rhythm, reached by pressing every other tick (mashing).
+func test_mashing_attack_fires_every_0_30_s() -> void:
 	var p: Player = _rig()
 	var kit: GunslingerKit = _kit(p)
 	var fired_at: Array[int] = []
@@ -326,7 +328,7 @@ func test_holding_attack_fires_every_0_30_s() -> void:
 	kit.shot_fired.connect(func(_b: Projectile) -> void: fired_at.append(tick[0]))
 	for i: int in 60:
 		tick[0] = i
-		p.step(DT, Vector2.ZERO, Vector2.ZERO, false, false, true, false)
+		p.step(DT, Vector2.ZERO, Vector2.ZERO, false, false, i % 2 == 0, false)
 		await get_tree().physics_frame
 	assert_array(fired_at).is_equal([0, 18, 36, 54])
 	await _settle(p)
@@ -336,7 +338,9 @@ func test_attack_interval_is_read_from_tuning() -> void:
 	Tuning.hero(&"gunslinger").attack_interval = 0.5
 	var p: Player = _rig()
 	var shots: Array = _count(_kit(p).shot_fired)
-	await _drive(p, 60, true)
+	for i: int in 30:  # mash: a press every other tick for 1 s
+		await _drive(p, 1, true)
+		await _drive(p, 1)
 	assert_int(shots.size()).is_equal(2)
 	await _settle(p)
 

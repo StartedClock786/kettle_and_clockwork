@@ -24,6 +24,12 @@ extends Resource
 @export var aim_cone_half_angle: float = 30.0
 @export var aim_assist_range: float = 320.0
 
+@export_group("Basic attack")
+## A basic-attack press made while at most this many seconds of the gap
+## between attacks are left is remembered and fires when the gap ends
+## (Slice 2 section 4.10). Earlier presses are ignored.
+@export var attack_buffer: float = 0.10
+
 @export_group("Hits")
 ## How long a knockback push lasts. A hit's knockback value is the push speed
 ## in px/s, so the Brute's 120 moves an enemy about 24 px.

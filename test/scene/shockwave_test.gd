@@ -294,8 +294,10 @@ func test_cover_width_follows_tuning() -> void:
 
 func test_punches_ignore_cover() -> void:
 	var p: Player = _rig()
-	_shielded(Vector2(30, 0), Vector2.LEFT)
-	var tucked: Walker = _walker(Vector2(50, 4))
+	# The shield sits 3 px off the line to the Walker (inside the 24 px cover
+	# band), so the Walker is the smaller-angle pick for the one-target punch.
+	_shielded(Vector2(30, 3), Vector2.LEFT)
+	var tucked: Walker = _walker(Vector2(50, 0))
 	await _drive(p, 1, false, Vector2.RIGHT, true)
 	await _drive(p, 15)
 	assert_bool(_kit(p).punch_hitbox.shield_cover).is_false()

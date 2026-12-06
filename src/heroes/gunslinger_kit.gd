@@ -2,8 +2,10 @@ class_name GunslingerKit
 extends HeroKit
 ## The Gunslinger: a basic shot and the Fan Volley skill. Plan section 4.2.
 ##
-## Shot: tap or hold attack. Fires at once (no wind-up), aim-assisted, one
-## bullet per attack interval (0.30 s, start to start); holding repeats.
+## Shot: one press = one shot (Slice 2 section 4.10); holding does not
+## repeat. Fires at once (no wind-up), aim-assisted, at most one per attack
+## interval (0.30 s, start to start); a press in the interval's last
+## [member GlobalTuning.attack_buffer] seconds is buffered ([AttackTrigger]).
 ## Bullets fly at 420 px/s for up to 360 px and ricochet (see [Projectile]).
 ##
 ## Fan Volley: press skill (hold is ignored). Five bullets across a 60 degree
@@ -20,6 +22,7 @@ signal volley_fired(dir: Vector2)
 ## Direction of the last shot (or the last volley's centre).
 var shot_dir: Vector2 = Vector2.RIGHT
 
+var trigger: AttackTrigger = AttackTrigger.new()
 var _skill_was_held: bool = false
 var _flash: float = 0.0
 static var _scene: PackedScene
@@ -30,7 +33,7 @@ func step(delta: float, aim: Vector2, attack_held: bool, skill_held: bool) -> vo
 	_skill_was_held = skill_held
 	if skill_pressed and slot.skill_cd.is_ready():
 		fire_volley(aim)
-	if attack_held and slot.attack_cd.is_ready():
+	if trigger.update(attack_held, slot.attack_cd.remaining, Tuning.globals.attack_buffer):
 		fire_shot(aim)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
@@ -64,6 +67,7 @@ func fire_volley(aim: Vector2) -> Array[Projectile]:
 ## Bullets already in the air keep flying; only the press edge is forgotten,
 ## so a held skill button does not fire the moment this hero is back.
 func cancel() -> void:
+	trigger.clear()
 	_skill_was_held = true
 	_flash = 0.0
 	queue_redraw()

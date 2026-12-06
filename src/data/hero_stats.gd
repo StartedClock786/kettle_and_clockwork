@@ -20,6 +20,9 @@ extends Resource
 @export var attack_windup: float = 0.0
 @export var attack_active: float = 0.0
 @export var knockback: float = 0.0
+## Brute: how many enemies one punch hits (Slice 2 section 4.10), picked by
+## [TargetPicker] among those inside the arc.
+@export var punch_max_targets: int = 1
 @export var projectile_speed: float = 0.0
 
 @export_group("Signature skill")

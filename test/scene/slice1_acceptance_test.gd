@@ -423,7 +423,8 @@ func test_full_arena_combo_breaks_the_shield_chains_and_clears_cluster_a() -> vo
 	assert_bool(p.party.active_slot().skill_cd.is_ready()).is_false()
 
 	# 5. Keep shooting at the nearest enemy, backing off when one gets close.
-	runner.simulate_action_press("p1_attack")
+	# One press = one shot (Slice 2 chunk 0b): press for 2 frames, release for 2.
+	var mash: int = 0
 	while log["cleared"] == 0 and Engine.get_physics_frames() - combo_start < COMBO_LIMIT_FRAMES + 120:
 		target = _nearest_alive(p.global_position, members)
 		if target == null:
@@ -432,6 +433,11 @@ func test_full_arena_combo_breaks_the_shield_chains_and_clears_cluster_a() -> vo
 		var to: Vector2 = target.global_position - p.global_position
 		_point("aim", to)
 		_point("move", -to if to.length() < 90.0 else Vector2.ZERO)
+		if mash % 4 == 0:
+			runner.simulate_action_press("p1_attack")
+		elif mash % 4 == 2:
+			runner.simulate_action_release("p1_attack")
+		mash += 1
 		await _frames(1)
 	runner.simulate_action_release("p1_attack")
 	_point("aim", Vector2.ZERO)

@@ -2,10 +2,14 @@ class_name BruteKit
 extends HeroKit
 ## The Brute: an arc punch and the Shockwave skill. Plan section 4.2.
 ##
-## Punch: hold or tap attack. Aim-assisted direction, locked when the punch
-## starts; 0.10 s wind-up, then a 90 degree / 56 px arc is live for 0.12 s.
-## The attack interval (0.45 s, start to start) is the hero's attack cooldown.
-## Holding attack repeats the punch at that interval.
+## Punch: one press = one punch (Slice 2 section 4.10); holding does not
+## repeat. Aim-assisted direction, locked when the punch starts; 0.10 s
+## wind-up, then a 90 degree / 56 px arc is live for 0.12 s. When it goes
+## live it hits only the [member HeroStats.punch_max_targets] enemies
+## [TargetPicker] picks inside the arc (default 1: smallest angle to the
+## punch direction, ties nearest). The attack interval (0.45 s, start to
+## start) is the hero's attack cooldown; a press in its last
+## [member GlobalTuning.attack_buffer] seconds is buffered ([AttackTrigger]).
 ##
 ## Shockwave: press to start charging (only when the skill is ready). While
 ## charging the Brute moves at 50% speed and cannot punch, and a faint cone
@@ -23,6 +27,7 @@ signal shockwave_released(charged: bool)
 
 var punch: StrikeCycle
 var charge: ChargeState
+var trigger: AttackTrigger
 ## Direction of the current or last punch.
 var punch_dir: Vector2 = Vector2.RIGHT
 var punch_hitbox: Hitbox
@@ -39,6 +44,7 @@ var _wave_remaining: float = 0.0
 func _init() -> void:
 	punch = StrikeCycle.new()
 	charge = ChargeState.new()
+	trigger = AttackTrigger.new()
 	punch.strike_started.connect(_on_punch_strike_started)
 	punch.strike_ended.connect(_on_punch_strike_ended)
 	punch_hitbox = HeroKit.make_hitbox("PunchHitbox")
@@ -71,7 +77,8 @@ func step(delta: float, aim: Vector2, attack_held: bool, skill_held: bool) -> vo
 	if charge.is_charging():
 		charge_aim = wave_direction(aim)
 
-	if attack_held and not charge.is_charging() and punch.is_idle() and slot.attack_cd.is_ready():
+	var can_punch: bool = not charge.is_charging() and punch.is_idle()
+	if trigger.update(attack_held, slot.attack_cd.remaining, Tuning.globals.attack_buffer, can_punch):
 		start_punch(aim)
 	punch.tick(delta)
 
@@ -125,6 +132,7 @@ func fire_shockwave(charged: bool, aim: Vector2) -> void:
 
 
 func cancel() -> void:
+	trigger.clear()
 	charge.cancel()
 	punch.cancel()
 	punch_hitbox.deactivate()
@@ -149,7 +157,18 @@ func _on_punch_strike_started() -> void:
 	punch_hitbox.arc_deg = s.attack_arc_deg
 	punch_hitbox.arc_radius = s.attack_range
 	HeroKit.set_hitbox_radius(punch_hitbox, s.attack_range)
+	punch_hitbox.filter_targets = true
+	punch_hitbox.target_ids.clear()
+	for info: TargetInfo in punch_targets():
+		punch_hitbox.target_ids[info.id] = true
 	punch_hitbox.activate()
+
+
+## The enemies the punch hits if it goes live now, in pick order.
+func punch_targets() -> Array[TargetInfo]:
+	var s: HeroStats = stats()
+	return TargetPicker.pick(global_position, punch_dir, enemy_targets(),
+		s.attack_arc_deg, s.attack_range, s.punch_max_targets)
 
 
 func _on_punch_strike_ended() -> void:

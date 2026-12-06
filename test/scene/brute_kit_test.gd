@@ -91,13 +91,21 @@ func test_brute_hitboxes_are_player_attacks_against_enemies() -> void:
 
 # --- punch arc ---
 
+## Slice 2 chunk 0b: a punch hits one enemy, so each arc position is
+## checked with that enemy alone in front of the Brute.
 func test_punch_hits_inside_the_arc() -> void:
 	var p: Player = _rig()
 	var ahead: Walker = _walker(_at(0, 40))
-	var near_edge: Walker = _walker(_at(-42, 50))
 	await _drive(p, 1, true)
 	await _settle(p, 20)
 	assert_float(_hp(ahead)).is_equal(40.0 - 18.0)
+
+
+func test_punch_hits_near_the_arc_edge() -> void:
+	var p: Player = _rig()
+	var near_edge: Walker = _walker(_at(-42, 50))  # outside the 30 degree assist cone
+	await _drive(p, 1, true)
+	await _settle(p, 20)
 	assert_float(_hp(near_edge)).is_equal(40.0 - 18.0)
 
 
@@ -161,7 +169,9 @@ func test_three_punches_kill_a_walker() -> void:
 	var p: Player = _rig()
 	var w: Walker = _walker(_at(0, 30))
 	var died: Array = _count(w.died)
-	await _drive(p, 70, true)  # punches at 0, 0.45 and 0.9 s
+	for i: int in 3:  # press at 0, 0.45 and 0.9 s, releasing in between
+		await _drive(p, 1, true)
+		await _drive(p, 26)
 	await _settle(p, 20)
 	assert_bool(w.alive).is_false()
 	assert_int(died.size()).is_equal(1)
@@ -170,11 +180,15 @@ func test_three_punches_kill_a_walker() -> void:
 # --- attack interval ---
 
 func test_attack_interval_is_0_45_s_start_to_start() -> void:
+	Tuning.globals.attack_buffer = 0.0  # no buffer: a press counts only when ready
 	var p: Player = _rig()
 	var punches: Array = _count(_kit(p).punched)
-	await _drive(p, 27, true)  # 0.45 s of holding
+	await _drive(p, 1, true)
+	await _drive(p, 25)
+	await _drive(p, 1, true)   # the 27th tick (0.433 s): too early, ignored
 	assert_int(punches.size()).is_equal(1)
-	await _drive(p, 1, true)   # the 28th tick: interval elapsed
+	await _drive(p, 1)
+	await _drive(p, 1, true)   # the 29th tick: interval elapsed
 	assert_int(punches.size()).is_equal(2)
 
 
@@ -190,9 +204,17 @@ func test_tapping_faster_than_the_interval_does_not_punch_faster() -> void:
 func test_attack_interval_follows_tuning() -> void:
 	var p: Player = _rig()
 	Tuning.hero(&"brute").attack_interval = 0.25
+	Tuning.globals.attack_buffer = 0.0
 	var punches: Array = _count(_kit(p).punched)
-	await _drive(p, 61, true)  # punches at ticks 1, 16, 31, 46, 61
+	for i: int in 5:  # a fresh press every 15 ticks (0.25 s)
+		await _drive(p, 1, true)
+		await _drive(p, 14)
 	assert_int(punches.size()).is_equal(5)
+	Tuning.hero(&"brute").attack_interval = 0.45
+	for i: int in 5:  # the same presses at the slower default: every other one lands
+		await _drive(p, 1, true)
+		await _drive(p, 14)
+	assert_int(punches.size()).is_equal(8)
 
 
 # --- aim-assist ---
