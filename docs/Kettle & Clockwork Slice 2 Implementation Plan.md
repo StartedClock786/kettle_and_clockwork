@@ -1,0 +1,422 @@
+# Kettle & Clockwork: Slice 2 Implementation Plan
+
+*Paste this document at the start of a new thread, together with the Slice 1 Implementation Plan (its architecture rules, technical decisions and Changes log still apply). Every number and rule below is a decision, not a suggestion. Where a value is "tunable", it is a default that lives in a data resource and can change without touching code.*
+
+## 0. Prerequisite gate
+
+Slice 2 starts only after Slice 1 is done: chunks 7 to 11 (including 9b) complete, the suite green from the CLI, the playtest checklist filled in, and the commit tagged `slice1-poc`. Slice 1 tuning changes from the playtest are expected and do not change this plan. Slice 2 reuses Slice 1's `EncounterCluster`, `Enemy` base, `PlayerRig`, `PartyState`, Campfire stub, kits, `Tuning` and the F1 panel.
+
+## 1. What we are building
+
+Slice 2 is the **economy and home-base slice**. It proves that combat pays out, that the payout can be spent, and that the anti-grind cap reads as a joke, not a wall. It opens with one combat change from Slice 1 play: basic attacks stop being autopilot.
+
+**Scope (from the Master Design Document, section 6, plus the scope answers of 6 Dec 2026):**
+
+1. **Basic attack rework:** one press of Space = one punch or one shot (holding does not repeat), and a punch hits one enemy at a time (section 4.10).
+2. **Mini Camp Hub** (its own scene): the empty kettle spot, a Campfire waypoint, and the Gunsmith stall.
+3. **Test Field** (its own scene): a larger combat region with 8 encounter clusters, a Campfire, and a gate back to camp.
+4. **Graduated loot curve** for kills 1 to 100 and beyond: Shards, Health, poop, plus random material drops, with **luck smoothing** so every region pays a predictable Shard total.
+5. **Full economy loop:** Shards → Cores (10:1, automatic), materials (one guaranteed base material per cluster, random kill drops), and **2 mini challenges** with Audit Notices paying 5 Shards (tunable) plus a bonus material.
+6. **Once-per-region Loot Runner** (the Panicked Tax Auditor).
+7. **Gunsmith with 4 Gunslinger upgrades** bought with Cores plus materials.
+8. **Minimal save file** (one slot, JSON) holding everything that must survive a quit, especially the lifetime kill count per region.
+9. **Cap legibility:** Campfire audit ledger, kill-90 bark, first-poop "OVER QUOTA" beat, hero poop quips.
+
+**The loop to prove:** fight through the Test Field → Shards pop out and become Cores → catch the Auditor → beat an Audit Notice → walk back to camp → buy Ricochet II at the Gunsmith → go back out and *feel* the second bounce. Keep fighting past kill 100 and laugh at the poop.
+
+**Definition of done for Slice 2:**
+
+1. All chunks below are complete and the full suite (Slice 1 plus Slice 2 tests) is green from the CLI.
+2. A player can play from a New Game to owning all three required upgrades (section 4.6) in one sitting, without editing values, using one thorough pass of the Test Field plus the Loot Runner, with or without challenges. Luck smoothing makes this hold for every RNG seed.
+3. Quitting and continuing restores the wallet, upgrades, kill counts, Shard tallies, cleared-cluster rewards, challenge results and Runner state exactly.
+4. The tuning panel can change every value in sections 4.2 to 4.5 and 4.10.
+5. The playtest checklist and the kill-count measurement in chunk 11 are filled in.
+
+**Out of scope (deliberately deferred):** the other five merchants and their upgrades, the Gunsmith rescue quest (Slice 3; the Gunsmith is simply present here), signature capstones, other heroes and real regions, the Overworld hub, Foreclosure Seals and gates, quests and dialogue trees, bosses and mini-bosses, bounties, the wizard-head challenge, a separate stamp collectible, hero idle activities in camp, 2P split-screen rendering, gamepad bindings, multiple save slots, a settings menu, audio and final art.
+
+## 2. Decisions taken in this plan (veto any before chunk 0)
+
+These close items the Design Decision Log left open. Each is the log's own suggestion where it had one.
+
+| Open item (log thread) | Decision for Slice 2 |
+| --- | --- |
+| Shard per drop (T2, T3) | **One Shard drop = 1 Shard.** |
+| Base material respawn (T2) | **Once per cluster per save**, like the challenge payout. Later clears pay only normal kill drops. |
+| Ledger scope (T3) | **Every Campfire shows every region** the save has visited. Slice 2 has only one region, but the UI lists all. |
+| Barks (T3) | **One bark per region per save**, spoken by the active hero when the region's kill count reaches 90. |
+| First-poop beat (T3) | A world-space **"OVER QUOTA"** stamp, **once per save** (the first poop in any region). |
+| Stamp physicality (T1) | **No separate collectible.** Completion is saved per cluster and shown as an "APPROVED" stamp on the notice post and as a count in the ledger. Revisit in Slice 3. |
+| Respawn interaction (T1, T3) | Confirmed: cleared clusters reset on Campfire rest and their kills keep paying under the curve. |
+| Cores | **Shards convert to Cores automatically** at 10 Shards (remainder kept). No conversion step at a merchant. |
+| Challenge payout | **5 Shards (half a Core) plus 1 Wax Seal**, kept deliberately modest so optional challenges never feel mandatory. The Shard amount is the tunable `challenge_shards`; if playtesting shows challenges feel not worth attempting, raise it to 10 (one full Core) first. |
+| Luck (RNG swing in Shards) | **No extra Shard cap per region** (kill 101 already ends Shard drops). Instead, **luck smoothing in both directions** (section 4.2) keeps each region's Shard total within ±3 of the expected amount: every region pays 52 to 58 Shards from kills, so always 5 Cores. Without it, 1 player in 100 would get 44 or fewer and 1 in 100 would get 65 or more. Lucky players are not made overpowered and unlucky ones do not fall behind ("afford everything"). |
+| Distances to a cluster | **Always measured to individual enemies, never to a cluster centre**, matching Slice 1 (chunk 9 note a: a cluster wakes when any living member is within 200 px of any player). Slice 2 uses no cluster centre anywhere: the Audit Notice and cluster spacing (section 4.5) both measure to the nearest living member. |
+| Basic attacks (Slice 1 play, 6 Dec 2026) | **Holding Space was autopilot**, so: **one press = one attack** for both heroes (no auto-repeat on hold), and **a punch hits one enemy**, not everything in its arc. Crowd damage stays with the skills (Shockwave cone, Fan Volley) and the Gunslinger's ricochet. Section 4.10, chunk 0b. |
+| Dropped loot never lost | Shards, materials and Cores on the ground **never despawn**. Rest, wipe or leaving the region **sweeps** them into the wallet, so the supply maths in Thread 2 holds. |
+| Gunsmith recruitment | A save flag `merchant_gunsmith_recruited` exists and **defaults to true** in Slice 2. Slice 3's rescue quest will default it to false. |
+
+## 3. Architecture additions
+
+All Slice 1 rules (section 3 of the Slice 1 plan) still apply. Additions:
+
+1. **New pure classes under `src/core/`:** `LootCurve`, `Wallet`, `RegionState`, `UpgradeState`, `StatResolver`, `ChallengeRules`, `RunnerBrain`, `SaveData`, `SaveCodec`, `AttackTrigger`, `TargetPicker`. None of them reference `Node`.
+2. **Two new autoloads, both data services, not event buses:**
+   - `GameState` owns the live `SaveData` (wallet, upgrades, region states, discovered Campfires, flags) plus **session-only** data (party HP, clusters cleared since the last rest, Runner presence). Scenes read from it and call methods on it. It emits only `wallet_changed` and `upgrades_changed`, which the HUD and stat resolver listen to.
+   - `SceneRouter` changes scenes: `go_to(scene_id, spawn_id)`. It writes session state to `GameState` before unloading and places each `PlayerRig` at the named spawn marker after loading.
+3. **Upgrades never edit the `.tres` files or `Tuning`.** Gameplay code reads upgradeable values through `StatResolver.get(key)` = base value from `Tuning` + bonuses from owned upgrades. The F1 panel keeps editing the base; bought upgrades stack on top.
+4. **Save I/O is isolated** in `SaveStore` (the only node touching `FileAccess`). It writes atomically: write `save_slot_1.json.tmp`, then rename over `save_slot_1.json`. Tests point it at a temporary directory.
+5. **Randomness for loot is injected** (one `RandomNumberGenerator` owned by `GameState`, seeded at launch, replaceable in tests). RNG state is not saved.
+6. **Kill counting is opt-in on the enemy:** the `Enemy` base gains `counts_for_loot: bool = true`. The Loot Runner and any future boss, mini-boss or challenge-spawned target set it to false.
+7. **Cluster distances are per member.** Anything that asks "how close is a player to this cluster?" uses one helper, `EncounterCluster.distance_to_nearest_member(position)`, over living members only. It is the same measure Slice 1's aggro check uses; `EncounterCluster` keeps its Slice 1 per-member aggro and does not switch to a centre check.
+8. **2P-readiness (extends Slice 1 rule 8):** the wallet and kill count are shared per save; pickups go to whichever player touches them; the magnet pulls toward the nearest player; barks and quips come from the triggering player's active hero; the Audit Notice shows once (Thread 1 note); the Runner flees from the nearest player. Nothing assumes one player.
+
+**New folders:** `res://src/economy/` (LootDirector, pickups, Gunsmith shop), `res://src/world/` (SceneRouter, Campfire, gates, spawn markers, kettle spot), `res://src/save/` (SaveStore), `res://scenes/regions/` (`camp_hub.tscn`, `test_field.tscn`), `res://scenes/ui/` (title, ledger, shop).
+
+**Collision:** layer 6 `pickups` is now used. Pickups are `Area2D` on `pickups`, masking `players`. The Runner is on `enemies` (so heroes can hit it) but is never in a cluster.
+
+## 4. Gameplay specification and tuning defaults
+
+### 4.1 World and flow
+
+- **Title screen:** *Continue* (only if a save exists) and *New Game* (asks to confirm if a save exists; deletes it). **New Game is the only thing that resets kill counts** (Thread 3).
+- **Camp Hub** (about 40 × 24 tiles): player spawn, the **empty kettle spot** (a plinth; Interact shows a placeholder line, for example *"Here sat the Eternal Campfire Kettle. Repossessed. Three copper."*), the **Camp Campfire**, the **Gunsmith stall**, and an **east gate** to the Test Field.
+- **Test Field** (about 120 × 40 tiles, region id `test_field`): west entrance gate back to camp, the **Field Campfire** near the entrance, 8 clusters (section 4.5), 3 possible Runner spawn points.
+- **Campfire menu** (Interact): *Rest*, *Audit Ledger*, *Travel*. A Campfire is **discovered** the first time you interact with it; *Travel* lists discovered Campfires and moves you there (across scenes via `SceneRouter`).
+- **Rest:** heals and revives both heroes, resets all cooldowns (Slice 1 rule), resets every cluster in the current region, clears failed-challenge states in the region, respawns the Runner, sweeps ground loot, saves the game, and records this Campfire as the respawn point.
+- **Wipe:** sweeps ground loot, then behaves like a Rest at the last rested Campfire (in another scene if needed). Kill counts are never touched.
+- **Scene changes:** party HP carries over within a session. Clusters cleared since the last rest **stay cleared** when you leave and come back; only a rest resets them.
+- **Saving:** on Rest, on a purchase, on every scene change, and on quit (`NOTIFICATION_WM_CLOSE_REQUEST`). Loading puts you at the last rested Campfire with full HP and all clusters reset.
+
+### 4.2 Loot curve (resource `LootTuning.tres`)
+
+Every kill of an enemy with `counts_for_loot = true` increments the region's kill count `k` (first kill is k = 1), then decides **exactly one primary drop**:
+
+| Kills | Shard | Health | Poop |
+| --- | --- | --- | --- |
+| 1–50 | 0.70 | 0.30 | 0 |
+| 51–100 | linear 0.70 → 0.10: `0.70 − 0.60 × (k − 50) / 50` | `1 − shard` | 0 |
+| 101+ | 0 | 0.70 | 0.30 |
+
+At k = 51 the Shard chance is 0.688; at k = 100 it is 0.10. Expected Shards over kills 1–100 ≈ 54.7 (about 5.5 Cores), matching Thread 3.
+
+**Luck smoothing** (applies to the Shard-or-Health decision only, kills 1–100):
+
+- Each region tracks `shards_dropped` (S, Shards dropped by kills so far; challenge Shards do not count) and the expected total `E(k)` = the sum of `shard_chance(1..k)`, computed from the curve.
+- Before rolling kill k, compute `ahead = S − E(k − 1)` (with `E(0) = 0`):
+  - `ahead > luck_band` → the drop is **Health**, no roll.
+  - `ahead < −luck_band` and `shard_chance(k) > 0` → the drop is a **Shard**, no roll.
+  - otherwise → the normal random roll from the table.
+- `luck_band` default **3**; `0` turns smoothing off (pure random, used by the rate tests).
+- Simulated with 100,000 seeded regions: kills 1–100 always pay **52 to 58 Shards** (unsmoothed: 36 to 73), and the 42 kills of one Test Field pass always pay **26 to 32** (expected 29.4).
+- From kill 101 the Shard chance is 0, so smoothing never forces a Shard past the cap, and the poop roll is untouched.
+
+**Material kill drop:** a separate, independent roll at **0.05** per kill for kills 1–100, **0** from 101 on. Drops 1 Brass Scrap. Not smoothed (materials have guaranteed sources).
+
+**Shards to Cores:** every Shard from any source (kill drops, challenge payouts) goes into one Shard count in the wallet. Whenever it reaches 10, it immediately becomes 1 Core and the remainder carries over. The player never converts anything by hand.
+
+Tunable keys: `shard_chance_early` (0.70), `shard_chance_late` (0.10), `taper_start` (50), `cap` (100), `poop_chance_capped` (0.30), `material_chance` (0.05), `bark_kill` (90), `challenge_shards` (5), `luck_band` (3).
+
+### 4.3 Pickups
+
+| Pickup | Effect | Despawn | Look (placeholder) |
+| --- | --- | --- | --- |
+| Shard | +1 Shard (auto-converts at 10) | never; swept | small cyan diamond |
+| Core | +1 Core | never; swept | large gold gear |
+| Brass Scrap | +1 material | never; swept | bronze bolt |
+| Wax Seal | +1 material (challenges only) | n/a, paid directly | red disc |
+| Health | heals the active hero for **15% of its max HP** | 15 s, blinks the last 3 s | red cross |
+| Poop | nothing (gag) | **4 s** | brown steaming blob, clearly not a cross |
+
+- Drops pop out from the death position with a short hop (0.2 s, up to 24 px, injected time).
+- **Magnet:** within 72 px of a player, pickups fly to that player at 360 px/s; collected within 16 px. Health is not magnetised when the toucher's active hero is at full HP (it stays on the ground for later).
+- **Wallet flash:** on any wallet change, a small Shard/Core/material counter fades in at the top corner of the triggering rig's HUD for 2 s. No permanent counter (low HUD clutter).
+
+### 4.4 Cap legibility
+
+- **Audit Ledger** (Campfire menu): one row per visited region: name, phase (**Plentiful** for k ≤ 50, **Thinning** for 51–100, **Picked Clean** for 101+), Auditor (*at large* / *apprehended*), Audit Notices approved (*n of m*). Never shows the raw number.
+- **Kill-90 bark:** when k reaches `bark_kill` in a region for the first time in the save, the active hero says a line in a speech bubble for 2.5 s. Placeholders: Brute *"Pockets feel lighter round here."*, Gunslinger *"Slim pickings. These folks are tapped out."*
+- **First poop of the save:** a world-space **"OVER QUOTA"** stamp slams onto the poop (1.2 s), once per save.
+- **Poop quip:** walking over a poop triggers a line from the toucher's active hero (2 placeholder lines per hero, picked by the loot RNG), at most one quip every 6 s. The poop squishes and despawns.
+
+### 4.5 Test Field clusters, base material and mini challenges
+
+Clusters reuse Slice 1's `EncounterCluster` unchanged: **aggro is per member** (a cluster wakes when any living member is within 200 px of any player, or when a member takes damage), no leashing, at most 1 Shielded each.
+
+| Cluster | Enemies | Count | Challenge |
+| --- | --- | --- | --- |
+| 1 | 3 Walkers | 3 | none |
+| 2 | 4 Walkers, 1 Shielded | 5 | none |
+| 3 | 2 Walkers, 3 Flyers | 5 | none |
+| 4 | 2 Walkers, 2 Diggers | 4 | **Time limit: clear within 25 s** |
+| 5 | 5 Walkers, 1 Shielded | 6 | none |
+| 6 | 2 Walkers, 3 Flyers, 1 Shielded | 6 | **Gunslinger only** |
+| 7 | 2 Walkers, 2 Diggers, 1 Shielded | 5 | none |
+| 8 | 6 Walkers, 2 Flyers | 8 | none |
+| **Total** |  | **42** |  |
+
+**Spacing:** every member of one cluster is placed at least **400 px** (twice the aggro radius) from every member of any other cluster, so a player standing anywhere can never be within aggro range of two clusters at once. Measured member to member, not between cluster centres.
+
+**Base material:** the first time each cluster is ever cleared (saved per cluster), it pays **1 Brass Scrap** directly to the wallet. 8 clusters guarantee 8 Brass Scrap, more than the 7 the required upgrades need.
+
+**Mini challenges** (pure `ChallengeRules`; three templates implemented, two placed):
+
+| Template | Fails when | Placed |
+| --- | --- | --- |
+| `TimeLimit(seconds)` | the timer, started at cluster aggro, runs out before `cluster_cleared` | cluster 4, 25 s |
+| `HeroOnly(hero_id)` | from aggro until cleared, no player has `hero_id` active at some moment (1P: the active hero is not `hero_id` at aggro or at any moment after; an auto-tag counts). In 2P it is enough that one player holds that hero at all times (Thread 1, decision 5). | cluster 6, Gunslinger |
+| `NoDamage` | the party takes any damage after aggro (hits absorbed by invulnerability do not count) | unit-tested only |
+
+Any template also fails on a wipe. States: `IDLE → ARMED (notice seen) → RUNNING (aggro) → SUCCEEDED | FAILED`.
+
+- **Audit Notice:** a post prop at the cluster edge. When a player comes within **320 px of the nearest living member** of the cluster and the challenge is not completed, a notice card shows at top centre for 3 s (for example *"AUDIT NOTICE: Clear within 25 s."*). It shows again only after that player has been more than 400 px from every living member and comes back. Because aggro also triggers at 200 px from a member, the notice always appears about 120 px before the nearest enemy would notice you, so the player can swap heroes before engaging. Members that move (Diggers underground, dormant enemies do not move) are measured at their current position.
+- **While running:** the TimeLimit countdown shows small under the notice area; nothing for the other templates.
+- **Success:** a world-space "APPROVED" stamp on the post; **`challenge_shards` Shards (default 5, half a Core) and 1 Wax Seal** paid directly into the wallet, where the Shards count toward the next automatic Core like any others (they do not count toward `shards_dropped` or luck smoothing); saved as completed; the notice never shows again. Kills in the cluster still count and drop normally.
+- **Failure:** a "VOID" stamp; pays nothing; retryable after a Campfire rest.
+- **Note on the 25 s time limit:** it was set before the basic attack rework (section 4.10). Re-check it in the chunk 7 manual test and the playtest; tune it, not the attack rules, if it becomes unfair.
+
+### 4.6 Gunsmith and upgrades (resource `UpgradeCatalog.tres`)
+
+| Id | Name | Effect (via `StatResolver`) | Cost | Requires | Kind |
+| --- | --- | --- | --- | --- | --- |
+| `gs_ricochet_2` | Ricochet II | `gunslinger.max_bounces` +1 (1 → 2) | 1 Core, 2 Brass Scrap | none | required |
+| `gs_ricochet_3` | Ricochet III | `gunslinger.max_bounces` +1 (2 → 3) | 1 Core, 3 Brass Scrap | `gs_ricochet_2` | required |
+| `gs_heavy_rounds` | Heavier Rounds | `gunslinger.shot_damage` × 1.2 (10 → 12) | 1 Core, 2 Brass Scrap | none | required |
+| `gs_wide_volley` | Wide Volley | `gunslinger.volley_count` +2 (5 → 7), `gunslinger.volley_fan_deg` +20 (60 → 80) | 1 Core, 1 Wax Seal | none | **optional** |
+
+- Wax Seal (the challenge material) is used **only** by the optional upgrade, so skipping challenges never blocks a required upgrade (Thread 2).
+- **Supply check for one thorough pass (42 kills, `challenge_shards` = 5, `luck_band` = 3):** kills pay 26 to 32 Shards (guaranteed by smoothing), plus 1 Core from the Runner.
+  - With both challenges: 36 to 42 Shards = 3 or 4 Cores, plus the Runner = **4 or 5 Cores**, enough for 3 required + 1 optional.
+  - With one challenge: 31 to 37 Shards = 3 Cores + Runner = **4 Cores**.
+  - Without challenges: 2 or 3 Cores + Runner = **3 or 4 Cores**, always enough for the 3 required upgrades.
+  - A second pass after a rest (kills 43 to 84) adds about 22 Shards (about 2 Cores). Brass Scrap: 8 guaranteed + about 2 random, against 7 needed.
+  - At `challenge_shards` = 10, one full pass with both challenges yields 5 or 6 Cores.
+- **Shop UI:** Interact at the stall. Move up/down selects; Interact buys; Dash or `ui_cancel` closes. Each row shows name, effect text, cost, and state (*available*, *can't afford*, *locked: needs Ricochet II*, *owned*). Buying spends, applies at once, saves, and flashes the wallet.
+- **Slice 1 code change (planned, not a rule conflict):** the Gunslinger kit and `Projectile` read `max_bounces`, shot damage, volley count and volley fan through `StatResolver` instead of `Tuning` directly.
+
+### 4.7 Loot Runner: the Panicked Tax Auditor (resource `RunnerStats.tres`)
+
+| Value | Default |
+| --- | --- |
+| HP | 30 (matchup multipliers 1.0 for both heroes) |
+| Spot radius | 220 px from the nearest player |
+| Flee speed | 175 px/s (Brute walks 150, Gunslinger 190; the Brute catches him with Dash or during a stumble) |
+| Flee rhythm | runs 2.2 s, then **stumbles** 0.9 s (stops, pants, fully hittable) |
+| Escape | 14 s after first being spotted, he vanishes in a puff of paperwork |
+| Attack | none; he never fights back |
+
+- **Movement:** flees directly away from the nearest player, sliding along walls; corners trap him (intended).
+- **Spawn:** at region load (if not escaped since the last rest) and on every rest, at one of 3 spawn points picked by the loot RNG. Spawn points sit at least 400 px from every cluster member. Idle wander within 60 px of the spawn point until spotted.
+- **Cue:** a gold glint until he is caught for the first time in the region (diegetic "he's worth something" tell).
+- **Drops:** first catch in a region (saved): **1 Core pickup**. Later catches: 1 Health + 1 Poop (Thread 3 / master doc).
+- **Not counted** toward the kill count or `shards_dropped` (`counts_for_loot = false`), not in any cluster, ignored by enemies, never triggers cluster aggro. He is a valid aim-assist and ricochet target, and a valid punch target.
+- **Escaped:** gone until the next rest.
+
+### 4.8 Save file
+
+`user://save_slot_1.json`, schema:
+
+```json
+{
+  "version": 1,
+  "wallet": { "shards": 0, "cores": 0, "materials": { "brass_scrap": 0, "wax_seal": 0 } },
+  "upgrades_owned": [],
+  "flags": { "merchant_gunsmith_recruited": true, "first_poop_seen": false, "kettle_spot_seen": false },
+  "campfires_discovered": ["camp"],
+  "respawn_campfire": "camp",
+  "regions": {
+    "test_field": {
+      "kill_count": 0,
+      "shards_dropped": 0,
+      "bark_fired": false,
+      "runner_caught": false,
+      "clusters_first_cleared": [],
+      "challenges_completed": []
+    }
+  }
+}
+```
+
+- `shards` is always 0 to 9 in a valid save (anything at 10 or more has already become Cores).
+- `shards_dropped` is the luck-smoothing tally S for the region; `E(k)` is recomputed from the curve, never saved.
+- `SaveCodec` converts to and from `SaveData`; unknown keys are ignored, missing keys take defaults, and a `version` higher than the game knows refuses to load (shows a message, never overwrites).
+- A corrupt file (bad JSON) is renamed to `save_slot_1.corrupt.json` and the title screen offers New Game only.
+- Session-only data (party HP, clusters cleared since last rest, Runner escaped, failed challenges) is **not** saved.
+
+### 4.9 Tuning panel additions (F1)
+
+New sliders: every key in `LootTuning` (including `challenge_shards`, range 0 to 20, and `luck_band`, range 0 to 10), every `RunnerStats` value, the challenge time limit, the Audit Notice radius (320 px), Health heal percent, magnet radius, and the basic attack values from section 4.10 (`attack_buffer`, `punch_max_targets`). New buttons: **Set kill count** (numeric field, current region; also sets `shards_dropped` to the rounded expected value for that kill count, so smoothing does not fire a burst of forced drops), **+1 Core**, **+5 Brass Scrap**, **+1 Wax Seal**, **Reset save**, and **Print values** extended to the new resources. A debug-only **F2 overlay** shows the raw kill count, current Shard chance, `shards_dropped` against the expected value, and the wallet. Neither is visible in normal play.
+
+### 4.10 Basic attack rework (from Slice 1 play, 6 Dec 2026)
+
+**Why:** holding Space auto-repeated punches and shots, which made combat autopilot. Each attack should be a decision.
+
+**One press = one attack (both heroes):**
+
+- Pressing Space starts exactly one punch (Brute) or fires exactly one shot (Gunslinger). **Holding Space does nothing more**; to attack again, release and press again.
+- The minimum gap between attacks stays as in Slice 1: **0.45 s** for the punch, **0.30 s** for the shot (`attack_interval`). There is no visible cooldown in the HUD for basic attacks; the gap is just the attack's own rhythm.
+- **Input buffer:** a press made during the last **0.10 s** (`attack_buffer`, `GlobalTuning`) of the gap is remembered and the attack starts the moment the gap ends. Presses earlier than that are ignored (so mashing is not faster than clean timing). The buffer is cleared by a swap, auto-tag, rest or wipe.
+- Unchanged: the Brute still cannot punch while charging the Shockwave; the Fan Volley and both Shockwaves already fire once per press; the charged Shockwave still uses hold-to-charge.
+
+**A punch hits one enemy (Brute):**
+
+- The punch keeps its 90° arc and 56 px reach as the area in which it can connect, but when the hitbox becomes active it hits **only one** enemy: among the targetable, living enemies whose centre is inside the arc, the one with the **smallest angle to the punch direction** (ties: the nearest). This is the same order aim-assist uses, so the enemy aim-assist turned toward is normally the one punched.
+- Damage (18), knockback (120) and matchup multipliers apply to that one enemy only. Other enemies in the arc are untouched and show no number.
+- The rule is the tunable `HeroStats.punch_max_targets`, default **1** (raise it on the F1 panel to compare).
+- The Shielded enemy, the training dummy and the Loot Runner are all valid punch targets. Shield absorb (60% from the front) is unchanged.
+- The Gunslinger's shot already hits one enemy and then ricochets; that stays. Crowd damage for the Brute now comes from the Shockwave cone.
+
+**Supersedes in Slice 1:** chunk 5 note (c) ("holding Space repeats the punch at the 0.45 s interval") and chunk 6 note (d) ("holding Space repeats, like the Brute"); and the punch part of `ArcUtil` hit selection (the arc still decides *who can* be hit, `TargetPicker` decides *who is*).
+
+## 5. Test strategy
+
+Same as Slice 1 (pyramid, tests in the same commit, CLI as source of truth, no real-time waits, regression test first). Additions:
+
+- **Statistical tests are seeded and deterministic:** with `luck_band = 0`, simulate 10,000 kills with a fixed seed and assert observed rates within ±0.02 of the curve; with `luck_band = 3`, simulate 10,000 seeded regions and assert every total stays inside the smoothing bounds; assert expected-Shards maths exactly from the formula.
+- **Save tests** use a temporary directory injected into `SaveStore`; never `user://` directly.
+- **Scene-change tests** run `SceneRouter` in the scene runner and assert state after the new scene is ready.
+- **Input tests for basic attacks** simulate press and release separately (holding an action for many frames, then releasing), never a single "pressed" pulse, so the no-repeat rule is really exercised.
+- **Economy integration test** (chunk 11) drives the whole loop through pure classes plus one scene pass, without real time.
+
+## 6. Implementation chunks
+
+Do them in order; do not start a chunk while the suite is red.
+
+### Chunk 0: Branch, resources and layers
+
+- Branch `slice2` from `slice1-poc`. Add resource scripts and `.tres` defaults: `LootTuning` (including `challenge_shards` = 5 and `luck_band` = 3), `RunnerStats`, `UpgradeCatalog` (with `UpgradeDef` sub-resources), `ChallengeDef`. Extend `Tuning` to load them. Enable layer 6 `pickups`. Add `counts_for_loot` to the `Enemy` base. Add `EncounterCluster.distance_to_nearest_member(position)` (living members only), reusing whatever per-member check Slice 1's aggro already does.
+- **Tests:** `Tuning` loads every new default; every catalog entry has a valid id, cost and `requires` reference; standard enemies default to `counts_for_loot = true`; `distance_to_nearest_member` returns the distance to the closest living member, ignores dead ones, and agrees with the Slice 1 aggro check at exactly 200 px.
+- **Acceptance:** suite green; Slice 1 tests untouched and green.
+
+### Chunk 0b: Basic attack rework
+
+- Pure `AttackTrigger` in `src/core/` (press edge detection, minimum gap from `attack_interval`, `attack_buffer` window, `clear()`), used by both kits instead of the Slice 1 hold-to-repeat logic. Pure `TargetPicker.pick(origin, dir, candidates, arc_deg, radius, max_targets)` (smallest angle to `dir`, ties nearest, only targetable and alive, centres inside the arc). New `GlobalTuning.attack_buffer` = 0.10 and `HeroStats.punch_max_targets` = 1 (Brute).
+- Brute punch: on activation, damage and knockback only the picked enemy (or enemies, if `punch_max_targets` > 1). Gunslinger: one shot per press; ricochet unchanged.
+- **Tests:** holding Space for 2.0 s produces exactly one punch and exactly one shot; release then press after the gap produces a second; a press at 0.36 s after a punch (inside the 0.10 s buffer) starts the next punch at exactly 0.45 s; a press at 0.30 s is ignored and no punch follows; same for the shot at 0.21 s (buffered) and 0.15 s (ignored); swap, auto-tag, rest and wipe clear a buffered press; three Walkers inside the arc: only the one closest in angle to the punch direction takes 18 damage and knockback, the others keep full HP and show no number; equal angles → the nearer one; an enemy centred outside 90°/56 px is never picked even if it is the only one near; untargetable (burrowed Digger) and dead enemies are skipped; `punch_max_targets` = 3 hits three (in pick order); the Brute still cannot punch while charging; Fan Volley and both Shockwaves unchanged; the Slice 1 Brute-only solo-clear test (Shielded within 30 s) and the chunk 11 combo test still pass with scripted presses instead of a held button.
+- **Acceptance:** suite green; Slice 1 tests that relied on hold-to-repeat or multi-target punches are updated, not weakened (they now press repeatedly and assert one target per punch); manual: holding Space in front of Cluster A punches once and stops; tapping in rhythm feels responsive; a punch into a group knocks back one Walker.
+
+### Chunk 1: Core economy logic (pure)
+
+- `LootCurve` (`shard_chance(k)`, `expected_shards(k)`, `decide(k, shards_dropped, rng) → SHARD | HEALTH | POOP` with luck smoothing, `material_roll(k, rng)`, `phase(k)`), `Wallet` (add Shards with auto-convert, add Cores and materials, `can_afford(cost)`, `spend(cost)`), `RegionState` (including `shards_dropped`), `UpgradeState` (`can_buy(id, wallet)` with requires and owned checks, `buy`), `StatResolver`.
+- **Tests:** curve boundary values at k = 1, 50, 51, 100, 101; `expected_shards(100)` ≈ 54.7 and `expected_shards(42)` = 29.4; with `luck_band = 0`, seeded 10,000-roll rates within ±0.02 per band; smoothing: forced Health when `ahead` is just above the band, forced Shard when just below, normal roll exactly at ±band, never a forced Shard from kill 101; with `luck_band = 3`, 10,000 seeded regions all pay 52 to 58 Shards over kills 1–100 and 26 to 32 over kills 1–42; material chance zero from 101; phase names at each boundary; Shards 9 + 1 → 1 Core 0 Shards, 25 Shards → 2 Cores 5 Shards, 7 Shards + a 5-Shard challenge payout → 1 Core 2 Shards; spend fails atomically when any ingredient is short; Ricochet III locked without II, owned upgrades not rebuyable; resolver returns base with nothing owned, 2 and 3 bounces with II and III, 12 damage with Heavier Rounds, 7 shots and 80° with Wide Volley; resolver follows a changed base value from the F1 panel.
+- **Acceptance:** suite green; no `src/core/` file references `Node`.
+
+### Chunk 2: Save system and GameState
+
+- `SaveData`, `SaveCodec`, `SaveStore` (atomic write, temp-dir injectable), `GameState` autoload, title screen (Continue / New Game with confirm).
+- **Tests:** round-trip every field (including `shards_dropped`); missing keys take defaults; unknown keys ignored; higher version refused without overwrite; corrupt JSON renamed and reported; atomic write leaves the old file intact if writing the temp file fails (simulated); New Game resets kill counts and Shard tallies; Continue hidden without a save.
+- **Acceptance:** suite green; manual: New Game, quit, Continue lands at camp.
+
+### Chunk 3: Scene routing, Camp Hub, Test Field shell, Campfires
+
+- `SceneRouter`, spawn markers, gates, both region scenes (tiles via the Slice 1 placeholder generator, no clusters yet), Campfire upgraded from the stub (discover, Rest, Travel, Ledger placeholder), kettle spot, wipe → last rested Campfire, party HP carry-over, save triggers on scene change and rest.
+- **Tests:** gate moves the rig to the named spawn in the other scene; HP carries across a scene change; Campfire discovery saved; Travel lists only discovered Campfires and lands at the right one; Rest saves and sets the respawn point; wipe in the Test Field after resting at the Camp Campfire respawns at camp; two rigs both arrive at the spawn (2P-readiness).
+- **Acceptance:** suite green; manual: walk camp → field → camp, rest, travel.
+
+### Chunk 4: Drops and pickups
+
+- `LootDirector` per region scene (listens to `died` from counted enemies, increments `RegionState`, calls `LootCurve.decide` with the region's `shards_dropped`, updates the tally, spawns pickups), pickup scenes, magnet, despawn timers, sweep on rest/wipe/exit, wallet flash HUD.
+- **Tests:** counted kills increment by exactly 1; `counts_for_loot = false` never increments, drops or changes `shards_dropped`; each death spawns exactly one primary drop plus at most one material; every Shard drop increments `shards_dropped` by 1; with a forced RNG, every drop kind spawns its pickup; magnet pulls to the nearest of two players; Health heals 15% of the active hero's max HP and is not magnetised at full HP; Health despawns at 15 s and poop at 4 s; Shards never despawn and are swept into the wallet on rest, wipe and region exit; picking up the 10th Shard turns it into a Core at once; wallet flash appears on the triggering rig only.
+- **Acceptance:** suite green; manual: Shards pop out of Walkers and fly into you.
+
+### Chunk 5: Cap legibility
+
+- Ledger UI, kill-90 bark, first-poop "OVER QUOTA" stamp, poop quips and their 6 s throttle, speech bubble component.
+- **Tests:** ledger phase per region at k = 50, 51, 100, 101 and never shows the number; bark fires once at k = 90, never again after reload; OVER QUOTA only on the first poop of the save, also across regions and reloads; quip comes from the toucher's active hero and is throttled.
+- **Acceptance:** suite green; manual: F1 *Set kill count* to 99, kill two Walkers, read the stamp.
+
+### Chunk 6: Test Field content and base material
+
+- Place the 8 clusters from section 4.5 (left to right, rising difficulty, every member at least 400 px from every member of another cluster), first-clear Brass Scrap, session-cleared persistence across scene changes, reset on rest.
+- **Tests:** composition matches the table (42 counted enemies, at most 1 Shielded per cluster); spacing check over every pair of members from different clusters (at least 400 px, member to member); walking along the main path wakes the clusters one at a time and never two at once; first clear pays 1 Brass Scrap once per save, never again after rest or reload; cleared clusters stay cleared after leaving and returning, reset after rest.
+- **Acceptance:** suite green; manual: clear all 8 clusters with swapping.
+
+### Chunk 7: Mini challenges
+
+- `ChallengeRules` (pure, three templates), Audit Notice post and notice card, countdown, stamps, payouts, fail/retry, saved completion.
+- **Tests:** each template's success and every failure path (timer expiry, wrong hero at aggro, swap mid-fight, auto-tag, damage taken, invulnerable hit not counted, wipe); notice shows when a player comes within 320 px of the nearest living member, also when approaching the cluster from its far side or along its long axis, and always before that cluster aggros; it does not show again until the player has been more than 400 px from every living member; completed notice never shows again, also after reload; success pays exactly `challenge_shards` Shards (5 by default, and 10 when the tunable is set to 10) + 1 Wax Seal, once, and those Shards trigger the automatic Core conversion but leave `shards_dropped` unchanged; failure pays nothing and re-arms only after rest; with two rigs, the notice shows once, and HeroOnly succeeds while at least one player holds the Gunslinger the whole time and fails the moment no player does; a scripted run with one-press-per-attack input clears cluster 4 inside the 25 s limit.
+- **Acceptance:** suite green; manual: win cluster 4 on time (tapping, not holding) and fail cluster 6 by swapping.
+
+### Chunk 8: Loot Runner
+
+- `RunnerBrain` (pure: idle, fleeing, stumbling, escaped, caught; flee direction from nearest player), the Runner scene, spawn points, glint, drops, saved first catch.
+- **Tests:** spotted at 220 px, not at 221; flees away from the nearest of two players; run/stumble timings 2.2 s / 0.9 s; escapes at 14 s and stays gone until rest; never increments the kill count or `shards_dropped` and never aggros a cluster; spawn points at least 400 px from every cluster member; first catch drops a Core pickup and sets `runner_caught`; later catches drop Health + Poop; respawns on rest at one of the 3 points (seeded); valid aim-assist, punch and ricochet target; a solo-Brute scene test catches him within 30 s of simulated time from a scripted chase using one press per punch.
+- **Acceptance:** suite green; manual: catch him with each hero.
+
+### Chunk 9: Gunsmith and upgrade integration
+
+- Shop UI and stall, purchase flow, `StatResolver` wired into the Gunslinger kit and `Projectile` (planned Slice 1 code change, section 4.6).
+- **Tests:** rows show the correct state for every combination of owned, locked, affordable; buying spends exactly the cost, applies the effect immediately and saves; a fired bullet after Ricochet II bounces twice and after III three times; shot damage 12 with Heavier Rounds; Fan Volley 7 bullets across 80° with Wide Volley; F1 base edits still apply under owned upgrades; scene-runner test buys with simulated `p1_interact`.
+- **Acceptance:** suite green; manual: buy Ricochet II and see the second bounce in the field.
+
+### Chunk 10: Tuning panel and debug tools
+
+- F1 additions and F2 overlay from section 4.9.
+- **Tests:** every new slider writes through to live values; changing `challenge_shards` changes the next challenge payout; setting `luck_band` to 0 turns smoothing off for the next kill; changing `attack_buffer` and `punch_max_targets` changes the next attack; *Set kill count* updates the ledger phase and the next drop decision, and sets `shards_dropped` to the rounded expected value; debug buttons change the wallet and save; *Reset save* returns to the title screen; *Print values* includes every new key; neither overlay is visible by default.
+- **Acceptance:** suite green.
+
+### Chunk 11: Slice 2 acceptance
+
+- **Economy integration test:** from New Game, scripted play (one press per attack) clears all 8 clusters, wins both challenges, catches the Runner, returns to camp, and buys all three required upgrades plus Wide Volley; run it with at least 20 different loot seeds (smoothing guarantees the outcome for every seed); assert final wallet and owned upgrades.
+- **No-challenge variant:** the same run without challenges buys all three required upgrades for every one of those seeds.
+- **Persistence test:** the same run, quitting and continuing between every step, ends in the identical state.
+- **Cap test:** with the kill count set to 95, ten kills produce the bark at 90 already fired, the phase change at 101, zero Shards and zero materials from kills 101–105, and the OVER QUOTA beat once.
+- **2P-readiness:** two rigs share one wallet, one kill count and one Shard tally; extend the Slice 1 search test to `src/economy/` and `src/world/`; a search test that no Slice 2 file computes a cluster centre (all cluster distances go through `distance_to_nearest_member`); a search test that no kit repeats a basic attack while the button is held.
+- Fill in the checklist and measurement below; tag `slice2-economy`.
+
+**Playtest checklist (yes/no plus one line of tuning changed):**
+
+1. Does a Shard pop feel rewarding, and does the automatic Core conversion read clearly?
+2. Is the Ricochet II purchase visibly felt in the next fight?
+3. Did one natural pass afford the three required upgrades? (If not, raise `shard_chance_early` before adding enemies.)
+4. Did you notice the taper before the cap? Did the bark land?
+5. Did the first poop make you laugh, and did you understand it as the cap, not a bug?
+6. Is catching the Auditor exciting rather than annoying? (Tune flee speed and stumble before the escape timer.)
+7. Did the Audit Notice give you time to decide and swap before aggro, and did the challenges feel worth attempting? (If the notice comes too late, raise the notice radius; if not worth it, raise `challenge_shards` from 5 to 10 before changing anything else; if they start to feel mandatory, lower it again.)
+8. Did you ever check the ledger, and did it answer "was that a bug?"
+9. Did drops still feel random, or did you notice the smoothing (for example long Health streaks after a lucky run)? (If it shows, widen `luck_band` to 4 or 5 before turning it off.)
+10. Does one-press-per-attack make fights feel active rather than autopilot, without tiring your hand? Does the single-target punch make the Brute rely on the Shockwave for groups without feeling weak? (If tapping feels sluggish, raise `attack_buffer` to 0.15 s before shortening `attack_interval`; if the Brute feels weak in crowds, shorten the Shockwave cooldown before raising `punch_max_targets`.)
+
+**Kill-count measurement (answers the Thread 3 open item):** record kills on your first thorough clear of the Test Field, kills per cluster, time taken, and Cores at the end. Extrapolate to a full region: if a thorough real-region clear would land well under 80 kills, raise cluster density in the Slice 3 Castle Outskirts rather than changing the curve.
+
+## 7. Rules for the implementing thread
+
+Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, never silently change a rule (stop, state the conflict, propose a fix, wait), keep placeholder art trivial, update the status table after each chunk. Approved changes go in the Changes log below.
+
+**Chunk status**
+
+| Chunk | Status |
+| --- | --- |
+| 0 Branch, resources, layers | Not started (blocked on `slice1-poc`) |
+| 0b Basic attack rework | Not started |
+| 1 Core economy logic | **Done** (done ahead of 0 and 0b at the user's request, on branch `slice2-chunk1-economy` from `main`; 59 new tests, 757 green in total; 15 of 15 targeted mutations caught) |
+| 2 Save system and GameState | Not started |
+| 3 Scene routing, camp, field, Campfires | Not started |
+| 4 Drops and pickups | Not started |
+| 5 Cap legibility | Not started |
+| 6 Test Field content and base material | Not started |
+| 7 Mini challenges | Not started |
+| 8 Loot Runner | Not started |
+| 9 Gunsmith and upgrades | Not started |
+| 10 Tuning panel and debug tools | Not started |
+| 11 Slice 2 acceptance | Not started |
+
+**Changes log**
+
+*No rule changes so far. Plan edits before implementation (6 Dec 2026):*
+
+- *The challenge Shard payout became the tunable `challenge_shards` (default 5); the automatic 10-Shards-to-1-Core conversion is spelled out for every Shard source.*
+- *Luck smoothing added (`luck_band` = 3, per-region `shards_dropped` tally in the save) instead of a separate per-region Shard cap.*
+- *Cluster distances now match Slice 1 (chunk 9 note a): everything measures to the nearest living member, never a cluster centre. The Audit Notice triggers at 320 px from the nearest member; cluster spacing is at least 400 px member to member; Runner spawn points keep 400 px from every member. `EncounterCluster` keeps its per-member aggro and gains `distance_to_nearest_member`.*
+- *`HeroOnly` in 2P now follows the Design Decision Log (Thread 1, decision 5): one player holding the required hero at all times is enough. The earlier wording required it of every player.*
+- *Basic attack rework added as chunk 0b (section 4.10): one press = one attack for both heroes (0.10 s input buffer, no hold-to-repeat) and the punch hits one enemy (`punch_max_targets` = 1). Supersedes Slice 1 chunk 5 note (c) and chunk 6 note (d).*
+
+*Chunk 1 implementation notes (no rule changes, for the next thread):*
+
+- *Order: chunk 1 was built before chunks 0 and 0b, at the user's request, on branch `slice2-chunk1-economy` from `main` (the `slice1-poc` tag is still waiting on the Slice 1 playtest). It does not depend on them: every class is pure and takes plain values. When chunk 0 creates the `slice2` branch, base it on this branch (or merge it in).*
+- *`LootCurve` holds the curve keys as plain fields with the section 4.2 defaults (`shard_chance_early`, `shard_chance_late`, `taper_start`, `cap`, `poop_chance_capped`, `material_chance`, `luck_band`). Chunk 0 or 4 copies them from `LootTuning` (or reads them at use time, so F1 edits apply). `bark_kill` and `challenge_shards` are not curve values and stay with chunks 5 and 7. `expected_shards` is closed form (exact, no summing drift). A forced (smoothed) drop consumes no random number; `material_roll` consumes none after the cap. `phase(k)` returns `LootCurve.Phase`; `LootCurve.phase_name()` gives "Plentiful", "Thinning", "Picked Clean".*
+- *The smoothing bounds are proven, not just sampled: a test walks every reachable Shard tally after each kill and gets exactly 26 to 32 at kill 42 and 52 to 58 at kill 100, for any roll sequence. A guard test shows unsmoothed regions do leave that range. The guard `shard_chance(k) > 0` on forced Shards is tested by setting `shard_chance_late` to 0.*
+- *Upgrades in pure form: `UpgradeSpec` (id, display name, effect text, cost, requires, optional, effects) and `StatMod` (key, add, mult). Chunk 0's `UpgradeDef` resources should convert to these (`to_spec()`), so `src/core/` stays free of resources. `StatResolver` result = (base + sum of adds) × product of mults.*
+- *`StatResolver.get(key)` is named `value(key)` (plus `int_value(key)`, rounded, for bounces and bullet counts), because GDScript's `Object` already has `get`. The base comes from a `Callable(key) -> float` read on every call, so F1 edits show through under owned upgrades; chunk 9 maps stat keys such as `gunslinger.max_bounces` to `Tuning` fields (`GlobalTuning.max_bounces`, Gunslinger `attack_damage`, `fan_count`, `fan_spread_deg`).*
+- *`Wallet` costs are Dictionaries of id to amount (`&"cores"`, `&"shards"`, or a material id such as `&"brass_scrap"`, `&"wax_seal"`). `add_shards` returns how many Cores it made (for the wallet flash). `spend` checks everything first, so it never half-spends. `UpgradeState.buy` and `Wallet` emit no signals; `GameState` (chunk 2) emits `wallet_changed` and `upgrades_changed`.*
+- *`RegionState.record_kill()` returns the new k; `mark_cluster_cleared` and `complete_challenge` return true only the first time (when the base material or challenge reward is paid).*
+- *Test fixture: `test/unit/gunsmith_catalog_fixture.gd` builds the four section 4.6 upgrades and the Slice 1 base values in code for the pure tests.*
