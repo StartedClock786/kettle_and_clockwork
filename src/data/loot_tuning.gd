@@ -33,8 +33,17 @@ extends Resource
 @export var speech_time: float = 2.5
 ## Seconds between two poop quips of one player.
 @export var quip_interval: float = 6.0
-## Seconds the first-poop "OVER QUOTA" stamp stays on screen.
+## Seconds the first-poop "OVER QUOTA" stamp (and the challenge APPROVED /
+## VOID stamps) stay on screen.
 @export var stamp_time: float = 1.2
+## A player this close (px) to the nearest living member of a cluster sees
+## its Audit Notice (section 4.5).
+@export var notice_radius: float = 320.0
+## The notice shows again only after every player has been further than this
+## (px) from every living member of the cluster.
+@export var notice_rearm_radius: float = 400.0
+## Seconds the Audit Notice card stays on screen.
+@export var notice_time: float = 3.0
 
 @export_group("Pickups")
 ## A player this close (px) pulls Shards, Cores, materials and Health in.

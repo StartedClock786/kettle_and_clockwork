@@ -1,7 +1,7 @@
 class_name ChallengeDef
 extends Resource
 ## One mini challenge placed on a cluster. Slice 2 plan section 4.5. The rules
-## live in the pure ChallengeRules (chunk 7); this is only its data.
+## live in the pure [ChallengeRules]; this is only its data.
 
 enum Template { TIME_LIMIT, HERO_ONLY, NO_DAMAGE }
 
@@ -17,3 +17,8 @@ enum Template { TIME_LIMIT, HERO_ONLY, NO_DAMAGE }
 @export var hero_id: StringName = &""
 ## The text of the Audit Notice card.
 @export var notice_text: String = ""
+
+
+## The pure rules for this challenge ([ChallengeRules]; same template order).
+func to_rules() -> ChallengeRules:
+	return ChallengeRules.new(template as ChallengeRules.Template, seconds, hero_id)

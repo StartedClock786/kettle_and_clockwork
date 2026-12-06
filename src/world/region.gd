@@ -13,7 +13,9 @@ extends Node2D
 ##   where it rests;
 ## - a cleared cluster stays cleared (members gone, nothing to fight) when the
 ##   party leaves and comes back, until a rest in this region; the first
-##   clear of each cluster ever pays its base material (plan section 4.5).
+##   clear of each cluster ever pays its base material (plan section 4.5);
+## - mini challenges ([AuditChallenge]) re-arm on a rest here, and a running
+##   one fails when the party leaves.
 ##
 ## SceneRouter injects [member router] and [member game_state] before the
 ## region enters the tree; without them (a region opened on its own, such as
@@ -68,6 +70,8 @@ func _ready() -> void:
 		if game_state != null and game_state.is_cluster_cleared(region_id, c.cluster_id()):
 			c.clear_quietly()
 		c.cluster_cleared.connect(_on_cluster_cleared)
+	for ch: AuditChallenge in challenges():
+		ch.wire_players(players())
 
 
 # --- layout ---
@@ -159,6 +163,21 @@ func sweep_loot() -> void:
 		director.sweep()
 
 
+## The mini challenges (Audit Notice posts) of this region, in scene order.
+func challenges() -> Array[AuditChallenge]:
+	var out: Array[AuditChallenge] = []
+	_collect(self, out, AuditChallenge)
+	return out
+
+
+## The challenge with [param challenge_id], or null.
+func challenge(challenge_id: StringName) -> AuditChallenge:
+	for ch: AuditChallenge in challenges():
+		if ch.challenge_id == challenge_id:
+			return ch
+	return null
+
+
 ## Encounter clusters, in scene order (the Test Field: "1" to "8", left to
 ## right).
 func clusters() -> Array[EncounterCluster]:
@@ -207,6 +226,8 @@ func rest_at(fire: Campfire) -> void:
 	reset_encounters()
 	if game_state != null:
 		game_state.rest_at(fire.campfire_id, region_id)
+	for ch: AuditChallenge in challenges():
+		ch.after_rest()
 
 
 ## Records [param fire] as discovered (saved the first time).
@@ -252,6 +273,8 @@ func restore_session() -> void:
 ## Called by the router just before this scene is removed: sweeps the
 ## ground loot into the wallet and keeps the party HP.
 func before_exit() -> void:
+	for ch: AuditChallenge in challenges():
+		ch.abandon()
 	sweep_loot()
 	capture_session()
 

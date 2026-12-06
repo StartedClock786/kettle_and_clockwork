@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/shielded.tscn" id="11_shielded"]
 [ext_resource type="PackedScene" path="res://scenes/flyer.tscn" id="12_flyer"]
 [ext_resource type="PackedScene" path="res://scenes/digger.tscn" id="13_digger"]
+[ext_resource type="Script" path="res://src/economy/audit_challenge.gd" id="14_audit"]
 
 [node name="TestField" type="Node2D"]
 y_sort_enabled = true
@@ -230,6 +231,16 @@ position = Vector2(-40, -40)
 
 [node name="Flyer2" parent="8" instance=ExtResource("12_flyer")]
 position = Vector2(40, -40)
+
+[node name="AuditPost4" type="Node2D" parent="."]
+position = Vector2(1760, 920)
+script = ExtResource("14_audit")
+challenge_id = &"test_field_c4"
+
+[node name="AuditPost6" type="Node2D" parent="."]
+position = Vector2(2500, 900)
+script = ExtResource("14_audit")
+challenge_id = &"test_field_c6"
 
 [node name="MainPath" type="Line2D" parent="."]
 visible = false

@@ -19,6 +19,9 @@ signal wiped
 ## skill is ready and an intact shield is within range. The HUD flashes the
 ## partner portrait from this.
 signal opportunity_cue_changed(active: bool)
+## The party took [param amount] damage (only damage actually applied: hits
+## absorbed by invulnerability never emit). The NoDamage challenge listens.
+signal hurt(amount: float)
 
 const HERO_COLORS: Dictionary = {
 	&"brute": Color(0.90, 0.45, 0.25),
@@ -48,6 +51,9 @@ var hud_view: PlayerHud
 var wallet_flash: WalletFlash
 ## The world-space bubble for this player's barks and quips (section 4.4).
 var speech_bubble: SpeechBubble
+## The Audit Notice card, marker and countdown at the top centre of this
+## player's screen (section 4.5; null without a HUD).
+var notice_card: AuditNoticeCard
 ## An open menu (such as the Campfire menu). While set, the player stands
 ## still, attacks nothing, and the menu reads this player's input through
 ## its [code]handle_input(prefix)[/code].
@@ -83,6 +89,8 @@ func _ready() -> void:
 		hud_view.bind(self)
 		wallet_flash = WalletFlash.new()
 		hud.add_child(wallet_flash)
+		notice_card = AuditNoticeCard.new()
+		hud.add_child(notice_card)
 		wipe_fade = WipeFade.new()
 		wipe_fade.name = "WipeFade"
 		hud.add_child(wipe_fade)
@@ -163,6 +171,8 @@ func take_damage(amount: float) -> float:
 	var applied: float = party.apply_damage(amount)
 	refresh_hud()
 	queue_redraw()
+	if applied > 0.0:
+		hurt.emit(applied)
 	return applied
 
 
@@ -348,6 +358,8 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 		hud_view.step(delta)
 	if wallet_flash != null:
 		wallet_flash.step(delta)
+	if notice_card != null:
+		notice_card.step(delta)
 	refresh_hud()
 
 	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \

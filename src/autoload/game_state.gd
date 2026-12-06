@@ -214,6 +214,45 @@ func is_cluster_cleared(region_id: StringName, cluster_id: StringName) -> bool:
 	return (clusters_cleared.get(region_id, []) as Array).has(cluster_id)
 
 
+# --- mini challenges (Slice 2 plan section 4.5) ---
+
+## The material a won challenge pays, besides its Shards.
+const CHALLENGE_MATERIAL: StringName = Wallet.WAX_SEAL
+const CHALLENGE_MATERIAL_AMOUNT: int = 1
+
+
+## A challenge of [param region_id] was won. The first time ever (saved)
+## pays [param shards] Shards (they auto-convert to Cores like any others,
+## but do not count toward the region's [member RegionState.shards_dropped])
+## plus [constant CHALLENGE_MATERIAL_AMOUNT] [constant CHALLENGE_MATERIAL],
+## and saves. Returns true when it paid.
+func complete_challenge(region_id: StringName, challenge_id: StringName, shards: int) -> bool:
+	if not data.region(region_id).complete_challenge(challenge_id):
+		return false
+	challenges_failed.erase(challenge_id)
+	data.wallet.add_shards(maxi(shards, 0))
+	data.wallet.add_material(CHALLENGE_MATERIAL, CHALLENGE_MATERIAL_AMOUNT)
+	wallet_changed.emit()
+	save()
+	return true
+
+
+func is_challenge_completed(region_id: StringName, challenge_id: StringName) -> bool:
+	return data.region(region_id).is_challenge_completed(challenge_id) \
+			if data.regions.has(region_id) else false
+
+
+## A challenge was lost: it stays failed (no notice, no retry) until a rest
+## in its region. Session only.
+func fail_challenge(challenge_id: StringName) -> void:
+	if not challenges_failed.has(challenge_id):
+		challenges_failed.append(challenge_id)
+
+
+func is_challenge_failed(challenge_id: StringName) -> bool:
+	return challenges_failed.has(challenge_id)
+
+
 # --- Campfires ---
 
 ## Records a Campfire as discovered and saves the first time. Returns true
