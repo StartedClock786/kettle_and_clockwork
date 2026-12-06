@@ -10,7 +10,10 @@ extends Node2D
 ##   records the respawn Campfire);
 ## - leaving the region (gate, Travel) and a wipe also sweep ground loot;
 ## - a wipe sends the party back to the last rested Campfire (any scene),
-##   where it rests.
+##   where it rests;
+## - a cleared cluster stays cleared (members gone, nothing to fight) when the
+##   party leaves and comes back, until a rest in this region; the first
+##   clear of each cluster ever pays its base material (plan section 4.5).
 ##
 ## SceneRouter injects [member router] and [member game_state] before the
 ## region enters the tree; without them (a region opened on its own, such as
@@ -61,6 +64,10 @@ func _ready() -> void:
 		gate.entered_by.connect(_on_gate_entered.bind(gate))
 	for p: Player in players():
 		p.wiped.connect(_on_player_wiped)
+	for c: EncounterCluster in clusters():
+		if game_state != null and game_state.is_cluster_cleared(region_id, c.cluster_id()):
+			c.clear_quietly()
+		c.cluster_cleared.connect(_on_cluster_cleared)
 
 
 # --- layout ---
@@ -152,11 +159,21 @@ func sweep_loot() -> void:
 		director.sweep()
 
 
-## Encounter clusters (none until chunk 6).
+## Encounter clusters, in scene order (the Test Field: "1" to "8", left to
+## right).
 func clusters() -> Array[EncounterCluster]:
 	var out: Array[EncounterCluster] = []
 	_collect(self, out, EncounterCluster)
 	return out
+
+
+## The cluster with [param cluster_id] ([method EncounterCluster.cluster_id]),
+## or null.
+func cluster(cluster_id: StringName) -> EncounterCluster:
+	for c: EncounterCluster in clusters():
+		if c.cluster_id() == cluster_id:
+			return c
+	return null
 
 
 # --- arriving ---
@@ -246,6 +263,23 @@ func _on_gate_entered(_player: Player, gate: RegionGate) -> void:
 		return
 	_leaving = true
 	router.go_to.call_deferred(gate.target_scene, gate.target_spawn)
+
+
+## Records the clear for the session and pays the first-ever clear's base
+## material, flashing the wallet on the player credited with the last kill
+## (every rig if no one is).
+func _on_cluster_cleared(c: EncounterCluster) -> void:
+	if game_state == null:
+		return
+	if not game_state.clear_cluster(region_id, c.cluster_id()):
+		return
+	var director: LootDirector = loot_director()
+	var killer: Player = director.last_killer if director != null else null
+	if killer != null and is_instance_valid(killer):
+		killer.flash_wallet(game_state.wallet())
+		return
+	for p: Player in players():
+		p.flash_wallet(game_state.wallet())
 
 
 func _on_player_wiped() -> void:

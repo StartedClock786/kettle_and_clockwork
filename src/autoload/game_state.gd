@@ -186,6 +186,34 @@ func party_snapshot(player_index: int) -> Dictionary:
 	}
 
 
+# --- clusters (Slice 2 plan section 4.5) ---
+
+## The material every cluster pays the first time it is ever cleared.
+const BASE_MATERIAL: StringName = Wallet.BRASS_SCRAP
+const BASE_MATERIAL_AMOUNT: int = 1
+
+
+## A cluster of [param region_id] was cleared: it stays cleared for the rest
+## of the session until a rest there, and the first clear ever (saved per
+## cluster) pays [constant BASE_MATERIAL_AMOUNT] [constant BASE_MATERIAL]
+## and saves. Returns true when it paid.
+func clear_cluster(region_id: StringName, cluster_id: StringName) -> bool:
+	var cleared: Array = clusters_cleared.get(region_id, [])
+	if not cleared.has(cluster_id):
+		cleared.append(cluster_id)
+	clusters_cleared[region_id] = cleared
+	if not data.region(region_id).mark_cluster_cleared(cluster_id):
+		return false
+	add_material(BASE_MATERIAL, BASE_MATERIAL_AMOUNT)
+	save()
+	return true
+
+
+## True if the cluster was cleared since the last rest (session only).
+func is_cluster_cleared(region_id: StringName, cluster_id: StringName) -> bool:
+	return (clusters_cleared.get(region_id, []) as Array).has(cluster_id)
+
+
 # --- Campfires ---
 
 ## Records a Campfire as discovered and saves the first time. Returns true

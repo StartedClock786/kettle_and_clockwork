@@ -31,6 +31,16 @@ func reset(count: int = member_count) -> void:
 	is_cleared = false
 
 
+## Puts the cluster straight into the cleared state without emitting
+## anything: no member alive, not aggroed. Used when a region loads a cluster
+## the party already cleared since the last rest (Slice 2 plan section 4.1),
+## so nothing is counted, dropped or paid twice. [method reset] re-arms it.
+func set_cleared() -> void:
+	alive_count = 0
+	is_aggroed = false
+	is_cleared = true
+
+
 ## Wakes the whole cluster. Does nothing if it is already awake or cleared.
 func aggro() -> void:
 	if is_aggroed or is_cleared:

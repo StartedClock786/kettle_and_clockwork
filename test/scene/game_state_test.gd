@@ -349,3 +349,55 @@ func test_the_autoload_uses_the_real_slot_and_is_not_in_a_game() -> void:
 	var gs: Node = get_tree().root.get_node(^"GameState")
 	assert_str(gs.store.path()).is_equal("user://save_slot_1.json")
 	assert_bool(gs.in_game).is_false()
+
+
+# --- clusters (chunk 6) ---
+
+func test_clear_cluster_pays_one_brass_scrap_the_first_time_and_saves() -> void:
+	var gs: Node = _gs()
+	gs.new_game()
+	var changed: Array[int] = _counter(gs.wallet_changed)
+	assert_bool(gs.clear_cluster(&"test_field", &"3")).is_true()
+	assert_int(gs.wallet().material(Wallet.BRASS_SCRAP)).is_equal(1)
+	assert_int(changed[0]).is_equal(1)
+	var disk: SaveData = _store().read().data
+	assert_int(disk.wallet.material(Wallet.BRASS_SCRAP)).is_equal(1)
+	assert_array(disk.region(&"test_field").clusters_first_cleared).contains_exactly([&"3"])
+
+
+func test_clear_cluster_never_pays_twice_in_one_save() -> void:
+	var gs: Node = _gs()
+	gs.new_game()
+	gs.clear_cluster(&"test_field", &"3")
+	gs.rest_at(&"field", &"test_field")
+	assert_bool(gs.clear_cluster(&"test_field", &"3")).is_false()
+	gs.continue_game()
+	assert_bool(gs.clear_cluster(&"test_field", &"3")).is_false()
+	assert_int(gs.wallet().material(Wallet.BRASS_SCRAP)).is_equal(1)
+
+
+func test_clear_cluster_keeps_the_cluster_cleared_for_the_session_only() -> void:
+	var gs: Node = _gs()
+	gs.new_game()
+	gs.clear_cluster(&"test_field", &"3")
+	assert_bool(gs.is_cluster_cleared(&"test_field", &"3")).is_true()
+	assert_bool(gs.is_cluster_cleared(&"test_field", &"4")).is_false()
+	assert_bool(gs.is_cluster_cleared(&"camp", &"3")).is_false()
+	# A rest in another region keeps it; a rest in its own region ends it.
+	gs.rest_at(&"camp", &"camp")
+	assert_bool(gs.is_cluster_cleared(&"test_field", &"3")).is_true()
+	gs.rest_at(&"field", &"test_field")
+	assert_bool(gs.is_cluster_cleared(&"test_field", &"3")).is_false()
+	# Clearing it again after the rest keeps it cleared again (no second pay).
+	gs.clear_cluster(&"test_field", &"3")
+	assert_bool(gs.is_cluster_cleared(&"test_field", &"3")).is_true()
+	gs.continue_game()
+	assert_bool(gs.is_cluster_cleared(&"test_field", &"3")).is_false()
+
+
+func test_clear_cluster_does_not_list_a_cluster_twice_in_the_session() -> void:
+	var gs: Node = _gs()
+	gs.new_game()
+	gs.clear_cluster(&"test_field", &"3")
+	gs.clear_cluster(&"test_field", &"3")
+	assert_array(gs.clusters_cleared[&"test_field"]).contains_exactly([&"3"])

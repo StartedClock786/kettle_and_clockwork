@@ -132,10 +132,11 @@ func test_region_sizes_match_the_plan() -> void:
 	_router.go_to(WorldMap.CAMP, &"camp_fire")
 	assert_vector(Vector2(_region().cols, _region().rows)).is_equal(Vector2(40, 24))
 	assert_bool(_region().is_combat_region).is_false()
+	assert_array(_region().clusters()).is_empty()
 	_router.go_to(WorldMap.TEST_FIELD, &"field_fire")
 	assert_vector(Vector2(_region().cols, _region().rows)).is_equal(Vector2(120, 40))
 	assert_bool(_region().is_combat_region).is_true()
-	assert_array(_region().clusters()).is_empty()
+	assert_int(_region().clusters().size()).is_equal(8)  # chunk 6
 
 
 func test_camp_has_the_kettle_spot_a_campfire_and_an_east_gate() -> void:

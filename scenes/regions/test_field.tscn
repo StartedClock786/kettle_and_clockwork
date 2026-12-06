@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -8,6 +8,11 @@
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6_panel"]
 [ext_resource type="Script" path="res://src/economy/loot_director.gd" id="7_loot"]
 [ext_resource type="Script" path="res://src/economy/cap_beats.gd" id="8_beats"]
+[ext_resource type="Script" path="res://src/entities/encounter_cluster.gd" id="9_cluster"]
+[ext_resource type="PackedScene" path="res://scenes/walker.tscn" id="10_walker"]
+[ext_resource type="PackedScene" path="res://scenes/shielded.tscn" id="11_shielded"]
+[ext_resource type="PackedScene" path="res://scenes/flyer.tscn" id="12_flyer"]
+[ext_resource type="PackedScene" path="res://scenes/digger.tscn" id="13_digger"]
 
 [node name="TestField" type="Node2D"]
 y_sort_enabled = true
@@ -47,6 +52,188 @@ script = ExtResource("7_loot")
 
 [node name="CapBeats" type="Node" parent="."]
 script = ExtResource("8_beats")
+
+[node name="1" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(760, 280)
+script = ExtResource("9_cluster")
+cluster_name = &"1"
+
+[node name="Walker" parent="1" instance=ExtResource("10_walker")]
+position = Vector2(0, 0)
+
+[node name="Walker2" parent="1" instance=ExtResource("10_walker")]
+position = Vector2(-40, 0)
+
+[node name="Walker3" parent="1" instance=ExtResource("10_walker")]
+position = Vector2(40, 0)
+
+[node name="2" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(1130, 1000)
+script = ExtResource("9_cluster")
+cluster_name = &"2"
+
+[node name="Shielded" parent="2" instance=ExtResource("11_shielded")]
+position = Vector2(0, -40)
+initial_facing = Vector2(0, -1)
+
+[node name="Walker" parent="2" instance=ExtResource("10_walker")]
+position = Vector2(0, 0)
+
+[node name="Walker2" parent="2" instance=ExtResource("10_walker")]
+position = Vector2(-40, 0)
+
+[node name="Walker3" parent="2" instance=ExtResource("10_walker")]
+position = Vector2(40, 0)
+
+[node name="Walker4" parent="2" instance=ExtResource("10_walker")]
+position = Vector2(0, 40)
+
+[node name="3" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(1500, 280)
+script = ExtResource("9_cluster")
+cluster_name = &"3"
+
+[node name="Walker" parent="3" instance=ExtResource("10_walker")]
+position = Vector2(0, 0)
+
+[node name="Walker2" parent="3" instance=ExtResource("10_walker")]
+position = Vector2(-40, 0)
+
+[node name="Flyer" parent="3" instance=ExtResource("12_flyer")]
+position = Vector2(40, 0)
+
+[node name="Flyer2" parent="3" instance=ExtResource("12_flyer")]
+position = Vector2(0, -40)
+
+[node name="Flyer3" parent="3" instance=ExtResource("12_flyer")]
+position = Vector2(-40, -40)
+
+[node name="4" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(1870, 1000)
+script = ExtResource("9_cluster")
+cluster_name = &"4"
+
+[node name="Walker" parent="4" instance=ExtResource("10_walker")]
+position = Vector2(0, 0)
+
+[node name="Walker2" parent="4" instance=ExtResource("10_walker")]
+position = Vector2(-40, 0)
+
+[node name="Digger" parent="4" instance=ExtResource("13_digger")]
+position = Vector2(40, 0)
+
+[node name="Digger2" parent="4" instance=ExtResource("13_digger")]
+position = Vector2(0, 40)
+
+[node name="5" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(2240, 280)
+script = ExtResource("9_cluster")
+cluster_name = &"5"
+
+[node name="Shielded" parent="5" instance=ExtResource("11_shielded")]
+position = Vector2(0, 40)
+initial_facing = Vector2(0, 1)
+
+[node name="Walker" parent="5" instance=ExtResource("10_walker")]
+position = Vector2(0, 0)
+
+[node name="Walker2" parent="5" instance=ExtResource("10_walker")]
+position = Vector2(-40, 0)
+
+[node name="Walker3" parent="5" instance=ExtResource("10_walker")]
+position = Vector2(40, 0)
+
+[node name="Walker4" parent="5" instance=ExtResource("10_walker")]
+position = Vector2(0, -40)
+
+[node name="Walker5" parent="5" instance=ExtResource("10_walker")]
+position = Vector2(-40, -40)
+
+[node name="6" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(2610, 1000)
+script = ExtResource("9_cluster")
+cluster_name = &"6"
+
+[node name="Shielded" parent="6" instance=ExtResource("11_shielded")]
+position = Vector2(0, -40)
+initial_facing = Vector2(0, -1)
+
+[node name="Walker" parent="6" instance=ExtResource("10_walker")]
+position = Vector2(0, 0)
+
+[node name="Walker2" parent="6" instance=ExtResource("10_walker")]
+position = Vector2(-40, 0)
+
+[node name="Flyer" parent="6" instance=ExtResource("12_flyer")]
+position = Vector2(40, 0)
+
+[node name="Flyer2" parent="6" instance=ExtResource("12_flyer")]
+position = Vector2(0, 40)
+
+[node name="Flyer3" parent="6" instance=ExtResource("12_flyer")]
+position = Vector2(-40, 40)
+
+[node name="7" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(2980, 280)
+script = ExtResource("9_cluster")
+cluster_name = &"7"
+
+[node name="Shielded" parent="7" instance=ExtResource("11_shielded")]
+position = Vector2(0, 40)
+initial_facing = Vector2(0, 1)
+
+[node name="Walker" parent="7" instance=ExtResource("10_walker")]
+position = Vector2(0, 0)
+
+[node name="Walker2" parent="7" instance=ExtResource("10_walker")]
+position = Vector2(-40, 0)
+
+[node name="Digger" parent="7" instance=ExtResource("13_digger")]
+position = Vector2(40, 0)
+
+[node name="Digger2" parent="7" instance=ExtResource("13_digger")]
+position = Vector2(0, -40)
+
+[node name="8" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(3350, 1000)
+script = ExtResource("9_cluster")
+cluster_name = &"8"
+
+[node name="Walker" parent="8" instance=ExtResource("10_walker")]
+position = Vector2(0, 0)
+
+[node name="Walker2" parent="8" instance=ExtResource("10_walker")]
+position = Vector2(-40, 0)
+
+[node name="Walker3" parent="8" instance=ExtResource("10_walker")]
+position = Vector2(40, 0)
+
+[node name="Walker4" parent="8" instance=ExtResource("10_walker")]
+position = Vector2(0, 40)
+
+[node name="Walker5" parent="8" instance=ExtResource("10_walker")]
+position = Vector2(-40, 40)
+
+[node name="Walker6" parent="8" instance=ExtResource("10_walker")]
+position = Vector2(40, 40)
+
+[node name="Flyer" parent="8" instance=ExtResource("12_flyer")]
+position = Vector2(-40, -40)
+
+[node name="Flyer2" parent="8" instance=ExtResource("12_flyer")]
+position = Vector2(40, -40)
+
+[node name="MainPath" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(272, 640, 760, 640, 760, 280, 760, 640, 1130, 640, 1130, 1000, 1130, 640, 1500, 640, 1500, 280, 1500, 640, 1870, 640, 1870, 1000, 1870, 640, 2240, 640, 2240, 280, 2240, 640, 2610, 640, 2610, 1000, 2610, 640, 2980, 640, 2980, 280, 2980, 640, 3350, 640, 3350, 1000, 3350, 640, 3776, 640)
 
 [node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
 position = Vector2(144, 640)

@@ -139,3 +139,38 @@ func test_any_within() -> void:
 	var b: Array[Vector2] = [Vector2(1150, 0)]
 	assert_bool(ClusterState.any_within(a, b, 150.0)).is_true()
 	assert_bool(ClusterState.any_within(a, b, 149.9)).is_false()
+
+
+# --- chunk 6: loading an already-cleared cluster ---
+
+func test_set_cleared_clears_without_emitting() -> void:
+	var c := ClusterState.new(3)
+	var aggros: Array = _counter(c.aggroed)
+	var clears: Array = _counter(c.cleared)
+	c.set_cleared()
+	assert_bool(c.is_cleared).is_true()
+	assert_bool(c.is_aggroed).is_false()
+	assert_int(c.alive_count).is_equal(0)
+	assert_int(aggros[0]).is_equal(0)
+	assert_int(clears[0]).is_equal(0)
+
+
+func test_a_set_cleared_cluster_ignores_notice_damage_and_deaths() -> void:
+	var c := ClusterState.new(2)
+	var clears: Array = _counter(c.cleared)
+	c.set_cleared()
+	var members: Array[Vector2] = [Vector2.ZERO]
+	var players: Array[Vector2] = [Vector2.ZERO]
+	assert_bool(c.notice(members, players, 200.0)).is_false()
+	c.on_member_damaged()
+	c.on_member_died()
+	assert_bool(c.is_aggroed).is_false()
+	assert_int(clears[0]).is_equal(0)
+
+
+func test_reset_rearms_a_set_cleared_cluster() -> void:
+	var c := ClusterState.new(2)
+	c.set_cleared()
+	c.reset()
+	assert_bool(c.is_cleared).is_false()
+	assert_int(c.alive_count).is_equal(2)

@@ -92,6 +92,22 @@ func distance_to_nearest_member(point: Vector2) -> float:
 	return ClusterState.nearest_distance(living_positions(), point)
 
 
+## The id the save and the challenges use for this cluster: its
+## [member cluster_name], or the node name when that is empty. The Test Field
+## names its clusters "1" to "8" (both), matching [member ChallengeDef.cluster_name].
+func cluster_id() -> StringName:
+	return cluster_name if cluster_name != &"" else StringName(name)
+
+
+## Removes every member without killing it (no [signal Enemy.died], so no kill
+## is counted and no loot drops) and marks the cluster cleared without
+## emitting [signal cluster_cleared]. A region does this on load for clusters
+## cleared since the last rest; [method reset] brings them back.
+func clear_quietly() -> void:
+	_free_members()
+	state.set_cleared()
+
+
 ## Wakes the whole cluster at once (also used by tests and later content).
 func aggro() -> void:
 	state.aggro()
@@ -100,11 +116,7 @@ func aggro() -> void:
 ## Respawns every member where it was placed, dormant, and re-arms the
 ## cluster so it can aggro and be cleared again.
 func reset() -> void:
-	for enemy: Enemy in members:
-		if is_instance_valid(enemy):
-			remove_child(enemy)
-			enemy.queue_free()
-	members.clear()
+	_free_members()
 	for spec: Dictionary in _specs:
 		var enemy: Enemy = (load(spec.scene) as PackedScene).instantiate() as Enemy
 		for key: String in spec.props:
@@ -113,6 +125,14 @@ func reset() -> void:
 		add_child(enemy)
 		_adopt(enemy)
 	state.reset(members.size())
+
+
+func _free_members() -> void:
+	for enemy: Enemy in members:
+		if is_instance_valid(enemy):
+			remove_child(enemy)
+			enemy.queue_free()
+	members.clear()
 
 
 func _adopt(enemy: Enemy) -> void:
