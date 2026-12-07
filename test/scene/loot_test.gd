@@ -660,6 +660,22 @@ func test_quitting_sweeps_ground_loot_and_saves() -> void:
 	assert_int(on_disk.wallet.cores).is_equal(1)
 
 
+## Regression (chunk 11): the engine sends the close request down the tree
+## (propagate_notification), and while the director handles it its children
+## are locked; the quit sweep must not try to detach them.
+func test_quitting_through_the_tree_sweeps_without_engine_errors() -> void:
+	_field()
+	_litter()
+	var region: Region = _region()
+	await assert_error(func() -> void:
+		region.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)).is_success()
+	_assert_swept()
+	assert_array(_director().pickups()).is_empty()
+	var on_disk: SaveData = SaveStore.new(_dir).read().data
+	assert_int(on_disk.wallet.cores).is_equal(1)
+	assert_int(on_disk.wallet.shards).is_equal(2)
+
+
 func test_a_sweep_counts_each_pickup_once() -> void:
 	_field()
 	_litter()

@@ -118,14 +118,17 @@ func step(delta: float) -> void:
 
 
 ## Takes it off the ground without any effect (a sweep or a scene reset).
-func remove() -> void:
-	_finish()
+## [param detach] false leaves it under its parent until it is freed at the
+## end of the frame: the quit sweep runs while the engine is passing the
+## close request down the tree, when the parent cannot drop children.
+func remove(detach: bool = true) -> void:
+	_finish(detach)
 
 
-func _finish() -> void:
+func _finish(detach: bool = true) -> void:
 	done = true
 	pulled_by = null
-	if is_inside_tree():
+	if detach and is_inside_tree():
 		get_parent().remove_child(self)
 	queue_free()
 

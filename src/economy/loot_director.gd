@@ -71,9 +71,11 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	# Quitting saves (GameState) before this sweep runs, so save again.
+	# Quitting saves (GameState) before this sweep runs, so save again. The
+	# close request reaches this node through the tree's propagation, while
+	# its children are locked, so the pickups are not detached here.
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if sweep() and game_state != null:
+		if sweep(false) and game_state != null:
 			game_state.save()
 
 
@@ -177,13 +179,15 @@ func step(delta: float) -> void:
 ## Puts every Shard, Core and material on the ground into the wallet and
 ## clears the ground (Health and Poop just go). Returns true if the wallet
 ## changed. Rest, wipe, leaving the region and quitting call this.
-func sweep() -> bool:
+## [param detach] false (quitting) frees the pickups without detaching them
+## first (see [method Pickup.remove]).
+func sweep(detach: bool = true) -> bool:
 	var changed: bool = false
 	for p: Pickup in pickups():
 		if p.is_valuable() and game_state != null:
 			_credit(p.kind)
 			changed = true
-		p.remove()
+		p.remove(detach)
 	if changed and _region != null:
 		for player: Player in _region.players():
 			player.flash_wallet(game_state.wallet())
