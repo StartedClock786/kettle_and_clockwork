@@ -12,7 +12,17 @@ dealt = {
 "gunslinger/walker": 1.0,
 "gunslinger/shielded": 1.0,
 "gunslinger/flyer": 1.2,
-"gunslinger/digger": 1.15
+"gunslinger/digger": 1.15,
+"brute/shooter": 1.0,
+"brute/heavy": 1.0,
+"gunslinger/shooter": 1.15,
+"gunslinger/heavy": 0.8,
+"vampire/walker": 1.0,
+"vampire/shielded": 0.85,
+"vampire/flyer": 1.15,
+"vampire/digger": 1.0,
+"vampire/shooter": 1.0,
+"vampire/heavy": 1.0
 }
 taken = {
 "brute/walker": 0.85,
@@ -22,5 +32,18 @@ taken = {
 "gunslinger/walker": 1.2,
 "gunslinger/shielded": 1.0,
 "gunslinger/flyer": 0.9,
-"gunslinger/digger": 1.15
+"gunslinger/digger": 1.15,
+"brute/shooter": 1.2,
+"brute/heavy": 0.85,
+"gunslinger/shooter": 1.0,
+"gunslinger/heavy": 1.2,
+"vampire/walker": 1.0,
+"vampire/shielded": 1.0,
+"vampire/flyer": 0.9,
+"vampire/digger": 1.0,
+"vampire/shooter": 1.2,
+"vampire/heavy": 1.15
+}
+bleed = {
+"vampire/heavy": 1.5
 }

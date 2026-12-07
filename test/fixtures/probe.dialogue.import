@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://devrf20qxwpad"
+path="res://.godot/imported/probe.dialogue-e92d095c35d6bcfb5604afe92c356840.tres"
+
+[deps]
+
+source_file="res://test/fixtures/probe.dialogue"
+dest_files=["res://.godot/imported/probe.dialogue-e92d095c35d6bcfb5604afe92c356840.tres"]
+
+[params]
+
+defaults=true

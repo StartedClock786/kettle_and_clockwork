@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="TaxCollectorStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/tax_collector_stats.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = &"tax_collector"
+max_hp = 900.0
+move_speed = 55.0
+phase2_at = 0.66
+phase3_at = 0.33
+phase3_speed_mult = 1.2
+suction_every = 3
+shield_arc_deg = 120.0
+shield_absorb = 0.6
+shield_break_time = 6.0
+slam_radius = 70.0
+slam_telegraph = 0.8
+slam_damage = 24.0
+coin_count = 7
+coin_spread_deg = 70.0
+coin_speed = 220.0
+coin_damage = 8.0
+weak_time = 2.0
+weak_damage_mult = 1.5
+add_interval = 15.0
+adds_per_wave = 3
+max_adds = 4
+suction_telegraph = 0.6
+suction_radius = 300.0
+suction_speed = 90.0
+suction_time = 2.5
+patch_tiles = 2
+patch_dps = 10.0
+patch_max_fraction = 0.4

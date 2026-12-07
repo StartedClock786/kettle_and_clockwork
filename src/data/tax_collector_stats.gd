@@ -1,0 +1,58 @@
+class_name TaxCollectorStats
+extends Resource
+## The Clockwork Tax Collector, the Citadel's boss. Slice 3 plan section 4.11.
+## His matchup multipliers are 1.0 for every hero (no rows in the table).
+
+@export var enemy_id: StringName = &"tax_collector"
+@export var max_hp: float = 900.0
+@export var move_speed: float = 55.0
+
+@export_group("Phases")
+## Phase 2 starts below this fraction of max HP, phase 3 below the next.
+@export var phase2_at: float = 0.66
+@export var phase3_at: float = 0.33
+## Phase 3 actions run this much faster (1.2 = 20% faster).
+@export var phase3_speed_mult: float = 1.2
+## Phase 2 and 3: every Nth action is a suction.
+@export var suction_every: int = 3
+
+@export_group("Ledger shield")
+## Total front arc (120 = 60 degrees to each side).
+@export var shield_arc_deg: float = 120.0
+@export var shield_absorb: float = 0.6
+## Seconds the Brute's charged Shockwave breaks the shield.
+@export var shield_break_time: float = 6.0
+
+@export_group("Stamp slam")
+@export var slam_radius: float = 70.0
+@export var slam_telegraph: float = 0.8
+@export var slam_damage: float = 24.0
+
+@export_group("Coin fan")
+@export var coin_count: int = 7
+@export var coin_spread_deg: float = 70.0
+@export var coin_speed: float = 220.0
+@export var coin_damage: float = 8.0
+
+@export_group("Weak window")
+## After every stamp slam he files: stands still, no shield.
+@export var weak_time: float = 2.0
+@export var weak_damage_mult: float = 1.5
+
+@export_group("Phase 2 adds")
+@export var add_interval: float = 15.0
+@export var adds_per_wave: int = 3
+@export var max_adds: int = 4
+
+@export_group("Phase 2 suction")
+@export var suction_telegraph: float = 0.6
+@export var suction_radius: float = 300.0
+@export var suction_speed: float = 90.0
+@export var suction_time: float = 2.5
+
+@export_group("Phase 3 foreclosure")
+## Side of a FORECLOSED patch, in tiles.
+@export var patch_tiles: int = 2
+@export var patch_dps: float = 10.0
+## Patches never cover more than this fraction of the arena floor.
+@export var patch_max_fraction: float = 0.4

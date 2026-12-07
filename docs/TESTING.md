@@ -42,6 +42,13 @@ at startup are expected and harmless.
 $GODOT_BIN --headless --path . --import
 ```
 
+Run it again after adding or renaming a `.dialogue` file: the Dialogue
+Manager addon (`addons/dialogue_manager`, v3.10.5, enabled in Project
+Settings with its `DialogueManager` autoload) compiles `.dialogue` files when
+they are imported, and tests load the compiled resource. The first import
+after the plugin is enabled may print "resources still in use" and leak
+messages at exit; they are harmless and do not change the exit code.
+
 ## Headless caveat for input tests
 
 Godot does not deliver real `InputEvent`s in headless mode. Per the plan,

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="HeroStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/hero_stats.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+hero_id = &"vampire"
+max_hp = 100.0
+move_speed = 175.0
+dash_distance = 130.0
+dash_duration = 0.18
+dash_cooldown = 1.2
+attack_damage = 9.0
+attack_interval = 0.3
+attack_range = 44.0
+attack_arc_deg = 70.0
+attack_windup = 0.06
+attack_active = 0.1
+punch_max_targets = 1
+skill_cooldown = 5.0
+claw_bleed_stacks = 1
+bleed_dps_per_stack = 3.0
+bleed_duration = 4.0
+bleed_max_stacks = 3
+bleed_tick = 0.5
+bite_range = 56.0
+bite_damage = 16.0
+bite_heal_fraction = 0.5
+strike_hold_time = 0.4
+strike_distance = 160.0
+strike_duration = 0.2
+strike_damage = 14.0
+strike_bleed_stacks = 1
+bark_line = "Thin blood in these streets."
+poop_quips = Array[String](["How utterly common.", "My cape. My good cape."])

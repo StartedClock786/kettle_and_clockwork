@@ -38,3 +38,17 @@ extends Resource
 @export_group("Encounters")
 @export var cluster_aggro_radius: float = 200.0
 @export var opportunity_cue_range: float = 400.0
+
+@export_group("Slice 3 world")
+## Damage multiplier for an enemy bullet that hits a dashing hero (Slice 3
+## section 4.3). Every other hit is still fully dodged by the dash.
+@export var dash_bullet_mult: float = 0.5
+## An awake enemy this far from home gives up and walks back (section 4.6).
+@export var leash_radius: float = 900.0
+## Speed multiplier while a leashed enemy walks home (section 2).
+@export var leash_return_speed_mult: float = 1.5
+## Patrols walk their path at this fraction of their speed (section 4.6).
+@export var patrol_speed_mult: float = 0.7
+## Enemies and citizens farther than this from every player do not process
+## (section 2).
+@export var sim_radius: float = 1600.0

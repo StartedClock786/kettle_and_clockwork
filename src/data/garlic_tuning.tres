@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GarlicTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/garlic_tuning.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+ring_radius = 72.0
+ring_lifesteal_mult = 0.0
+bullet_bleed_block_time = 3.0
+censer_radius = 96.0
+censer_damage_taken_mult = 1.2

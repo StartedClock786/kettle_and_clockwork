@@ -1,0 +1,153 @@
+extends GdUnitTestSuite
+## Slice 3 chunk 0, plan section 5: the Lab, the systems test bed for chunks
+## 1 to 15, reachable from the F1 panel. A flat region with a Campfire, spawn
+## markers for the party and for enemies, and a gate back to camp. Carriage
+## stops and districts are added by chunks 10 and 11.
+
+const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
+const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
+
+var _dir: String
+var _gs: Node
+var _router: Node
+var _host: Node2D
+
+
+func before_test() -> void:
+	_dir = create_temp_dir("lab_%d" % Time.get_ticks_usec())
+	_gs = auto_free(GAME_STATE.new())
+	_gs.configure(SaveStore.new(_dir))
+	add_child(_gs)
+	_host = auto_free(Node2D.new())
+	add_child(_host)
+	_router = auto_free(SCENE_ROUTER.new())
+	_router.configure(_gs, _host)
+	add_child(_router)
+
+
+func after_test() -> void:
+	SaveStoreTestHelper.remove_tree(_dir)
+
+
+func _region() -> Region:
+	return _router.current_region()
+
+
+func _camp() -> Region:
+	_gs.new_game()
+	_router.start_game()
+	return _region()
+
+
+func _lab() -> Region:
+	_camp()
+	_router.go_to(WorldMap.LAB, WorldMap.LAB_START_SPAWN)
+	return _region()
+
+
+func _p1() -> Player:
+	return _region().player(1)
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await get_tree().process_frame
+
+
+func test_the_lab_is_a_flat_non_combat_region() -> void:
+	var lab: Region = _lab()
+	assert_str(String(lab.region_id)).is_equal("lab")
+	assert_str(lab.display_name()).is_equal("Lab")
+	assert_vector(Vector2(lab.cols, lab.rows)).is_equal(Vector2(60, 40))
+	assert_bool(lab.is_combat_region).is_false()
+	assert_array(lab.clusters()).is_empty()
+	assert_object(lab.loot_director()).is_null()
+	assert_object(lab.runner_spawner()).is_null()
+	assert_array(lab.pillars).is_empty()
+
+
+func test_the_lab_has_a_campfire_spawns_and_enemy_spawn_points() -> void:
+	var lab: Region = _lab()
+	assert_object(lab.campfire(WorldMap.LAB_CAMPFIRE)).is_not_null()
+	assert_object(lab.spawn_marker(&"lab_fire")).is_not_null()
+	assert_object(lab.spawn_marker(WorldMap.LAB_START_SPAWN)).is_not_null()
+	var points: Node = lab.get_node("EnemySpawns")
+	assert_int(points.get_child_count()).is_greater_equal(4)
+	var size: Vector2 = lab.world_size()
+	for m: Node in points.get_children():
+		var at: Vector2 = (m as Node2D).position
+		assert_bool(Rect2(Vector2.ZERO, size).has_point(at)).is_true()
+		# Out of a cluster's aggro range of where the party arrives.
+		assert_float(at.distance_to(lab.spawn_marker(WorldMap.LAB_START_SPAWN).position)) \
+				.is_greater(Tuning.globals.cluster_aggro_radius)
+
+
+func test_the_lab_has_the_debug_tools() -> void:
+	var lab: Region = _lab()
+	assert_object(lab.get_node_or_null("TuningPanel") as TuningPanel).is_not_null()
+	assert_object(lab.get_node_or_null("DebugOverlay") as DebugOverlay).is_not_null()
+
+
+func test_visiting_the_lab_adds_no_region_to_the_save() -> void:
+	_lab()
+	assert_bool(_gs.data.has_region(WorldMap.LAB)).is_false()
+
+
+func test_go_to_lab_from_the_f1_panel_lands_at_the_lab_start() -> void:
+	var camp: Region = _camp()
+	_p1().take_damage(30.0)
+	var hp: float = _p1().party.slots[0].health.current
+	var panel: TuningPanel = camp.get_node("TuningPanel") as TuningPanel
+	assert_str(panel.go_to_lab_button.text).is_equal("Go to Lab")
+	panel.open()
+	panel.go_to_lab_button.pressed.emit()
+	assert_bool(panel.is_open()).is_false()
+	await _frames(2)
+	assert_str(String(_router.current_scene_id)).is_equal("lab")
+	var start: SpawnMarker = _region().spawn_marker(WorldMap.LAB_START_SPAWN)
+	assert_vector(_p1().global_position).is_equal(start.position_for(1))
+	# Like a gate: HP carries, nothing rests, the respawn point stays.
+	assert_float(_p1().party.slots[0].health.current).is_equal(hp)
+	assert_str(String(_gs.data.respawn_campfire)).is_equal("camp")
+	assert_str(String(_store_data().respawn_campfire)).is_equal("camp")
+
+
+func test_go_to_lab_works_from_the_lab_itself_and_the_test_field() -> void:
+	_lab()
+	(_region().get_node("TuningPanel") as TuningPanel).go_to_lab()
+	await _frames(2)
+	assert_str(String(_router.current_scene_id)).is_equal("lab")
+	_router.go_to(WorldMap.TEST_FIELD, &"field_fire")
+	(_region().get_node("TuningPanel") as TuningPanel).go_to_lab()
+	await _frames(2)
+	assert_str(String(_router.current_scene_id)).is_equal("lab")
+
+
+func test_the_west_gate_leads_back_to_camp() -> void:
+	var lab: Region = _lab()
+	assert_int(lab.gates().size()).is_equal(1)
+	var gate: RegionGate = lab.gates()[0]
+	assert_str(String(gate.target_scene)).is_equal("camp")
+	assert_object(lab.spawn_marker(gate.target_spawn)).is_null()
+	_router.go_to(gate.target_scene, gate.target_spawn)
+	assert_str(String(_router.current_scene_id)).is_equal("camp")
+
+
+func test_resting_at_the_lab_campfire_makes_it_the_respawn_point() -> void:
+	var lab: Region = _lab()
+	lab.rest_at(lab.campfire(WorldMap.LAB_CAMPFIRE))
+	assert_str(String(_gs.data.respawn_campfire)).is_equal("lab")
+	assert_bool(_store_data().campfires_discovered.has(&"lab")).is_true()
+
+
+func test_two_rigs_both_arrive_at_the_lab_start() -> void:
+	_gs.player_count = 2
+	_lab()
+	var start: SpawnMarker = _region().spawn_marker(WorldMap.LAB_START_SPAWN)
+	assert_int(_region().players().size()).is_equal(2)
+	assert_vector(_region().player(1).global_position).is_equal(start.position_for(1))
+	assert_vector(_region().player(2).global_position).is_equal(start.position_for(2))
+
+
+func _store_data() -> SaveData:
+	return SaveStore.new(_dir).read().data

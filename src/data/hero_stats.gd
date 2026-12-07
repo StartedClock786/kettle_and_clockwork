@@ -49,6 +49,34 @@ extends Resource
 @export var fan_spread_deg: float = 0.0
 @export var fan_damage: float = 0.0
 
+@export_group("Vampire")
+## Slice 3 section 4.2. The claw is the basic attack fields above (arc,
+## reach, wind-up, active, damage, interval, punch_max_targets = 1); these are
+## the bleed, the bite (signature tap) and the dash-strike (signature hold).
+## Bite and dash-strike share [member skill_cooldown].
+## Bleed stacks one claw adds.
+@export var claw_bleed_stacks: int = 0
+## Bleed damage per second per stack.
+@export var bleed_dps_per_stack: float = 0.0
+## Seconds a stack lasts; a new stack refreshes the duration of all.
+@export var bleed_duration: float = 0.0
+@export var bleed_max_stacks: int = 0
+## Seconds between bleed ticks.
+@export var bleed_tick: float = 0.0
+## Bite: nearest targetable enemy within this range (aim-assisted).
+@export var bite_range: float = 0.0
+@export var bite_damage: float = 0.0
+## Fraction of the damage dealt (after matchups) the bite heals.
+@export var bite_heal_fraction: float = 0.0
+## Holding the signature this long turns the bite into a dash-strike.
+@export var strike_hold_time: float = 0.0
+@export var strike_distance: float = 0.0
+@export var strike_duration: float = 0.0
+## Damage to every enemy the dash-strike passes.
+@export var strike_damage: float = 0.0
+## Bleed stacks the dash-strike adds to each enemy it passes.
+@export var strike_bleed_stacks: int = 0
+
 @export_group("Lines")
 ## Said once per region per save when the kill count reaches
 ## [member LootTuning.bark_kill] (Slice 2 plan section 4.4). Placeholder.

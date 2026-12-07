@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 
 func test_new_save_defaults() -> void:
 	var d := SaveData.new()
-	assert_int(d.version).is_equal(1)
+	# Version 2 since Slice 3 chunk 0 (Slice 3 plan section 4.14).
+	assert_int(d.version).is_equal(2)
 	assert_int(d.wallet.shards).is_equal(0)
 	assert_int(d.wallet.cores).is_equal(0)
 	assert_array(d.upgrades_owned).is_empty()

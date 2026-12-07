@@ -1,10 +1,12 @@
 class_name SaveCodec
 extends RefCounted
 ## Converts [SaveData] to and from the save file's JSON. Slice 2 plan
-## section 4.8.[br]
+## section 4.8, version 2 from Slice 3 plan section 4.14.[br]
 ## Reading is forgiving: unknown keys are ignored, missing or wrongly typed
 ## keys take their New Game defaults, negative counts become 0, and a Shard
 ## count of 10 or more becomes Cores (a valid save always holds 0 to 9).
+## A version 1 (Slice 2) save reads with every Slice 3 key at its default.
+## Flags are an open dictionary: every flag with a true/false value is kept.
 ## Only two things refuse to load: text that is not a JSON object (CORRUPT)
 ## and a version newer than [constant SaveData.VERSION] (TOO_NEW).
 
@@ -18,6 +20,13 @@ static func to_dict(data: SaveData) -> Dictionary:
 	var flags: Dictionary = {}
 	for id: StringName in SaveData.DEFAULT_FLAGS:
 		flags[String(id)] = data.flag(id)
+	for id: Variant in data.flags:
+		if not SaveData.DEFAULT_FLAGS.has(id):
+			flags[String(id)] = bool(data.flags[id])
+	var quests: Dictionary = {}
+	for id: Variant in data.quests:
+		var q: Dictionary = data.quests[id]
+		quests[String(id)] = {"stage": int(q.get("stage", 0)), "done": bool(q.get("done", false))}
 	var regions: Dictionary = {}
 	for id: StringName in data.regions:
 		regions[String(id)] = _region_to_dict(data.regions[id] as RegionState)
@@ -33,6 +42,13 @@ static func to_dict(data: SaveData) -> Dictionary:
 		"campfires_discovered": _names_to_strings(data.campfires_discovered),
 		"respawn_campfire": String(data.respawn_campfire),
 		"regions": regions,
+		"roster": _names_to_strings(data.roster),
+		"party": _names_to_strings(data.party),
+		"quests": quests,
+		"key_items": _names_to_strings(data.key_items),
+		"stamps": _names_to_strings(data.stamps),
+		"carriage_stops_unlocked": _names_to_strings(data.carriage_stops_unlocked),
+		"districts_visited": _names_to_strings(data.districts_visited),
 	}
 
 
@@ -87,6 +103,11 @@ static func from_dict(root: Dictionary) -> SaveData:
 	var flags: Dictionary = _dict(root.get("flags"))
 	for id: StringName in SaveData.DEFAULT_FLAGS:
 		data.set_flag(id, _bool(flags.get(String(id)), SaveData.DEFAULT_FLAGS[id]))
+	# Open dictionary (Slice 3): any other flag with a true/false value is kept.
+	for key: Variant in flags:
+		if key is String and String(key) != "" and flags[key] is bool \
+				and not SaveData.DEFAULT_FLAGS.has(StringName(key)):
+			data.set_flag(StringName(key), flags[key])
 
 	data.campfires_discovered = _names(root.get("campfires_discovered"),
 			[SaveData.CAMP_CAMPFIRE])
@@ -101,7 +122,44 @@ static func from_dict(root: Dictionary) -> SaveData:
 		if not (key is String) or String(key) == "" or not (regions[key] is Dictionary):
 			continue
 		_region_from_dict(data.region(StringName(key)), regions[key])
+
+	_read_slice3(data, root)
 	return data
+
+
+## The version 2 keys. Missing in a version 1 save, so all take defaults.
+static func _read_slice3(data: SaveData, root: Dictionary) -> void:
+	# Roster: known heroes only, starters always recruited, starters first.
+	var roster: Array[StringName] = SaveData.STARTER_HEROES.duplicate()
+	for id: StringName in _names(root.get("roster"), []):
+		if SaveData.HERO_IDS.has(id) and not roster.has(id):
+			roster.append(id)
+	data.roster = roster
+	# Party: recruited heroes only, at most PARTY_MAX; none left = default.
+	var party: Array[StringName] = []
+	for id: StringName in _names(root.get("party"), []):
+		if roster.has(id) and party.size() < SaveData.PARTY_MAX:
+			party.append(id)
+	data.party = party if not party.is_empty() else SaveData.STARTER_HEROES.duplicate()
+
+	var quests: Dictionary = _dict(root.get("quests"))
+	for key: Variant in quests:
+		if not (key is String) or String(key) == "" or not (quests[key] is Dictionary):
+			continue
+		var q: Dictionary = quests[key]
+		data.quests[StringName(key)] = {
+			"stage": _count(q.get("stage"), 0),
+			"done": _bool(q.get("done"), false),
+		}
+
+	data.key_items = _names(root.get("key_items"), [])
+	var stamps: Array[StringName] = _names(root.get("stamps"), [])
+	data.stamps = stamps.slice(0, SaveData.STAMP_SLOTS)
+	var stops: Array[StringName] = _names(root.get("carriage_stops_unlocked"), [])
+	if not stops.has(SaveData.CAMP_STOP):
+		stops.push_front(SaveData.CAMP_STOP)
+	data.carriage_stops_unlocked = stops
+	data.districts_visited = _names(root.get("districts_visited"), [])
 
 
 static func _region_from_dict(r: RegionState, d: Dictionary) -> void:

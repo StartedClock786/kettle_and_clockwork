@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CarriageStyle" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carriage_style.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+style_id = &"citadel"
+display_name = "Citadel coach"
+body_color = Color(0.25, 0.22, 0.4, 1)
+trim_color = Color(0.9, 0.78, 0.35, 1)
+wheel_color = Color(0.15, 0.12, 0.2, 1)
+horse_color = Color(0.92, 0.9, 0.85, 1)

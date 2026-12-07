@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CarriageStyle" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carriage_style.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+style_id = &"camp"
+display_name = "Camp cart"
+body_color = Color(0.45, 0.3, 0.18, 1)
+trim_color = Color(0.8, 0.65, 0.3, 1)
+wheel_color = Color(0.2, 0.15, 0.1, 1)
+horse_color = Color(0.55, 0.4, 0.3, 1)

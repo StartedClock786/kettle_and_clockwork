@@ -1,0 +1,49 @@
+{
+	"version": 1,
+	"wallet": {
+		"shards": 7,
+		"cores": 3,
+		"materials": {
+			"brass_scrap": 5,
+			"wax_seal": 2
+		}
+	},
+	"upgrades_owned": [
+		"gs_ricochet_2",
+		"gs_heavy_rounds"
+	],
+	"flags": {
+		"merchant_gunsmith_recruited": false,
+		"first_poop_seen": true,
+		"kettle_spot_seen": true
+	},
+	"campfires_discovered": [
+		"camp",
+		"test_field"
+	],
+	"respawn_campfire": "test_field",
+	"regions": {
+		"test_field": {
+			"kill_count": 93,
+			"shards_dropped": 51,
+			"bark_fired": true,
+			"runner_caught": true,
+			"clusters_first_cleared": [
+				"1",
+				"4",
+				"8"
+			],
+			"challenges_completed": [
+				"test_field_c4"
+			]
+		},
+		"castle_outskirts": {
+			"kill_count": 4,
+			"shards_dropped": 3,
+			"bark_fired": false,
+			"runner_caught": false,
+			"clusters_first_cleared": [],
+			"challenges_completed": []
+		}
+	}
+}

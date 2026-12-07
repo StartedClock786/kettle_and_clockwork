@@ -10,3 +10,5 @@ const PLAYER_ATTACKS: int = 8
 const ENEMY_ATTACKS: int = 16
 const PICKUPS: int = 32
 const TRIGGERS: int = 64
+## Slice 3: citizens and talkable NPCs. Enemies and player attacks never mask it.
+const NPCS: int = 128

@@ -22,6 +22,29 @@ extends Resource
 @export var telegraph_time: float = 0.0
 @export var surfaced_time: float = 0.0
 
+@export_group("Shooter")
+## Slice 3 section 4.3. [member windup] is the glow before a shot,
+## [member damage] the bullet's damage, [member attack_interval] shot to shot.
+## It keeps the nearest player between these distances (px).
+@export var keep_min: float = 0.0
+@export var keep_max: float = 0.0
+## Slow sideways drift while in its band (px/s). The plan says only
+## "strafes slowly"; 30 is a placeholder.
+@export var strafe_speed: float = 0.0
+@export var bullet_speed: float = 0.0
+@export var bullet_range: float = 0.0
+
+@export_group("Heavy")
+## Slice 3 section 4.4. [member windup] is the slam wind-up, [member damage]
+## the slam damage. The slam hits a circle of [member slam_radius] around a
+## point [member slam_offset] px ahead of the Heavy.
+@export var slam_radius: float = 0.0
+@export var slam_offset: float = 0.0
+## Ignores normal knockback.
+@export var knockback_immune: bool = false
+## Seconds the Brute's charged Shockwave staggers it.
+@export var stagger_time: float = 0.0
+
 @export_group("Melee")
 ## Distance to the target at which the attack starts.
 @export var attack_range: float = 34.0

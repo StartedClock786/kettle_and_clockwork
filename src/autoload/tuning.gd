@@ -4,8 +4,9 @@ extends Node
 ## take effect immediately. Each load makes private copies, so runtime edits
 ## never touch the .tres files on disk and never leak between instances.
 
-const HERO_IDS: Array[StringName] = [&"brute", &"gunslinger"]
-const ENEMY_IDS: Array[StringName] = [&"walker", &"shielded", &"flyer", &"digger"]
+const HERO_IDS: Array[StringName] = [&"brute", &"gunslinger", &"vampire"]
+const ENEMY_IDS: Array[StringName] = [&"walker", &"shielded", &"flyer", &"digger",
+		&"shooter", &"heavy"]
 const DATA_DIR: String = "res://src/data/"
 ## Mini challenges, loaded from challenge_<id>.tres (Slice 2 section 4.5).
 const CHALLENGE_IDS: Array[StringName] = [&"test_field_c4", &"test_field_c6"]
@@ -20,6 +21,9 @@ var runner: RunnerStats
 var upgrades: UpgradeCatalog
 ## challenge_id -> ChallengeDef.
 var challenges: Dictionary = {}
+## Slice 3: garlic (section 4.5) and the Clockwork Tax Collector (4.11).
+var garlic: GarlicTuning
+var tax_collector: TaxCollectorStats
 
 
 func _ready() -> void:
@@ -42,6 +46,8 @@ func load_all() -> void:
 	challenges.clear()
 	for id: StringName in CHALLENGE_IDS:
 		challenges[id] = _load_copy("%schallenge_%s.tres" % [DATA_DIR, id]) as ChallengeDef
+	garlic = _load_copy(DATA_DIR + "garlic_tuning.tres") as GarlicTuning
+	tax_collector = _load_copy(DATA_DIR + "tax_collector_stats.tres") as TaxCollectorStats
 
 
 func hero(id: StringName) -> HeroStats:

@@ -1,0 +1,8 @@
+~ start
+if active_hero == "brute"
+	Kettle: Big lad.
+else
+	Kettle: Small lad.
+do set_flag("probe_seen")
+Kettle: Seen {{flag_count()}} flag.
+=> END

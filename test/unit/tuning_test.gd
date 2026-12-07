@@ -108,16 +108,26 @@ func test_global_defaults_match_plan() -> void:
 	assert_float(g.opportunity_cue_range).is_equal(400.0)
 
 
+## Slice 3 chunk 0 added rows for the Vampire, Shooter and Heavy (the full
+## table is checked in slice3_tuning_test.gd); the sixteen Slice 1 values
+## must all still be there.
 func test_matchup_table_has_all_sixteen_values() -> void:
-	assert_int(_tuning.matchups.dealt.size()).is_equal(8)
-	assert_int(_tuning.matchups.taken.size()).is_equal(8)
+	var slice1: Array[String] = []
+	for hero: String in ["brute", "gunslinger"]:
+		for enemy: String in ["walker", "shielded", "flyer", "digger"]:
+			slice1.append("%s/%s" % [hero, enemy])
+	for k: String in slice1:
+		assert_bool(_tuning.matchups.dealt.has(k)).override_failure_message("dealt " + k).is_true()
+		assert_bool(_tuning.matchups.taken.has(k)).override_failure_message("taken " + k).is_true()
 	assert_float(_tuning.matchups.get_dealt(&"brute", &"flyer")).is_equal(0.8)
 	assert_float(_tuning.matchups.get_taken(&"gunslinger", &"walker")).is_equal(1.2)
 	assert_float(_tuning.matchups.get_dealt(&"gunslinger", &"digger")).is_equal(1.15)
 
 
 func test_missing_matchup_defaults_to_one() -> void:
-	assert_float(_tuning.matchups.get_dealt(&"vampire", &"walker")).is_equal(1.0)
+	# An id with no row (the Vampire had none in Slice 1; he has rows now).
+	assert_float(_tuning.matchups.get_dealt(&"vampire", &"runner")).is_equal(1.0)
+	assert_float(_tuning.matchups.get_taken(&"nobody", &"walker")).is_equal(1.0)
 
 
 func test_runtime_edits_do_not_leak_into_other_instances() -> void:

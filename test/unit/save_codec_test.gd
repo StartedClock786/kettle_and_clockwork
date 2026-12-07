@@ -12,6 +12,15 @@ func assert_same(a: SaveData, b: SaveData) -> void:
 	assert_array(b.upgrades_owned).is_equal(a.upgrades_owned)
 	for id: StringName in SaveData.DEFAULT_FLAGS:
 		assert_bool(b.flag(id)).override_failure_message(String(id)).is_equal(a.flag(id))
+	# Slice 3: flags are an open dictionary; version 2 keys.
+	assert_dict(b.flags).is_equal(a.flags)
+	assert_array(b.roster).is_equal(a.roster)
+	assert_array(b.party).is_equal(a.party)
+	assert_dict(b.quests).is_equal(a.quests)
+	assert_array(b.key_items).is_equal(a.key_items)
+	assert_array(b.stamps).is_equal(a.stamps)
+	assert_array(b.carriage_stops_unlocked).is_equal(a.carriage_stops_unlocked)
+	assert_array(b.districts_visited).is_equal(a.districts_visited)
 	assert_array(b.campfires_discovered).is_equal(a.campfires_discovered)
 	assert_str(String(b.respawn_campfire)).is_equal(String(a.respawn_campfire))
 	assert_array(b.region_ids()).is_equal(a.region_ids())
@@ -65,7 +74,10 @@ func test_written_file_matches_the_plan_schema() -> void:
 	var d: Dictionary = SaveCodec.to_dict(SaveData.new())
 	assert_array(d.keys()).contains_exactly_in_any_order([
 		"version", "wallet", "upgrades_owned", "flags",
-		"campfires_discovered", "respawn_campfire", "regions"])
+		"campfires_discovered", "respawn_campfire", "regions",
+		# Version 2 (Slice 3 section 4.14).
+		"roster", "party", "quests", "key_items", "stamps",
+		"carriage_stops_unlocked", "districts_visited"])
 	assert_int(d["version"]).is_equal(SaveData.VERSION)
 	assert_array((d["wallet"] as Dictionary).keys()).contains_exactly_in_any_order(
 		["shards", "cores", "materials"])
@@ -125,6 +137,22 @@ func test_each_missing_key_takes_its_default() -> void:
 				assert_str(String(back.respawn_campfire)).is_equal("camp")
 			"regions":
 				assert_array(back.region_ids()).is_empty()
+			"roster":
+				assert_array(back.roster).is_equal(SaveData.STARTER_HEROES)
+				# The party may only hold recruited heroes: the Vampire goes.
+				assert_array(back.party).is_equal([&"brute"])
+			"party":
+				assert_array(back.party).is_equal(fresh.party)
+			"quests":
+				assert_dict(back.quests).is_empty()
+			"key_items":
+				assert_array(back.key_items).is_empty()
+			"stamps":
+				assert_array(back.stamps).is_empty()
+			"carriage_stops_unlocked":
+				assert_array(back.carriage_stops_unlocked).is_equal([&"camp"])
+			"districts_visited":
+				assert_array(back.districts_visited).is_empty()
 		# Everything else stayed.
 		if key != "wallet":
 			assert_int(back.wallet.cores).is_equal(3)
@@ -167,9 +195,12 @@ func test_unknown_keys_are_ignored_at_every_level() -> void:
 	d["regions"]["test_field"]["boss_mood"] = "grumpy"
 	# Unsorted, so the regions keep their visit order.
 	var back: SaveData = _decode_ok(JSON.stringify(d, "", false))
-	assert_same(SaveFixture.full_save(), back)
 	assert_bool(back.wallet.materials.has(&"unobtainium")).is_false()
-	assert_bool(back.flags.has(&"some_future_flag")).is_false()
+	# Slice 3 rule change (plan section 2): flags are an open dictionary, so
+	# an unknown flag is kept. Every other unknown key is still ignored.
+	assert_bool(back.flag(&"some_future_flag")).is_true()
+	back.flags.erase(&"some_future_flag")
+	assert_same(SaveFixture.full_save(), back)
 	assert_dict(SaveCodec.to_dict(back)).is_equal(SaveCodec.to_dict(SaveFixture.full_save()))
 
 

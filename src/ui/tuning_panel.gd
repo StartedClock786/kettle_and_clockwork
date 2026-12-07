@@ -15,6 +15,8 @@ extends CanvasLayer
 ## the Shard tally to the rounded expected value), +1 Core, +5 Brass Scrap,
 ## +1 Wax Seal (each saves) and Reset save (deletes the save and goes back to
 ## the title screen). Print values covers the new resources too.
+## Slice 3 (plan section 4.15) adds Go to Lab; the other Slice 3 sliders and
+## buttons arrive with the chunks that add their values.
 
 ## Emitted with the text written by [method print_values].
 signal values_printed(text: String)
@@ -37,6 +39,8 @@ var add_core_button: Button
 var add_brass_scrap_button: Button
 var add_wax_seal_button: Button
 var reset_save_button: Button
+## Slice 3 (plan section 4.15): jumps to the Lab test bed.
+var go_to_lab_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -170,6 +174,15 @@ func reset_save() -> void:
 		r.go_to_title.call_deferred()
 
 
+## Takes the party to the Lab (deferred, because the panel's own scene goes
+## with it). HP carries as through a gate; nothing rests.
+func go_to_lab() -> void:
+	close()
+	var r: Node = _router()
+	if r != null:
+		r.go_to.call_deferred(WorldMap.LAB, WorldMap.LAB_START_SPAWN)
+
+
 func _add(change: Callable) -> void:
 	var gs: Node = _game_state()
 	if gs == null:
@@ -258,6 +271,8 @@ func _build() -> void:
 	for b: Button in [add_core_button, add_brass_scrap_button, add_wax_seal_button]:
 		wallet_row.add_child(b)
 	list.add_child(wallet_row)
+	go_to_lab_button = _button("Go to Lab", go_to_lab)
+	list.add_child(go_to_lab_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

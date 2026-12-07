@@ -10,26 +10,34 @@ extends RefCounted
 
 const CAMP: StringName = &"camp"
 const TEST_FIELD: StringName = &"test_field"
+## Slice 3 systems test bed (plan section 5), reached from the F1 panel.
+const LAB: StringName = &"lab"
+## Where F1's Go to Lab puts the party.
+const LAB_START_SPAWN: StringName = &"lab_start"
 
 const CAMP_CAMPFIRE: StringName = &"camp"
 const FIELD_CAMPFIRE: StringName = &"field"
+const LAB_CAMPFIRE: StringName = &"lab"
 
 ## Scene id -> scene file.
 const SCENES: Dictionary = {
 	CAMP: "res://scenes/regions/camp_hub.tscn",
 	TEST_FIELD: "res://scenes/regions/test_field.tscn",
+	LAB: "res://scenes/lab.tscn",
 }
 
 ## Scene id -> name shown to the player (Travel list, ledger).
 const SCENE_NAMES: Dictionary = {
 	CAMP: "Camp",
 	TEST_FIELD: "Test Field",
+	LAB: "Lab",
 }
 
 ## Campfire id -> [scene id, spawn marker id, display name].
 const CAMPFIRES: Dictionary = {
 	CAMP_CAMPFIRE: [CAMP, &"camp_fire", "Camp Campfire"],
 	FIELD_CAMPFIRE: [TEST_FIELD, &"field_fire", "Field Campfire"],
+	LAB_CAMPFIRE: [LAB, &"lab_fire", "Lab Campfire"],
 }
 
 
