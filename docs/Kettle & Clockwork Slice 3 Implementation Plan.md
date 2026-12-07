@@ -1,19 +1,19 @@
 # Kettle & Clockwork: Slice 3 Implementation Plan
 
-*Paste this document at the start of a new thread, together with the Slice 1 and Slice 2 Implementation Plans (their architecture rules, technical decisions and Changes logs still apply). The decisions behind this plan are in the Slice 3 Grilling Log (7 Dec 2026). Every number and rule below is a decision, not a suggestion. Where a value is "tunable", it is a default that lives in a data resource and can change without touching code.*
+*Paste this document at the start of a new thread, together with the Slice 1 and Slice 2 Implementation Plans (their architecture rules, technical decisions and Changes logs still apply). The decisions behind this plan are in the Slice 3 Grilling Log (7 Dec 2026) and the Citadel Area Grilling Log (7 Dec 2026). Every number and rule below is a decision, not a suggestion. Where a value is "tunable", it is a default that lives in a data resource and can change without touching code.*
 
 ## 0. Prerequisite gates
 
 1. **Slice 2 done.** The user declared Slice 2 complete on 7 Dec 2026. Before chunk 0: the Slice 2 chunk status table is brought up to date and the commit is tagged `slice2-economy`.
 2. **Kill-count measurement** from Slice 2 chunk 11 (kills on a thorough Test Field clear, time, Cores at the end) is recorded in the Slice 2 plan **before chunk 17** (the Citadel's combat content). Chunks 0 to 16 do not need it.
-3. **Citadel Area Design doc** (from the area-brainstorm thread) is approved **before chunk 16**. It must list everything section 4.13 asks for. Chunks 0 to 15 do not need it; they are built and tested in the Lab scene.
+3. **Citadel Area Design doc** (`claude/Kettle & Clockwork Citadel Area Design.md`, drafted 7 Dec 2026) is approved **before chunk 16**. It must list everything section 4.13 asks for. Chunks 0 to 15 do not need it; they are built and tested in the Lab scene.
 4. **Vampire Rescue Quest doc** (from the Vampire quest thread) is approved **before chunk 18**. If it is not ready, chunk 18 builds the stand-in quest in section 4.8 and the real one replaces it later.
 
 *Gate 1 passed 7 Dec 2026: the Slice 2 status table is up to date. `slice3` branches from `slice2` at `c5bafc7`, which includes the Slice 2 chunk 11 tests; the `slice2-economy` tag is on the earlier commit and is not on the remote (see the chunk 0 notes).*
 
 ## 1. What we are building
 
-Slice 3 is the **first real region**: the Gilded Citadel's Castle Outskirts, a big, explorable city with its own small ecosystem, a third playable hero, the first boss and the first Foreclosure Seal. It proves that the game's systems carry a whole region, and that the main path is fun from start to finish. Everything is **greybox** (placeholder art); final art, audio, side quests and filled-in interiors are Slice 4, "Citadel polish".
+Slice 3 is the **first real region**: the Gilded Citadel, a big, explorable tiered hill city with the castle at its top, its own small ecosystem, a third playable hero, the first boss and the first Foreclosure Seal. It proves that the game's systems carry a whole region, and that the main path is fun from start to finish. Everything is **greybox** (placeholder art); final art, audio, side quests and filled-in interiors are Slice 4, "Citadel polish".
 
 **Scope:**
 
@@ -27,13 +27,13 @@ Slice 3 is the **first real region**: the Gilded Citadel's Castle Outskirts, a b
 8. **Carriage fast travel** (all fast travel moves here, between and inside regions).
 9. **City map** at Campfires and carriage stops, plus **signposts**.
 10. **The Appointment Slip:** 3 stamps open the Tax Office. In Slice 3 the stamps come from 3 stand-in notaries; from Slice 4 they are side-quest rewards.
-11. **Boss: the Clockwork Tax Collector** (3 phases) in his own arena.
+11. **Boss: the Clockwork Tax Collector** (3 phases) in his own arena inside the Great Tally.
 12. **The first Foreclosure Seal,** handed to the Bridge-Keeper, who lowers the bridge toward the Whispering Briar.
-13. **The Citadel greybox:** the whole area at full size, districts, interiors as shells, combat content, Campfires, carriage stops, the Loot Runner.
+13. **The Citadel greybox:** the whole area at full size (about 70 screens), districts, interiors as shells, combat content, Campfires, carriage stops, the funicular and lifts, the Loot Runner.
 14. **The Vampire rescue quest** (main path, optional for the boss).
 15. **Save version 2** with migration from Slice 2 saves.
 
-**The loop to prove:** New Game → walk from camp into the Outskirts on foot → explore the districts, meet citizens, unlock carriage stops, read the map → fight clusters and patrols (garlic keepers, Shooters, Heavies) → collect 3 stamps → the Tax Office clerk accepts the Appointment Slip → beat the Tax Collector → give the Seal to the Bridge-Keeper → the bridge lowers. Alongside: free the Vampire, pick him at a Campfire, and feel garlic change how he plays.
+**The loop to prove:** New Game → walk from camp into the Citadel on foot → explore the districts, meet citizens, unlock carriage stops, read the map → fight clusters and patrols (garlic keepers, Shooters, Heavies) → collect 3 stamps → the Tax Office clerk accepts the Appointment Slip → beat the Tax Collector → give the Seal to the Bridge-Keeper → the bridge lowers. Alongside: free the Vampire, pick him at a Campfire, and feel garlic change how he plays.
 
 **Definition of done for Slice 3:**
 
@@ -44,15 +44,15 @@ Slice 3 is the **first real region**: the Gilded Citadel's Castle Outskirts, a b
 5. The tuning panel can change every value in section 4.
 6. The playtest checklist and the timing measurement in chunk 20 are filled in.
 
-**Out of scope (deliberately deferred):** all side quests and the stamps as their rewards (Slice 4), filled-in interiors and gag-shop content beyond shells (Slice 4), final art and audio, the Gunsmith rescue quest, the Minotaur bounty, the other merchants (including the Blood Alchemist, so no Vampire upgrades), other regions beyond the bridge stub, 2P split-screen rendering (its own slice), a currency for shops (idea: copper coins, later), gamepad bindings, multiple save slots, a settings menu, a pause-menu map, the Overworld.
+**Out of scope (deliberately deferred):** all side quests and the stamps as their rewards (Slice 4), filled-in interiors and gag-shop content beyond shells (Slice 4), time of day and the Citadel's completionist layer (Slice 4), hidden cache contents (Slice 4; Slice 3 only reserves their spots), final art and audio, the Gunsmith rescue quest, the Minotaur bounty, the other merchants (including the Blood Alchemist, so no Vampire upgrades), other regions beyond the bridge stub, 2P split-screen rendering (its own slice), a currency for shops (idea: copper coins, later), gamepad bindings, multiple save slots, a settings menu, a pause-menu map, the Overworld.
 
 ## 2. Decisions taken in this plan (veto any before chunk 0)
 
-The Grilling Log holds the user's decisions. These fill the gaps it left:
+The Grilling Logs hold the user's decisions. These fill the gaps they left:
 
 | Topic | Decision |
 | --- | --- |
-| Total length | **Banjo-Tooie size** (user, 7 Dec 2026). **Per region:** about **3 to 4 hours at 100%** (main path **60 to 90 minutes**, plus side quests, Audit Notices and exploring); **speedrun about 15 to 20 minutes**. **Whole game:** about **20 to 24 hours at 100%**, speedrun about **1.5 to 2 hours**. The Slice 3 main path targets **45 to 75 minutes** for a first-time player, because the stand-in notaries are quicker than the stamp-giving side quests that replace them in Slice 4; chunk 20 measures it. |
+| Total length | **Banjo-Tooie size, raised** (user, 7 Dec 2026). **Per region:** about **4 to 5 hours at 100%** (main path **60 to 90 minutes**, plus side quests, Audit Notices and exploring); **speedrun about 15 to 20 minutes**. **Whole game:** about **26 to 30 hours at 100%**, speedrun about **1.5 to 2 hours**. The Slice 3 main path targets **45 to 75 minutes** for a first-time player, because the stand-in notaries are quicker than the stamp-giving side quests that replace them in Slice 4; chunk 20 measures it. |
 | Stamps | The Appointment Slip needs **exactly 3 stamps**. Stamps are only handed out while the slip has fewer than 3; after that, nobody gives one. **In Slice 4 any Citadel side quest can give a stamp** (the user's "can be from everyone"); in Slice 3, three temporary **stand-in notaries** give them (section 4.10). Which side quests carry a stamp is decided in Slice 4. |
 | Party change | Choosing the party at a Campfire does **not** heal. A **Rest heals and revives the whole roster**, benched heroes included (Zero Exhaustion rule). A benched hero keeps its HP until a rest. |
 | Life-steal | Unlimited (no cap per fight or per time), but it **never heals above max HP** and **only the bite steals life**. |
@@ -65,22 +65,24 @@ The Grilling Log holds the user's decisions. These fill the gaps it left:
 | Key items | Saved as a list (Appointment Slip, Foreclosure Seal). Shown only on the Errands page. |
 | New layer | Collision layer **8 `npcs`** for citizens and talkable NPCs. Enemies and player attacks never hit it. |
 | Off-screen sleep | Enemies and citizens farther than **1600 px** (`sim_radius`) from every player do not process (no movement, no attacks, no timers). Clusters still wake normally because a sleeping enemy is never within aggro range. |
+| Linked wake | A cluster may be split into **sub-groups**; a sub-group with a `wake_link` wakes when its linked sub-group has lost **50%** of its members (`link_wake_fraction`, tunable), or normally by aggro, whichever is first. The whole cluster still counts as one cluster (one `cluster_cleared`, one Audit Notice whose timer starts at the first wake). Used by the Outer Ward's gatehouse siege. |
 | Dialogue addon | **Dialogue Manager 3** (Nathan Hoad, MIT). Its asset listing targets Godot 4.4+; chunk 0 must prove it runs on the project's **Godot 4.7.2**, headless, with gdUnit4. If it does not, the fallback is our own minimal runner (`DialogueScript`, section 4.7) with the same file layout, decided in chunk 0. *(Chunk 0: v3.10.5 passes; no fallback.)* |
 
 ## 3. Architecture additions
 
 All Slice 1 and Slice 2 rules still apply. Additions:
 
-1. **New pure classes under `src/core/`:** `RosterState`, `BleedState`, `LifeSteal`, `ShooterBrain`, `HeavyCycle`, `GarlicRules`, `LeashRule`, `PatrolPath`, `SimRadius`, `QuestState`, `QuestRules`, `StampBook`, `CarriageNet`, `CitizenBrain`, `BossPhases`, `ForeclosureGrid`, `MapModel`. None reference `Node`.
+1. **New pure classes under `src/core/`:** `RosterState`, `BleedState`, `LifeSteal`, `ShooterBrain`, `HeavyCycle`, `GarlicRules`, `LeashRule`, `PatrolPath`, `SimRadius`, `QuestState`, `QuestRules`, `StampBook`, `CarriageNet`, `CitizenBrain`, `BossPhases`, `ForeclosureGrid`, `MapModel`, `WakeLink`. None reference `Node`.
 2. **Dialogue never decides rewards.** `.dialogue` files may read anything through `DialogueContext` and may set flags and advance a quest stage through it, but **rewards are only paid by `QuestRules` when a stage completes**, from the `QuestDef` data. A search test enforces that no `.dialogue` file calls a wallet, upgrade, key-item or recruit function.
 3. **`DialogueContext`** is the only object dialogue sees: `active_hero`, `party`, `roster`, `flag(name)`, `set_flag(name)`, `quest_stage(id)`, `advance_quest(id)`, `has_item(id)`, `stamps()`. Hero reactions are conditions on `active_hero`.
 4. **Hero kits stay data-driven.** The Vampire is `VampireKit` + `vampire_stats.tres` + matchup rows; `HeroKits.create` learns the id. Nothing in the Brute or Gunslinger kits changes.
 5. **Enemy attributes are components, not subclasses.** Garlic is a `GarlicSource` child node configured by an enum on the enemy; any base can carry it.
 6. **One region scene, many districts.** The Citadel outdoor area is one `Region` scene; districts are `District` nodes (id, name, rect) used by the map, citizens and the sim radius. Interiors are separate `Region` scenes reached through `RegionGate` doors (Slice 2's router, unchanged).
-7. **Travel lives in `CarriageNet`**, not in the Campfire. `WorldMap` gains carriage stop ids → scene and spawn marker.
+7. **Travel lives in `CarriageNet`**, not in the Campfire. `WorldMap` gains carriage stop ids → scene and spawn marker. **Shortcuts** (the funicular and lifts) are in-scene `Shortcut` props, not carriage stops: a ride moves the rig along a path inside the same scene.
 8. **2P-readiness (extends Slice 2 rule 8):** party selection is per player; dialogue opens on the rig of the player who interacted; the boss targets the nearest player; citizens scatter from any player's fight; carriage and map menus are per rig. The later 2P slice adds "both players near each other" for boss and quest starts (Grilling Log note).
+9. **Points of interest:** every node that gives a screen a reason to exist (cluster, patrol, door, landmark, shortcut end, Campfire, stop, signpost, citizen waypoint, notary, quest NPC, reserved cache spot) joins the `poi` group, for the one-reason-per-screen test (section 4.13).
 
-**New folders:** `res://src/quests/` (QuestDirector, Talkable, notaries), `res://src/npcs/` (Citizen, Coachman, BridgeKeeper), `res://src/boss/` (TaxCollector, arena), `res://dialogue/` (`.dialogue` files), `res://scenes/regions/citadel/` (outdoor area and interiors), `res://scenes/lab.tscn` (systems test bed).
+**New folders:** `res://src/quests/` (QuestDirector, Talkable, notaries), `res://src/npcs/` (Citizen, Coachman, BridgeKeeper), `res://src/boss/` (TaxCollector, arena), `res://src/world/` (Shortcut), `res://dialogue/` (`.dialogue` files), `res://scenes/regions/citadel/` (outdoor area and interiors), `res://scenes/lab.tscn` (systems test bed).
 
 **Collision:** layer 8 `npcs` (new). Enemy bullets are on `enemy_attacks`, masking `players` and `world`.
 
@@ -160,13 +162,14 @@ All Slice 1 and Slice 2 rules still apply. Additions:
 
 - A ring or cloud disappears when its carrier dies. Garlic ends on death; nothing lingers.
 - A small yellow icon over the Vampire's head shows each effect while it is active (world space, no HUD).
-- About **one third** of the Citadel's enemies carry garlic (chunk 17 checks the count).
+- About **one third** of the Citadel's enemies carry garlic (chunk 17 checks the count; the area doc's layout has 31 of 91, 34%).
 
-### 4.6 Patrols, leash and sleep
+### 4.6 Patrols, leash, sleep and linked wake
 
 - **Patrol groups:** 1 to 3 enemies walking a `PatrolPath` (a hidden `Line2D`, looping or back-and-forth) at 70% of their speed. A patrol is an `EncounterCluster` with a path: same per-member aggro (200 px), same `cluster_cleared`, same reset on rest, **no first-clear base material**, no Audit Notices. Kills count toward the region's kill count (Grilling Log).
 - **Leash:** an awake enemy farther than **900 px** (`leash_radius`) from its home point (its placed position, or the nearest point on its patrol path) gives up: a grumble puff, walks home (section 2 rules), then stands dormant (cluster) or resumes its path (patrol). It can be woken again normally.
 - **Sleep:** section 2 (`sim_radius` 1600 px).
+- **Linked wake:** section 2. `WakeLink` (pure) decides when a linked sub-group wakes; a leash or reset puts every sub-group back to dormant.
 
 ### 4.7 Dialogue
 
@@ -184,7 +187,7 @@ All Slice 1 and Slice 2 rules still apply. Additions:
 - **Rewards** (only from `QuestDef`, paid by `QuestRules`): Cores, Shards, key items, stamps (through `StampBook`), recruit hero.
 - **`QuestState`** (saved): quest id → stage index and done flag. A quest starts when its first stage's objective is first offered (usually a `TALK`).
 - **Errands page** (Campfire Ledger): one line per active quest, its current stage's short text.
-- **Stand-in Vampire rescue** (only if the Vampire quest doc is not ready by chunk 18): *"Cell Block G"* interior; TALK to the Vampire behind garlic bars → CLEAR the garlic keeper cluster in the guardroom (2 Monks, 1 garlic Shooter) → COLLECT the cell key from the Warden → TALK to the Vampire → recruit. Six hero reaction lines, placeholders.
+- **Stand-in Vampire rescue** (only if the Vampire quest doc is not ready by chunk 18), in **the water gaol behind the great falls at Floodgate Wharf** (area doc section 6): TALK to the Vampire through the falls → TALK to the miller at his wheel on Baker's Row (sets `mill_wheel_stopped`; the falls dry up and the gaol door opens) → CLEAR the Garlic Keepers cluster at the foot of the falls → TALK to the Vampire in the gaol → recruit. Six hero reaction lines, placeholders.
 
 ### 4.9 Citizens and carriages
 
@@ -195,20 +198,23 @@ All Slice 1 and Slice 2 rules still apply. Additions:
 
 **Carriages:**
 - **`CarriageStop`:** id, region, display name, a coachman (`Talkable`), a spawn marker, and a `CarriageStyle` (cosmetic per region). Camp's stop is unlocked from New Game.
-- **Unlock:** talking to a coachman for the first time unlocks his stop (saved). The first trip into the Outskirts is on foot.
+- **Coachmen:** each region has one **coachman family** of identical siblings, one per stop (the Citadel: the septuplets Primus to Septimus, area doc section 3). `Coachman` has `family` and `first_name`; they share one sprite per family.
+- **Unlock:** talking to a coachman for the first time unlocks his stop (saved). The first trip into the Citadel is on foot.
 - **Travel menu** (Interact the coachman after unlocking): unlocked stops grouped by region; the current stop is marked "(here)"; picking one fades out and calls `SceneRouter.go_to(scene, spawn)`. Travel does not rest and does not move the respawn point.
+
+**Shortcuts** (`Shortcut`, in-scene): the Citadel's grand funicular and 2 secret lifts (area doc section 2.1). Each has a top end and a bottom end and a saved flag. **Locked until used from the top:** before that, the bottom end is a closed gate with a sign. Once unlocked, Interact at either end rides to the other: the rig is modal and moves along the shortcut's path (funicular about 8 s, lifts about 3 s), no scene change, no fade. Riding does not rest and does not move the respawn point.
 
 ### 4.10 Map, signposts and the Appointment Slip
 
-- **City map:** opened from the Campfire menu and at every carriage stop (a framed map on a post). `MapModel` draws district rects (greybox), **visited districts** with their names, unvisited ones greyed as *"UNSURVEYED"*, plus discovered Campfires, unlocked carriage stops, the Tax Office and a **you-are-here** marker. A district counts as visited the first time a player enters it (saved).
+- **City map:** opened from the Campfire menu and at every carriage stop (a framed map on a post). `MapModel` draws district rects (greybox), **visited districts** with their names, unvisited ones greyed as *"UNSURVEYED"*, plus discovered Campfires, unlocked carriage stops, unlocked shortcuts, the Tax Office and a **you-are-here** marker. A district counts as visited the first time a player enters it (saved).
 - **Signposts:** a post prop with a short label shown when a player is within 80 px (world space).
 - **Appointment Slip (`StampBook`):** 3 slots. `give_stamp(source_id)` adds a stamp only if the slip has fewer than 3 and this source has not stamped yet. Stamps are saved per source.
 - **Stand-in notaries (Slice 3 only):** three placeholder NPCs, each in a different district at the place the area doc marks for a future stamp-giving side quest. One short dialogue each, then a stamp. They are tagged `temporary_stand_in` and Slice 4 removes them. A search test lists them, so none survives Slice 4 by accident.
-- **Tax Office door:** a clerk at the door. Without 3 stamps: *"Appointment only."* (and a different line per stamp count). With 3: he takes the slip (key item removed, `appointment_kept` set) and the door opens for good.
+- **Tax Office door:** the Keep gate. A clerk at the door. Without 3 stamps: *"Appointment only."* (and a different line per stamp count). With 3: he takes the slip (key item removed, `appointment_kept` set) and the gate opens for good.
 
 ### 4.11 Boss: the Clockwork Tax Collector (resource `tax_collector_stats.tres`)
 
-Arena: its own interior scene behind the Tax Office, about 30 × 20 tiles, doors lock on entry.
+Arena: **the Great Tally Works**, its own interior scene inside the Great Tally in the Keep, about 30 × 20 tiles among the gears; doors lock on entry.
 
 | Value | Default |
 | --- | --- |
@@ -229,31 +235,33 @@ Arena: its own interior scene behind the Tax Office, about 30 × 20 tiles, doors
 - **Death:** stamps "PAID" on himself, drops the **Foreclosure Seal** (key item) and **1 Core** pickup, sets `boss_tax_collector_defeated`. Not counted toward the kill count.
 - **Re-entry:** the arena is empty except his **ledger lying on the floor**; Interact reads a gag line. No rematch.
 - **Wipe:** standard (last rested Campfire), boss full HP, adds and patches gone.
+- **The Tally stops** when he dies (the face freezes at the region kill count; Slice 3 only freezes the face, the city-wide consequences are Slice 4).
 
 ### 4.12 The Seal and the Bridge-Keeper
 
-- The Bridge-Keeper (NPC, `Talkable`) stands by the raised drawbridge with a foreclosure notice nailed to it. Before the Seal: a line about his foreclosed bridge. With the Seal: he takes it (key item removed), stamps his notice VOID, the bridge lowers (an animation of about 2 s) and `bridge_citadel_lowered` is saved.
+- The Bridge-Keeper (NPC, `Talkable`) stands by the raised drawbridge at the east edge of Floodgate Wharf, with a foreclosure notice nailed to it. Before the Seal: a line about his foreclosed bridge. With the Seal: he takes it (key item removed), stamps his notice VOID, the bridge lowers (an animation of about 2 s) and `bridge_citadel_lowered` is saved.
 - The far side is a short stub (about 20 tiles) ending in a sign: *"WHISPERING BRIAR — Closed for audit. Reopening soon."*
 - This is the DK64-style rule: **each region's Seal goes to a different person** whose foreclosure it voids.
 
 ### 4.13 The Citadel greybox (what the Citadel Area Design doc must define)
 
-The area thread decides the content. This plan fixes only what the code needs, and what the doc must contain:
+The area doc (`claude/Kettle & Clockwork Citadel Area Design.md`) decides the content. This plan fixes only what the code needs, and what the doc must contain:
 
-1. **Districts:** id, name, rect, and how they connect (no loading between them).
-2. **Campfires:** more than 2 (user), positions.
-3. **Carriage stops:** one per district (user: several per region), positions, coachman names.
-4. **Combat content:** encounter clusters (fewer than Slice 2's density, each special), patrol groups, about one third garlic, the Loot Runner (1, with 3 spawn points), Audit Notices with their templates.
-5. **Interiors:** every enterable building (gag shops, houses, Cell Block G, Tax Office, boss arena), with what each holds in Slice 3 (shell only, or content).
+1. **Districts:** id, name, rect, and how they connect (no loading between them). *(Area doc: 7 districts in a pyramid, about 70 screens.)*
+2. **Campfires:** more than 2 (user), positions. *(Area doc: 5, all on the Grand Stair.)*
+3. **Carriage stops:** one per district, positions, and **the region's coachman family** (one family name plus one first name per stop). *(Area doc: 7 stops, the septuplets Primus to Septimus.)*
+4. **Combat content:** encounter clusters (fewer than Slice 2's density, each special), patrol groups, about one third garlic, the Loot Runner (1, with 3 spawn points), Audit Notices with their templates, linked sub-groups where used.
+5. **Interiors:** every enterable building (gag shops, houses, the water gaol, the Great Tally Works boss arena), with what each holds in Slice 3 (shell only, or content). The Tax Office is the Keep gate, not an interior. *(Area doc: 42 interiors, 25 shells plus 17 quest and story buildings.)*
 6. **Citizens:** count and districts.
 7. **The three stand-in notary spots** (future stamp-giving side quests).
 8. **Signposts and landmarks.**
 9. **The entrance from camp** (on foot, through camp's east gate) and **the bridge** with the Bridge-Keeper.
-10. **Size against the length target:** the area must hold a 60 to 90 minute main path and, with Slice 4's side quests, 3 to 4 hours at 100% (section 2). Dense and surprising, not padded.
+10. **Size against the length target:** the area must hold a 60 to 90 minute main path and, with Slice 4's side quests, **4 to 5 hours at 100%** (section 2). Dense and surprising, not padded: **every walkable 1280 × 720 cell holds at least one `poi` node** (the one-reason-per-screen rule).
+11. **Shortcuts:** the funicular and lifts, their ends and unlock rule.
 
-**Kill-count target:** a thorough clear of clusters plus patrols should land at **80 to 100 kills**, unless the Slice 2 measurement says otherwise (gate 2). Cores now come more from quests than kills (Grilling Log); chunk 17 checks the Core supply against the Gunsmith's needs.
+**Kill-count target:** a thorough clear of clusters plus patrols should land at **80 to 100 kills**, unless the Slice 2 measurement says otherwise (gate 2). The area doc's layout has 91. Cores now come more from quests than kills (Grilling Log); chunk 17 checks the Core supply against the Gunsmith's needs.
 
-**Spacing rules from Slice 2 still hold:** every cluster member at least 400 px from every member of another cluster or patrol path; the Runner's spawn points at least 400 px from every member.
+**Spacing rules from Slice 2 still hold:** every cluster member at least 400 px from every member of another cluster or patrol path; the Runner's spawn points at least 400 px from every member. **New:** no patrol path within 400 px of the Grand Stair or any landing.
 
 ### 4.14 Save version 2
 
@@ -271,7 +279,7 @@ The area thread decides the content. This plan fixes only what the code needs, a
 }
 ```
 
-(Only the new or changed keys are shown; every Slice 2 key stays.)
+(Only the new or changed keys are shown; every Slice 2 key stays. Shortcut unlocks are flags: `shortcut_funicular`, `shortcut_lift_a`, `shortcut_lift_b`.)
 
 - **Migration:** a version 1 save loads with the new keys at their defaults and is written back as version 2 on the next save. Nothing from version 1 is lost.
 - `flags` is an open dictionary (section 2).
@@ -279,16 +287,16 @@ The area thread decides the content. This plan fixes only what the code needs, a
 
 ### 4.15 Tuning panel additions (F1)
 
-New sliders: every value in sections 4.2 to 4.6, 4.9 (citizen speeds and scatter radius) and 4.11, plus `dash_bullet_mult`, `leash_radius` and `sim_radius`. New buttons: **Recruit Vampire**, **+1 Stamp** (from a debug source), **Give Seal**, **Go to Lab**, **Go to Test Field**, **Unlock all carriage stops**, **Visit all districts**. The F2 overlay adds: garlic effects active on the Vampire, active quest stages, stamps, and the count of sleeping enemies.
+New sliders: every value in sections 4.2 to 4.6, 4.9 (citizen speeds and scatter radius, shortcut ride times) and 4.11, plus `dash_bullet_mult`, `leash_radius`, `sim_radius` and `link_wake_fraction`. New buttons: **Recruit Vampire**, **+1 Stamp** (from a debug source), **Give Seal**, **Go to Lab**, **Go to Test Field**, **Unlock all carriage stops**, **Unlock all shortcuts**, **Visit all districts**. The F2 overlay adds: garlic effects active on the Vampire, active quest stages, stamps, and the count of sleeping enemies.
 
 ## 5. Test strategy
 
 Same as Slices 1 and 2. Additions:
 
-- **The Lab scene** (`scenes/lab.tscn`, reachable from F1) is the test bed for every system chunk (1 to 15): a flat area with spawn points, a Campfire, a carriage stop and a few districts. Scene tests use it instead of the Citadel, so they do not break when the area layout changes.
+- **The Lab scene** (`scenes/lab.tscn`, reachable from F1) is the test bed for every system chunk (1 to 15): a flat area with spawn points, a Campfire, a carriage stop, a short shortcut and a few districts. Scene tests use it instead of the Citadel, so they do not break when the area layout changes.
 - **Dialogue tests** run `.dialogue` files headless through `DialogueContext` with a fake player, and assert lines, conditions and flags. A search test checks that no dialogue file calls a reward function (rule 2).
 - **Quest tests** drive `QuestState` through every objective type and assert that rewards are paid exactly once, by `QuestRules` only.
-- **Layout tests** for the Citadel read the scene and assert the area doc's rules (spacing, garlic share, every district has a carriage stop, map rects cover every walkable tile).
+- **Layout tests** for the Citadel read the scene and assert the area doc's rules (area doc section 11: spacing, patrols clear of the stair, garlic share, every district has a carriage stop, map rects cover every walkable tile, one `poi` per walkable cell).
 - **The main-path integration test** (chunk 20) uses scripted input and debug-free play, with and without the Vampire.
 
 ## 6. Implementation chunks
@@ -355,16 +363,16 @@ Do them in order; do not start a chunk while the suite is red.
 - **Tests:** wander stays inside the district; scatter from an awake enemy or a landed attack within 200 px, back after 3 s of calm; never damaged by any attack; enemies never target them; ambient line once per 20 s per citizen; sleep beyond `sim_radius`.
 - **Acceptance:** suite green; manual: start a fight in a Lab street full of citizens.
 
-### Chunk 10: Carriages
+### Chunk 10: Carriages and shortcuts
 
-- `CarriageNet` (pure), `CarriageStop`, `Coachman`, travel menu, `CarriageStyle`, the camp carriage.
-- **Tests:** camp stop unlocked at New Game; talking unlocks a stop once (saved); the menu lists only unlocked stops, grouped by region, "(here)" does nothing; travel lands at the stop's spawn in the right scene, keeps HP, does not rest or move the respawn point; style changes only the look.
-- **Acceptance:** suite green; manual: unlock two Lab stops and ride between them and camp.
+- `CarriageNet` (pure), `CarriageStop`, `Coachman` (family and first name), travel menu, `CarriageStyle`, the camp carriage. `Shortcut` (section 4.9).
+- **Tests:** camp stop unlocked at New Game; talking unlocks a stop once (saved); the menu lists only unlocked stops, grouped by region, "(here)" does nothing; travel lands at the stop's spawn in the right scene, keeps HP, does not rest or move the respawn point; style changes only the look; coachmen of one family share a sprite and differ by first name; a shortcut is locked from the bottom and unlocked by using it from the top (flag saved); once unlocked it rides both ways, holds the rig modal for its ride time, keeps HP and does not move the respawn point.
+- **Acceptance:** suite green; manual: unlock two Lab stops and ride between them and camp; unlock and ride the Lab shortcut.
 
 ### Chunk 11: Map and signposts
 
 - `MapModel` (pure), map UI (Campfire menu and carriage posts), districts visited, signposts.
-- **Tests:** entering a district marks it visited (saved); unvisited districts show "UNSURVEYED"; Campfires and stops show only when discovered or unlocked; you-are-here follows the player; the map opens at a Campfire and a carriage post but not from the HUD; signpost label shows within 80 px.
+- **Tests:** entering a district marks it visited (saved); unvisited districts show "UNSURVEYED"; Campfires, stops and shortcuts show only when discovered or unlocked; you-are-here follows the player; the map opens at a Campfire and a carriage post but not from the HUD; signpost label shows within 80 px.
 - **Acceptance:** suite green; manual: open the map in the Lab.
 
 ### Chunk 12: Appointment Slip
@@ -387,51 +395,52 @@ Do them in order; do not start a chunk while the suite is red.
 
 ### Chunk 15: Lab acceptance
 
-- One Lab run that uses every system together: party with the Vampire, mixed garlic group with a Shooter and a Heavy, a patrol leash, citizens scattering, a dialogue quest, a carriage ride, the map, 3 stamps, the boss, the Seal, the bridge.
+- One Lab run that uses every system together: party with the Vampire, mixed garlic group with a Shooter and a Heavy, a patrol leash, citizens scattering, a dialogue quest, a carriage ride, a shortcut ride, the map, 3 stamps, the boss, the Seal, the bridge.
 - **Acceptance:** suite green; the systems are ready for the Citadel.
 
 ### Chunk 16: Citadel greybox I, the city
 
 *Needs gate 3 (the Citadel Area Design doc).*
 
-- The outdoor area at full size: districts, walls, streets, landmarks, Campfires, carriage stops, signposts, map rects, the entrance from camp (camp's east gate now leads here; the Test Field moves to F1 only), the bridge and the Bridge-Keeper, interior doors and shells, citizens, the three notary spots.
-- **Tests (layout):** every district has a carriage stop; every Campfire and stop is reachable on foot from the entrance; map rects cover the walkable area; camp's gate leads here; the Test Field is reachable only from F1; every door leads to an existing interior and back.
-- **Acceptance:** suite green; manual: walk the whole city.
+- The outdoor area at full size (area doc sections 1 to 4 and 8 to 10): the 7 districts in a pyramid, retaining walls, the Grand Stair and its landings, the 7 side routes, the Tally and its chains, the canals and falls (cosmetic), landmarks and tier colours, Campfires, carriage stops and the septuplet coachmen, signposts, map rects, the entrance from camp (camp's east gate now leads here; the Test Field moves to F1 only), the bridge and the Bridge-Keeper, **the grand funicular and the 2 secret lifts**, interior doors and shells, citizens, the three notary spots, reserved cache spots, every `poi` node.
+- **Tests (layout):** every district has a carriage stop; every Campfire and stop is reachable on foot from the entrance (the Keep's once `appointment_kept` is set); map rects cover the walkable area; **every walkable 1280 × 720 cell holds at least one `poi` node**; the shortcuts are locked from below and unlock from the top; camp's gate leads here; the Test Field is reachable only from F1; every door leads to an existing interior and back.
+- **Acceptance:** suite green; manual: walk the whole city, ride the funicular down from the Outer Ward.
 
 ### Chunk 17: Citadel greybox II, combat
 
 *Needs gate 2 (the kill-count measurement).*
 
-- Clusters, patrols, garlic share, Shooters and Heavies, Audit Notices, the Loot Runner, from the area doc.
-- **Tests (layout):** spacing rules (section 4.13); garlic carriers are 30% to 37% of all enemies; total counted enemies within the area doc's target; Runner spawn points at least 400 px from every member; a scripted thorough clear reaches the kill-count target and enough Cores and Brass Scrap for the Gunsmith's required upgrades (with the Runner, quests not counted).
+- Clusters, patrols, garlic share, Shooters and Heavies, Audit Notices, the Loot Runner, from the area doc section 5. **`WakeLink` and linked sub-groups** for the gatehouse siege (section 2, section 4.6).
+- **Tests (layout):** spacing rules (section 4.13), including no patrol path within 400 px of the stair or a landing; garlic carriers are 30% to 37% of all enemies; total counted enemies within the area doc's target; Runner spawn points at least 400 px from every member; a scripted thorough clear reaches the kill-count target and enough Cores and Brass Scrap for the Gunsmith's required upgrades (with the Runner, quests not counted).
+- **Tests (linked wake):** sub-group B wakes when A has lost 50% of its members, C when B has; aggro still wakes any sub-group directly; the siege is one cluster (one `cluster_cleared`, one Audit Notice) and its timer starts at the first wake; a leash or rest puts every sub-group back to dormant.
 - **Acceptance:** suite green; manual: one thorough clear, write down kills and time.
 
 ### Chunk 18: Vampire rescue quest
 
 *Needs gate 4, or builds the stand-in from section 4.8.*
 
-- Cell Block G (or the doc's location), the quest data, dialogue with six hero reactions, the recruit reward.
-- **Tests:** the quest runs stage by stage; the reward recruits the Vampire once; he appears in the Campfire Party page; the boss path does not require it (a test beats the boss with the quest untouched).
+- The **water gaol** behind the great falls at Floodgate Wharf (area doc section 6): the gaol interior, the miller at his wheel on Baker's Row, `mill_wheel_stopped` drying the falls and opening the gaol door, the quest data, dialogue with six hero reactions, the recruit reward.
+- **Tests:** the quest runs stage by stage; stopping the wheel dries the falls and opens the gaol door (saved); the reward recruits the Vampire once; he appears in the Campfire Party page; the boss path does not require it (a test beats the boss with the quest untouched).
 - **Acceptance:** suite green; manual: free him and take him into a garlic fight.
 
 ### Chunk 19: Interiors and gag shops pass
 
-- Every interior from the area doc as a greybox room with its NPCs and placeholder gag lines (content stays light; Slice 4 fills them).
+- Every interior from the area doc section 7 (**42**: 25 shells plus 17 quest and story buildings) as a greybox room with its NPCs and placeholder gag lines (content stays light; Slice 4 fills them).
 - **Tests:** every interior loads, has an exit back to the right door, and every NPC's dialogue runs to its end for every active hero.
 - **Acceptance:** suite green.
 
 ### Chunk 20: Slice 3 acceptance
 
-- **Main-path integration test:** New Game → on foot into the Outskirts → unlock a carriage stop → 3 stamps → the clerk → the boss → the Seal → the bridge lowered. Once with the starters only, once after freeing the Vampire and taking him in the party. Scripted input, one press per attack.
+- **Main-path integration test:** New Game → on foot into the Citadel → unlock a carriage stop → 3 stamps → the clerk → the boss → the Seal → the bridge lowered. Once with the starters only, once after freeing the Vampire and taking him in the party. Scripted input, one press per attack.
 - **Persistence test:** the same run, quitting and continuing between every step, ends in the identical state.
 - **Migration test:** a Slice 2 end-of-slice save continues into Slice 3 with everything kept.
-- **2P-readiness:** two rigs pick their own parties, open their own menus and dialogue, and share the stamps, quests, key items and kill count; search tests extended to `src/quests/`, `src/npcs/` and `src/boss/`.
+- **2P-readiness:** two rigs pick their own parties, open their own menus and dialogue, and share the stamps, quests, key items and kill count; search tests extended to `src/quests/`, `src/npcs/`, `src/boss/` and `src/world/`.
 - Fill in the checklist and the measurement below; tag `slice3-citadel`.
 
 **Playtest checklist (yes/no plus one line of tuning changed):**
 
-1. Does the Citadel feel big and alive, or empty somewhere? (Name the district.)
-2. Did you ever get lost? Did the map and signposts fix it without a HUD marker?
+1. Does the Citadel feel big and alive, or empty somewhere? (Name the district and the screen; cut empty screens.)
+2. Did you ever get lost? Did the map, landmarks and signposts fix it without a HUD marker?
 3. Do clusters feel special now that there are fewer? Do patrols keep the streets tense without being annoying?
 4. Does the Vampire feel different from both starters? Does garlic make you *play* him differently, or just feel punished? (If punished, lower the censer to ×1.15 before touching the ring.)
 5. Can you read every garlic source at a glance?
@@ -439,10 +448,11 @@ Do them in order; do not start a chunk while the suite is red.
 7. Does staggering a Heavy with the Brute feel great, and is the Heavy still beatable without the Brute?
 8. Does the Tax Collector read clearly in every phase? Is the filing window satisfying? Is phase 3 too cramped? (If so, cap patches at 30%.)
 9. Does the Appointment Slip make you explore rather than feel blocked?
-10. Is the carriage faster than walking without making the city feel small?
+10. Is the carriage faster than walking without making the city feel small? Does the funicular feel like a reward?
 11. Do the dialogue box and the "…" bubble make it clear who is talking?
+12. Does the gatehouse siege feel like the hardest fight before the boss, and do its staged wake-ups read as waves?
 
-**Timing measurement:** a first-time main path (target **45 to 75 minutes** with the stand-in notaries), a thorough clear, and a fast run (target **15 to 20 minutes**). Compare with the Banjo-Tooie-size target in section 2 (60 to 90 minute main path, 3 to 4 hours at 100% per region) and note how much time Slice 4's side quests must add to reach it.
+**Timing measurement:** a first-time main path (target **45 to 75 minutes** with the stand-in notaries), a thorough clear, and a fast run (target **15 to 20 minutes**). Compare with the target in section 2 (60 to 90 minute main path, **4 to 5 hours at 100%** per region) and note how much time Slice 4's side quests must add to reach it.
 
 ## 7. Rules for the implementing thread
 
@@ -462,7 +472,7 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 | 7 Dialogue | Not started |
 | 8 Quest system | Not started |
 | 9 Citizens | Not started |
-| 10 Carriages | Not started |
+| 10 Carriages and shortcuts | Not started |
 | 11 Map and signposts | Not started |
 | 12 Appointment Slip | Not started |
 | 13 The Clockwork Tax Collector | Not started |
@@ -478,7 +488,17 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 
 *Plan edits before implementation:*
 
-- *7 Dec 2026: **length target is Banjo-Tooie size** (user). Section 2's first reading (10 to 12 hours for the whole game) was wrong: the user meant 10 to 12 hours per region, then chose Banjo-Tooie size instead. Section 2, section 4.13 item 10 and the chunk 20 timing measurement now use 3 to 4 hours per region at 100%, a 60 to 90 minute main path and a 15 to 20 minute speedrun per region.*
+- *7 Dec 2026: **length target is Banjo-Tooie size** (user). Section 2's first reading (10 to 12 hours for the whole game) was wrong: the user meant 10 to 12 hours per region, then chose Banjo-Tooie size instead. Section 2, section 4.13 item 10 and the chunk 20 timing measurement now used 3 to 4 hours per region at 100%, a 60 to 90 minute main path and a 15 to 20 minute speedrun per region.*
+- *7 Dec 2026 (evening), from the Citadel Area Grilling Log and the Citadel Area Design doc (user decisions):*
+  - ***Length raised to 4 to 5 hours per region at 100%*** (whole game about 26 to 30 hours). Main path per region stays 60 to 90 minutes. Section 2, section 4.13 item 10, chunk 20.
+  - ***The region is the whole Citadel*** (city and castle), a tiered hill city of 7 districts and about 70 screens, held to the one-reason-per-screen rule (`poi` group and layout test). Sections 1, 3 rule 9, 4.13, chunk 16.
+  - ***Coachman families:*** each region has one family of identical siblings, one per stop (the Citadel's septuplets Primus to Septimus). Section 4.9, section 4.13 item 3, chunk 10.
+  - ***The Vampire's prison moves*** from Cell Block G in the castle to the **water gaol behind the great falls at Floodgate Wharf**, opened by stopping the miller's wheel on Baker's Row. Section 4.8 (stand-in quest), section 4.13 item 5, chunk 18.
+  - ***The boss arena is inside the Great Tally*** in the Keep (the Great Tally Works); the Tax Office is the Keep gate. Sections 4.10, 4.11, 4.13 item 5.
+  - ***Interiors grow to 42*** (25 shells plus 17 quest and story buildings). Section 4.13 item 5, chunk 19.
+  - ***Shortcuts:*** a grand funicular and 2 secret lifts, unlocked from the top, as in-scene `Shortcut` props. Sections 3 rule 7, 4.9, 4.13 item 11, chunks 10 and 16.
+  - ***Linked wake*** for cluster sub-groups (the gatehouse siege's staged wake-ups, instead of a wave spawner). Sections 2, 4.6, chunk 17.
+  - ***Patrols stay off the Grand Stair:*** no patrol path within 400 px of the stair or a landing. Section 4.13, chunk 17.
 
 *Planned rule changes from earlier slices (approved in the Grilling Log, 7 Dec 2026):*
 
@@ -486,7 +506,7 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 - *Slice 1 chunk 9 note (a) / Slice 2 section 4.5: **enemies now leash** (900 px from home). Slice 2 said "no leashing".*
 - *Slice 1 section 4.2: **the dash is no longer fully invulnerable against enemy bullets**; it takes 50% from them. Every other hit is still fully dodged.*
 - *Slice 2 chunk 2 note: **unknown flags are no longer dropped**; `flags` is an open dictionary. (Applied in chunk 0.)*
-- *Slice 2 section 4.1: **camp's east gate leads to the Outskirts**; the Test Field is reachable only from the F1 panel.*
+- *Slice 2 section 4.1: **camp's east gate leads to the Citadel**; the Test Field is reachable only from the F1 panel.*
 - *Master Design Document section 6: Slice 3 no longer contains the Gunsmith rescue, the Minotaur bounty or 2P split-screen; split-screen is its own slice, the Gunsmith rescue comes later, the Minotaur is a side-quest idea.*
 
 *Chunk 0 implementation notes (no rule changes, for the next thread; the planned Slice 2 rule change on flags is applied here; three choices the plan left open are flagged for veto):*
@@ -503,7 +523,7 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 - *Save version 2 (`SaveData.VERSION` = 2): `roster`, `party`, `quests` (id → `{"stage": int, "done": bool}`, read by chunk 8's `QuestState`), `key_items`, `stamps`, `carriage_stops_unlocked`, `districts_visited`, and `flags` as an open dictionary. Constants: `STARTER_HEROES`, `HERO_IDS`, `PARTY_MAX` 2, `STAMP_SLOTS` 3, `CAMP_STOP`. Reading rules, in the Slice 2 spirit (bad values take defaults): the starters are always in the roster and unknown hero ids are dropped; the party keeps only recruited heroes, at most 2, and an empty party takes the default; the slip keeps the first 3 unique stamps; camp's stop is always unlocked; quests with a bad stage or done flag take 0 / false and entries that are not objects are skipped; flags with a value that is not true/false are dropped (a known flag takes its default).*
 - *Migration: a version 1 file decodes with every new key at its default and `file_version` 1; the file stays version 1 on disk until the next save, which writes version 2 (`save_migration_test.gd` runs this through `GameState` and `SaveStore`). `test/fixtures/slice2_save_v1.json` is a Slice 2 save with every Slice 2 field set; `SaveFixture.slice2_save()` is the same data in code. Version 3 is refused.*
 - *Slice 1 and 2 tests updated, not weakened (planned changes): the Slice 1 matchup test now checks the sixteen Slice 1 values are all present instead of a size of 8 (the full table size is checked in `slice3_tuning_test.gd`); the missing-matchup test uses an id with no row (`vampire/runner`), since `vampire/walker` now has one; `save_data_test` expects version 2; `save_codec_test`'s unknown-keys test now expects an unknown flag to be kept (the approved rule change) and every other unknown key still ignored; the codec's schema and missing-key tests cover the new keys.*
-- *The Lab (`scenes/lab.tscn`, scene and region id `lab`, 60 × 40 tiles, not a combat region, so it adds no region to the save and has no loot): the Lab Campfire (id `lab`, spawn `lab_fire`), spawn `lab_start`, four enemy spawn markers under `EnemySpawns` (`Near`, `Far`, `North`, `South`, all more than 200 px from `lab_start`), a west gate to camp's Campfire, the F1 panel and F2 overlay. `WorldMap` gained `LAB`, `LAB_START_SPAWN` and `LAB_CAMPFIRE`. Carriage stops and districts come with chunks 10 and 11. Nothing in camp leads to the Lab.*
+- *The Lab (`scenes/lab.tscn`, scene and region id `lab`, 60 × 40 tiles, not a combat region, so it adds no region to the save and has no loot): the Lab Campfire (id `lab`, spawn `lab_fire`), spawn `lab_start`, four enemy spawn markers under `EnemySpawns` (`Near`, `Far`, `North`, `South`, all more than 200 px from `lab_start`), a west gate to camp's Campfire, the F1 panel and F2 overlay. `WorldMap` gained `LAB`, `LAB_START_SPAWN` and `LAB_CAMPFIRE`. The carriage stop and the short shortcut come with chunk 10, the districts with chunk 11. Nothing in camp leads to the Lab.*
 - *F1: **Go to Lab** (`TuningPanel.go_to_lab`, deferred `go_to(lab, lab_start)`): like a gate, HP carries, nothing rests, the respawn point stays. The other section 4.15 sliders and buttons arrive with the chunks that add their values; `TuningParams` is unchanged.*
 - ***Veto 2, the Lab Campfire is a real Campfire:** resting there makes it the respawn point and it joins Slice 2's Travel list until chunk 1 removes Travel. If the Lab should never become a respawn point, make it a stub Campfire (no id) instead.*
 - ***Veto 3, F1 Go to Lab does not rest:** it moves the party as a gate does. If the Lab should always start at full HP, rest at the Lab Campfire on arrival.*
