@@ -1,0 +1,510 @@
+# Kettle & Clockwork: Slice 3 Implementation Plan
+
+*Paste this document at the start of a new thread, together with the Slice 1 and Slice 2 Implementation Plans (their architecture rules, technical decisions and Changes logs still apply). The decisions behind this plan are in the Slice 3 Grilling Log (7 Dec 2026). Every number and rule below is a decision, not a suggestion. Where a value is "tunable", it is a default that lives in a data resource and can change without touching code.*
+
+## 0. Prerequisite gates
+
+1. **Slice 2 done.** The user declared Slice 2 complete on 7 Dec 2026. Before chunk 0: the Slice 2 chunk status table is brought up to date and the commit is tagged `slice2-economy`.
+2. **Kill-count measurement** from Slice 2 chunk 11 (kills on a thorough Test Field clear, time, Cores at the end) is recorded in the Slice 2 plan **before chunk 17** (the Citadel's combat content). Chunks 0 to 16 do not need it.
+3. **Citadel Area Design doc** (from the area-brainstorm thread) is approved **before chunk 16**. It must list everything section 4.13 asks for. Chunks 0 to 15 do not need it; they are built and tested in the Lab scene.
+4. **Vampire Rescue Quest doc** (from the Vampire quest thread) is approved **before chunk 18**. If it is not ready, chunk 18 builds the stand-in quest in section 4.8 and the real one replaces it later.
+
+*Gate 1 passed 7 Dec 2026: the Slice 2 status table is up to date. `slice3` branches from `slice2` at `c5bafc7`, which includes the Slice 2 chunk 11 tests; the `slice2-economy` tag is on the earlier commit and is not on the remote (see the chunk 0 notes).*
+
+## 1. What we are building
+
+Slice 3 is the **first real region**: the Gilded Citadel's Castle Outskirts, a big, explorable city with its own small ecosystem, a third playable hero, the first boss and the first Foreclosure Seal. It proves that the game's systems carry a whole region, and that the main path is fun from start to finish. Everything is **greybox** (placeholder art); final art, audio, side quests and filled-in interiors are Slice 4, "Citadel polish".
+
+**Scope:**
+
+1. **Roster and party selection:** three recruitable heroes; in 1P you pick any 2 at a Campfire.
+2. **The Vampire:** a full third kit (claw and bleed, life-steal bite, dash-strike, longer dash).
+3. **Two new enemy bases:** the **Shooter** (ranged) and the **Heavy** (slow, big HP, staggerable).
+4. **Garlic,** an enemy attribute with three visible sources that counter the Vampire; the **Garlic-Censer Monk** is the censer carrier.
+5. **Roaming patrols, enemy leash and off-screen sleep,** so a big city works.
+6. **Dialogue** (Dialogue Manager addon, Banjo-Kazooie style box) and a **quest system** (pure `QuestState`).
+7. **Citizens** wandering the city and scattering from fights.
+8. **Carriage fast travel** (all fast travel moves here, between and inside regions).
+9. **City map** at Campfires and carriage stops, plus **signposts**.
+10. **The Appointment Slip:** 3 stamps open the Tax Office. In Slice 3 the stamps come from 3 stand-in notaries; from Slice 4 they are side-quest rewards.
+11. **Boss: the Clockwork Tax Collector** (3 phases) in his own arena.
+12. **The first Foreclosure Seal,** handed to the Bridge-Keeper, who lowers the bridge toward the Whispering Briar.
+13. **The Citadel greybox:** the whole area at full size, districts, interiors as shells, combat content, Campfires, carriage stops, the Loot Runner.
+14. **The Vampire rescue quest** (main path, optional for the boss).
+15. **Save version 2** with migration from Slice 2 saves.
+
+**The loop to prove:** New Game → walk from camp into the Outskirts on foot → explore the districts, meet citizens, unlock carriage stops, read the map → fight clusters and patrols (garlic keepers, Shooters, Heavies) → collect 3 stamps → the Tax Office clerk accepts the Appointment Slip → beat the Tax Collector → give the Seal to the Bridge-Keeper → the bridge lowers. Alongside: free the Vampire, pick him at a Campfire, and feel garlic change how he plays.
+
+**Definition of done for Slice 3:**
+
+1. All chunks below are complete and the full suite (Slices 1 to 3) is green from the CLI.
+2. The main-path integration test (chunk 20) runs from New Game to the lowered bridge with scripted input, with and without the Vampire.
+3. A Slice 2 save loads in Slice 3 and keeps its wallet, upgrades, kill counts and Test Field progress.
+4. Quitting and continuing at any step of the main path restores the identical state.
+5. The tuning panel can change every value in section 4.
+6. The playtest checklist and the timing measurement in chunk 20 are filled in.
+
+**Out of scope (deliberately deferred):** all side quests and the stamps as their rewards (Slice 4), filled-in interiors and gag-shop content beyond shells (Slice 4), final art and audio, the Gunsmith rescue quest, the Minotaur bounty, the other merchants (including the Blood Alchemist, so no Vampire upgrades), other regions beyond the bridge stub, 2P split-screen rendering (its own slice), a currency for shops (idea: copper coins, later), gamepad bindings, multiple save slots, a settings menu, a pause-menu map, the Overworld.
+
+## 2. Decisions taken in this plan (veto any before chunk 0)
+
+The Grilling Log holds the user's decisions. These fill the gaps it left:
+
+| Topic | Decision |
+| --- | --- |
+| Total length | **Banjo-Tooie size** (user, 7 Dec 2026). **Per region:** about **3 to 4 hours at 100%** (main path **60 to 90 minutes**, plus side quests, Audit Notices and exploring); **speedrun about 15 to 20 minutes**. **Whole game:** about **20 to 24 hours at 100%**, speedrun about **1.5 to 2 hours**. The Slice 3 main path targets **45 to 75 minutes** for a first-time player, because the stand-in notaries are quicker than the stamp-giving side quests that replace them in Slice 4; chunk 20 measures it. |
+| Stamps | The Appointment Slip needs **exactly 3 stamps**. Stamps are only handed out while the slip has fewer than 3; after that, nobody gives one. **In Slice 4 any Citadel side quest can give a stamp** (the user's "can be from everyone"); in Slice 3, three temporary **stand-in notaries** give them (section 4.10). Which side quests carry a stamp is decided in Slice 4. |
+| Party change | Choosing the party at a Campfire does **not** heal. A **Rest heals and revives the whole roster**, benched heroes included (Zero Exhaustion rule). A benched hero keeps its HP until a rest. |
+| Life-steal | Unlimited (no cap per fight or per time), but it **never heals above max HP** and **only the bite steals life**. |
+| Bleed credit | Bleed damage counts as the Vampire's damage; a bleed kill is credited to the Vampire (barks, quips, `last_killer`). |
+| Leash return | A leashed enemy walks home at 1.5× speed, is **untargetable while returning**, and **heals to full** at home. If every member of a cluster leashes home, the cluster goes dormant again and a running Audit Notice challenge on it **fails** (VOID). |
+| Boss doors | The arena doors **lock** during the fight. A wipe ends it, the boss resets, the party respawns at the last rested Campfire. |
+| Boss adds | Adds spawned by the boss have `counts_for_loot = false` and drop nothing. |
+| Flags | Saved `flags` becomes an open dictionary (quest and world flags); the Slice 2 rule "unknown flags are dropped" ends. |
+| Quest log | No HUD quest log. The Campfire **Ledger** gains an **Errands** page: one line per active quest with its current step. |
+| Key items | Saved as a list (Appointment Slip, Foreclosure Seal). Shown only on the Errands page. |
+| New layer | Collision layer **8 `npcs`** for citizens and talkable NPCs. Enemies and player attacks never hit it. |
+| Off-screen sleep | Enemies and citizens farther than **1600 px** (`sim_radius`) from every player do not process (no movement, no attacks, no timers). Clusters still wake normally because a sleeping enemy is never within aggro range. |
+| Dialogue addon | **Dialogue Manager 3** (Nathan Hoad, MIT). Its asset listing targets Godot 4.4+; chunk 0 must prove it runs on the project's **Godot 4.7.2**, headless, with gdUnit4. If it does not, the fallback is our own minimal runner (`DialogueScript`, section 4.7) with the same file layout, decided in chunk 0. *(Chunk 0: v3.10.5 passes; no fallback.)* |
+
+## 3. Architecture additions
+
+All Slice 1 and Slice 2 rules still apply. Additions:
+
+1. **New pure classes under `src/core/`:** `RosterState`, `BleedState`, `LifeSteal`, `ShooterBrain`, `HeavyCycle`, `GarlicRules`, `LeashRule`, `PatrolPath`, `SimRadius`, `QuestState`, `QuestRules`, `StampBook`, `CarriageNet`, `CitizenBrain`, `BossPhases`, `ForeclosureGrid`, `MapModel`. None reference `Node`.
+2. **Dialogue never decides rewards.** `.dialogue` files may read anything through `DialogueContext` and may set flags and advance a quest stage through it, but **rewards are only paid by `QuestRules` when a stage completes**, from the `QuestDef` data. A search test enforces that no `.dialogue` file calls a wallet, upgrade, key-item or recruit function.
+3. **`DialogueContext`** is the only object dialogue sees: `active_hero`, `party`, `roster`, `flag(name)`, `set_flag(name)`, `quest_stage(id)`, `advance_quest(id)`, `has_item(id)`, `stamps()`. Hero reactions are conditions on `active_hero`.
+4. **Hero kits stay data-driven.** The Vampire is `VampireKit` + `vampire_stats.tres` + matchup rows; `HeroKits.create` learns the id. Nothing in the Brute or Gunslinger kits changes.
+5. **Enemy attributes are components, not subclasses.** Garlic is a `GarlicSource` child node configured by an enum on the enemy; any base can carry it.
+6. **One region scene, many districts.** The Citadel outdoor area is one `Region` scene; districts are `District` nodes (id, name, rect) used by the map, citizens and the sim radius. Interiors are separate `Region` scenes reached through `RegionGate` doors (Slice 2's router, unchanged).
+7. **Travel lives in `CarriageNet`**, not in the Campfire. `WorldMap` gains carriage stop ids → scene and spawn marker.
+8. **2P-readiness (extends Slice 2 rule 8):** party selection is per player; dialogue opens on the rig of the player who interacted; the boss targets the nearest player; citizens scatter from any player's fight; carriage and map menus are per rig. The later 2P slice adds "both players near each other" for boss and quest starts (Grilling Log note).
+
+**New folders:** `res://src/quests/` (QuestDirector, Talkable, notaries), `res://src/npcs/` (Citizen, Coachman, BridgeKeeper), `res://src/boss/` (TaxCollector, arena), `res://dialogue/` (`.dialogue` files), `res://scenes/regions/citadel/` (outdoor area and interiors), `res://scenes/lab.tscn` (systems test bed).
+
+**Collision:** layer 8 `npcs` (new). Enemy bullets are on `enemy_attacks`, masking `players` and `world`.
+
+## 4. Gameplay specification and tuning defaults
+
+### 4.1 Roster, party and Campfires
+
+- **Roster:** heroes the save has recruited. New Game: Brute, Gunslinger. The Vampire joins when his rescue quest completes (`hero_vampire_recruited`).
+- **Party (1P):** any 2 heroes from the roster, in any order; the first is active when you leave the Campfire. Default party: Brute, Gunslinger. With only 2 recruited heroes the Party page still shows (swap order only).
+- **Campfire menu:** *Rest*, *Party*, *Map* (only where the region has a map), *Ledger* (pages: Audit Ledger, Errands). **Travel is removed** (rule change, section 7).
+- **Party page:** move up/down selects a hero, Interact toggles it in or out (at most 2, at least 1 must be alive or the page refuses to close), a second press on a selected hero moves it to the front. Dash or `ui_cancel` confirms and closes. Changing the party does not heal; the active hero's cooldowns follow it.
+- **Rest:** as Slice 2, plus heals and revives **every roster hero**.
+
+### 4.2 The Vampire (resource `vampire_stats.tres`)
+
+| Value | Default |
+| --- | --- |
+| Max HP | 100 |
+| Move speed | 175 px/s |
+| Dash | 130 px over 0.18 s, cooldown 1.2 s, invulnerable (Slice 1 rule; bullets: section 4.3) |
+| Basic: Claw | 70° arc, 44 px reach, wind-up 0.06 s, active 0.10 s, damage 9, interval 0.30 s, **1 target** (like the punch), adds **1 bleed stack** |
+| Bleed | 3 damage per second per stack for 4 s, **max 3 stacks**, a new stack refreshes the duration; ticks every 0.5 s |
+| Signature tap: Bite | on the nearest targetable enemy within 56 px (aim-assisted), damage 16, **heals 50% of damage dealt** (after matchups); no target in range = no bite, no cooldown |
+| Signature hold: Dash-strike | hold 0.4 s, release: lunges 160 px along the aim in 0.2 s, invulnerable, hits **every** enemy it passes for 14 and adds 1 bleed stack each |
+| Signature cooldown | 5.0 s, shared by bite and dash-strike, starts on release |
+
+- One press = one claw (Slice 2 attack rules, `AttackTrigger`, buffer 0.10 s).
+- Bleed ticks bypass shields (internal damage); the claw itself is absorbed by a shield like a punch.
+- **Matchups (Vampire):**
+
+| vs | Dealt | Taken |
+| --- | --- | --- |
+| Walker | 1.00 | 1.00 |
+| Shielded | 0.85 | 1.00 |
+| Flyer | 1.15 | 0.90 |
+| Digger | 1.00 | 1.00 |
+| Shooter | 1.00 | 1.20 |
+| Heavy | 1.00 | 1.15, and **bleed ×1.5** |
+
+### 4.3 Shooter (resource `shooter_stats.tres`)
+
+| Value | Default |
+| --- | --- |
+| HP | 30 |
+| Speed | 60 px/s |
+| Behaviour | keeps a distance of 160 to 240 px from the nearest player (steps back if closer, closes in if farther), strafes slowly |
+| Telegraph | **stops, glows 0.5 s, fires one bullet** at the player's position at the start of the glow |
+| Bullet | 180 px/s, range 400 px, damage 8, stopped by walls |
+| Interval | 2.2 s from shot to shot |
+
+- **Dash through bullets: half damage.** An enemy bullet that hits a dashing hero deals 50% (`dash_bullet_mult`). **Only enemy bullets**; melee and every other hit are still fully dodged by the dash.
+- **Bullets cannot be destroyed** (punches, shockwaves and bullets pass through them).
+- **Matchups:** Brute dealt 1.00, taken 1.20; Gunslinger dealt 1.15, taken 1.00; Vampire as section 4.2.
+
+### 4.4 Heavy (resource `heavy_stats.tres`)
+
+| Value | Default |
+| --- | --- |
+| HP | 160 |
+| Speed | 45 px/s |
+| Attack | ground slam: wind-up 0.9 s (red flash plus a red circle on the ground), radius 60 px around a point 30 px ahead, damage 22 |
+| Interval | 2.5 s |
+| Knockback | immune to normal knockback |
+| Stagger | the Brute's **charged Shockwave** staggers it for 1.2 s: interrupts a wind-up, it stands still and takes normal damage |
+
+- **Matchups:** Brute dealt 1.00, taken 0.85 (plus stagger); Gunslinger dealt 0.80, taken 1.20; Vampire dealt 1.00, taken 1.15, bleed ×1.5.
+
+### 4.5 Garlic (resource `garlic_tuning.tres`)
+
+`Enemy.garlic` = `NONE`, `RING`, `BULLETS` or `CENSER`. Effects apply to **the Vampire only**; other heroes are unaffected.
+
+| Source | Carriers | Tell | Effect on the Vampire |
+| --- | --- | --- | --- |
+| Ring | garlic chasers (Walkers) and Heavies | yellow ring on the floor around the enemy, radius 72 px, moves with it | **life-steal is 0** while he stands inside any ring |
+| Bullets | garlic Shooters | yellow bullets | a hit **blocks his bleed from applying for 3 s** (existing stacks keep ticking) |
+| Censer | Garlic-Censer Monks (Walker base, own sprite) | swinging censer, yellow cloud radius 96 px | **+20% damage taken** while inside a cloud (does not stack with several clouds) |
+
+- A ring or cloud disappears when its carrier dies. Garlic ends on death; nothing lingers.
+- A small yellow icon over the Vampire's head shows each effect while it is active (world space, no HUD).
+- About **one third** of the Citadel's enemies carry garlic (chunk 17 checks the count).
+
+### 4.6 Patrols, leash and sleep
+
+- **Patrol groups:** 1 to 3 enemies walking a `PatrolPath` (a hidden `Line2D`, looping or back-and-forth) at 70% of their speed. A patrol is an `EncounterCluster` with a path: same per-member aggro (200 px), same `cluster_cleared`, same reset on rest, **no first-clear base material**, no Audit Notices. Kills count toward the region's kill count (Grilling Log).
+- **Leash:** an awake enemy farther than **900 px** (`leash_radius`) from its home point (its placed position, or the nearest point on its patrol path) gives up: a grumble puff, walks home (section 2 rules), then stands dormant (cluster) or resumes its path (patrol). It can be woken again normally.
+- **Sleep:** section 2 (`sim_radius` 1600 px).
+
+### 4.7 Dialogue
+
+- **Box (Banjo-Kazooie style):** a box at the bottom of the screen with the **speaker's name** on top and the text below, typed out at 40 characters per second. A small **"…" bubble** pops over the speaker's head in the world while they talk, so you can see who it is. Placeholder portraits are not needed.
+- **Controls:** Interact finishes the typing, then advances. Dash skips to the end of the current line. Choices: move up/down, Interact picks. The player is held still (`Player.modal`).
+- **Ambient lines** (citizens, barks): Slice 2's speech bubbles, never the box.
+- **Hero reactions:** only the **active** hero answers (`if active_hero == "brute"` lines).
+- **Talkable:** an NPC component (on `npcs`) with `dialogue_file`, `start_title` and an Interact prompt; the nearest-interactable rule from Slice 2 picks it.
+- **Fallback runner (only if Dialogue Manager fails chunk 0):** `DialogueScript`, a pure parser for a subset: `~ title`, `Name: line`, `if`/`elif`/`else` on `DialogueContext` values, `- choice => title`, `do set_flag(...)`, `do advance_quest(...)`, `=> title`, `=> END`.
+
+### 4.8 Quests
+
+- **`QuestDef`** (resource): id, name, stages. Each stage has one objective and an optional on-complete: flags to set, key items to give or take, a reward.
+- **Objective types:** `TALK(npc_id)`, `REACH(area_id)`, `CLEAR(cluster_id)`, `COLLECT(item_id)`, `DEFEAT(boss_id)`, `FLAG(name)`.
+- **Rewards** (only from `QuestDef`, paid by `QuestRules`): Cores, Shards, key items, stamps (through `StampBook`), recruit hero.
+- **`QuestState`** (saved): quest id → stage index and done flag. A quest starts when its first stage's objective is first offered (usually a `TALK`).
+- **Errands page** (Campfire Ledger): one line per active quest, its current stage's short text.
+- **Stand-in Vampire rescue** (only if the Vampire quest doc is not ready by chunk 18): *"Cell Block G"* interior; TALK to the Vampire behind garlic bars → CLEAR the garlic keeper cluster in the guardroom (2 Monks, 1 garlic Shooter) → COLLECT the cell key from the Warden → TALK to the Vampire → recruit. Six hero reaction lines, placeholders.
+
+### 4.9 Citizens and carriages
+
+**Citizens** (`Citizen`, layer `npcs`):
+- Wander between waypoints inside their `District` at 50 px/s, pause 1 to 3 s at each (deterministic spread, no RNG).
+- **Scatter:** when any awake enemy is within 200 px, or a player attack lands within 200 px, they run away from it at 140 px/s, then go back to wandering after 3 s of calm. They are never hurt and never targeted.
+- **Ambient lines:** a citizen within 60 px of a player says one of its lines in a bubble, at most once per 20 s per citizen.
+
+**Carriages:**
+- **`CarriageStop`:** id, region, display name, a coachman (`Talkable`), a spawn marker, and a `CarriageStyle` (cosmetic per region). Camp's stop is unlocked from New Game.
+- **Unlock:** talking to a coachman for the first time unlocks his stop (saved). The first trip into the Outskirts is on foot.
+- **Travel menu** (Interact the coachman after unlocking): unlocked stops grouped by region; the current stop is marked "(here)"; picking one fades out and calls `SceneRouter.go_to(scene, spawn)`. Travel does not rest and does not move the respawn point.
+
+### 4.10 Map, signposts and the Appointment Slip
+
+- **City map:** opened from the Campfire menu and at every carriage stop (a framed map on a post). `MapModel` draws district rects (greybox), **visited districts** with their names, unvisited ones greyed as *"UNSURVEYED"*, plus discovered Campfires, unlocked carriage stops, the Tax Office and a **you-are-here** marker. A district counts as visited the first time a player enters it (saved).
+- **Signposts:** a post prop with a short label shown when a player is within 80 px (world space).
+- **Appointment Slip (`StampBook`):** 3 slots. `give_stamp(source_id)` adds a stamp only if the slip has fewer than 3 and this source has not stamped yet. Stamps are saved per source.
+- **Stand-in notaries (Slice 3 only):** three placeholder NPCs, each in a different district at the place the area doc marks for a future stamp-giving side quest. One short dialogue each, then a stamp. They are tagged `temporary_stand_in` and Slice 4 removes them. A search test lists them, so none survives Slice 4 by accident.
+- **Tax Office door:** a clerk at the door. Without 3 stamps: *"Appointment only."* (and a different line per stamp count). With 3: he takes the slip (key item removed, `appointment_kept` set) and the door opens for good.
+
+### 4.11 Boss: the Clockwork Tax Collector (resource `tax_collector_stats.tres`)
+
+Arena: its own interior scene behind the Tax Office, about 30 × 20 tiles, doors lock on entry.
+
+| Value | Default |
+| --- | --- |
+| HP | 900 |
+| Phases | 1: 100–66%, 2: 66–33%, 3: 33–0% |
+| Speed | 55 px/s |
+| Ledger shield | front arc ±60°, absorb 60% (reuses `ShieldState`); the Brute's charged Shockwave breaks it for 6 s; bullets do not chain from the front |
+| Stamp slam | red circle radius 70 px under the target, telegraph 0.8 s, damage 24 |
+| Coin fan | 7 coins across 70°, 220 px/s, damage 8 each, enemy bullets (dash half damage applies) |
+| Weak window | after every stamp slam: **2.0 s "filing"**, stands still, ledger lowered (no shield), takes ×1.5 damage |
+| Phase 2 adds | whistles in 3 garlic Militia Walkers every 15 s, at most 4 alive, `counts_for_loot = false` |
+| Phase 2 suction | 0.6 s telegraph (coin vortex), then pulls every player within 300 px toward him at 90 px/s for 2.5 s |
+| Phase 3 foreclosure | every stamp slam also stamps a 2 × 2 tile patch **FORECLOSED**: standing on it deals 10 damage per second; patches never cover more than 40% of the arena floor; all patches vanish on a wipe or his death |
+| Rhythm | phase 1: slam, coin fan, repeat; phase 2 adds suction every third action; phase 3 actions 20% faster |
+
+- **Boss bar:** his name and an HP bar at the bottom centre while the fight runs, the one HUD exception, gone when he dies.
+- **Matchups:** 1.00 both ways for every hero (bosses use the same table; no rows means 1.0).
+- **Death:** stamps "PAID" on himself, drops the **Foreclosure Seal** (key item) and **1 Core** pickup, sets `boss_tax_collector_defeated`. Not counted toward the kill count.
+- **Re-entry:** the arena is empty except his **ledger lying on the floor**; Interact reads a gag line. No rematch.
+- **Wipe:** standard (last rested Campfire), boss full HP, adds and patches gone.
+
+### 4.12 The Seal and the Bridge-Keeper
+
+- The Bridge-Keeper (NPC, `Talkable`) stands by the raised drawbridge with a foreclosure notice nailed to it. Before the Seal: a line about his foreclosed bridge. With the Seal: he takes it (key item removed), stamps his notice VOID, the bridge lowers (an animation of about 2 s) and `bridge_citadel_lowered` is saved.
+- The far side is a short stub (about 20 tiles) ending in a sign: *"WHISPERING BRIAR — Closed for audit. Reopening soon."*
+- This is the DK64-style rule: **each region's Seal goes to a different person** whose foreclosure it voids.
+
+### 4.13 The Citadel greybox (what the Citadel Area Design doc must define)
+
+The area thread decides the content. This plan fixes only what the code needs, and what the doc must contain:
+
+1. **Districts:** id, name, rect, and how they connect (no loading between them).
+2. **Campfires:** more than 2 (user), positions.
+3. **Carriage stops:** one per district (user: several per region), positions, coachman names.
+4. **Combat content:** encounter clusters (fewer than Slice 2's density, each special), patrol groups, about one third garlic, the Loot Runner (1, with 3 spawn points), Audit Notices with their templates.
+5. **Interiors:** every enterable building (gag shops, houses, Cell Block G, Tax Office, boss arena), with what each holds in Slice 3 (shell only, or content).
+6. **Citizens:** count and districts.
+7. **The three stand-in notary spots** (future stamp-giving side quests).
+8. **Signposts and landmarks.**
+9. **The entrance from camp** (on foot, through camp's east gate) and **the bridge** with the Bridge-Keeper.
+10. **Size against the length target:** the area must hold a 60 to 90 minute main path and, with Slice 4's side quests, 3 to 4 hours at 100% (section 2). Dense and surprising, not padded.
+
+**Kill-count target:** a thorough clear of clusters plus patrols should land at **80 to 100 kills**, unless the Slice 2 measurement says otherwise (gate 2). Cores now come more from quests than kills (Grilling Log); chunk 17 checks the Core supply against the Gunsmith's needs.
+
+**Spacing rules from Slice 2 still hold:** every cluster member at least 400 px from every member of another cluster or patrol path; the Runner's spawn points at least 400 px from every member.
+
+### 4.14 Save version 2
+
+```json
+{
+  "version": 2,
+  "roster": ["brute", "gunslinger"],
+  "party": ["brute", "gunslinger"],
+  "quests": { "quest_vampire_rescue": { "stage": 0, "done": false } },
+  "key_items": [],
+  "stamps": [],
+  "carriage_stops_unlocked": ["camp"],
+  "districts_visited": [],
+  "flags": { "...": true }
+}
+```
+
+(Only the new or changed keys are shown; every Slice 2 key stays.)
+
+- **Migration:** a version 1 save loads with the new keys at their defaults and is written back as version 2 on the next save. Nothing from version 1 is lost.
+- `flags` is an open dictionary (section 2).
+- `campfires_discovered` stays (respawn and ledger); Travel no longer reads it.
+
+### 4.15 Tuning panel additions (F1)
+
+New sliders: every value in sections 4.2 to 4.6, 4.9 (citizen speeds and scatter radius) and 4.11, plus `dash_bullet_mult`, `leash_radius` and `sim_radius`. New buttons: **Recruit Vampire**, **+1 Stamp** (from a debug source), **Give Seal**, **Go to Lab**, **Go to Test Field**, **Unlock all carriage stops**, **Visit all districts**. The F2 overlay adds: garlic effects active on the Vampire, active quest stages, stamps, and the count of sleeping enemies.
+
+## 5. Test strategy
+
+Same as Slices 1 and 2. Additions:
+
+- **The Lab scene** (`scenes/lab.tscn`, reachable from F1) is the test bed for every system chunk (1 to 15): a flat area with spawn points, a Campfire, a carriage stop and a few districts. Scene tests use it instead of the Citadel, so they do not break when the area layout changes.
+- **Dialogue tests** run `.dialogue` files headless through `DialogueContext` with a fake player, and assert lines, conditions and flags. A search test checks that no dialogue file calls a reward function (rule 2).
+- **Quest tests** drive `QuestState` through every objective type and assert that rewards are paid exactly once, by `QuestRules` only.
+- **Layout tests** for the Citadel read the scene and assert the area doc's rules (spacing, garlic share, every district has a carriage stop, map rects cover every walkable tile).
+- **The main-path integration test** (chunk 20) uses scripted input and debug-free play, with and without the Vampire.
+
+## 6. Implementation chunks
+
+Do them in order; do not start a chunk while the suite is red.
+
+### Chunk 0: Branch, addon check, resources, layers, Lab
+
+- Branch `slice3` from `slice2-economy`. Install Dialogue Manager 3 (latest 3.x) and prove it on Godot 4.7.2: the editor plugin loads, a `.dialogue` file compiles, and a headless gdUnit4 test runs one line with a condition and a mutation. **If it fails**, record why in the changes log and use the fallback runner (section 4.7). Add resource scripts and `.tres` defaults: `vampire_stats`, `shooter_stats`, `heavy_stats`, `garlic_tuning`, `tax_collector_stats`, `QuestDef`, `CarriageStyle`. Layer 8 `npcs`. Matchup rows for the Vampire, Shooter and Heavy. Save version 2 with migration. The Lab scene.
+- **Tests:** `Tuning` loads every new default; matchup table has every hero × enemy row from sections 4.2 to 4.4; a v1 save (Slice 2 fixture) loads into v2 with all its data and the new defaults, and writes back as v2; a v2 round-trip keeps every new key; unknown flags are now kept; the addon test (or the fallback's parser test) passes.
+- **Acceptance:** suite green; Slice 1 and 2 tests untouched and green.
+
+### Chunk 1: Roster and party selection
+
+- `RosterState` (pure: recruited heroes, party of 1 to 2, order); `PartyState` built from the party selection; Campfire Party page; Rest heals the whole roster; Travel removed from the Campfire menu (rule change).
+- **Tests:** any 2 of 3 in any order; the first is active on leaving; at least one living hero required; party change does not heal; benched heroes keep HP until rest; rest heals and revives benched heroes; Campfire menu has no Travel; the Slice 2 Travel tests are retired with a note in the changes log, not deleted silently; 2 rigs each pick their own party.
+- **Acceptance:** suite green; manual: in the Lab, recruit the Vampire (F1), choose Vampire + Brute, leave, swap.
+
+### Chunk 2: Vampire kit
+
+- `BleedState`, `LifeSteal` (pure); `VampireKit` (claw, bite, dash-strike, longer dash); stats and matchups wired.
+- **Tests:** claw hits one target and adds a stack; 3 stacks max, refresh on a new stack, ticks every 0.5 s for 3/s per stack; bleed kill credited to the Vampire; bite heals 50% of damage dealt after matchups, never above max HP, no bite without a target in 56 px; dash-strike hits every enemy along 160 px and adds a stack to each, invulnerable during; tap vs hold at 0.4 s; shared 5 s cooldown starts on release and ticks in the background; Heavy takes bleed ×1.5; claw absorbed by a front shield, bleed ticks not; one press = one claw.
+- **Acceptance:** suite green; manual: in the Lab, bleed a Walker cluster and bite to heal.
+
+### Chunk 3: Shooter and enemy bullets
+
+- `ShooterBrain` (pure: distance band, strafe, glow, fire), `EnemyBullet`, dash half damage for enemy bullets only.
+- **Tests:** keeps 160 to 240 px; glow 0.5 s then exactly one bullet at the position from the glow's start; 2.2 s interval; bullet range 400 px, stopped by walls; dashing hero takes 50% from a bullet and 0 from a melee hit; bullets cannot be hit or destroyed by punches, shockwaves or player bullets; matchup rows apply.
+- **Acceptance:** suite green; manual: dodge and dash through Shooter fire.
+
+### Chunk 4: Heavy and stagger
+
+- `HeavyCycle` (pure: chase, wind-up, slam, stagger); ground circle telegraph; knockback immunity.
+- **Tests:** wind-up 0.9 s then a 60 px slam for 22; 2.5 s interval; normal knockback ignored; the charged Shockwave staggers for 1.2 s and cancels a wind-up in progress; the tap wave and punches do not stagger; matchups and bleed ×1.5.
+- **Acceptance:** suite green; manual: stagger a Heavy mid-swing with the Brute.
+
+### Chunk 5: Garlic
+
+- `GarlicRules` (pure), `GarlicSource` component (ring, bullets, censer), Garlic-Censer Monk scene, effect icons over the Vampire.
+- **Tests:** ring: life-steal 0 inside, back to normal outside, ring follows its carrier and vanishes on death; garlic bullet: bleed cannot be applied for 3 s after a hit, existing stacks keep ticking; censer: ×1.2 damage taken inside, two clouds still ×1.2; no effect on the Brute or Gunslinger in any source; icons show and clear.
+- **Acceptance:** suite green; manual: fight a mixed garlic group with the Vampire, then with the Brute, and feel the difference.
+
+### Chunk 6: Patrols, leash and sleep
+
+- `PatrolPath`, patrol groups on `EncounterCluster`, `LeashRule`, `SimRadius`.
+- **Tests:** patrols walk their path at 70% speed and loop or reverse; patrol kills count, pay no base material, reset on rest; an enemy past 900 px from home leashes, is untargetable while returning, heals at home; a fully leashed cluster goes dormant and fails its running Audit Notice; enemies beyond 1600 px from every player do not move or tick, and wake normally; a Slice 2 cluster in range behaves exactly as before.
+- **Acceptance:** suite green; manual: drag a patrol 2 screens and watch it give up.
+
+### Chunk 7: Dialogue
+
+- Dialogue box, "…" speaker bubble, `Talkable`, `DialogueContext`, choices, skip, modal hold; hero-reaction conditions.
+- **Tests:** typing at 40 chars/s; Interact completes then advances; Dash skips the current line; choices pick the right branch; `active_hero` lines show only for that hero; `set_flag` and `advance_quest` work through the context; the reward search test (rule 2); the dialogue opens on the interacting rig only.
+- **Acceptance:** suite green; manual: talk to a Lab NPC with each active hero.
+
+### Chunk 8: Quest system
+
+- `QuestDef`, `QuestState`, `QuestRules`, `QuestDirector` (listens for talk, area, cluster, item, boss and flag events), key items, Errands page.
+- **Tests:** each objective type completes its stage; stages run in order; rewards paid exactly once, also across save and reload; key items given and taken; recruit-hero reward adds to the roster; Errands shows one line per active quest; quest state round-trips in the save.
+- **Acceptance:** suite green; manual: a three-stage test quest in the Lab.
+
+### Chunk 9: Citizens
+
+- `CitizenBrain` (pure), `Citizen` scene, ambient lines.
+- **Tests:** wander stays inside the district; scatter from an awake enemy or a landed attack within 200 px, back after 3 s of calm; never damaged by any attack; enemies never target them; ambient line once per 20 s per citizen; sleep beyond `sim_radius`.
+- **Acceptance:** suite green; manual: start a fight in a Lab street full of citizens.
+
+### Chunk 10: Carriages
+
+- `CarriageNet` (pure), `CarriageStop`, `Coachman`, travel menu, `CarriageStyle`, the camp carriage.
+- **Tests:** camp stop unlocked at New Game; talking unlocks a stop once (saved); the menu lists only unlocked stops, grouped by region, "(here)" does nothing; travel lands at the stop's spawn in the right scene, keeps HP, does not rest or move the respawn point; style changes only the look.
+- **Acceptance:** suite green; manual: unlock two Lab stops and ride between them and camp.
+
+### Chunk 11: Map and signposts
+
+- `MapModel` (pure), map UI (Campfire menu and carriage posts), districts visited, signposts.
+- **Tests:** entering a district marks it visited (saved); unvisited districts show "UNSURVEYED"; Campfires and stops show only when discovered or unlocked; you-are-here follows the player; the map opens at a Campfire and a carriage post but not from the HUD; signpost label shows within 80 px.
+- **Acceptance:** suite green; manual: open the map in the Lab.
+
+### Chunk 12: Appointment Slip
+
+- `StampBook` (pure), stand-in notaries (tagged), Tax Office door and clerk.
+- **Tests:** a stamp only while fewer than 3, once per source; the clerk's line changes with the stamp count; with 3 he takes the slip and the door opens for good (saved); the search test lists every `temporary_stand_in` node.
+- **Acceptance:** suite green; manual: collect 3 stamps in the Lab and pass the clerk.
+
+### Chunk 13: The Clockwork Tax Collector
+
+- `BossPhases`, `ForeclosureGrid` (pure), `TaxCollector`, arena scene, boss bar, adds, suction, drops, re-entry gag.
+- **Tests:** phase changes at 66% and 33%; slam telegraph 0.8 s, damage 24; coin fan of 7 across 70°; ledger shield absorbs 60% from the front and breaks for 6 s on a charged Shockwave; weak window 2.0 s at ×1.5 with no shield; adds every 15 s, at most 4, not counted; suction pulls within 300 px only; foreclosed patches deal 10/s and never exceed 40% of the floor; doors lock during the fight; wipe resets everything; death drops the Seal and 1 Core and sets the flag; re-entry shows only the ledger; no rematch; solo-hero scene tests: the Brute alone, the Gunslinger alone and the Vampire alone each beat him within 5 minutes of simulated time with scripted play.
+- **Acceptance:** suite green; manual: beat him with each starter pair.
+
+### Chunk 14: Seal and Bridge-Keeper
+
+- Bridge-Keeper, the drawbridge, the stub and its sign.
+- **Tests:** without the Seal the bridge stays up and blocks; with it the Seal is removed, the flag saved, the bridge walkable; after reload the bridge is still down.
+- **Acceptance:** suite green.
+
+### Chunk 15: Lab acceptance
+
+- One Lab run that uses every system together: party with the Vampire, mixed garlic group with a Shooter and a Heavy, a patrol leash, citizens scattering, a dialogue quest, a carriage ride, the map, 3 stamps, the boss, the Seal, the bridge.
+- **Acceptance:** suite green; the systems are ready for the Citadel.
+
+### Chunk 16: Citadel greybox I, the city
+
+*Needs gate 3 (the Citadel Area Design doc).*
+
+- The outdoor area at full size: districts, walls, streets, landmarks, Campfires, carriage stops, signposts, map rects, the entrance from camp (camp's east gate now leads here; the Test Field moves to F1 only), the bridge and the Bridge-Keeper, interior doors and shells, citizens, the three notary spots.
+- **Tests (layout):** every district has a carriage stop; every Campfire and stop is reachable on foot from the entrance; map rects cover the walkable area; camp's gate leads here; the Test Field is reachable only from F1; every door leads to an existing interior and back.
+- **Acceptance:** suite green; manual: walk the whole city.
+
+### Chunk 17: Citadel greybox II, combat
+
+*Needs gate 2 (the kill-count measurement).*
+
+- Clusters, patrols, garlic share, Shooters and Heavies, Audit Notices, the Loot Runner, from the area doc.
+- **Tests (layout):** spacing rules (section 4.13); garlic carriers are 30% to 37% of all enemies; total counted enemies within the area doc's target; Runner spawn points at least 400 px from every member; a scripted thorough clear reaches the kill-count target and enough Cores and Brass Scrap for the Gunsmith's required upgrades (with the Runner, quests not counted).
+- **Acceptance:** suite green; manual: one thorough clear, write down kills and time.
+
+### Chunk 18: Vampire rescue quest
+
+*Needs gate 4, or builds the stand-in from section 4.8.*
+
+- Cell Block G (or the doc's location), the quest data, dialogue with six hero reactions, the recruit reward.
+- **Tests:** the quest runs stage by stage; the reward recruits the Vampire once; he appears in the Campfire Party page; the boss path does not require it (a test beats the boss with the quest untouched).
+- **Acceptance:** suite green; manual: free him and take him into a garlic fight.
+
+### Chunk 19: Interiors and gag shops pass
+
+- Every interior from the area doc as a greybox room with its NPCs and placeholder gag lines (content stays light; Slice 4 fills them).
+- **Tests:** every interior loads, has an exit back to the right door, and every NPC's dialogue runs to its end for every active hero.
+- **Acceptance:** suite green.
+
+### Chunk 20: Slice 3 acceptance
+
+- **Main-path integration test:** New Game → on foot into the Outskirts → unlock a carriage stop → 3 stamps → the clerk → the boss → the Seal → the bridge lowered. Once with the starters only, once after freeing the Vampire and taking him in the party. Scripted input, one press per attack.
+- **Persistence test:** the same run, quitting and continuing between every step, ends in the identical state.
+- **Migration test:** a Slice 2 end-of-slice save continues into Slice 3 with everything kept.
+- **2P-readiness:** two rigs pick their own parties, open their own menus and dialogue, and share the stamps, quests, key items and kill count; search tests extended to `src/quests/`, `src/npcs/` and `src/boss/`.
+- Fill in the checklist and the measurement below; tag `slice3-citadel`.
+
+**Playtest checklist (yes/no plus one line of tuning changed):**
+
+1. Does the Citadel feel big and alive, or empty somewhere? (Name the district.)
+2. Did you ever get lost? Did the map and signposts fix it without a HUD marker?
+3. Do clusters feel special now that there are fewer? Do patrols keep the streets tense without being annoying?
+4. Does the Vampire feel different from both starters? Does garlic make you *play* him differently, or just feel punished? (If punished, lower the censer to ×1.15 before touching the ring.)
+5. Can you read every garlic source at a glance?
+6. Do Shooters feel fair? Is half damage through a dash readable? (If not, lengthen the glow to 0.6 s before slowing bullets.)
+7. Does staggering a Heavy with the Brute feel great, and is the Heavy still beatable without the Brute?
+8. Does the Tax Collector read clearly in every phase? Is the filing window satisfying? Is phase 3 too cramped? (If so, cap patches at 30%.)
+9. Does the Appointment Slip make you explore rather than feel blocked?
+10. Is the carriage faster than walking without making the city feel small?
+11. Do the dialogue box and the "…" bubble make it clear who is talking?
+
+**Timing measurement:** a first-time main path (target **45 to 75 minutes** with the stand-in notaries), a thorough clear, and a fast run (target **15 to 20 minutes**). Compare with the Banjo-Tooie-size target in section 2 (60 to 90 minute main path, 3 to 4 hours at 100% per region) and note how much time Slice 4's side quests must add to reach it.
+
+## 7. Rules for the implementing thread
+
+Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, never silently change a rule (stop, state the conflict, propose a fix, wait), keep placeholder art trivial, update the status table after each chunk. Approved changes go in the Changes log below.
+
+**Chunk status**
+
+| Chunk | Status |
+| --- | --- |
+| 0 Branch, addon check, resources, layers, Lab | **Done** (commit `717ed4e` on branch `slice3`; Dialogue Manager 3.10.5 passes on Godot 4.7.2 headless, no fallback; 62 new tests, 1493 green in total; 17 of 17 targeted mutations caught. The manual check in a window is yours: open the project in the editor and check the Dialogue Manager tab appears; in play, press F1, scroll to Debug and press *Go to Lab*; you land in a flat 60 × 40 field next to the Lab Campfire; the west gate takes you back to camp. Three choices are flagged for veto in the chunk 0 notes) |
+| 1 Roster and party selection | Not started |
+| 2 Vampire kit | Not started |
+| 3 Shooter and enemy bullets | Not started |
+| 4 Heavy and stagger | Not started |
+| 5 Garlic | Not started |
+| 6 Patrols, leash and sleep | Not started |
+| 7 Dialogue | Not started |
+| 8 Quest system | Not started |
+| 9 Citizens | Not started |
+| 10 Carriages | Not started |
+| 11 Map and signposts | Not started |
+| 12 Appointment Slip | Not started |
+| 13 The Clockwork Tax Collector | Not started |
+| 14 Seal and Bridge-Keeper | Not started |
+| 15 Lab acceptance | Not started |
+| 16 Citadel greybox I, the city | Not started (needs gate 3) |
+| 17 Citadel greybox II, combat | Not started (needs gate 2) |
+| 18 Vampire rescue quest | Not started (needs gate 4 or the stand-in) |
+| 19 Interiors and gag shops pass | Not started |
+| 20 Slice 3 acceptance | Not started |
+
+**Changes log**
+
+*Plan edits before implementation:*
+
+- *7 Dec 2026: **length target is Banjo-Tooie size** (user). Section 2's first reading (10 to 12 hours for the whole game) was wrong: the user meant 10 to 12 hours per region, then chose Banjo-Tooie size instead. Section 2, section 4.13 item 10 and the chunk 20 timing measurement now use 3 to 4 hours per region at 100%, a 60 to 90 minute main path and a 15 to 20 minute speedrun per region.*
+
+*Planned rule changes from earlier slices (approved in the Grilling Log, 7 Dec 2026):*
+
+- *Slice 2 section 4.1: **Travel moves from the Campfire menu to the carriage.** Campfires keep Rest, saving, the respawn point and the Ledger, and gain Party selection.*
+- *Slice 1 chunk 9 note (a) / Slice 2 section 4.5: **enemies now leash** (900 px from home). Slice 2 said "no leashing".*
+- *Slice 1 section 4.2: **the dash is no longer fully invulnerable against enemy bullets**; it takes 50% from them. Every other hit is still fully dodged.*
+- *Slice 2 chunk 2 note: **unknown flags are no longer dropped**; `flags` is an open dictionary. (Applied in chunk 0.)*
+- *Slice 2 section 4.1: **camp's east gate leads to the Outskirts**; the Test Field is reachable only from the F1 panel.*
+- *Master Design Document section 6: Slice 3 no longer contains the Gunsmith rescue, the Minotaur bounty or 2P split-screen; split-screen is its own slice, the Gunsmith rescue comes later, the Minotaur is a side-quest idea.*
+
+*Chunk 0 implementation notes (no rule changes, for the next thread; the planned Slice 2 rule change on flags is applied here; three choices the plan left open are flagged for veto):*
+
+- *Branching: `slice3` starts from `slice2` / `main` at `c5bafc7` (Slice 2 chunk 11 tests included), not from the `slice2-economy` tag: that tag sits on the earlier commit and was never pushed (the session proxy refuses tag pushes). Baseline before chunk 0: 1431 green in 11 min.*
+- *Godot 4.7.2 (official build, `4.7.2.stable.official.ed1daf0bf`), headless.*
+- *Dialogue Manager: **v3.10.5**, the latest 3.x (a 4.x line exists, v4.2.0, not used, since the plan says 3.x). Installed unmodified in `addons/dialogue_manager/`, enabled in Project Settings, with its `DialogueManager` autoload registered last. Proven on 4.7.2 headless with gdUnit4 (`test/scene/dialogue_addon_test.gd`, 5 tests): the plugin is enabled and its autoload runs; `test/fixtures/probe.dialogue` is compiled by `--import`; a line chosen by `if active_hero == "brute"` and a `do set_flag(...)` mutation run through an extra game-state object, for both branches; text compiled at runtime also runs. **The fallback runner is not needed.** Side effects: the plugin lists every `.dialogue` file under `internationalization/locale/translations_pot_files` in `project.godot` (its default; harmless), the first import after enabling prints leak messages at exit (harmless, exit code 0), and the addon ships a C# file the non-.NET build ignores. `docs/TESTING.md` now says to re-import after adding a `.dialogue` file.*
+- *Resources (`src/data/`): `vampire_stats.tres` (a `HeroStats`; `HeroStats` gained a Vampire group: `claw_bleed_stacks`, `bleed_dps_per_stack`, `bleed_duration`, `bleed_max_stacks`, `bleed_tick`, `bite_range`, `bite_damage`, `bite_heal_fraction`, `strike_hold_time`, `strike_distance`, `strike_duration`, `strike_damage`, `strike_bleed_stacks`; the claw is the existing basic-attack fields, the shared 5 s cooldown is `skill_cooldown`). `shooter_stats.tres` and `heavy_stats.tres` (`EnemyStats` gained Shooter and Heavy groups: `keep_min`, `keep_max`, `strafe_speed`, `bullet_speed`, `bullet_range`; `slam_radius`, `slam_offset`, `knockback_immune`, `stagger_time`). The Shooter's glow is its `windup` and its bullet damage its `damage`; the Heavy's wind-up and slam damage likewise. `GarlicTuning` (`garlic_tuning.tres`), `TaxCollectorStats` (`tax_collector_stats.tres`, every section 4.11 value; phase thresholds as HP fractions, phase 3 as `phase3_speed_mult` 1.2, suction every 3rd action), `QuestDef` with `QuestStageDef` sub-resources, `CarriageStyle` (`carriage_style_camp.tres`, `carriage_style_citadel.tres`; ids, names and colours only, a test enforces it). `GlobalTuning` gained a Slice 3 world group: `dash_bullet_mult` 0.5, `leash_radius` 900, `leash_return_speed_mult` 1.5, `patrol_speed_mult` 0.7, `sim_radius` 1600.*
+- ***Veto 1, placeholders the plan does not give:** the Shooter's `strafe_speed` is 30 px/s (plan: "strafes slowly"); the Heavy starts its slam at `attack_range` 70 px (its slam reaches 90 px); the Vampire's bark and two poop quips are placeholders (\"Thin blood in these streets.\", \"How utterly common.\", \"My cape. My good cape.\").*
+- *`Tuning` loads the Vampire, Shooter and Heavy through `HERO_IDS` / `ENEMY_IDS`, plus `garlic` and `tax_collector`, as private deep copies like everything else. Garlic-Censer Monks and Militia Walkers use the Walker's stats (section 4.5: Walker base), so they have no file.*
+- *Matchups: rows for the Vampire against all six enemies and for both starters against the Shooter and Heavy (18 dealt, 18 taken). The Heavy's bleed ×1.5 is a new `MatchupTable.bleed` dictionary (`get_bleed`, `set_bleed`, default 1.0), applied on top of `dealt`; only `vampire/heavy` has a row. Bosses and the Runner have no rows (1.0).*
+- *`QuestDef.validate(known_heroes)` returns one line per problem: empty id, name or stage list, a stage without a target or Errands text, a negative reward, a recruit of an unknown hero, and taking a key item the quest has not given or collected by then (each item taken at most once). The stand-in Vampire rescue from section 4.8, built in code, is valid. No quest `.tres` ships yet (chunks 8 and 18).*
+- *Layer 8 `npcs` in Project Settings and `CollisionLayers.NPCS` (128).*
+- *Save version 2 (`SaveData.VERSION` = 2): `roster`, `party`, `quests` (id → `{"stage": int, "done": bool}`, read by chunk 8's `QuestState`), `key_items`, `stamps`, `carriage_stops_unlocked`, `districts_visited`, and `flags` as an open dictionary. Constants: `STARTER_HEROES`, `HERO_IDS`, `PARTY_MAX` 2, `STAMP_SLOTS` 3, `CAMP_STOP`. Reading rules, in the Slice 2 spirit (bad values take defaults): the starters are always in the roster and unknown hero ids are dropped; the party keeps only recruited heroes, at most 2, and an empty party takes the default; the slip keeps the first 3 unique stamps; camp's stop is always unlocked; quests with a bad stage or done flag take 0 / false and entries that are not objects are skipped; flags with a value that is not true/false are dropped (a known flag takes its default).*
+- *Migration: a version 1 file decodes with every new key at its default and `file_version` 1; the file stays version 1 on disk until the next save, which writes version 2 (`save_migration_test.gd` runs this through `GameState` and `SaveStore`). `test/fixtures/slice2_save_v1.json` is a Slice 2 save with every Slice 2 field set; `SaveFixture.slice2_save()` is the same data in code. Version 3 is refused.*
+- *Slice 1 and 2 tests updated, not weakened (planned changes): the Slice 1 matchup test now checks the sixteen Slice 1 values are all present instead of a size of 8 (the full table size is checked in `slice3_tuning_test.gd`); the missing-matchup test uses an id with no row (`vampire/runner`), since `vampire/walker` now has one; `save_data_test` expects version 2; `save_codec_test`'s unknown-keys test now expects an unknown flag to be kept (the approved rule change) and every other unknown key still ignored; the codec's schema and missing-key tests cover the new keys.*
+- *The Lab (`scenes/lab.tscn`, scene and region id `lab`, 60 × 40 tiles, not a combat region, so it adds no region to the save and has no loot): the Lab Campfire (id `lab`, spawn `lab_fire`), spawn `lab_start`, four enemy spawn markers under `EnemySpawns` (`Near`, `Far`, `North`, `South`, all more than 200 px from `lab_start`), a west gate to camp's Campfire, the F1 panel and F2 overlay. `WorldMap` gained `LAB`, `LAB_START_SPAWN` and `LAB_CAMPFIRE`. Carriage stops and districts come with chunks 10 and 11. Nothing in camp leads to the Lab.*
+- *F1: **Go to Lab** (`TuningPanel.go_to_lab`, deferred `go_to(lab, lab_start)`): like a gate, HP carries, nothing rests, the respawn point stays. The other section 4.15 sliders and buttons arrive with the chunks that add their values; `TuningParams` is unchanged.*
+- ***Veto 2, the Lab Campfire is a real Campfire:** resting there makes it the respawn point and it joins Slice 2's Travel list until chunk 1 removes Travel. If the Lab should never become a respawn point, make it a stub Campfire (no id) instead.*
+- ***Veto 3, F1 Go to Lab does not rest:** it moves the party as a gate does. If the Lab should always start at full HP, rest at the Lab Campfire on arrival.*
+- *Tests: 62 new (`slice3_tuning_test.gd` 15, `quest_def_test.gd` 8, `save_v2_test.gd` 22, `save_migration_test.gd` 3, `dialogue_addon_test.gd` 5, `lab_test.gd` 9; the layer test gained the `npcs` assertions); 1493 green in total (the full CLI run: 1492 green in 10 min 56 s, then the one test added after it, in `save_v2_test.gd`, green on its own). 17 of 17 targeted mutations caught (unknown flags dropped again, open flags not written, starters not forced into the roster, party not capped at 2, party not limited to the roster, stamps not capped, camp stop not forced, version left at 1, quest stage not normalised, districts not read, a missing Vampire matchup row, bleed ×1.5 lost, garlic not loaded, the Heavy not knockback-immune, Go to Lab going elsewhere, the quest take-item check removed, the `npcs` bit wrong). The party cap first survived (the test's roster held only two heroes); a test with three recruited heroes now catches it.*
