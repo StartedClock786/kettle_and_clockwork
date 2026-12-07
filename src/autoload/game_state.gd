@@ -103,6 +103,15 @@ func end_game() -> void:
 	in_game = false
 
 
+## Debug (F1 panel, plan section 4.9): deletes the save and leaves the game,
+## so the title offers New Game only. Live data and the session start over.
+func reset_save() -> void:
+	store.delete()
+	_start(SaveData.new())
+	in_game = false
+	last_status = SaveDecodeResult.Status.MISSING
+
+
 # --- saving ---
 
 ## Writes the save. Does nothing outside a game (returns ERR_UNCONFIGURED).
@@ -141,6 +150,13 @@ func add_material(id: StringName, amount: int) -> void:
 	data.wallet.add_material(id, amount)
 	if amount > 0:
 		wallet_changed.emit()
+
+
+## Debug (F1 panel): sets [param region_id]'s kill count (see
+## [method RegionState.set_kill_count]) and saves.
+func set_kill_count(region_id: StringName, k: int, curve: LootCurve, bark_kill: int) -> void:
+	region(region_id).set_kill_count(k, curve, bark_kill)
+	save()
 
 
 ## Buys an upgrade: spends, records it and saves. False if it can't be bought.

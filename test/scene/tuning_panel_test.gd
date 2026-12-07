@@ -122,9 +122,9 @@ func test_opening_shows_the_live_values() -> void:
 
 
 func test_opening_does_not_write_anything() -> void:
-	var before: String = TuningParams.print_text(Tuning.globals, Tuning.matchups, Tuning.heroes)
+	var before: String = TuningParams.print_text(Tuning.globals, Tuning.matchups, Tuning.heroes, TuningParams.extra_from(Tuning))
 	_panel().open()
-	assert_str(TuningParams.print_text(Tuning.globals, Tuning.matchups, Tuning.heroes)).is_equal(before)
+	assert_str(TuningParams.print_text(Tuning.globals, Tuning.matchups, Tuning.heroes, TuningParams.extra_from(Tuning))).is_equal(before)
 
 
 # --- write-through ---
@@ -133,10 +133,10 @@ func test_every_slider_writes_through_to_tuning() -> void:
 	var panel: TuningPanel = _panel()
 	panel.open()
 	for p: TuningParam in TuningParams.all():
-		var current: float = TuningParams.read(p, Tuning.globals, Tuning.matchups, Tuning.heroes)
+		var current: float = TuningParams.read(p, Tuning.globals, Tuning.matchups, Tuning.heroes, TuningParams.extra_from(Tuning))
 		var target: float = _other_value(p, current)
 		assert_bool(panel.set_value(p.key, target)).is_true()
-		assert_float(TuningParams.read(p, Tuning.globals, Tuning.matchups, Tuning.heroes)).override_failure_message(
+		assert_float(TuningParams.read(p, Tuning.globals, Tuning.matchups, Tuning.heroes, TuningParams.extra_from(Tuning))).override_failure_message(
 			"%s did not write through" % p.key).is_equal_approx(target, 0.0001)
 
 
@@ -275,3 +275,10 @@ func test_print_button_outputs_every_tuned_key() -> void:
 		var needle: String = ("\"%s\": " % p.field) if p.is_matchup() else ("%s = " % p.field)
 		assert_str(text).override_failure_message("print is missing %s" % p.key).contains(needle)
 	assert_str(text).contains("bounce_range = 180.0")
+
+
+func test_set_value_writes_before_the_panel_is_ever_opened() -> void:
+	# The sliders start at their minimum; setting the minimum must still write.
+	Tuning.globals.shield_absorb = 0.6
+	_panel().set_value("shield_absorb", 0.0)
+	assert_float(Tuning.globals.shield_absorb).is_equal(0.0)

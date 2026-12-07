@@ -8,9 +8,18 @@ extends CanvasLayer
 ## gameplay system reads at use time, so changes apply on the next tick.
 ## Changes are runtime only and never saved. Hidden by default; it is global
 ## debug tooling, not part of any player's HUD.
+##
+## Slice 2 (plan section 4.9) adds sliders for the basic attack, every loot,
+## pickup, cap and challenge value, the challenge time limit and every Loot
+## Runner value, and debug buttons: Set kill count (current region; also sets
+## the Shard tally to the rounded expected value), +1 Core, +5 Brass Scrap,
+## +1 Wax Seal (each saves) and Reset save (deletes the save and goes back to
+## the title screen). Print values covers the new resources too.
 
 ## Emitted with the text written by [method print_values].
 signal values_printed(text: String)
+
+const BRASS_SCRAP_STEP: int = 5
 
 const PANEL_WIDTH: float = 420.0
 const LABEL_WIDTH: float = 170.0
@@ -22,6 +31,17 @@ var sliders: Dictionary = {}
 ## Panel key -> Label showing the current value.
 var value_labels: Dictionary = {}
 var print_button: Button
+var kill_count_field: SpinBox
+var set_kill_count_button: Button
+var add_core_button: Button
+var add_brass_scrap_button: Button
+var add_wax_seal_button: Button
+var reset_save_button: Button
+
+## The GameState and SceneRouter the debug buttons use; null = the region's,
+## else the autoloads. Tests inject their own.
+var game_state: Node = null
+var router: Node = null
 
 var _root: PanelContainer
 
@@ -65,7 +85,8 @@ func refresh() -> void:
 		var slider: HSlider = sliders.get(p.key) as HSlider
 		if slider == null:
 			continue
-		var v: float = TuningParams.read(p, Tuning.globals, Tuning.matchups, Tuning.heroes)
+		var v: float = TuningParams.read(p, Tuning.globals, Tuning.matchups, Tuning.heroes,
+			_extra())
 		slider.set_value_no_signal(v)
 		_show_value(p, v)
 
@@ -75,13 +96,18 @@ func set_value(key: String, value: float) -> bool:
 	var slider: HSlider = sliders.get(key) as HSlider
 	if slider == null:
 		return false
-	slider.value = value
+	# Writes even when the slider already shows [param value]: before the
+	# panel is first opened the sliders sit at their minimum, not the live
+	# value, so a plain slider.value change would not always signal.
+	slider.set_value_no_signal(value)
+	_on_slider_changed(slider.value, TuningParams.find(key))
 	return true
 
 
 ## Writes every panel value to the Output log and returns the text.
 func print_values() -> String:
-	var text: String = TuningParams.print_text(Tuning.globals, Tuning.matchups, Tuning.heroes)
+	var text: String = TuningParams.print_text(Tuning.globals, Tuning.matchups, Tuning.heroes,
+		_extra())
 	print(text)
 	values_printed.emit(text)
 	return text
@@ -89,8 +115,85 @@ func print_values() -> String:
 
 func _on_slider_changed(value: float, param: TuningParam) -> void:
 	# Always the current Tuning resources: Tuning.load_all() replaces them.
-	TuningParams.write(param, Tuning.globals, Tuning.matchups, value, Tuning.heroes)
-	_show_value(param, TuningParams.read(param, Tuning.globals, Tuning.matchups, Tuning.heroes))
+	TuningParams.write(param, Tuning.globals, Tuning.matchups, value, Tuning.heroes, _extra())
+	_show_value(param, TuningParams.read(param, Tuning.globals, Tuning.matchups, Tuning.heroes,
+		_extra()))
+
+
+## The live Slice 2 resources (loot, Runner, challenges).
+func _extra() -> Dictionary:
+	return TuningParams.extra_from(Tuning)
+
+
+# --- debug buttons (Slice 2 plan section 4.9) ---
+
+## The combat region this panel is in, or null (Camp Hub, test arena).
+func combat_region_id() -> StringName:
+	var region: Region = Region.of(self)
+	if region == null or not region.is_combat_region:
+		return &""
+	return region.region_id
+
+
+## Sets the current region's kill count to [param k] and its Shard tally to
+## the rounded expected value, and saves. False outside a combat region.
+func set_kill_count(k: int) -> bool:
+	var region_id: StringName = combat_region_id()
+	var gs: Node = _game_state()
+	if region_id == &"" or gs == null:
+		return false
+	gs.set_kill_count(region_id, k, Tuning.loot.apply_to(), Tuning.loot.bark_kill)
+	return true
+
+
+func add_core() -> void:
+	_add(func(gs: Node) -> void: gs.add_cores(1))
+
+
+func add_brass_scrap() -> void:
+	_add(func(gs: Node) -> void: gs.add_material(Wallet.BRASS_SCRAP, BRASS_SCRAP_STEP))
+
+
+func add_wax_seal() -> void:
+	_add(func(gs: Node) -> void: gs.add_material(Wallet.WAX_SEAL, 1))
+
+
+## Deletes the save and goes back to the title screen (deferred, because the
+## panel's own scene goes with it).
+func reset_save() -> void:
+	var gs: Node = _game_state()
+	if gs != null:
+		gs.reset_save()
+	close()
+	var r: Node = _router()
+	if r != null:
+		r.go_to_title.call_deferred()
+
+
+func _add(change: Callable) -> void:
+	var gs: Node = _game_state()
+	if gs == null:
+		return
+	change.call(gs)
+	gs.save()
+
+
+func _game_state() -> Node:
+	if game_state != null:
+		return game_state
+	var region: Region = Region.of(self)
+	if region != null and region.game_state != null:
+		return region.game_state
+	return get_node_or_null(^"/root/GameState")
+
+
+func _router() -> Node:
+	if router != null:
+		return router
+	var region: Region = Region.of(self)
+	if region != null and region.router != null:
+		return region.router
+	return get_node_or_null(^"/root/SceneRouter")
 
 
 func _show_value(param: TuningParam, value: float) -> void:
@@ -127,20 +230,53 @@ func _build() -> void:
 
 	var section: String = ""
 	for p: TuningParam in TuningParams.all():
-		var this_section: String = p.matchup_side if p.is_matchup() else "globals"
+		var this_section: String = p.group
+		if this_section.is_empty():
+			this_section = {"": "Globals", "dealt": "Matchup: damage dealt",
+				"taken": "Matchup: damage taken"}[p.matchup_side]
 		if this_section != section:
 			section = this_section
-			var header := Label.new()
-			header.text = {"globals": "Globals", "dealt": "Matchup: damage dealt",
-				"taken": "Matchup: damage taken"}[section]
-			header.add_theme_color_override("font_color", Color(0.95, 0.85, 0.3))
-			list.add_child(header)
+			list.add_child(_header(section))
 		list.add_child(_build_row(p))
 
-	print_button = Button.new()
-	print_button.text = "Print values"
-	print_button.pressed.connect(print_values)
+	list.add_child(_header("Debug"))
+	var kill_row := HBoxContainer.new()
+	kill_count_field = SpinBox.new()
+	kill_count_field.min_value = 0
+	kill_count_field.max_value = 999
+	kill_count_field.step = 1
+	kill_count_field.value = 99
+	kill_row.add_child(kill_count_field)
+	set_kill_count_button = _button("Set kill count", func() -> void:
+		set_kill_count(roundi(kill_count_field.value)))
+	kill_row.add_child(set_kill_count_button)
+	list.add_child(kill_row)
+	var wallet_row := HBoxContainer.new()
+	add_core_button = _button("+1 Core", add_core)
+	add_brass_scrap_button = _button("+%d Brass Scrap" % BRASS_SCRAP_STEP, add_brass_scrap)
+	add_wax_seal_button = _button("+1 Wax Seal", add_wax_seal)
+	for b: Button in [add_core_button, add_brass_scrap_button, add_wax_seal_button]:
+		wallet_row.add_child(b)
+	list.add_child(wallet_row)
+	reset_save_button = _button("Reset save", reset_save)
+	list.add_child(reset_save_button)
+
+	print_button = _button("Print values", print_values)
 	list.add_child(print_button)
+
+
+func _header(text: String) -> Label:
+	var header := Label.new()
+	header.text = text
+	header.add_theme_color_override("font_color", Color(0.95, 0.85, 0.3))
+	return header
+
+
+func _button(text: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.pressed.connect(func() -> void: action.call())
+	return b
 
 
 func _build_row(p: TuningParam) -> Control:
@@ -149,6 +285,8 @@ func _build_row(p: TuningParam) -> Control:
 	label.text = p.field if not p.is_matchup() else p.field.replace("/", " vs ")
 	if p.is_hero():
 		label.text = "%s (%s)" % [p.field, p.hero_id]
+	elif p.source == "challenge":
+		label.text = "%s (%s)" % [p.field, p.challenge_id]
 	label.custom_minimum_size.x = LABEL_WIDTH
 	label.clip_text = true
 	row.add_child(label)

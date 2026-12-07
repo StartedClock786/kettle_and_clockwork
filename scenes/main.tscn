@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/test_arena.tscn" id="1_arena"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="2_panel"]
+[ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="99_overlay"]
 
 [node name="Main" type="Node2D"]
 
@@ -9,3 +10,6 @@
 
 [node name="TuningPanel" type="CanvasLayer" parent="."]
 script = ExtResource("2_panel")
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("99_overlay")

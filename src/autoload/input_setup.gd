@@ -33,10 +33,13 @@ const P1_KEYS: Dictionary = {
 }
 
 ## Debug actions: not per player, never part of normal play.
-## F1 toggles the tuning panel (plan section 4.6).
+## F1 toggles the tuning panel (plan section 4.6); F2 the debug overlay
+## (Slice 2 plan section 4.9).
 const DEBUG_TUNING_PANEL: StringName = &"debug_tuning_panel"
+const DEBUG_OVERLAY: StringName = &"debug_overlay"
 const DEBUG_KEYS: Dictionary = {
 	DEBUG_TUNING_PANEL: KEY_F1,
+	DEBUG_OVERLAY: KEY_F2,
 }
 
 
@@ -52,7 +55,7 @@ func register_all() -> void:
 	register_debug()
 
 
-## Registers the debug actions (F1 tuning panel). Safe to call more than once.
+## Registers the debug actions (F1 tuning panel, F2 overlay). Safe to call more than once.
 func register_debug() -> void:
 	for action_name: StringName in DEBUG_KEYS:
 		if not InputMap.has_action(action_name):

@@ -25,6 +25,18 @@ func record_kill() -> int:
 	return kill_count
 
 
+## Debug (F1 panel's Set kill count, plan section 4.9): jumps the kill count
+## to [param k] (at least 0) and sets the Shard tally to the rounded
+## expected value for it under [param curve], so luck smoothing does not fire
+## a burst of forced drops. The bark counts as fired exactly when [param k]
+## has reached [param bark_kill] (0 = barks off), so a jump past it never
+## barks late and a jump back below it lets it fire again.
+func set_kill_count(k: int, curve: LootCurve, bark_kill: int) -> void:
+	kill_count = maxi(k, 0)
+	shards_dropped = roundi(curve.expected_shards(kill_count))
+	bark_fired = bark_kill > 0 and kill_count >= bark_kill
+
+
 ## Counts one Shard dropped by a kill.
 func record_shard_drop() -> void:
 	shards_dropped += 1

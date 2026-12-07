@@ -1,0 +1,95 @@
+class_name DebugOverlay
+extends CanvasLayer
+## The F2 debug overlay (Slice 2 plan section 4.9): the raw kill count of the
+## current region, the next kill's Shard chance, the luck smoothing tally
+## against its expected value, and the wallet ([DebugReadout]). Hidden by
+## default and never part of normal play; F2 toggles it. While shown it
+## re-reads the live values every frame.
+
+const FONT_SIZE: int = 12
+
+## The GameState to read; null = the region's, else the autoload.
+var game_state: Node = null
+
+var label: Label
+
+
+func _ready() -> void:
+	layer = 101
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var panel := PanelContainer.new()
+	panel.name = "Panel"
+	panel.position = Vector2(8, 8)
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.05, 0.05, 0.08, 0.85)
+	background.set_content_margin_all(6.0)
+	panel.add_theme_stylebox_override("panel", background)
+	add_child(panel)
+	label = Label.new()
+	label.add_theme_font_size_override("font_size", FONT_SIZE)
+	panel.add_child(label)
+	close()
+
+
+func is_open() -> bool:
+	return visible
+
+
+func open() -> void:
+	refresh()
+	visible = true
+
+
+func close() -> void:
+	visible = false
+
+
+func toggle() -> void:
+	if is_open():
+		close()
+	else:
+		open()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputSetup.DEBUG_OVERLAY) and not event.is_echo():
+		toggle()
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		refresh()
+
+
+## Re-reads the live values into the label.
+func refresh() -> void:
+	label.text = "\n".join(lines())
+
+
+## The lines shown, from the live values.
+func lines() -> Array[String]:
+	var gs: Node = _game_state()
+	var wallet: Wallet = gs.wallet() if gs != null else Wallet.new()
+	var region: Region = Region.of(self)
+	var curve: LootCurve = _loot().apply_to()
+	if region == null:
+		return DebugReadout.lines("test arena", null, curve, wallet)
+	var state: RegionState = null
+	if region.is_combat_region and gs != null:
+		state = gs.region(region.region_id)
+	return DebugReadout.lines(region.display_name(), state, curve, wallet)
+
+
+func _game_state() -> Node:
+	if game_state != null:
+		return game_state
+	var region: Region = Region.of(self)
+	if region != null and region.game_state != null:
+		return region.game_state
+	return get_node_or_null(^"/root/GameState")
+
+
+func _loot() -> LootTuning:
+	var tuning: Node = get_node_or_null(^"/root/Tuning")
+	return tuning.get(&"loot") as LootTuning if tuning != null else LootTuning.new()

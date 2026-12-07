@@ -1,0 +1,33 @@
+class_name DebugReadout
+extends RefCounted
+## The F2 debug overlay's text (Slice 2 plan section 4.9): the raw kill count
+## of the current region, the Shard chance of the next kill, the luck
+## smoothing tally against its expected value, and the wallet. Pure: the
+## overlay passes the live values in. Debug only; the ledger never shows a
+## number to the player.
+
+
+## The overlay lines. [param state] is null outside a combat region (the
+## Camp Hub, the test arena); [param region_name] is what to call the region.
+static func lines(region_name: String, state: RegionState, curve: LootCurve,
+		wallet: Wallet) -> Array[String]:
+	var out: Array[String] = ["Debug (F2)"]
+	if state == null:
+		out.append("Region: %s (no loot)" % region_name)
+	else:
+		var k: int = state.kill_count
+		var expected: float = curve.expected_shards(k)
+		out.append("Region: %s" % region_name)
+		out.append("Kill count: %d (%s)" % [k, LootCurve.phase_name(curve.phase(k))])
+		out.append("Next kill %d: Shard chance %.3f" % [k + 1, curve.shard_chance(k + 1)])
+		out.append("Shards dropped: %d / expected %.1f (ahead %+.1f, band %.1f)" % [
+			state.shards_dropped, expected, state.shards_dropped - expected, curve.luck_band])
+	out.append(wallet_line(wallet))
+	return out
+
+
+## "Wallet: 3 Cores, 4/10 Shards, 8 Brass Scrap, 1 Wax Seal".
+static func wallet_line(wallet: Wallet) -> String:
+	return "Wallet: %d Cores, %d/%d Shards, %d Brass Scrap, %d Wax Seal" % [
+		wallet.cores, wallet.shards, Wallet.SHARDS_PER_CORE,
+		wallet.material(Wallet.BRASS_SCRAP), wallet.material(Wallet.WAX_SEAL)]

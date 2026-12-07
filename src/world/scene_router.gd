@@ -11,6 +11,8 @@ extends Node
 ## own GameState, so the gdUnit runner's scene is never replaced.
 ## No class_name: Godot forbids one equal to the autoload name.
 
+const TITLE_SCENE: String = "res://scenes/ui/title.tscn"
+
 ## Emitted after a new scene is in the tree and the players are placed.
 signal scene_changed(scene: Node)
 
@@ -104,6 +106,23 @@ func _to_campfire(campfire_id: StringName, carry: bool) -> Region:
 ## fresh scene (nothing carried from whatever was shown before).
 func start_game() -> Region:
 	return _to_campfire(_respawn_id(), false)
+
+
+## Back to the title screen (the F1 panel's Reset save). The old region is
+## dropped without carrying anything; GameState is told to stop saving.
+## Returns the title screen.
+func go_to_title() -> Node:
+	var packed: PackedScene = load(TITLE_SCENE) as PackedScene
+	var title: Node = packed.instantiate()
+	title.set(&"game_state", game_state)
+	title.set(&"router", self)
+	if game_state != null:
+		game_state.end_game()
+	_detach(current_scene())
+	_attach(title)
+	current_scene_id = &""
+	scene_changed.emit(title)
+	return title
 
 
 ## After a wipe: back to the last rested Campfire (in another scene if

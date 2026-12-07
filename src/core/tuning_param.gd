@@ -14,6 +14,13 @@ var max_value: float = 1.0
 var step: float = 0.01
 var is_int: bool = false
 var hero_id: String = ""
+## "" (a GlobalTuning field, a matchup or a hero field), "loot", "runner" or
+## "challenge".
+var source: String = ""
+## The ChallengeDef id when [member source] is "challenge".
+var challenge_id: String = ""
+## Panel heading; "" = the Slice 1 headings.
+var group: String = ""
 
 
 func _init(p_key: String, p_field: String, p_min: float, p_max: float, p_step: float,
@@ -35,9 +42,40 @@ func is_hero() -> bool:
 	return not hero_id.is_empty()
 
 
+## True for a plain [GlobalTuning] field.
+func is_global() -> bool:
+	return not is_matchup() and not is_hero() and source.is_empty()
+
+
+## Sets the panel heading. Returns self, for chaining.
+func in_group(p_group: String) -> TuningParam:
+	group = p_group
+	return self
+
+
+## A parameter for a field of the resource [param p_source] ("loot" or
+## "runner"). Whole-number fields set [param p_is_int].
+static func of(p_source: String, p_field: String, p_min: float, p_max: float,
+		p_step: float, p_is_int: bool = false) -> TuningParam:
+	var p := TuningParam.new("%s/%s" % [p_source, p_field], p_field, p_min, p_max, p_step,
+		"", p_is_int)
+	p.source = p_source
+	return p
+
+
+## A parameter for a field of the [ChallengeDef] [param p_challenge_id].
+static func challenge(p_challenge_id: String, p_field: String, p_min: float, p_max: float,
+		p_step: float) -> TuningParam:
+	var p := TuningParam.new("challenge/%s/%s" % [p_challenge_id, p_field], p_field,
+		p_min, p_max, p_step)
+	p.source = "challenge"
+	p.challenge_id = p_challenge_id
+	return p
+
+
 ## A parameter for a [HeroStats] field of [param p_hero_id].
 static func hero(p_key: String, p_hero_id: String, p_field: String, p_min: float,
-		p_max: float, p_step: float) -> TuningParam:
-	var p := TuningParam.new(p_key, p_field, p_min, p_max, p_step)
+		p_max: float, p_step: float, p_is_int: bool = false) -> TuningParam:
+	var p := TuningParam.new(p_key, p_field, p_min, p_max, p_step, "", p_is_int)
 	p.hero_id = p_hero_id
 	return p
