@@ -45,13 +45,16 @@ func _init() -> void:
 ## Sets up and arms the bullet. Call before adding it to the tree.
 ## Ricochet values come from [param globals] (max_bounces, bounce_range,
 ## bounce_damage_mult) as they are when the shot is fired.
+## [param max_bounces] overrides [member GlobalTuning.max_bounces] when 0 or
+## more (the Gunslinger passes its upgraded value, Slice 2 section 4.6).
 func launch(origin: Vector2, dir: Vector2, speed: float, max_range: float,
 		raw_damage: float, p_source: Node2D, p_source_id: StringName,
-		globals: GlobalTuning) -> void:
+		globals: GlobalTuning, max_bounces: int = -1) -> void:
 	position = origin
 	_trail_from = origin
 	flight = ProjectileFlight.new(dir, speed, max_range)
-	chain = RicochetChain.new(raw_damage, globals.max_bounces, globals.bounce_damage_mult)
+	var bounces: int = max_bounces if max_bounces >= 0 else globals.max_bounces
+	chain = RicochetChain.new(raw_damage, bounces, globals.bounce_damage_mult)
 	bounce_range = globals.bounce_range
 	damage = raw_damage
 	source = p_source

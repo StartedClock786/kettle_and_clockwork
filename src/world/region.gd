@@ -143,6 +143,13 @@ func campfire(campfire_id: StringName) -> Campfire:
 	return null
 
 
+## The Gunsmith's stall (the Camp Hub), or null.
+func gunsmith_stall() -> GunsmithStall:
+	var out: Array[GunsmithStall] = []
+	_collect(self, out, GunsmithStall)
+	return out[0] if not out.is_empty() else null
+
+
 func gates() -> Array[RegionGate]:
 	var out: Array[RegionGate] = []
 	_collect(self, out, RegionGate)
