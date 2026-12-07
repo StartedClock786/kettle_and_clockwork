@@ -8,6 +8,8 @@ Slice 2 starts only after Slice 1 is done: chunks 7 to 11 (including 9b) complet
 
 *Gate passed 6 Dec 2026: the user declared Slice 1 final, and `main` at `0861fa2` was tagged `slice1-poc`.*
 
+*Slice 2 closed 7 Dec 2026: chunks 0 to 10 done, chunk 11 accepted by the user without its tests (see the status table); tagged `slice2-economy`.*
+
 ## 1. What we are building
 
 Slice 2 is the **economy and home-base slice**. It proves that combat pays out, that the payout can be spent, and that the anti-grind cap reads as a joke, not a wall. It opens with one combat change from Slice 1 play: basic attacks stop being autopilot.
@@ -400,7 +402,7 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 | 8 Loot Runner | **Done** (commit `5a726c7` on branch `slice2`, also on `main`; 67 new tests, 1304 green in total; 18 of 18 targeted mutations caught. The manual check in a window is still yours: from the Field Campfire walk toward one of the field's corners (top left, top right or bottom right) until the gold-glinting clerk bolts; catch him once as the Brute (Dash, or punch while he stumbles) and once as the Gunslinger; the first catch drops a gold Core, later ones Health and a poop; the ledger then says *apprehended*) |
 | 9 Gunsmith and upgrades | **Done** (commit `0c9fdbe` on branch `slice2`, also on `main`; 43 new tests, 1347 green in total; 13 of 13 targeted mutations caught, a 14th was equivalent and its redundant check was removed. The manual check in a window is still yours: in camp, walk to the Gunsmith stall up and right of the Campfire, Interact; with 1 Core and 2 Brass Scrap buy Ricochet II; then in the field shoot a Walker standing next to two others and watch the shot bounce twice) |
 | 10 Tuning panel and debug tools | **Done** (commit `1ffb339` on branch `slice2`, also on `main`; 69 new tests, 1416 green in total; 14 of 14 targeted mutations caught. The manual check in a window is still yours: in the Test Field press F1, scroll to Debug, Set kill count to 99, kill two Walkers and read the OVER QUOTA stamp (the chunk 5 check); press F2 and watch the kill count and Shard chance change as you fight) |
-| 11 Slice 2 acceptance | Not started |
+| 11 Slice 2 acceptance | **Accepted by the user without the chunk 11 tests** (7 Dec 2026: "acceptance is fine"). The economy integration, no-challenge, persistence, cap and 2P-readiness tests were not built, and the playtest checklist and kill-count measurement are not filled in. The Slice 3 plan still needs the kill-count measurement before its chunk 17. `main` at the commit after `f11f92e` is tagged `slice2-economy` |
 
 **Changes log**
 
