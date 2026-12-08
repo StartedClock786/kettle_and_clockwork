@@ -1,19 +1,29 @@
 class_name CampfireMenu
 extends PanelContainer
-## One player's Campfire menu: Rest, Audit Ledger, Travel. Slice 2 plan
-## section 4.1. Lives in that player's HUD layer (2P-readiness) and holds the
-## player still while open ([member Player.modal]).
+## One player's Campfire menu: Rest, Party, Audit Ledger. Slice 2 plan
+## section 4.1, Slice 3 plan section 4.1 (Travel moved to the carriages;
+## Party added). Lives in that player's HUD layer (2P-readiness) and holds
+## the player still while open ([member Player.modal]).
 ##
 ## Input: move up/down selects, Interact chooses, Dash or ui_cancel goes back
 ## (or closes on the main page). Tests call [method move], [method choose]
 ## and [method back] directly.
+##
+## The Party page lists the roster. Interact presses the selected hero
+## ([method RosterState.press]); Dash or ui_cancel confirms the party and
+## goes back to the main page, or refuses (and says why) when no hero in it
+## can fight. The new party takes effect on confirm: nothing heals and the
+## first hero is active. Each player edits their own party.
 
-enum Page { MAIN, LEDGER, TRAVEL }
+enum Page { MAIN, LEDGER, PARTY }
 
-const MAIN_ITEMS: Array[String] = ["Rest", "Audit Ledger", "Travel"]
+const MAIN_ITEMS: Array[String] = ["Rest", "Party", "Audit Ledger"]
 const BACK: String = "Back"
-const HERE: String = " (here)"
 const LEDGER_EMPTY: String = AuditLedger.EMPTY
+const PARTY_HINT: String = "Interact: in / to front / out. Dash: done."
+const PARTY_ORDER_HINT: String = "Interact: to front. Dash: done."
+const PARTY_REFUSED: String = "Pick at least one hero who can fight."
+const DOWN: String = " (down)"
 
 var player: Player
 var campfire: Campfire
@@ -22,8 +32,10 @@ var selected: int = 0
 
 var _title: Label
 var _lines: VBoxContainer
-## Campfire ids in Travel order (same order as the Travel rows).
-var _travel_ids: Array[StringName] = []
+## The Party page's party being edited (null off that page).
+var pending: RosterState = null
+## True after a refused confirm, until the next press.
+var _refused: bool = false
 
 
 ## Opens a menu for [param p_player] at [param p_campfire] in that player's
@@ -66,11 +78,10 @@ func is_open() -> bool:
 ## The selectable rows of the current page.
 func items() -> Array[String]:
 	match page:
-		Page.TRAVEL:
+		Page.PARTY:
 			var out: Array[String] = []
-			for id: StringName in _travel_ids:
-				out.append(WorldMap.campfire_name(id) + (HERE if id == campfire.campfire_id else ""))
-			out.append(BACK)
+			for id: StringName in pending.recruited:
+				out.append(party_row(id))
 			return out
 		Page.LEDGER:
 			return [BACK]
@@ -81,6 +92,9 @@ func items() -> Array[String]:
 ## region the save has visited (name, phase, Auditor, Audit Notices
 ## approved), never the kill count. Slice 2 plan section 4.4.
 func info_lines() -> Array[String]:
+	if page == Page.PARTY:
+		var hint: String = PARTY_ORDER_HINT if pending.order_only() else PARTY_HINT
+		return [PARTY_REFUSED if _refused else hint]
 	if page != Page.LEDGER:
 		return []
 	var gs: Node = _game_state()
@@ -104,16 +118,45 @@ static func ledger_lines(data: SaveData) -> Array[String]:
 	return AuditLedger.lines(data, Tuning.loot.apply_to(), names, notices)
 
 
-## Campfire ids Travel offers: discovered ones known to the world map.
-func travel_ids() -> Array[StringName]:
-	var out: Array[StringName] = []
+## One Party page row: the hero's place in the party ("1", "2" or blank),
+## name, and "(down)" at 0 HP.
+func party_row(id: StringName) -> String:
+	var place: int = pending.party.find(id)
+	var mark: String = "[%d] " % (place + 1) if place >= 0 else "[ ] "
+	var down: String = DOWN if player != null and player.down_heroes().has(id) else ""
+	return mark + hero_name(id) + down
+
+
+static func hero_name(id: StringName) -> String:
+	return String(id).capitalize()
+
+
+## Opens the Party page with this player's current party and the roster.
+func open_party_page() -> void:
+	var roster: Array[StringName] = player.party_ids()
 	var gs: Node = _game_state()
-	if gs == null:
-		return out
-	for id: StringName in gs.data.campfires_discovered:
-		if WorldMap.has_campfire(id):
-			out.append(id)
-	return out
+	if gs != null:
+		roster = gs.data.roster
+	pending = RosterState.new(roster, player.party_ids())
+	_refused = false
+	_go(Page.PARTY)
+
+
+## Party page, Dash: applies the edited party and goes back to the main page.
+## False (the page stays open) when no hero in it can fight.
+func confirm_party() -> bool:
+	if not pending.can_confirm(player.down_heroes()):
+		_refused = true
+		_render()
+		return false
+	var ids: Array[StringName] = pending.party.duplicate()
+	player.change_party(ids)
+	var gs: Node = _game_state()
+	if gs != null:
+		gs.set_party(player.player_index, ids)
+	pending = null
+	_go(Page.MAIN)
+	return true
 
 
 func move(step: int) -> void:
@@ -145,32 +188,28 @@ func choose() -> void:
 				"Rest":
 					close()
 					campfire.rest(player)
+				"Party":
+					open_party_page()
 				"Audit Ledger":
 					_go(Page.LEDGER)
-				"Travel":
-					_travel_ids = travel_ids()
-					_go(Page.TRAVEL)
 		Page.LEDGER:
 			_go(Page.MAIN)
-		Page.TRAVEL:
-			if text == BACK:
-				_go(Page.MAIN)
-				return
-			var id: StringName = _travel_ids[selected]
-			if id == campfire.campfire_id:
-				return
-			close()
-			var region: Region = Region.of(campfire)
-			if region != null:
-				region.travel_to(id)
+		Page.PARTY:
+			_refused = false
+			pending.press(pending.recruited[selected])
+			_render()
 
 
-## Dash / ui_cancel: back to the main page, or close from it.
+## Dash / ui_cancel: back to the main page, or close from it. On the Party
+## page it confirms the party first (and stays if that is refused).
 func back() -> void:
-	if page == Page.MAIN:
-		close()
-	else:
-		_go(Page.MAIN)
+	match page:
+		Page.MAIN:
+			close()
+		Page.PARTY:
+			confirm_party()
+		_:
+			_go(Page.MAIN)
 
 
 func close() -> void:
@@ -213,8 +252,8 @@ func _render() -> void:
 	match page:
 		Page.LEDGER:
 			_title.text = "Audit Ledger"
-		Page.TRAVEL:
-			_title.text = "Travel"
+		Page.PARTY:
+			_title.text = "Party"
 		_:
 			_title.text = campfire.display_name() if campfire != null else "Campfire"
 	for child: Node in _lines.get_children():

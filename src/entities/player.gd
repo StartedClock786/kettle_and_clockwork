@@ -26,14 +26,21 @@ signal hurt(amount: float)
 const HERO_COLORS: Dictionary = {
 	&"brute": Color(0.90, 0.45, 0.25),
 	&"gunslinger": Color(0.30, 0.75, 0.80),
+	&"vampire": Color(0.60, 0.20, 0.45),
 }
 const FALLBACK_COLOR: Color = Color(0.7, 0.7, 0.7)
 
 @export var player_index: int = 1
-## The two party heroes: first is active at the start.
+## The party heroes (1 or 2): first is active at the start. A region with a
+## GameState replaces them with the save's roster and party
+## ([method set_lineup]).
 @export var hero_ids: Array[StringName] = [&"brute", &"gunslinger"]
 
 var party: PartyState
+## Hero id -> HeroSlot for every roster hero this player has used, benched
+## ones included (Slice 3 section 4.1): a hero keeps its HP and cooldowns
+## while out of the party, until a rest.
+var roster_slots: Dictionary = {}
 ## One kit per party slot (same index as party.slots); null for a hero that has
 ## no kit yet.
 var kits: Array[HeroKit] = []
@@ -99,16 +106,72 @@ func _ready() -> void:
 
 
 ## Builds the party from the tuning data. The hero stats are the live Tuning
-## resources, so tuning edits apply immediately.
+## resources, so tuning edits apply immediately. Heroes this player already
+## has a slot for keep their HP and cooldowns; the first is active.
 func setup_party(ids: Array[StringName]) -> void:
-	assert(ids.size() == 2, "A party has exactly two heroes.")
-	party = PartyState.new(Tuning.hero(ids[0]), Tuning.hero(ids[1]))
+	assert(ids.size() >= 1 and ids.size() <= RosterState.PARTY_MAX,
+		"A party has one or two heroes.")
+	if party != null:
+		_cancel_kits()
+		party.swapped.disconnect(_on_party_swapped)
+		party.wiped.disconnect(_on_party_wiped)
+	var slots: Array[HeroSlot] = []
+	for id: StringName in ids:
+		slots.append(slot_for(id))
+	party = PartyState.from_slots(slots)
 	_build_kits()
 	_sync_tuning()
 	party.swapped.connect(_on_party_swapped)
 	party.wiped.connect(_on_party_wiped)
 	refresh_hud()
 	queue_redraw()
+
+
+## This player's slot for [param id], made at full HP the first time.
+func slot_for(id: StringName) -> HeroSlot:
+	if not roster_slots.has(id):
+		roster_slots[id] = HeroSlot.new(Tuning.hero(id))
+	return roster_slots[id] as HeroSlot
+
+
+## The party's hero ids in slot order (the first was active on leaving the
+## Campfire).
+func party_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if party != null:
+		for slot: HeroSlot in party.slots:
+			out.append(slot.hero_id())
+	return out
+
+
+## Sets up the party from the save: a slot for every hero in
+## [param roster] and the party [param ids] (a region calls this on arrival).
+func set_lineup(roster: Array[StringName], ids: Array[StringName]) -> void:
+	for id: StringName in roster:
+		slot_for(id)
+	setup_party(ids)
+
+
+## The Campfire Party page's choice (Slice 3 section 4.1). Nothing heals; the
+## first hero is active, or the next living one if the first is down.
+func change_party(ids: Array[StringName]) -> void:
+	setup_party(ids)
+	if party.active_slot().is_dead():
+		for i: int in party.slots.size():
+			if not party.slots[i].is_dead():
+				party.active = i
+				break
+	refresh_hud()
+	queue_redraw()
+
+
+## Ids of roster heroes at 0 HP.
+func down_heroes() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in roster_slots:
+		if (roster_slots[id] as HeroSlot).is_dead():
+			out.append(id)
+	return out
 
 
 ## Redraws this player's HUD from the party (no-op without a HUD).
@@ -142,7 +205,7 @@ func partner_skill_ready() -> bool:
 	if party == null:
 		return false
 	var partner: HeroSlot = party.stowed_slot()
-	return not partner.is_dead() and partner.skill_cd.is_ready()
+	return partner != null and not partner.is_dead() and partner.skill_cd.is_ready()
 
 
 ## Recomputes the opportunity cue from the enemies' shields and emits
@@ -224,9 +287,11 @@ func say(line: String, seconds: float) -> void:
 		speech_bubble.say(line, seconds)
 
 
-## Campfire rest: heal, revive and reset cooldowns.
+## Campfire rest: heal, revive and reset cooldowns of every roster hero,
+## benched ones included (Slice 3 section 4.1).
 func rest() -> void:
 	_cancel_kits()
+	_rest_bench()
 	party.rest()
 	refresh_hud()
 	queue_redraw()
@@ -235,6 +300,7 @@ func rest() -> void:
 ## Wipe recovery: full rest, first hero active, back to the spawn point.
 func respawn() -> void:
 	_cancel_kits()
+	_rest_bench()
 	party.reset_to_start()
 	global_position = spawn_position
 	velocity = Vector2.ZERO
@@ -243,11 +309,14 @@ func respawn() -> void:
 
 
 ## This player's party for carrying across a scene change: HP per hero id
-## and the active hero's index. See [method apply_party_snapshot].
+## (every roster hero, benched ones included) and the active hero's index.
+## See [method apply_party_snapshot].
 func party_snapshot() -> Dictionary:
 	var hp: Dictionary = {}
 	for slot: HeroSlot in party.slots:
-		hp[slot.hero_id()] = slot.health.current
+		slot_for(slot.hero_id())
+	for id: StringName in roster_slots:
+		hp[id] = (roster_slots[id] as HeroSlot).health.current
 	return {"hp": hp, "active": party.active}
 
 
@@ -256,11 +325,13 @@ func party_snapshot() -> Dictionary:
 ## partner, as an auto-tag would.
 func apply_party_snapshot(snapshot: Dictionary) -> void:
 	var hp: Dictionary = snapshot.get("hp", {}) as Dictionary
-	for slot: HeroSlot in party.slots:
-		if hp.has(slot.hero_id()):
-			slot.health.current = clampf(float(hp[slot.hero_id()]), 0.0, slot.health.max_hp)
+	for id: StringName in roster_slots:
+		var slot: HeroSlot = roster_slots[id] as HeroSlot
+		if hp.has(id):
+			slot.health.current = clampf(float(hp[id]), 0.0, slot.health.max_hp)
 	var active: int = clampi(int(snapshot.get("active", party.active)), 0, party.slots.size() - 1)
-	if party.slots[active].is_dead() and not party.slots[1 - active].is_dead():
+	if party.has_partner() and party.slots[active].is_dead() \
+			and not party.slots[1 - active].is_dead():
 		active = 1 - active
 	party.active = active
 	refresh_hud()
@@ -386,6 +457,15 @@ func _build_kits() -> void:
 			add_child(kit)
 			kit.setup(self, slot)
 		kits.append(kit)
+
+
+## Heals and revives the benched roster heroes and resets their cooldowns
+## (the party's own heroes rest through [method PartyState.rest]).
+func _rest_bench() -> void:
+	for id: StringName in roster_slots:
+		var slot: HeroSlot = roster_slots[id] as HeroSlot
+		if not party.slots.has(slot):
+			slot.rest()
 
 
 func _cancel_kits() -> void:

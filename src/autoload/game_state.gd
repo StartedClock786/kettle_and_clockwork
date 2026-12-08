@@ -38,6 +38,11 @@ var challenges_failed: Array[StringName] = []
 ## Player index -> index of the active hero, carried with [member party_hp]
 ## across scene changes.
 var party_active: Dictionary = {}
+## Player index -> Array[StringName], the party of players other than 1
+## (Slice 3 section 3 rule 8: party selection is per player). Player 1's
+## party is saved in [member SaveData.party]. Kept across rests; cleared by
+## New Game and Continue.
+var parties: Dictionary = {}
 ## How many players the regions give rigs to. Slice 2 renders 1P only; tests
 ## set 2 for the 2P-readiness checks.
 var player_count: int = 1
@@ -173,10 +178,47 @@ func region(region_id: StringName) -> RegionState:
 	return data.region(region_id)
 
 
+# --- roster and party (Slice 3 plan section 4.1) ---
+
+## The roster and [param player_index]'s party, cleaned (only recruited
+## heroes, 1 or 2 of them).
+func roster_state(player_index: int) -> RosterState:
+	var ids: Array[StringName] = data.party
+	if player_index != 1 and parties.has(player_index):
+		ids = parties[player_index]
+	return RosterState.new(data.roster, ids)
+
+
+## [param player_index]'s party, active hero first.
+func party_for(player_index: int) -> Array[StringName]:
+	return roster_state(player_index).party
+
+
+## Records [param player_index]'s party choice. Player 1's is saved.
+func set_party(player_index: int, ids: Array[StringName]) -> void:
+	var cleaned: Array[StringName] = RosterState.new(data.roster, ids).party
+	if player_index == 1:
+		data.party = cleaned
+		save()
+	else:
+		parties[player_index] = cleaned
+
+
+## Adds a hero to the roster and saves. False if already recruited or not
+## a known hero.
+func recruit_hero(id: StringName) -> bool:
+	if not SaveData.HERO_IDS.has(id) or data.roster.has(id):
+		return false
+	data.roster.append(id)
+	save()
+	return true
+
+
 # --- session ---
 
 ## Clears every session-only value (as after a rest or a fresh start).
 func reset_session() -> void:
+	parties.clear()
 	party_hp.clear()
 	party_active.clear()
 	clusters_cleared.clear()

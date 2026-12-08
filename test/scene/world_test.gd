@@ -1,13 +1,17 @@
 extends GdUnitTestSuite
 ## Slice 2 chunk 3 (plan sections 3 and 4.1): SceneRouter, spawn markers,
 ## gates, the Camp Hub and Test Field shells, Campfires (discover, Rest,
-## Travel, ledger), the kettle spot, wipe back to the last rested
+## ledger), the kettle spot, wipe back to the last rested
 ## Campfire, party HP carried across scene changes, and the saves on rest and
 ## scene change.
 ##
 ## Every test uses its own GameState on a temporary save directory and its
 ## own SceneRouter, which loads scenes under a host node, so the real
 ## autoloads, user:// and the gdUnit runner's scene are never touched.
+##
+## Slice 3 chunk 1 retired the three Campfire-menu Travel tests (Travel moved
+## to the carriages; see the Slice 3 plan's Changes log). The two tests of
+## SceneRouter.travel_to_campfire stay: the wipe respawn still uses it.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -309,7 +313,7 @@ func test_interact_through_the_sensor_opens_the_menu_in_the_players_hud() -> voi
 	var menu: CampfireMenu = _p1().modal as CampfireMenu
 	assert_object(menu).is_not_null()
 	assert_object(menu.get_parent()).is_same(_p1().get_node("HUD"))
-	assert_array(menu.items()).is_equal(["Rest", "Audit Ledger", "Travel"])
+	assert_array(menu.items()).is_equal(["Rest", "Party", "Audit Ledger"])
 
 
 func test_menu_selection_wraps_and_back_closes() -> void:
@@ -323,35 +327,6 @@ func test_menu_selection_wraps_and_back_closes() -> void:
 	assert_bool(_p1().has_modal()).is_false()
 
 
-func test_travel_lists_only_discovered_campfires() -> void:
-	_start()
-	var menu: CampfireMenu = _open_menu(&"camp")
-	menu.select_item("Travel")
-	menu.choose()
-	assert_array(menu.items()).is_equal(["Camp Campfire (here)", "Back"])
-	menu.close()
-	_router.go_to(WorldMap.TEST_FIELD, &"field_fire")
-	menu = _open_menu(&"field")
-	menu.select_item("Travel")
-	menu.choose()
-	assert_array(menu.items()).is_equal(["Camp Campfire", "Field Campfire (here)", "Back"])
-
-
-func test_travel_lands_at_the_chosen_campfire_in_another_scene() -> void:
-	_start()
-	_gs.discover_campfire(&"field")
-	var camp: Node = _router.current_scene()
-	var menu: CampfireMenu = _open_menu(&"camp")
-	menu.select_item("Travel")
-	menu.choose()
-	assert_bool(menu.select_item("Field Campfire")).is_true()
-	menu.choose()
-	assert_bool(_p1().has_modal()).is_false()
-	await _wait_for_change(camp)
-	assert_str(String(_router.current_scene_id)).is_equal("test_field")
-	assert_vector(_p1().global_position).is_equal(_spawn_pos(&"field_fire"))
-
-
 func test_travel_does_not_rest_or_move_the_respawn_point() -> void:
 	_start()
 	_gs.discover_campfire(&"field")
@@ -360,18 +335,6 @@ func test_travel_does_not_rest_or_move_the_respawn_point() -> void:
 	_router.travel_to_campfire(&"field")
 	assert_float(_p1().party.slots[0].health.current).is_equal(hp)
 	assert_str(String(_gs.data.respawn_campfire)).is_equal("camp")
-
-
-func test_travel_to_the_campfire_you_are_at_does_nothing() -> void:
-	var camp: Region = _start()
-	var menu: CampfireMenu = _open_menu(&"camp")
-	menu.select_item("Travel")
-	menu.choose()
-	menu.select_item("Camp Campfire (here)")
-	menu.choose()
-	await _frames(3)
-	assert_object(_router.current_scene()).is_same(camp)
-	assert_bool(_p1().has_modal()).is_true()
 
 
 func test_travel_within_the_same_scene_moves_the_party() -> void:

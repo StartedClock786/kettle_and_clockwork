@@ -8,7 +8,7 @@ extends Node2D
 ## - a Campfire rest sweeps ground loot into the wallet, heals every player,
 ##   resets the region's clusters and tells GameState (which saves and
 ##   records the respawn Campfire);
-## - leaving the region (gate, Travel) and a wipe also sweep ground loot;
+## - leaving the region (gate) and a wipe also sweep ground loot;
 ## - a wipe sends the party back to the last rested Campfire (any scene),
 ##   where it rests;
 ## - a cleared cluster stays cleared (members gone, nothing to fight) when the
@@ -60,6 +60,7 @@ func _ready() -> void:
 		router = get_node_or_null(^"/root/SceneRouter")
 	build_tiles()
 	_ensure_rigs()
+	_apply_lineups()
 	_apply_camera_limits()
 	if is_combat_region and game_state != null:
 		game_state.region(region_id)  # visiting creates the saved RegionState
@@ -260,15 +261,6 @@ func discover(fire: Campfire) -> void:
 		game_state.discover_campfire(fire.campfire_id)
 
 
-## Asks the router to move the party to another Campfire (deferred: this is
-## called from a menu inside the input step).
-func travel_to(campfire_id: StringName) -> void:
-	if router == null or _leaving:
-		return
-	_leaving = true
-	router.travel_to_campfire.call_deferred(campfire_id)
-
-
 func reset_encounters() -> void:
 	for c: EncounterCluster in clusters():
 		c.reset()
@@ -358,6 +350,15 @@ func _ensure_rigs() -> void:
 			rig.position = first.position + SpawnMarker.PLAYER_SPACING * float(index - 1)
 		add_child(rig)
 		index += 1
+
+
+## Gives every player the save's roster and its own party (Slice 3 section
+## 4.1). Without a GameState the rigs keep their exported heroes.
+func _apply_lineups() -> void:
+	if game_state == null:
+		return
+	for p: Player in players():
+		p.set_lineup(game_state.data.roster, game_state.party_for(p.player_index))
 
 
 func _apply_camera_limits() -> void:

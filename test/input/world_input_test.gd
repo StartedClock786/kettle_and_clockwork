@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Slice 2 chunk 3 (plan sections 3 and 4.1): SceneRouter, spawn markers,
 ## gates, the Camp Hub and Test Field shells, Campfires (discover, Rest,
-## Travel, ledger), the kettle spot, wipe back to the last rested
+## ledger), the kettle spot, wipe back to the last rested
 ## Campfire, party HP carried across scene changes, and the saves on rest and
 ## scene change.
 ##

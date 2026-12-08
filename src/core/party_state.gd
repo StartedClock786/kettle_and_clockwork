@@ -3,6 +3,11 @@ extends RefCounted
 ## One player's party of two heroes: who is active, the shared Quick-Swap
 ## cooldown, damage with auto-tag, and wipe detection. Plan section 4.3.
 ##
+## Slice 3 (section 4.1): a party may also hold a single hero (no partner:
+## no swap, no auto-tag, its death is a wipe), and [method from_slots]
+## builds a party around [HeroSlot]s the player keeps for its whole roster,
+## so HP and cooldowns follow a hero in and out of the party.
+##
 ## Time is injected through [method tick]. Signals go up; nothing here knows
 ## about scenes.
 
@@ -25,28 +30,48 @@ var swap_cd: Cooldown
 var _swap_invulnerable_remaining: float = 0.0
 
 
-func _init(stats_a: HeroStats, stats_b: HeroStats,
+func _init(stats_a: HeroStats = null, stats_b: HeroStats = null,
 		p_swap_cooldown: float = 2.0, p_swap_invulnerability: float = 0.15) -> void:
-	slots = [HeroSlot.new(stats_a), HeroSlot.new(stats_b)]
+	for stats: HeroStats in [stats_a, stats_b]:
+		if stats != null:
+			slots.append(HeroSlot.new(stats))
 	swap_cooldown_time = p_swap_cooldown
 	swap_invulnerability_time = p_swap_invulnerability
 	swap_cd = Cooldown.new(swap_cooldown_time)
+
+
+## A party around existing slots (1 or 2, active first). The slots are
+## shared, not copied: their HP and cooldowns are the caller's.
+static func from_slots(p_slots: Array[HeroSlot],
+		p_swap_cooldown: float = 2.0, p_swap_invulnerability: float = 0.15) -> PartyState:
+	var party := PartyState.new(null, null, p_swap_cooldown, p_swap_invulnerability)
+	party.slots = p_slots.duplicate()
+	return party
 
 
 func active_slot() -> HeroSlot:
 	return slots[active]
 
 
+func has_partner() -> bool:
+	return slots.size() > 1
+
+
+## The stowed hero's index, or -1 in a party of one.
 func stowed_index() -> int:
-	return 1 - active
+	return 1 - active if has_partner() else -1
 
 
+## The stowed hero, or null in a party of one.
 func stowed_slot() -> HeroSlot:
-	return slots[stowed_index()]
+	return slots[stowed_index()] if has_partner() else null
 
 
 func is_wiped() -> bool:
-	return slots[0].is_dead() and slots[1].is_dead()
+	for slot: HeroSlot in slots:
+		if not slot.is_dead():
+			return false
+	return true
 
 
 ## Invulnerable right after a swap, and for the whole dash.
@@ -57,7 +82,8 @@ func is_invulnerable() -> bool:
 ## A Quick-Swap needs the shared cooldown ready and a living partner. There is
 ## no panic button: a low-HP active hero cannot swap early.
 func can_swap() -> bool:
-	return not is_wiped() and swap_cd.is_ready() and not stowed_slot().is_dead()
+	return has_partner() and not is_wiped() and swap_cd.is_ready() \
+			and not stowed_slot().is_dead()
 
 
 ## Quick-Swap. Returns false and changes nothing when [method can_swap] is false.
@@ -79,7 +105,7 @@ func apply_damage(amount: float) -> float:
 	var applied: float = slots[index].health.damage(amount)
 	if slots[index].is_dead():
 		hero_downed.emit(index)
-		if not stowed_slot().is_dead():
+		if has_partner() and not stowed_slot().is_dead():
 			_switch_to(stowed_index())
 			_start_swap_cooldown()
 		else:

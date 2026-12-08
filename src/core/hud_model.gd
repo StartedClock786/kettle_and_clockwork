@@ -45,11 +45,12 @@ static func from_party(party: PartyState, p_cue: bool = false) -> HudModel:
 	m.active_max_hp = active.health.max_hp
 	m.active_hp_fraction = _fraction(active.health.current, active.health.max_hp)
 
-	m.partner_hero = partner.hero_id()
-	m.partner_hp = partner.health.current
-	m.partner_max_hp = partner.health.max_hp
-	m.partner_hp_fraction = _fraction(partner.health.current, partner.health.max_hp)
-	m.partner_down = partner.is_dead()
+	if partner != null:
+		m.partner_hero = partner.hero_id()
+		m.partner_hp = partner.health.current
+		m.partner_max_hp = partner.health.max_hp
+		m.partner_hp_fraction = _fraction(partner.health.current, partner.health.max_hp)
+		m.partner_down = partner.is_dead()
 
 	m.skill_ready = active.skill_cd.is_ready()
 	m.skill_fraction = active.skill_cd.fraction()

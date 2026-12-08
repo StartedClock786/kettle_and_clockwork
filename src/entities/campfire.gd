@@ -3,8 +3,8 @@ extends Area2D
 ## A Campfire. Slice 2 plan section 4.1.
 ##
 ## In a region ([Region] ancestor) with a [member campfire_id], Interact
-## discovers it (saved) and opens this player's Campfire menu: Rest, Audit
-## Ledger, Travel. Rest heals and revives every player, resets their
+## discovers it (saved) and opens this player's Campfire menu: Rest, Party,
+## Audit Ledger (Slice 3 section 4.1: Travel moved to the carriages). Rest heals and revives every player, resets their
 ## cooldowns and the region's clusters, records this Campfire as the respawn
 ## point and saves.
 ##

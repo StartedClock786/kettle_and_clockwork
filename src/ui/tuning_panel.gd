@@ -15,7 +15,7 @@ extends CanvasLayer
 ## the Shard tally to the rounded expected value), +1 Core, +5 Brass Scrap,
 ## +1 Wax Seal (each saves) and Reset save (deletes the save and goes back to
 ## the title screen). Print values covers the new resources too.
-## Slice 3 (plan section 4.15) adds Go to Lab; the other Slice 3 sliders and
+## Slice 3 (plan section 4.15) adds Go to Lab and Recruit Vampire; the other Slice 3 sliders and
 ## buttons arrive with the chunks that add their values.
 
 ## Emitted with the text written by [method print_values].
@@ -41,6 +41,8 @@ var add_wax_seal_button: Button
 var reset_save_button: Button
 ## Slice 3 (plan section 4.15): jumps to the Lab test bed.
 var go_to_lab_button: Button
+## Slice 3 (plan section 4.15): adds the Vampire to the roster (saved).
+var recruit_vampire_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -183,6 +185,14 @@ func go_to_lab() -> void:
 		r.go_to.call_deferred(WorldMap.LAB, WorldMap.LAB_START_SPAWN)
 
 
+## Adds the Vampire to the roster and saves. He shows on every Campfire's
+## Party page; the current party does not change.
+func recruit_vampire() -> void:
+	var gs: Node = _game_state()
+	if gs != null:
+		gs.recruit_hero(&"vampire")
+
+
 func _add(change: Callable) -> void:
 	var gs: Node = _game_state()
 	if gs == null:
@@ -273,6 +283,8 @@ func _build() -> void:
 	list.add_child(wallet_row)
 	go_to_lab_button = _button("Go to Lab", go_to_lab)
 	list.add_child(go_to_lab_button)
+	recruit_vampire_button = _button("Recruit Vampire", recruit_vampire)
+	list.add_child(recruit_vampire_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

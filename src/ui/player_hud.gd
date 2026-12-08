@@ -96,8 +96,12 @@ func _draw() -> void:
 		"%d / %d" % [ceili(model.active_hp), roundi(model.active_max_hp)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
 
-	# Partner portrait with its HP underneath.
+	# Partner portrait with its HP underneath (an empty frame in a party of one).
 	var portrait := Rect2(origin + Vector2(0, HP_BAR_SIZE.y + 6), PORTRAIT_SIZE)
+	if model.partner_hero == &"":
+		draw_rect(portrait, COLOR_BACK)
+		_draw_pips(font, portrait)
+		return
 	var portrait_color: Color = COLOR_DOWN if model.partner_down else _hero_color(model.partner_hero)
 	draw_rect(portrait, portrait_color)
 	var letter: String = String(model.partner_hero).substr(0, 1).to_upper()
@@ -114,7 +118,11 @@ func _draw() -> void:
 	if flash_lit():
 		draw_rect(portrait.grow(2.0), COLOR_FLASH, false, 2.0)
 
-	# Pips: skill, dash, swap.
+	_draw_pips(font, portrait)
+
+
+## Pips beside the portrait: skill, dash, swap.
+func _draw_pips(font: Font, portrait: Rect2) -> void:
 	var pip_y: float = portrait.position.y + PORTRAIT_SIZE.y * 0.5
 	var x: float = portrait.end.x + 8.0 + PIP_RADIUS
 	_draw_pip(font, Vector2(x, pip_y), model.skill_ready, model.skill_fraction, "E")

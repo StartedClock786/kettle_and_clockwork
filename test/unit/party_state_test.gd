@@ -329,3 +329,52 @@ func test_party_can_be_wiped_again_after_a_reset() -> void:
 	party.reset_to_start()
 	_wipe()
 	assert_int(count[0]).is_equal(2)
+
+
+# --- Slice 3 chunk 1 (section 4.1): shared slots and a party of one ---
+
+func test_from_slots_shares_the_slots_hp_and_cooldowns() -> void:
+	var brute := HeroSlot.new(_tuning.hero(&"brute"))
+	var vampire := HeroSlot.new(_tuning.hero(&"vampire"))
+	var built: Array[HeroSlot] = [vampire, brute]
+	var p := PartyState.from_slots(built)
+	assert_object(p.slots[0]).is_same(vampire)
+	assert_object(p.slots[1]).is_same(brute)
+	assert_int(p.active).is_equal(0)
+	p.apply_damage(30.0)
+	assert_float(vampire.health.current).is_equal(70.0)
+	vampire.skill_cd.start()
+	var again: Array[HeroSlot] = [brute, vampire]
+	var other := PartyState.from_slots(again)
+	assert_float(other.slots[1].health.current).is_equal(70.0)
+	assert_bool(other.slots[1].skill_cd.is_ready()).is_false()
+
+
+func test_a_party_of_one_has_no_partner_and_cannot_swap() -> void:
+	var solo: Array[HeroSlot] = [HeroSlot.new(_tuning.hero(&"gunslinger"))]
+	var p := PartyState.from_slots(solo)
+	assert_bool(p.has_partner()).is_false()
+	assert_object(p.stowed_slot()).is_null()
+	assert_int(p.stowed_index()).is_equal(-1)
+	assert_bool(p.can_swap()).is_false()
+	assert_bool(p.request_swap()).is_false()
+	assert_int(p.active).is_equal(0)
+
+
+func test_a_party_of_one_wipes_when_its_hero_falls() -> void:
+	var solo: Array[HeroSlot] = [HeroSlot.new(_tuning.hero(&"gunslinger"))]
+	var p := PartyState.from_slots(solo)
+	var wiped: Array[bool] = [false]
+	p.wiped.connect(func() -> void: wiped[0] = true)
+	p.apply_damage(99999.0)
+	assert_bool(p.is_wiped()).is_true()
+	assert_bool(wiped[0]).is_true()
+	assert_int(p.active).is_equal(0)
+
+
+func test_hud_model_of_a_party_of_one_has_no_partner() -> void:
+	var solo: Array[HeroSlot] = [HeroSlot.new(_tuning.hero(&"brute"))]
+	var m: HudModel = HudModel.from_party(PartyState.from_slots(solo))
+	assert_str(String(m.active_hero)).is_equal("brute")
+	assert_str(String(m.partner_hero)).is_equal("")
+	assert_bool(m.swap_ready).is_false()
