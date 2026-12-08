@@ -79,6 +79,12 @@ func is_invulnerable() -> bool:
 	return _swap_invulnerable_remaining > 0.0 or active_slot().dash.is_invulnerable()
 
 
+## True while the only protection is the active hero's dash (no swap-in
+## invulnerability).
+func is_dash_only_invulnerable() -> bool:
+	return _swap_invulnerable_remaining <= 0.0 and active_slot().dash.is_invulnerable()
+
+
 ## A Quick-Swap needs the shared cooldown ready and a living partner. There is
 ## no panic button: a low-HP active hero cannot swap early.
 func can_swap() -> bool:
@@ -98,8 +104,13 @@ func request_swap() -> bool:
 ## Damages the active hero. Returns the HP actually removed (0 when the party
 ## is invulnerable or wiped). At 0 HP the partner auto-tags in, ignoring the
 ## swap cooldown, and the swap cooldown restarts at its full length.
-func apply_damage(amount: float) -> float:
-	if amount <= 0.0 or is_wiped() or is_invulnerable():
+## [param through_dash] lets the hit land during a dash (an enemy bullet,
+## Slice 3 section 4.3, already reduced by the caller); the swap-in
+## invulnerability still blocks it.
+func apply_damage(amount: float, through_dash: bool = false) -> float:
+	if amount <= 0.0 or is_wiped():
+		return 0.0
+	if is_invulnerable() and not (through_dash and is_dash_only_invulnerable()):
 		return 0.0
 	var index: int = active
 	var applied: float = slots[index].health.damage(amount)

@@ -204,6 +204,16 @@ func is_invulnerable() -> bool:
 	return party.is_invulnerable() or (kit != null and kit.is_invulnerable())
 
 
+## True when an enemy bullet hitting now would deal reduced damage instead of
+## being dodged: the hero is dashing and nothing else protects it (no swap-in
+## invulnerability, no invulnerable kit move such as the dash-strike).
+func bullet_halved_by_dash() -> bool:
+	if party == null or not party.is_dash_only_invulnerable():
+		return false
+	var kit: HeroKit = active_kit()
+	return kit == null or not kit.is_invulnerable()
+
+
 ## True when the swap partner could come in and use its skill right now: it is
 ## alive and its skill cooldown is ready.
 func partner_skill_ready() -> bool:
@@ -235,8 +245,9 @@ func aim_direction() -> Vector2:
 
 
 ## Damage to the active hero. Returns the HP actually removed.
-func take_damage(amount: float) -> float:
-	var applied: float = party.apply_damage(amount)
+## [param through_dash]: see [method PartyState.apply_damage].
+func take_damage(amount: float, through_dash: bool = false) -> float:
+	var applied: float = party.apply_damage(amount, through_dash)
 	refresh_hud()
 	queue_redraw()
 	if applied > 0.0:
@@ -246,14 +257,21 @@ func take_damage(amount: float) -> float:
 
 ## A hit from an enemy Hitbox (connected to the Hurtbox). Applies the active
 ## hero's "taken" matchup multiplier and shows a tinted damage number. Nothing
-## happens while the player is invulnerable (dashing, or just swapped in).
+## happens while the player is invulnerable (dashing, just swapped in, or in
+## an invulnerable kit move), with one exception (Slice 3 section 4.3): an
+## enemy bullet that hits a hero whose only protection is the dash deals
+## [member GlobalTuning.dash_bullet_mult] of its damage.
 func receive_hit(hitbox: Hitbox) -> void:
-	if is_invulnerable():
+	var through_dash: bool = hitbox.enemy_bullet and bullet_halved_by_dash()
+	if is_invulnerable() and not through_dash:
 		return
 	var mult: float = Tuning.matchups.get_taken(active_hero_id(), hitbox.source_id)
-	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult)
+	var raw: float = hitbox.damage
+	if through_dash:
+		raw *= Tuning.globals.dash_bullet_mult
+	var result: DamageResult = DamageCalc.resolve(raw, mult)
 	var number_at: Vector2 = global_position + Vector2(0, -24)
-	take_damage(result.final_damage)
+	take_damage(result.final_damage, through_dash)
 	DamageNumber.spawn(self, number_at, result.final_damage, result.tint)
 
 

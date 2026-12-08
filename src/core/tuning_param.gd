@@ -14,9 +14,11 @@ var max_value: float = 1.0
 var step: float = 0.01
 var is_int: bool = false
 var hero_id: String = ""
-## "" (a GlobalTuning field, a matchup or a hero field), "loot", "runner" or
-## "challenge".
+## "" (a GlobalTuning field, a matchup or a hero field), "loot", "runner",
+## "challenge" or "enemy".
 var source: String = ""
+## The [EnemyStats] id when [member source] is "enemy" (Slice 3).
+var enemy_id: String = ""
 ## The ChallengeDef id when [member source] is "challenge".
 var challenge_id: String = ""
 ## Panel heading; "" = the Slice 1 headings.
@@ -78,4 +80,15 @@ static func hero(p_key: String, p_hero_id: String, p_field: String, p_min: float
 		p_max: float, p_step: float, p_is_int: bool = false) -> TuningParam:
 	var p := TuningParam.new(p_key, p_field, p_min, p_max, p_step, "", p_is_int)
 	p.hero_id = p_hero_id
+	return p
+
+
+## A parameter for an [EnemyStats] field of [param p_enemy_id] (Slice 3).
+## Its key is "<enemy>/<field>", like a hero's.
+static func enemy(p_enemy_id: String, p_field: String, p_min: float, p_max: float,
+		p_step: float, p_is_int: bool = false) -> TuningParam:
+	var p := TuningParam.new("%s/%s" % [p_enemy_id, p_field], p_field, p_min, p_max, p_step,
+		"", p_is_int)
+	p.source = "enemy"
+	p.enemy_id = p_enemy_id
 	return p

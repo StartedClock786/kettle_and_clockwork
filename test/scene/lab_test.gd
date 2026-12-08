@@ -151,3 +151,15 @@ func test_two_rigs_both_arrive_at_the_lab_start() -> void:
 
 func _store_data() -> SaveData:
 	return SaveStore.new(_dir).read().data
+
+
+func test_spawn_shooter_drops_an_awake_shooter_next_to_player_1() -> void:
+	var lab: Region = _lab()
+	var panel: TuningPanel = lab.get_node("TuningPanel") as TuningPanel
+	assert_str(panel.spawn_shooter_button.text).is_equal("Spawn Shooter")
+	var s: Shooter = panel.spawn_shooter()
+	assert_object(s).is_not_null()
+	assert_bool(s.get_parent() == lab).is_true()
+	assert_vector(s.global_position).is_equal(_p1().global_position + TuningPanel.SPAWN_OFFSET)
+	assert_bool(s.dormant).is_false()
+	assert_bool(s.counts_for_loot).is_false()

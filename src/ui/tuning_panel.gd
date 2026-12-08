@@ -43,6 +43,8 @@ var reset_save_button: Button
 var go_to_lab_button: Button
 ## Slice 3 (plan section 4.15): adds the Vampire to the roster (saved).
 var recruit_vampire_button: Button
+## Slice 3 chunk 3: drops an awake Shooter next to player 1 (Lab testing).
+var spawn_shooter_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -50,6 +52,8 @@ var game_state: Node = null
 var router: Node = null
 
 var _root: PanelContainer
+
+const SHOOTER_SCENE: String = "res://scenes/shooter.tscn"
 
 
 func _ready() -> void:
@@ -193,6 +197,31 @@ func recruit_vampire() -> void:
 		gs.recruit_hero(&"vampire")
 
 
+## Where [method spawn_shooter] puts the Shooter, from player 1.
+const SPAWN_OFFSET: Vector2 = Vector2(320, 0)
+
+
+## Drops an awake Shooter [constant SPAWN_OFFSET] from the first player, in
+## this panel's region (for trying it in the Lab). It counts for nothing (no
+## kill, no loot). Returns it, or null when there is no region or player.
+func spawn_shooter() -> Shooter:
+	var region: Region = Region.of(self)
+	if region == null:
+		return null
+	var anchor: Node2D = null
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		if node is Node2D and region.is_ancestor_of(node):
+			anchor = node as Node2D
+			break
+	if anchor == null:
+		return null
+	var shooter: Shooter = (load(SHOOTER_SCENE) as PackedScene).instantiate() as Shooter
+	shooter.counts_for_loot = false
+	region.add_child(shooter)
+	shooter.global_position = anchor.global_position + SPAWN_OFFSET
+	return shooter
+
+
 func _add(change: Callable) -> void:
 	var gs: Node = _game_state()
 	if gs == null:
@@ -285,6 +314,8 @@ func _build() -> void:
 	list.add_child(go_to_lab_button)
 	recruit_vampire_button = _button("Recruit Vampire", recruit_vampire)
 	list.add_child(recruit_vampire_button)
+	spawn_shooter_button = _button("Spawn Shooter", func() -> void: spawn_shooter())
+	list.add_child(spawn_shooter_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

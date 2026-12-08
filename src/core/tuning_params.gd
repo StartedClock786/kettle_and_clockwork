@@ -22,6 +22,8 @@ const ENEMY_IDS: Array[String] = ["walker", "shielded", "flyer", "digger"]
 const MATCHUP_SIDES: Array[String] = ["dealt", "taken"]
 ## Heroes with a block in "Print values" (Slice 3 adds the Vampire).
 const PRINT_HERO_IDS: Array[String] = ["brute", "gunslinger", "vampire"]
+## Enemies with a block in "Print values" (Slice 3 adds the Shooter).
+const PRINT_ENEMY_IDS: Array[String] = ["shooter"]
 ## Matchup tables in "Print values": the Slice 1 sides plus the bleed table.
 const PRINT_MATCHUP_SIDES: Array[String] = ["dealt", "taken", "bleed"]
 ## Enemies the Vampire has matchup rows against (Slice 3 section 4.2).
@@ -41,6 +43,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"loot": tuning.get(&"loot"),
 		"runner": tuning.get(&"runner"),
 		"challenges": tuning.get(&"challenges"),
+		"enemies": tuning.get(&"enemies"),
 	}
 
 
@@ -55,8 +58,47 @@ static func all() -> Array[TuningParam]:
 
 ## The Slice 3 values added so far (plan section 4.15): the Vampire's kit
 ## (section 4.2, chunk 2) and his matchups, including the bleed multiplier
-## (key "bleed/vampire/heavy"). Later chunks append theirs.
+## (key "bleed/vampire/heavy"); the Shooter (section 4.3, chunk 3: every
+## value of shooter_stats.tres, keys "shooter/<field>", the global
+## dash_bullet_mult and the starters' Shooter matchups). Later chunks append
+## theirs.
 static func slice3() -> Array[TuningParam]:
+	var out: Array[TuningParam] = _slice3_vampire()
+	out.append_array(_slice3_shooter())
+	return out
+
+
+## Chunk 3: the Shooter's values (section 4.3), the dash's bullet damage and
+## the starters' matchups against the Shooter (the Vampire's are under his
+## own heading).
+static func _slice3_shooter() -> Array[TuningParam]:
+	const SHOOTER := "Shooter"
+	const SHOOTER_MATCHUPS := "Shooter matchups"
+	var out: Array[TuningParam] = [
+		TuningParam.enemy("shooter", "max_hp", 1.0, 200.0, 1.0),
+		TuningParam.enemy("shooter", "move_speed", 0.0, 300.0, 5.0),
+		TuningParam.enemy("shooter", "keep_min", 0.0, 600.0, 10.0),
+		TuningParam.enemy("shooter", "keep_max", 0.0, 600.0, 10.0),
+		TuningParam.enemy("shooter", "strafe_speed", 0.0, 200.0, 5.0),
+		TuningParam.enemy("shooter", "windup", 0.0, 2.0, 0.05),
+		TuningParam.enemy("shooter", "damage", 0.0, 50.0, 1.0),
+		TuningParam.enemy("shooter", "attack_interval", 0.1, 10.0, 0.1),
+		TuningParam.enemy("shooter", "bullet_speed", 10.0, 800.0, 10.0),
+		TuningParam.enemy("shooter", "bullet_range", 10.0, 1200.0, 10.0),
+		TuningParam.new("dash_bullet_mult", "dash_bullet_mult", 0.0, 1.0, 0.05),
+	]
+	for p: TuningParam in out:
+		p.in_group(SHOOTER)
+	for side: String in MATCHUP_SIDES:
+		for hero: String in HERO_IDS:
+			var matchup_key: String = MatchupTable.key(StringName(hero), &"shooter")
+			out.append(TuningParam.new("%s/%s" % [side, matchup_key], matchup_key,
+				MATCHUP_MIN, MATCHUP_MAX, MATCHUP_STEP, side).in_group(SHOOTER_MATCHUPS))
+	return out
+
+
+## Chunk 2: the Vampire's kit and matchups.
+static func _slice3_vampire() -> Array[TuningParam]:
 	const VAMPIRE := "Vampire"
 	const VAMPIRE_MATCHUPS := "Vampire matchups"
 	var out: Array[TuningParam] = [
@@ -244,6 +286,9 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 	match param.source:
 		"loot", "runner":
 			return extra.get(param.source) as Object
+		"enemy":
+			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
+			return stats.get(StringName(param.enemy_id)) as Object
 		"challenge":
 			var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 			return defs.get(StringName(param.challenge_id)) as Object
@@ -284,6 +329,10 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 		lines.append("}")
 	_append_block(lines, "[loot_tuning.tres]", "loot", "", extra.get("loot") as Object)
 	_append_block(lines, "[runner_stats.tres]", "runner", "", extra.get("runner") as Object)
+	var enemy_stats: Dictionary = extra.get("enemies", {}) as Dictionary
+	for id: String in PRINT_ENEMY_IDS:
+		_append_block(lines, "[%s_stats.tres]" % id, "enemy", "",
+			enemy_stats.get(StringName(id)) as Object, id)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),
@@ -295,12 +344,12 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 ## [param challenge_id]) read from [param target]; nothing when there are
 ## none or [param target] is null.
 static func _append_block(lines: PackedStringArray, header: String, source: String,
-		challenge_id: String, target: Object) -> void:
+		challenge_id: String, target: Object, enemy_id: String = "") -> void:
 	if target == null:
 		return
 	var block: PackedStringArray = []
 	for p: TuningParam in all():
-		if p.source == source and p.challenge_id == challenge_id:
+		if p.source == source and p.challenge_id == challenge_id and p.enemy_id == enemy_id:
 			block.append("%s = %s" % [p.field, var_to_str(target.get(p.field))])
 	if block.is_empty():
 		return

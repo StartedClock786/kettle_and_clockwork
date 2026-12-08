@@ -163,15 +163,21 @@ func step(delta: float) -> void:
 	var motion := Vector2.ZERO
 	if cycle.state == MeleeCycle.State.CHASE and not can_attack and not _to_target.is_zero_approx():
 		motion = _to_target.normalized() * stats.move_speed * delta
-	if _knockback_remaining > 0.0:
-		var push_time: float = minf(delta, _knockback_remaining)
-		motion += _knockback_velocity * push_time
-		_knockback_remaining -= push_time
+	motion += _knockback_motion(delta)
 	BodyMotion.move(self, motion)
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
 
 	if int(cycle.state) != _drawn_state or cycle.is_planted():
 		queue_redraw()
+
+
+## This tick's share of a knockback push (zero when none is running).
+func _knockback_motion(delta: float) -> Vector2:
+	if _knockback_remaining <= 0.0:
+		return Vector2.ZERO
+	var push_time: float = minf(delta, _knockback_remaining)
+	_knockback_remaining -= push_time
+	return _knockback_velocity * push_time
 
 
 ## Aim-assist and ricochet may pick this enemy. The Digger overrides this:

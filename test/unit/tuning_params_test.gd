@@ -159,8 +159,9 @@ func test_print_text_matchup_blocks_parse_as_the_tres_dictionaries() -> void:
 	var taken: Variant = str_to_var(taken_block)
 	assert_bool(dealt is Dictionary).is_true()
 	assert_bool(taken is Dictionary).is_true()
-	# Slice 1's eight rows plus the Vampire's six (Slice 3 chunk 2 sliders).
-	assert_int((dealt as Dictionary).size()).is_equal(8 + 6)
+	# Slice 1's eight rows plus the Vampire's six (Slice 3 chunk 2 sliders)
+	# and the starters' two against the Shooter (chunk 3).
+	assert_int((dealt as Dictionary).size()).is_equal(8 + 6 + 2)
 	assert_float(float((dealt as Dictionary)["gunslinger/flyer"])).is_equal(1.35)
 	assert_float(float((dealt as Dictionary)["vampire/flyer"])).is_equal(1.15)
 	assert_float(float((taken as Dictionary)["brute/walker"])).is_equal(0.85)

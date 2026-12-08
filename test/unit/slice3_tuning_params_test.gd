@@ -85,3 +85,46 @@ func test_print_values_has_a_vampire_block_and_the_bleed_table() -> void:
 	assert_str(text).contains("bleed = {")
 	assert_str(text).contains("\"vampire/heavy\": 1.5")
 	assert_str(text).contains("\"vampire/shooter\": 1.2")
+
+
+# --- chunk 3: the Shooter (section 4.3) ---
+
+func _x() -> Dictionary:
+	return TuningParams.extra_from(_tuning)
+
+
+func test_every_section_4_3_value_has_a_slider() -> void:
+	for field: String in ["max_hp", "move_speed", "keep_min", "keep_max", "strafe_speed",
+			"windup", "damage", "attack_interval", "bullet_speed", "bullet_range"]:
+		var p: TuningParam = TuningParams.find("shooter/" + field)
+		assert_object(p).override_failure_message(field).is_not_null()
+		assert_str(p.source).is_equal("enemy")
+		assert_str(p.enemy_id).is_equal("shooter")
+		assert_str(p.group).is_equal("Shooter")
+	var mult: TuningParam = TuningParams.find("dash_bullet_mult")
+	assert_bool(mult.is_global()).is_true()
+	for side: String in ["dealt", "taken"]:
+		for hero: String in ["brute", "gunslinger"]:
+			var m: TuningParam = TuningParams.find("%s/%s/shooter" % [side, hero])
+			assert_object(m).is_not_null()
+			assert_str(m.group).is_equal("Shooter matchups")
+
+
+func test_shooter_sliders_read_and_write_the_live_stats() -> void:
+	var p: TuningParam = TuningParams.find("shooter/keep_max")
+	assert_float(TuningParams.read(p, _tuning.globals, _m(), _h(), _x())).is_equal(240.0)
+	TuningParams.write(p, _tuning.globals, _m(), 300.0, _h(), _x())
+	assert_float((_tuning.enemies[&"shooter"] as EnemyStats).keep_max).is_equal(300.0)
+	assert_float(_read("dash_bullet_mult")).is_equal(0.5)
+	_write("dash_bullet_mult", 0.3)
+	assert_float(_tuning.globals.dash_bullet_mult).is_equal_approx(0.3, 0.0001)
+	assert_float(_read("taken/brute/shooter")).is_equal(1.2)
+	assert_float(_read("dealt/gunslinger/shooter")).is_equal(1.15)
+
+
+func test_print_values_has_a_shooter_block() -> void:
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h(), _x())
+	assert_str(text).contains("[shooter_stats.tres]\nmax_hp = 30.0")
+	assert_str(text).contains("bullet_range = 400.0")
+	assert_str(text).contains("dash_bullet_mult = 0.5")
+	assert_str(text).contains("\"brute/shooter\": 1.2")

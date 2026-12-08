@@ -51,6 +51,11 @@ var target_ids: Dictionary = {}
 var bleed_stacks: int = 0
 var bleed_stats: HeroStats = null
 
+## An enemy bullet (Slice 3 section 4.3): a dashing hero takes
+## [member GlobalTuning.dash_bullet_mult] of it instead of dodging it. Every
+## other hit (melee, waves) is still fully dodged by the dash.
+var enemy_bullet: bool = false
+
 var _active: bool = false
 var _cover_shields: Array[ShieldInfo] = []
 var _hit_ids: Dictionary = {}
