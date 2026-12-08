@@ -509,6 +509,10 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 - *Slice 2 section 4.1: **camp's east gate leads to the Citadel**; the Test Field is reachable only from the F1 panel.*
 - *Master Design Document section 6: Slice 3 no longer contains the Gunsmith rescue, the Minotaur bounty or 2P split-screen; split-screen is its own slice, the Gunsmith rescue comes later, the Minotaur is a side-quest idea.*
 
+*Approved rule changes during implementation:*
+
+- *8 Dec 2026, **fast test loop** (user; plan `claude/Kettle & Clockwork Test Split Implementation Plan.md`, commits `1fc26eb` and `5c763f8`). Tests that press real actions live in `test/input/` (28), tests that took 1 s or more in `test/slow/` (125); suites with both kinds are split (`foo_test.gd` plus `foo_input_test.gd` or `foo_slow_test.gd`). While coding run `tools/test.sh dev` (`test/unit` + `test/scene`, 1340 tests, about 2.5 min) and the input and slow files for the system you touch. **"Suite green" and chunk acceptance still mean `tools/test.sh all`** (1493 tests); section 5 and section 7 are otherwise unchanged. Every later chunk puts new tests that simulate input in `test/input/` and new tests of 1 s or more in `test/slow/`, so the main-path integration test (chunk 20), the solo-boss runs (chunk 13) and the layout clears (chunk 17) go in `test/slow/` or `test/input/`.*
+
 *Chunk 0 implementation notes (no rule changes, for the next thread; the planned Slice 2 rule change on flags is applied here; three choices the plan left open are flagged for veto):*
 
 - *Branching: `slice3` starts from `slice2` / `main` at `c5bafc7` (Slice 2 chunk 11 tests included), not from the `slice2-economy` tag: that tag sits on the earlier commit and was never pushed (the session proxy refuses tag pushes). Baseline before chunk 0: 1431 green in 11 min.*
