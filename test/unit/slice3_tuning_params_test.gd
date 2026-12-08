@@ -1,0 +1,87 @@
+extends GdUnitTestSuite
+## Slice 3 chunk 2 (plan section 4.15), pure parts: the panel's Vampire
+## values (every section 4.2 value of vampire_stats.tres and his matchups,
+## the bleed multiplier included) read and write the live resources and
+## appear in Print values.
+
+var _tuning: Node
+
+
+func before_test() -> void:
+	_tuning = auto_free(load("res://src/autoload/tuning.gd").new())
+	_tuning.load_all()
+
+
+func _m() -> MatchupTable:
+	return _tuning.matchups as MatchupTable
+
+
+func _h() -> Dictionary:
+	return _tuning.heroes as Dictionary
+
+
+func _read(key: String) -> float:
+	return TuningParams.read(TuningParams.find(key), _tuning.globals, _m(), _h())
+
+
+func _write(key: String, value: float) -> void:
+	TuningParams.write(TuningParams.find(key), _tuning.globals, _m(), value, _h())
+
+
+func test_every_section_4_2_value_has_a_slider() -> void:
+	for field: String in ["move_speed", "dash_distance", "dash_duration", "dash_cooldown",
+			"attack_damage", "attack_interval", "attack_range", "attack_arc_deg",
+			"attack_windup", "attack_active", "punch_max_targets", "claw_bleed_stacks",
+			"bleed_dps_per_stack", "bleed_duration", "bleed_max_stacks", "bleed_tick",
+			"skill_cooldown", "bite_range", "bite_damage", "bite_heal_fraction",
+			"strike_hold_time", "strike_distance", "strike_duration", "strike_damage",
+			"strike_bleed_stacks"]:
+		var p: TuningParam = TuningParams.find("vampire/" + field)
+		assert_object(p).override_failure_message(field).is_not_null()
+		assert_str(p.hero_id).is_equal("vampire")
+		assert_str(p.group).is_equal("Vampire")
+
+
+func test_every_vampire_matchup_and_the_bleed_row_have_a_slider() -> void:
+	for side: String in ["dealt", "taken"]:
+		for enemy: String in ["walker", "shielded", "flyer", "digger", "shooter", "heavy"]:
+			assert_object(TuningParams.find("%s/vampire/%s" % [side, enemy])).is_not_null()
+	var bleed: TuningParam = TuningParams.find("bleed/vampire/heavy")
+	assert_str(bleed.matchup_side).is_equal("bleed")
+	assert_bool(bleed.is_matchup()).is_true()
+
+
+func test_slider_values_match_the_shipped_defaults() -> void:
+	assert_float(_read("vampire/bite_heal_fraction")).is_equal(0.5)
+	assert_float(_read("vampire/strike_hold_time")).is_equal(0.4)
+	assert_float(_read("vampire/bleed_tick")).is_equal(0.5)
+	assert_float(_read("taken/vampire/shooter")).is_equal(1.2)
+	assert_float(_read("dealt/vampire/flyer")).is_equal(1.15)
+	assert_float(_read("bleed/vampire/heavy")).is_equal(1.5)
+
+
+func test_writes_go_to_the_live_resources() -> void:
+	_write("vampire/bite_damage", 20.0)
+	assert_float((_h()[&"vampire"] as HeroStats).bite_damage).is_equal(20.0)
+	_write("vampire/bleed_max_stacks", 4.4)
+	assert_int((_h()[&"vampire"] as HeroStats).bleed_max_stacks).is_equal(4)
+	_write("bleed/vampire/heavy", 2.0)
+	assert_float(_m().get_bleed(&"vampire", &"heavy")).is_equal(2.0)
+	_write("dealt/vampire/heavy", 1.1)
+	assert_float(_m().get_dealt(&"vampire", &"heavy")).is_equal_approx(1.1, 0.0001)
+
+
+func test_slice1_and_slice2_keys_are_unchanged_and_come_first() -> void:
+	var keys: Array[String] = TuningParams.keys()
+	var earlier: int = TuningParams.slice1().size() + TuningParams.slice2().size()
+	assert_int(keys.size()).is_equal(earlier + TuningParams.slice3().size())
+	assert_str(keys[earlier]).is_equal("vampire/move_speed")
+
+
+func test_print_values_has_a_vampire_block_and_the_bleed_table() -> void:
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h())
+	assert_str(text).contains("[vampire_stats.tres]")
+	assert_str(text).contains("bite_heal_fraction = 0.5")
+	assert_str(text).contains("bleed = {")
+	assert_str(text).contains("\"vampire/heavy\": 1.5")
+	assert_str(text).contains("\"vampire/shooter\": 1.2")

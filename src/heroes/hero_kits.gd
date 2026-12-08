@@ -10,4 +10,6 @@ static func create(hero_id: StringName) -> HeroKit:
 			return BruteKit.new()
 		&"gunslinger":
 			return GunslingerKit.new()
+		&"vampire":
+			return VampireKit.new()
 	return null

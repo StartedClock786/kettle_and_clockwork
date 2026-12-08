@@ -32,6 +32,23 @@ func move_mult() -> float:
 	return 1.0
 
 
+## True while the kit moves the player itself (the Vampire's dash-strike):
+## the player then ignores move and dash input and moves by
+## [method forced_motion] instead.
+func controls_motion() -> bool:
+	return false
+
+
+## This tick's displacement while [method controls_motion] is true.
+func forced_motion(_delta: float) -> Vector2:
+	return Vector2.ZERO
+
+
+## True while a kit move makes the hero invulnerable (the dash-strike).
+func is_invulnerable() -> bool:
+	return false
+
+
 ## Stops whatever the kit is doing, without starting any cooldown that has not
 ## started yet. Called when the hero is swapped out, falls, or the party rests.
 func cancel() -> void:

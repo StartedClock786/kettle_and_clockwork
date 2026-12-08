@@ -17,6 +17,8 @@ signal damaged(result: DamageResult)
 ## shield on its front arc (the shield soaks the whole hit).
 const BREAK_TEXT: String = "BREAK"
 const BREAK_COLOR: Color = Color(1.0, 0.75, 0.3)
+## Bleed tick numbers and the stack drops over the head.
+const BLEED_COLOR: Color = Color(0.85, 0.1, 0.2)
 
 @export var enemy_id: StringName = &"walker"
 ## Whether killing it counts toward its region's kill count and drops loot
@@ -44,6 +46,15 @@ var dormant: bool = false
 ## hero attacks), so a kill can be credited to its player (Slice 2 rule 8:
 ## the kill-90 bark comes from the triggering player). Null if never hit.
 var last_hit_source: Node2D = null
+## The Vampire's bleed on this enemy (Slice 3 section 4.2), or null until
+## the first stack. Ticks in [method tick_bleed], bypasses shields, and is
+## credited to the hero that applied it.
+var bleed: BleedState = null
+
+var _bleed_stats: HeroStats = null
+var _bleed_source: Node2D = null
+var _bleed_source_id: StringName = &""
+var _drawn_bleed: int = 0
 
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _knockback_remaining: float = 0.0
@@ -79,7 +90,60 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	tick_bleed(delta)
 	step(delta)
+
+
+## Adds [param stacks] bleed stacks from the hero [param source_id] (stats
+## [param hero_stats], rig [param source]). Nothing on a dead enemy.
+func add_bleed(stacks: int, hero_stats: HeroStats, source: Node2D,
+		source_id: StringName) -> void:
+	if not alive or stacks <= 0 or hero_stats == null:
+		return
+	if bleed == null:
+		bleed = BleedState.new()
+	_bleed_stats = hero_stats
+	_bleed_source = source
+	_bleed_source_id = source_id
+	_sync_bleed()
+	bleed.add(stacks)
+	queue_redraw()
+
+
+## Bleed stacks on this enemy now.
+func bleed_stacks() -> int:
+	return bleed.stacks if bleed != null else 0
+
+
+## One tick of the bleed. Its damage takes the bleeding hero's "dealt"
+## matchup and the bleed multiplier (the Heavy's x1.5), ignores shields (it is
+## internal), shows a bleed-red number, and is credited to the bleeding hero
+## ([member last_hit_source]), so a bleed kill is that hero's kill.
+func tick_bleed(delta: float) -> void:
+	if bleed == null or not alive or not bleed.is_active():
+		return
+	_sync_bleed()
+	var raw: float = bleed.tick(delta)
+	if bleed.stacks != _drawn_bleed:
+		queue_redraw()
+	if raw <= 0.0:
+		return
+	var mult: float = Tuning.matchups.get_dealt(_bleed_source_id, enemy_id) \
+			* Tuning.matchups.get_bleed(_bleed_source_id, enemy_id)
+	var result: DamageResult = DamageCalc.resolve(raw, mult)
+	if is_instance_valid(_bleed_source):
+		last_hit_source = _bleed_source
+	health.damage(result.final_damage)
+	DamageNumber.spawn(self, global_position + Vector2(0, -24), result.final_damage, BLEED_COLOR)
+	damaged.emit(result)
+	if health.is_dead():
+		_die()
+
+
+func _sync_bleed() -> void:
+	var s: HeroStats = _bleed_stats
+	if s != null:
+		bleed.configure(s.bleed_dps_per_stack, s.bleed_duration, s.bleed_max_stacks, s.bleed_tick)
 
 
 ## One tick: pick the nearest player, advance the attack cycle, then chase.
@@ -174,9 +238,13 @@ func receive_hit(hitbox: Hitbox) -> void:
 	damaged.emit(result)
 	if health.is_dead():
 		_die()
+	elif hitbox.bleed_stacks > 0:
+		add_bleed(hitbox.bleed_stacks, hitbox.bleed_stats, hitbox.source, hitbox.source_id)
 
 
 func _die() -> void:
+	if bleed != null:
+		bleed.clear()
 	alive = false
 	cycle.reset()
 	_knockback_remaining = 0.0
@@ -268,3 +336,12 @@ func _draw() -> void:
 	var lift: Vector2 = _body_offset()
 	draw_circle(lift, 10.0, color)
 	draw_line(lift, lift + facing * 14.0, Color.WHITE, 2.0)
+	_draw_bleed(lift)
+
+
+## One red drop per bleed stack over the head (placeholder).
+func _draw_bleed(lift: Vector2) -> void:
+	_drawn_bleed = bleed_stacks()
+	for i: int in _drawn_bleed:
+		var at: Vector2 = lift + Vector2(-6.0 + 6.0 * float(i), -16.0)
+		draw_circle(at, 2.5, BLEED_COLOR)

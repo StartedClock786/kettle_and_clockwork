@@ -69,6 +69,7 @@ func place_at(at: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	if auto_step:
+		tick_bleed(delta)
 		step(delta)
 
 

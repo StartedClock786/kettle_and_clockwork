@@ -45,6 +45,12 @@ var cover_half_width: float = 24.0
 var filter_targets: bool = false
 var target_ids: Dictionary = {}
 
+## Bleed (Slice 3 section 4.2, the Vampire's claw and dash-strike): an enemy
+## this hit lands on (and survives) gets this many bleed stacks, ticking on
+## [member bleed_stats]' bleed values. 0 = no bleed.
+var bleed_stacks: int = 0
+var bleed_stats: HeroStats = null
+
 var _active: bool = false
 var _cover_shields: Array[ShieldInfo] = []
 var _hit_ids: Dictionary = {}

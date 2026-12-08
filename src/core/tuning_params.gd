@@ -20,6 +20,13 @@ extends RefCounted
 const HERO_IDS: Array[String] = ["brute", "gunslinger"]
 const ENEMY_IDS: Array[String] = ["walker", "shielded", "flyer", "digger"]
 const MATCHUP_SIDES: Array[String] = ["dealt", "taken"]
+## Heroes with a block in "Print values" (Slice 3 adds the Vampire).
+const PRINT_HERO_IDS: Array[String] = ["brute", "gunslinger", "vampire"]
+## Matchup tables in "Print values": the Slice 1 sides plus the bleed table.
+const PRINT_MATCHUP_SIDES: Array[String] = ["dealt", "taken", "bleed"]
+## Enemies the Vampire has matchup rows against (Slice 3 section 4.2).
+const VAMPIRE_ENEMY_IDS: Array[String] = ["walker", "shielded", "flyer", "digger",
+	"shooter", "heavy"]
 ## Matchup slider range. The design band is about 15 to 25 % either way, so
 ## 0.5 to 1.5 leaves plenty of room to experiment.
 const MATCHUP_MIN: float = 0.5
@@ -38,11 +45,62 @@ static func extra_from(tuning: Object) -> Dictionary:
 
 
 ## Every panel value: the Slice 1 values ([method slice1]), then the Slice 2
-## values ([method slice2]).
+## values ([method slice2]), then the Slice 3 values ([method slice3]).
 static func all() -> Array[TuningParam]:
 	var out: Array[TuningParam] = slice1()
 	out.append_array(slice2())
+	out.append_array(slice3())
 	return out
+
+
+## The Slice 3 values added so far (plan section 4.15): the Vampire's kit
+## (section 4.2, chunk 2) and his matchups, including the bleed multiplier
+## (key "bleed/vampire/heavy"). Later chunks append theirs.
+static func slice3() -> Array[TuningParam]:
+	const VAMPIRE := "Vampire"
+	const VAMPIRE_MATCHUPS := "Vampire matchups"
+	var out: Array[TuningParam] = [
+		_vampire("move_speed", 50.0, 400.0, 5.0),
+		_vampire("dash_distance", 0.0, 300.0, 5.0),
+		_vampire("dash_duration", 0.05, 1.0, 0.01),
+		_vampire("dash_cooldown", 0.0, 5.0, 0.1),
+		_vampire("attack_damage", 0.0, 50.0, 1.0),
+		_vampire("attack_interval", 0.05, 2.0, 0.05),
+		_vampire("attack_range", 8.0, 120.0, 1.0),
+		_vampire("attack_arc_deg", 10.0, 180.0, 5.0),
+		_vampire("attack_windup", 0.0, 0.5, 0.01),
+		_vampire("attack_active", 0.02, 0.5, 0.01),
+		_vampire("punch_max_targets", 1.0, 10.0, 1.0, true),
+		_vampire("claw_bleed_stacks", 0.0, 5.0, 1.0, true),
+		_vampire("bleed_dps_per_stack", 0.0, 20.0, 0.5),
+		_vampire("bleed_duration", 0.0, 15.0, 0.5),
+		_vampire("bleed_max_stacks", 0.0, 10.0, 1.0, true),
+		_vampire("bleed_tick", 0.05, 2.0, 0.05),
+		_vampire("skill_cooldown", 0.0, 20.0, 0.5),
+		_vampire("bite_range", 8.0, 200.0, 1.0),
+		_vampire("bite_damage", 0.0, 60.0, 1.0),
+		_vampire("bite_heal_fraction", 0.0, 2.0, 0.05),
+		_vampire("strike_hold_time", 0.05, 2.0, 0.05),
+		_vampire("strike_distance", 0.0, 400.0, 5.0),
+		_vampire("strike_duration", 0.05, 1.0, 0.01),
+		_vampire("strike_damage", 0.0, 60.0, 1.0),
+		_vampire("strike_bleed_stacks", 0.0, 5.0, 1.0, true),
+	]
+	for p: TuningParam in out:
+		p.in_group(VAMPIRE)
+	for side: String in MATCHUP_SIDES:
+		for enemy: String in VAMPIRE_ENEMY_IDS:
+			var matchup_key: String = MatchupTable.key(&"vampire", StringName(enemy))
+			out.append(TuningParam.new("%s/%s" % [side, matchup_key], matchup_key,
+				MATCHUP_MIN, MATCHUP_MAX, MATCHUP_STEP, side).in_group(VAMPIRE_MATCHUPS))
+	out.append(TuningParam.new("bleed/vampire/heavy", "vampire/heavy", MATCHUP_MIN, 3.0,
+		MATCHUP_STEP, "bleed").in_group(VAMPIRE_MATCHUPS))
+	return out
+
+
+static func _vampire(field: String, p_min: float, p_max: float, p_step: float,
+		p_is_int: bool = false) -> TuningParam:
+	return TuningParam.hero("vampire/%s" % field, "vampire", field, p_min, p_max, p_step, p_is_int)
 
 
 ## The Slice 2 values (plan section 4.9), grouped by panel heading: the basic
@@ -145,8 +203,7 @@ static func find(key: String) -> TuningParam:
 static func read(param: TuningParam, globals: GlobalTuning, matchups: MatchupTable,
 		heroes: Dictionary = {}, extra: Dictionary = {}) -> float:
 	if param.is_matchup():
-		var table: Dictionary = matchups.dealt if param.matchup_side == "dealt" else matchups.taken
-		return float(table.get(param.field, 1.0))
+		return float(_table(matchups, param.matchup_side).get(param.field, 1.0))
 	var target: Object = _target(param, globals, heroes, extra)
 	return float(target.get(param.field)) if target != null else 0.0
 
@@ -157,8 +214,7 @@ static func write(param: TuningParam, globals: GlobalTuning, matchups: MatchupTa
 		value: float, heroes: Dictionary = {}, extra: Dictionary = {}) -> void:
 	var v: float = clampf(value, param.min_value, param.max_value)
 	if param.is_matchup():
-		var table: Dictionary = matchups.dealt if param.matchup_side == "dealt" else matchups.taken
-		table[param.field] = v
+		_table(matchups, param.matchup_side)[param.field] = v
 		return
 	var target: Object = _target(param, globals, heroes, extra)
 	if target == null:
@@ -167,6 +223,16 @@ static func write(param: TuningParam, globals: GlobalTuning, matchups: MatchupTa
 		target.set(param.field, roundi(v))
 	else:
 		target.set(param.field, v)
+
+
+## The matchup Dictionary for [param side] ("dealt", "taken" or "bleed").
+static func _table(matchups: MatchupTable, side: String) -> Dictionary:
+	match side:
+		"dealt":
+			return matchups.dealt
+		"bleed":
+			return matchups.bleed
+	return matchups.taken
 
 
 ## The resource holding a non-matchup [param param], or null when it is not
@@ -196,7 +262,7 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 	for p: TuningParam in all():
 		if p.is_global():
 			lines.append("%s = %s" % [p.field, var_to_str(globals.get(p.field))])
-	for hero: String in HERO_IDS:
+	for hero: String in PRINT_HERO_IDS:
 		var stats: HeroStats = heroes.get(StringName(hero)) as HeroStats
 		var block: PackedStringArray = []
 		for p: TuningParam in all():
@@ -206,12 +272,14 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 			lines.append("[%s_stats.tres]" % hero)
 			lines.append_array(block)
 	lines.append("[matchups.tres]")
-	for side: String in MATCHUP_SIDES:
-		lines.append("%s = {" % side)
+	for side: String in PRINT_MATCHUP_SIDES:
 		var entries: PackedStringArray = []
 		for p: TuningParam in all():
 			if p.matchup_side == side:
 				entries.append("\"%s\": %s" % [p.field, var_to_str(read(p, globals, matchups))])
+		if entries.is_empty():
+			continue
+		lines.append("%s = {" % side)
 		lines.append(",\n".join(entries))
 		lines.append("}")
 	_append_block(lines, "[loot_tuning.tres]", "loot", "", extra.get("loot") as Object)

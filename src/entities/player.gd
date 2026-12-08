@@ -195,8 +195,13 @@ func active_hero_id() -> StringName:
 	return party.active_slot().hero_id()
 
 
+## Dashing, just swapped in, or in an invulnerable kit move (the Vampire's
+## dash-strike).
 func is_invulnerable() -> bool:
-	return party != null and party.is_invulnerable()
+	if party == null:
+		return false
+	var kit: HeroKit = active_kit()
+	return party.is_invulnerable() or (kit != null and kit.is_invulnerable())
 
 
 ## True when the swap partner could come in and use its skill right now: it is
@@ -407,17 +412,24 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	var slot: HeroSlot = party.active_slot()
 	var speed_mult: float = 1.0
 	var kit: HeroKit = active_kit()
+	var kit_moves: bool = false
 	if kit != null:
 		kit.step(delta, aim_state.aim, attack_held, skill_held)
 		speed_mult = kit.move_mult()
-	if dash_pressed:
-		var dash_dir: Vector2 = move_input if not move_input.is_zero_approx() else aim_state.last_move
-		slot.dash.try_start(dash_dir)
-
-	var was_dashing: bool = slot.dash.is_dashing()
-	var motion: Vector2 = slot.dash.advance(delta)
-	if not was_dashing:
-		motion = MoveUtil.velocity(move_input, slot.stats.move_speed * speed_mult) * delta
+		kit_moves = kit.controls_motion()
+	var motion: Vector2
+	if kit_moves:
+		# A kit move (the dash-strike) replaces walking and any dash.
+		slot.dash.cancel()
+		motion = kit.forced_motion(delta)
+	else:
+		if dash_pressed:
+			var dash_dir: Vector2 = move_input if not move_input.is_zero_approx() else aim_state.last_move
+			slot.dash.try_start(dash_dir)
+		var was_dashing: bool = slot.dash.is_dashing()
+		motion = slot.dash.advance(delta)
+		if not was_dashing:
+			motion = MoveUtil.velocity(move_input, slot.stats.move_speed * speed_mult) * delta
 	BodyMotion.move(self, motion)
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
 
@@ -442,6 +454,11 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 func _sync_tuning() -> void:
 	party.swap_cooldown_time = Tuning.globals.swap_cooldown
 	party.swap_invulnerability_time = Tuning.globals.swap_invulnerability
+	# Dash values follow the live hero stats (F1 edits apply to the next dash).
+	for slot: HeroSlot in party.slots:
+		slot.dash.distance = slot.stats.dash_distance
+		slot.dash.duration = slot.stats.dash_duration
+		slot.dash.cooldown.duration = slot.stats.dash_cooldown
 
 
 ## One kit per hero, children of this player. Rebuilt with the party.
