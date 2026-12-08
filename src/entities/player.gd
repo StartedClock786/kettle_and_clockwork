@@ -54,6 +54,9 @@ var speech_bubble: SpeechBubble
 ## The Audit Notice card, marker and countdown at the top centre of this
 ## player's screen (section 4.5; null without a HUD).
 var notice_card: AuditNoticeCard
+## The active hero's pixel-art body (hidden for a hero without art yet, who
+## keeps the placeholder circle).
+var hero_sprite: HeroSprite
 ## An open menu (such as the Campfire menu). While set, the player stands
 ## still, attacks nothing, and the menu reads this player's input through
 ## its [code]handle_input(prefix)[/code].
@@ -79,6 +82,10 @@ func _ready() -> void:
 	add_to_group(&"players")
 	spawn_position = global_position
 	_hurtbox.hit_received.connect(receive_hit)
+	# The sprite goes in before the speech bubble so the bubble draws on top.
+	hero_sprite = HeroSprite.new()
+	hero_sprite.name = "HeroSprite"
+	add_child(hero_sprite)
 	speech_bubble = SpeechBubble.new()
 	add_child(speech_bubble)
 	var hud: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
@@ -108,7 +115,25 @@ func setup_party(ids: Array[StringName]) -> void:
 	party.swapped.connect(_on_party_swapped)
 	party.wiped.connect(_on_party_wiped)
 	refresh_hud()
+	update_sprite()
 	queue_redraw()
+
+
+## Shows the active hero's art and picks its pose from the current motion and
+## attack. No-op before the sprite exists.
+func update_sprite() -> void:
+	if hero_sprite == null or party == null:
+		return
+	hero_sprite.set_hero(active_hero_id())
+	var attack_dir: Vector2 = Vector2.ZERO
+	var kit: HeroKit = active_kit()
+	if kit is BruteKit and (kit as BruteKit).is_punching():
+		attack_dir = (kit as BruteKit).punch_dir
+	hero_sprite.update_pose(velocity, attack_dir)
+	if is_invulnerable():
+		hero_sprite.modulate = Color(1.6, 1.6, 1.6, 0.7)
+	else:
+		hero_sprite.modulate = Color.WHITE
 
 
 ## Redraws this player's HUD from the party (no-op without a HUD).
@@ -361,6 +386,7 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	if notice_card != null:
 		notice_card.step(delta)
 	refresh_hud()
+	update_sprite()
 
 	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \
 			or party.active != _drawn_active:
@@ -415,12 +441,19 @@ func _draw() -> void:
 	_drawn_aim = aim_state.aim
 	_drawn_invulnerable = is_invulnerable()
 	_drawn_active = party.active if party != null else -1
-	# Ground shadow.
+	var has_sprite: bool = hero_sprite != null and hero_sprite.visible
+	# Ground shadow: under the feet for a sprite, under the circle otherwise.
 	var shadow := PackedVector2Array()
+	var shadow_size: Vector2 = Vector2(24.0, 7.0) if has_sprite else Vector2(13.0, 6.0)
+	var shadow_y: float = 0.0 if has_sprite else 7.0
 	for i: int in 24:
 		var a: float = TAU * float(i) / 24.0
-		shadow.append(Vector2(cos(a) * 13.0, sin(a) * 6.0 + 7.0))
+		shadow.append(Vector2(cos(a) * shadow_size.x, sin(a) * shadow_size.y + shadow_y))
 	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
+	if has_sprite:
+		# The sprite (a child) draws the body; keep only the aim line.
+		draw_line(Vector2.ZERO, _drawn_aim * 28.0, Color(1, 1, 1, 0.6), 2.0)
+		return
 	# Body (colored per hero) and facing line.
 	var color: Color = FALLBACK_COLOR
 	if party != null:

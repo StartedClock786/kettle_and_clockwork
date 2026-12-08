@@ -1,0 +1,111 @@
+{
+  "characters": [
+    {
+      "name": "brute",
+      "target_height": 46,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        32,
+        32
+      ],
+      "anchor_y": 60,
+      "colours": 32,
+      "attack_anims": [
+        "attack_windup",
+        "attack_punch_right"
+      ],
+      "sheets": [
+        {
+          "file": "source/brute_walk.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        },
+        {
+          "file": "source/brute_attack.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            "idle_down",
+            [
+              "attack_windup",
+              "attack_punch_right"
+            ],
+            "fx_shockwave"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vampire",
+      "target_height": 50,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "colours": 32,
+      "attack_anims": [
+        "dash_right",
+        "claw_right"
+      ],
+      "sheets": [
+        {
+          "file": "source/vampire_walk.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        },
+        {
+          "file": "source/vampire_attack.png",
+          "ref": [
+            1,
+            0
+          ],
+          "ref_pose_factor": 0.93,
+          "rows": [
+            "dash_right",
+            "claw_right",
+            [
+              "fx_bleed_drop",
+              "fx_blood_splat",
+              "fx_blood_orb",
+              "fx_blood_spray"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
