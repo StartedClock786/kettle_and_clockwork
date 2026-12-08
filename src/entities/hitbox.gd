@@ -22,6 +22,10 @@ var knockback: float = 0.0
 var breaks_shield: bool = false
 ## How long a shield broken by this hit stays broken, in seconds.
 var shield_break_duration: float = 0.0
+## True for attacks that stagger (Slice 3 section 4.4: the Brute's charged
+## Shockwave). An enemy that can be staggered (the Heavy) is staggered when
+## this hit lands and it survives; every other enemy ignores it.
+var staggers: bool = false
 
 ## Optional arc filter: a hurtbox is hit only when its center lies inside this
 ## arc (see ArcUtil.contains), measured from the hitbox position. The defaults

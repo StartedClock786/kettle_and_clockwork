@@ -213,7 +213,9 @@ func target_info() -> TargetInfo:
 ## shield-breaking hit (the charged Shockwave) breaks the shield; if it lands
 ## on the intact front arc the shield soaks all of it (0 damage, "BREAK"
 ## instead of a number), from the side or back it lands in full (plan chunk
-## 9b). A hit with knockback pushes the enemy away from the attacker. Shows a
+## 9b). A hit with knockback pushes the enemy away from the attacker, unless
+## its stats are [member EnemyStats.knockback_immune] (the Heavy). A
+## staggering hit calls [method stagger] when the enemy survives. Shows a
 ## tinted damage number.
 func receive_hit(hitbox: Hitbox) -> void:
 	if not alive:
@@ -225,7 +227,7 @@ func receive_hit(hitbox: Hitbox) -> void:
 	var breaking: bool = hitbox.breaks_shield and shield != null
 	if breaking:
 		shield.break_shield(hitbox.shield_break_duration)
-	if hitbox.knockback > 0.0 and hitbox.source != null:
+	if hitbox.knockback > 0.0 and hitbox.source != null and not stats.knockback_immune:
 		var away: Vector2 = global_position - hitbox.source.global_position
 		if not away.is_zero_approx():
 			_knockback_velocity = away.normalized() * hitbox.knockback
@@ -244,8 +246,17 @@ func receive_hit(hitbox: Hitbox) -> void:
 	damaged.emit(result)
 	if health.is_dead():
 		_die()
-	elif hitbox.bleed_stacks > 0:
+		return
+	if hitbox.bleed_stacks > 0:
 		add_bleed(hitbox.bleed_stacks, hitbox.bleed_stats, hitbox.source, hitbox.source_id)
+	if hitbox.staggers:
+		stagger()
+
+
+## A staggering hit landed and this enemy survived (Slice 3 section 4.4).
+## Only the Heavy reacts; every other enemy ignores it.
+func stagger() -> void:
+	pass
 
 
 func _die() -> void:

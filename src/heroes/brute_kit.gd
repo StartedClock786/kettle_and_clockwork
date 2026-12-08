@@ -16,9 +16,10 @@ extends HeroKit
 ## outline shows where the wave will go. Letting go before 0.8 s fires the tap
 ## wave (120 degree cone, 80 px, 20 damage); at 0.8 s or later it fires the
 ## charged wave (120 degree cone, 130 px, 35 damage, knockback) that breaks
-## shields. Both waves point along the aim-assisted aim, locked on release,
-## and neither passes through an intact shield that faces the Brute (shield
-## cover, plan section 4.4). The skill cooldown starts on release.
+## shields and staggers the Heavy (Slice 3 section 4.4). Both waves point
+## along the aim-assisted aim, locked on release, and neither passes through
+## an intact shield that faces the Brute (shield cover, plan section 4.4).
+## The skill cooldown starts on release.
 
 ## A punch started, toward [param dir] (after aim-assist).
 signal punched(dir: Vector2)
@@ -121,6 +122,7 @@ func fire_shockwave(charged: bool, aim: Vector2) -> void:
 	wave_hitbox.arc_radius = s.charge_radius if charged else s.tap_radius
 	wave_hitbox.arc_dir = wave_direction(aim)
 	wave_hitbox.breaks_shield = charged
+	wave_hitbox.staggers = charged
 	wave_hitbox.shield_break_duration = Tuning.globals.shield_break_duration
 	wave_hitbox.knockback = s.charge_knockback if charged else 0.0
 	wave_hitbox.shield_cover = true

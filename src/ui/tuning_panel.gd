@@ -45,6 +45,8 @@ var go_to_lab_button: Button
 var recruit_vampire_button: Button
 ## Slice 3 chunk 3: drops an awake Shooter next to player 1 (Lab testing).
 var spawn_shooter_button: Button
+## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
+var spawn_heavy_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -54,6 +56,7 @@ var router: Node = null
 var _root: PanelContainer
 
 const SHOOTER_SCENE: String = "res://scenes/shooter.tscn"
+const HEAVY_SCENE: String = "res://scenes/heavy.tscn"
 
 
 func _ready() -> void:
@@ -197,7 +200,8 @@ func recruit_vampire() -> void:
 		gs.recruit_hero(&"vampire")
 
 
-## Where [method spawn_shooter] puts the Shooter, from player 1.
+## Where [method spawn_shooter] and [method spawn_heavy] put the enemy, from
+## player 1.
 const SPAWN_OFFSET: Vector2 = Vector2(320, 0)
 
 
@@ -205,6 +209,15 @@ const SPAWN_OFFSET: Vector2 = Vector2(320, 0)
 ## this panel's region (for trying it in the Lab). It counts for nothing (no
 ## kill, no loot). Returns it, or null when there is no region or player.
 func spawn_shooter() -> Shooter:
+	return _spawn_enemy(SHOOTER_SCENE) as Shooter
+
+
+## Drops an awake Heavy like [method spawn_shooter] does a Shooter.
+func spawn_heavy() -> Heavy:
+	return _spawn_enemy(HEAVY_SCENE) as Heavy
+
+
+func _spawn_enemy(scene_path: String) -> Enemy:
 	var region: Region = Region.of(self)
 	if region == null:
 		return null
@@ -215,11 +228,11 @@ func spawn_shooter() -> Shooter:
 			break
 	if anchor == null:
 		return null
-	var shooter: Shooter = (load(SHOOTER_SCENE) as PackedScene).instantiate() as Shooter
-	shooter.counts_for_loot = false
-	region.add_child(shooter)
-	shooter.global_position = anchor.global_position + SPAWN_OFFSET
-	return shooter
+	var enemy: Enemy = (load(scene_path) as PackedScene).instantiate() as Enemy
+	enemy.counts_for_loot = false
+	region.add_child(enemy)
+	enemy.global_position = anchor.global_position + SPAWN_OFFSET
+	return enemy
 
 
 func _add(change: Callable) -> void:
@@ -316,6 +329,8 @@ func _build() -> void:
 	list.add_child(recruit_vampire_button)
 	spawn_shooter_button = _button("Spawn Shooter", func() -> void: spawn_shooter())
 	list.add_child(spawn_shooter_button)
+	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())
+	list.add_child(spawn_heavy_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

@@ -128,3 +128,38 @@ func test_print_values_has_a_shooter_block() -> void:
 	assert_str(text).contains("bullet_range = 400.0")
 	assert_str(text).contains("dash_bullet_mult = 0.5")
 	assert_str(text).contains("\"brute/shooter\": 1.2")
+
+
+# --- chunk 4: the Heavy (section 4.4) ---
+
+func test_every_section_4_4_value_has_a_slider() -> void:
+	for field: String in ["max_hp", "move_speed", "attack_range", "windup", "damage",
+			"attack_interval", "slam_radius", "slam_offset", "stagger_time"]:
+		var p: TuningParam = TuningParams.find("heavy/" + field)
+		assert_object(p).override_failure_message(field).is_not_null()
+		assert_str(p.source).is_equal("enemy")
+		assert_str(p.enemy_id).is_equal("heavy")
+		assert_str(p.group).is_equal("Heavy")
+	for side: String in ["dealt", "taken"]:
+		for hero: String in ["brute", "gunslinger"]:
+			var m: TuningParam = TuningParams.find("%s/%s/heavy" % [side, hero])
+			assert_object(m).is_not_null()
+			assert_str(m.group).is_equal("Heavy matchups")
+
+
+func test_heavy_sliders_read_and_write_the_live_stats() -> void:
+	var p: TuningParam = TuningParams.find("heavy/stagger_time")
+	assert_float(TuningParams.read(p, _tuning.globals, _m(), _h(), _x())).is_equal(1.2)
+	TuningParams.write(p, _tuning.globals, _m(), 2.0, _h(), _x())
+	assert_float((_tuning.enemies[&"heavy"] as EnemyStats).stagger_time).is_equal(2.0)
+	assert_float(_read("taken/brute/heavy")).is_equal(0.85)
+	assert_float(_read("dealt/gunslinger/heavy")).is_equal(0.8)
+	assert_float(_read("taken/gunslinger/heavy")).is_equal(1.2)
+
+
+func test_print_values_has_a_heavy_block() -> void:
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h(), _x())
+	assert_str(text).contains("[heavy_stats.tres]\nmax_hp = 160.0")
+	assert_str(text).contains("slam_radius = 60.0")
+	assert_str(text).contains("stagger_time = 1.2")
+	assert_str(text).contains("\"gunslinger/heavy\": 0.8")

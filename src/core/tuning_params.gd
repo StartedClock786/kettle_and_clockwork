@@ -22,8 +22,9 @@ const ENEMY_IDS: Array[String] = ["walker", "shielded", "flyer", "digger"]
 const MATCHUP_SIDES: Array[String] = ["dealt", "taken"]
 ## Heroes with a block in "Print values" (Slice 3 adds the Vampire).
 const PRINT_HERO_IDS: Array[String] = ["brute", "gunslinger", "vampire"]
-## Enemies with a block in "Print values" (Slice 3 adds the Shooter).
-const PRINT_ENEMY_IDS: Array[String] = ["shooter"]
+## Enemies with a block in "Print values" (Slice 3 adds the Shooter and the
+## Heavy).
+const PRINT_ENEMY_IDS: Array[String] = ["shooter", "heavy"]
 ## Matchup tables in "Print values": the Slice 1 sides plus the bleed table.
 const PRINT_MATCHUP_SIDES: Array[String] = ["dealt", "taken", "bleed"]
 ## Enemies the Vampire has matchup rows against (Slice 3 section 4.2).
@@ -60,11 +61,39 @@ static func all() -> Array[TuningParam]:
 ## (section 4.2, chunk 2) and his matchups, including the bleed multiplier
 ## (key "bleed/vampire/heavy"); the Shooter (section 4.3, chunk 3: every
 ## value of shooter_stats.tres, keys "shooter/<field>", the global
-## dash_bullet_mult and the starters' Shooter matchups). Later chunks append
-## theirs.
+## dash_bullet_mult and the starters' Shooter matchups); the Heavy (section
+## 4.4, chunk 4: its values in heavy_stats.tres, keys "heavy/<field>", and
+## the starters' Heavy matchups). Later chunks append theirs.
 static func slice3() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice3_vampire()
 	out.append_array(_slice3_shooter())
+	out.append_array(_slice3_heavy())
+	return out
+
+
+## Chunk 4: the Heavy's values (section 4.4) and the starters' matchups
+## against it (the Vampire's, bleed x1.5 included, are under his heading).
+## Knockback immunity is a yes/no, not a slider.
+static func _slice3_heavy() -> Array[TuningParam]:
+	const HEAVY := "Heavy"
+	var out: Array[TuningParam] = [
+		TuningParam.enemy("heavy", "max_hp", 1.0, 600.0, 5.0),
+		TuningParam.enemy("heavy", "move_speed", 0.0, 300.0, 5.0),
+		TuningParam.enemy("heavy", "attack_range", 0.0, 300.0, 5.0),
+		TuningParam.enemy("heavy", "windup", 0.0, 3.0, 0.05),
+		TuningParam.enemy("heavy", "damage", 0.0, 80.0, 1.0),
+		TuningParam.enemy("heavy", "attack_interval", 0.1, 10.0, 0.1),
+		TuningParam.enemy("heavy", "slam_radius", 5.0, 200.0, 5.0),
+		TuningParam.enemy("heavy", "slam_offset", 0.0, 150.0, 5.0),
+		TuningParam.enemy("heavy", "stagger_time", 0.0, 5.0, 0.1),
+	]
+	for p: TuningParam in out:
+		p.in_group(HEAVY)
+	for side: String in MATCHUP_SIDES:
+		for hero: String in HERO_IDS:
+			var matchup_key: String = MatchupTable.key(StringName(hero), &"heavy")
+			out.append(TuningParam.new("%s/%s" % [side, matchup_key], matchup_key,
+				MATCHUP_MIN, MATCHUP_MAX, MATCHUP_STEP, side).in_group("Heavy matchups"))
 	return out
 
 

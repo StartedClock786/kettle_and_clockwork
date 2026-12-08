@@ -163,3 +163,15 @@ func test_spawn_shooter_drops_an_awake_shooter_next_to_player_1() -> void:
 	assert_vector(s.global_position).is_equal(_p1().global_position + TuningPanel.SPAWN_OFFSET)
 	assert_bool(s.dormant).is_false()
 	assert_bool(s.counts_for_loot).is_false()
+
+
+func test_spawn_heavy_drops_an_awake_heavy_next_to_player_1() -> void:
+	var lab: Region = _lab()
+	var panel: TuningPanel = lab.get_node("TuningPanel") as TuningPanel
+	assert_str(panel.spawn_heavy_button.text).is_equal("Spawn Heavy")
+	var h: Heavy = panel.spawn_heavy()
+	assert_object(h).is_not_null()
+	assert_bool(h.get_parent() == lab).is_true()
+	assert_vector(h.global_position).is_equal(_p1().global_position + TuningPanel.SPAWN_OFFSET)
+	assert_bool(h.dormant).is_false()
+	assert_bool(h.counts_for_loot).is_false()
