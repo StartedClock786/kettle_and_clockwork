@@ -751,7 +751,9 @@ static func _held_attack_problem(code: String) -> String:
 
 func test_no_kit_repeats_a_basic_attack_while_the_button_is_held() -> void:
 	var kits: PackedStringArray = _kit_files()
-	assert_int(kits.size()).is_equal(2)
+	# Every hero kit, however many the roster has (Brute and Gunslinger in
+	# Slice 2, the Vampire from Slice 3 on).
+	assert_int(kits.size()).is_greater_equal(2)
 	for path: String in kits:
 		var problem: String = _held_attack_problem(_code(FileAccess.get_file_as_string(path)))
 		assert_str(problem).override_failure_message("%s: %s" % [path, problem]).is_empty()
