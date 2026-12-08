@@ -193,14 +193,6 @@ func test_charged_wave_from_the_side_deals_full_damage_and_breaks() -> void:
 	assert_array(_labels_near(s)).contains_exactly(["35"])
 
 
-func test_charged_wave_from_the_back_deals_full_damage_and_breaks() -> void:
-	var p: Player = _rig()
-	var s: Shielded = _shielded(Vector2(60, 0), Vector2.RIGHT)
-	await _charged(p)
-	assert_float(_hp(s)).is_equal(SHIELDED_HP - CHARGED)
-	assert_bool(s.shield.is_broken()).is_true()
-
-
 func test_tap_wave_on_the_front_arc_keeps_the_60_percent_absorb() -> void:
 	var p: Player = _rig()
 	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
@@ -221,19 +213,6 @@ func test_breaking_wave_does_not_reach_a_walker_straight_behind_the_shield() -> 
 	assert_array(_labels_near(hidden).filter(func(t: String) -> bool: return t != "BREAK")).is_empty()
 
 
-func test_covered_walker_gets_no_knockback() -> void:
-	var p: Player = _rig()
-	_shielded(Vector2(60, 0), Vector2.LEFT)
-	var hidden: Walker = _walker(Vector2(110, 0))
-	await _charged(p)
-	var before: Vector2 = hidden.global_position
-	p.global_position = ORIGIN + Vector2(-5000, 0)
-	hidden.dormant = true  # stand still unless pushed
-	for i: int in 6:
-		hidden.step(DT)
-	assert_vector(hidden.global_position).is_equal_approx(before, Vector2(0.01, 0.01))
-
-
 func test_walkers_beside_the_shield_are_hit() -> void:
 	var p: Player = _rig()
 	_shielded(Vector2(60, 0), Vector2.LEFT)
@@ -250,27 +229,6 @@ func test_tap_wave_respects_cover() -> void:
 	var hidden: Walker = _walker(Vector2(75, 0))
 	await _tap(p)
 	assert_float(_hp(hidden)).is_equal(WALKER_HP)
-
-
-func test_after_the_shield_breaks_the_next_wave_reaches_the_walker_behind() -> void:
-	var p: Player = _rig()
-	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
-	var hidden: Walker = _walker(Vector2(110, 0))
-	await _charged(p)
-	assert_float(_hp(hidden)).is_equal(WALKER_HP)
-	await _drive(p, 360)  # skill cooldown; the frozen shield stays broken
-	assert_bool(s.shield.is_broken()).is_true()
-	await _charged(p)
-	assert_float(_hp(hidden)).is_equal(WALKER_HP - CHARGED)
-	assert_float(_hp(s)).is_equal(SHIELDED_HP - CHARGED)
-
-
-func test_a_shield_facing_away_gives_no_cover() -> void:
-	var p: Player = _rig()
-	_shielded(Vector2(60, 0), Vector2.RIGHT)
-	var behind: Walker = _walker(Vector2(110, 0))
-	await _charged(p)
-	assert_float(_hp(behind)).is_equal(WALKER_HP - CHARGED)
 
 
 func test_any_one_of_several_shields_covering_is_enough() -> void:

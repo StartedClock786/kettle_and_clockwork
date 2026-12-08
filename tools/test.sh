@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs the gdUnit4 suite headless. See docs/TESTING.md.
 #
-#   tools/test.sh dev            everything except test/input/ (use while coding)
-#   tools/test.sh input [path]   the input tests, or one file or folder
+#   tools/test.sh dev            test/unit + test/scene (use while coding)
+#   tools/test.sh input [path]   test/input, or one file or folder
+#   tools/test.sh slow [path]    test/slow, or one file or folder
 #   tools/test.sh all            everything: "suite green" for chunk acceptance
 #
 # Extra arguments after the mode go to gdUnit4 (for example -c).
@@ -18,19 +19,19 @@ case "$mode" in
 	dev)
 		paths=(-a res://test/unit -a res://test/scene)
 		;;
-	input)
+	input|slow)
 		if [[ $# -gt 0 && "$1" == res://* ]]; then
 			paths=(-a "$1")
 			shift
 		else
-			paths=(-a res://test/input)
+			paths=(-a "res://test/$mode")
 		fi
 		;;
 	all)
 		paths=(-a res://test)
 		;;
 	*)
-		sed -n '2,10p' "$0"
+		sed -n '2,11p' "$0"
 		exit 2
 		;;
 esac

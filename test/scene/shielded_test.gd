@@ -14,9 +14,6 @@ const WALKER: String = "res://scenes/walker.tscn"
 const SHIELDED: String = "res://scenes/shielded.tscn"
 const ORIGIN: Vector2 = Vector2(400, 400)
 const SHIELDED_HP: float = 60.0
-const WALKER_HP: float = 40.0
-
-
 func after_test() -> void:
 	Tuning.load_all()
 
@@ -283,74 +280,6 @@ func _gunslinger_rig() -> Player:
 	return _rig(&"gunslinger")
 
 
-func test_front_hit_bullet_does_not_chain() -> void:
-	var p: Player = _gunslinger_rig()
-	var s: Shielded = _shielded(Vector2(150, 0), Vector2.LEFT)
-	var w: Walker = _walker(Vector2(150, 70))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 4.0, 0.0001)
-	assert_float(_hp(w)).is_equal(WALKER_HP)
-
-
-func test_back_hit_bullet_chains() -> void:
-	var p: Player = _gunslinger_rig()
-	var s: Shielded = _shielded(Vector2(150, 0), Vector2.RIGHT)
-	var w: Walker = _walker(Vector2(150, 70))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 10.0, 0.0001)
-	assert_float(_hp(w)).is_equal_approx(WALKER_HP - 8.0, 0.0001)
-
-
-func test_side_hit_bullet_chains() -> void:
-	var p: Player = _gunslinger_rig()
-	var s: Shielded = _shielded(Vector2(150, 0), Vector2.UP)
-	var w: Walker = _walker(Vector2(150, 70))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 10.0, 0.0001)
-	assert_float(_hp(w)).is_equal_approx(WALKER_HP - 8.0, 0.0001)
-
-
-func test_front_hit_chains_after_the_shield_breaks() -> void:
-	var p: Player = _gunslinger_rig()
-	var s: Shielded = _shielded(Vector2(150, 0), Vector2.LEFT)
-	var w: Walker = _walker(Vector2(150, 70))
-	s.shield.break_shield(6.0)
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 10.0, 0.0001)
-	assert_float(_hp(w)).is_equal_approx(WALKER_HP - 8.0, 0.0001)
-
-
-func test_a_bounce_arriving_on_the_shield_front_is_absorbed_and_ends_the_chain() -> void:
-	Tuning.globals.max_bounces = 2
-	var p: Player = _gunslinger_rig()
-	var first: Walker = _walker(Vector2(150, 0))
-	# The hop comes from the first Walker, straight below the shield.
-	var s: Shielded = _shielded(Vector2(150, -80), Vector2.DOWN)
-	var last: Walker = _walker(Vector2(150, -180))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(first)).is_equal_approx(WALKER_HP - 10.0, 0.0001)
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 8.0 * 0.4, 0.0001)
-	assert_float(_hp(last)).is_equal(WALKER_HP)
-
-
-func test_a_bounce_arriving_on_the_shield_back_chains_on() -> void:
-	Tuning.globals.max_bounces = 2
-	var p: Player = _gunslinger_rig()
-	var first: Walker = _walker(Vector2(150, 0))
-	var s: Shielded = _shielded(Vector2(150, -80), Vector2.UP)
-	var last: Walker = _walker(Vector2(150, -180))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(first)).is_equal_approx(WALKER_HP - 10.0, 0.0001)
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 8.0, 0.0001)
-	assert_float(_hp(last)).is_equal_approx(WALKER_HP - 6.4, 0.0001)
-
-
 func test_walkers_never_stop_a_chain() -> void:
 	var w: Walker = _walker(Vector2(150, 0))
 	for deg: float in [0.0, 90.0, 180.0, 270.0]:
@@ -443,30 +372,6 @@ func test_cue_clears_when_the_shield_breaks() -> void:
 	assert_array(cues).contains_exactly([true, false])
 
 
-func test_cue_clears_when_the_partner_uses_its_skill() -> void:
-	# Brute active, Gunslinger stowed with Fan Volley ready: cue on. Swap in the
-	# Gunslinger and fire the volley; the new partner (Brute) has used nothing,
-	# so to see the "skill used" rule, check the stowed Gunslinger afterwards.
-	var p: Player = _rig()
-	var s: Shielded = _shielded(Vector2(300, 0))
-	await _drive(p, 1)
-	assert_bool(p.opportunity_cue).is_true()
-	await _drive(p, 1, false, true, Vector2.UP, true)  # swap in, volley upward
-	assert_str(String(p.active_hero_id())).is_equal("gunslinger")
-	assert_bool(p.party.active_slot().skill_cd.is_ready()).is_false()
-	# Brute (now the partner) still has Shockwave ready: cue stays on.
-	assert_bool(p.opportunity_cue).is_true()
-	# Swap back once the swap cooldown allows: the partner is the Gunslinger,
-	# whose skill was used, so the cue is off.
-	await _drive(p, 121)
-	await _drive(p, 1, false, false, Vector2.ZERO, true)
-	assert_str(String(p.active_hero_id())).is_equal("brute")
-	assert_bool(p.opportunity_cue).is_false()
-	s.step(DT)
-	assert_bool(s.cue_glow).is_false()
-	await _settle(p)
-
-
 func test_glow_covers_only_shields_in_some_players_range() -> void:
 	var p: Player = _rig()
 	var near: Shielded = _shielded(Vector2(300, 0))
@@ -487,50 +392,6 @@ func test_dead_shielded_has_no_glow_and_no_cue() -> void:
 	assert_bool(s.alive).is_false()
 	assert_bool(p.opportunity_cue).is_false()
 	assert_bool(s.cue_glow).is_false()
-
-
-# --- solo clears (each hero alone, never swapping, within 30 s) ---
-
-const SOLO_LIMIT_TICKS: int = 30 * 60
-
-
-## Fights a Shielded enemy with only the active hero. Each tick the hero aims
-## at the enemy and presses attack every other tick (one press = one attack,
-## Slice 2 chunk 0b); [param keep_at] is the distance it closes to.
-## The enemy is live (chases, turns its shield, attacks). Returns the ticks used.
-func _solo_fight(p: Player, s: Shielded, keep_at: float) -> int:
-	var swaps: Array = _count(p.swapped)
-	var ticks: int = 0
-	while s.alive and ticks < SOLO_LIMIT_TICKS:
-		var to: Vector2 = s.global_position - p.global_position
-		var move: Vector2 = to if to.length() > keep_at else Vector2.ZERO
-		p.step(DT, move, to, false, false, ticks % 2 == 0, false)
-		s.step(DT)
-		await get_tree().physics_frame
-		ticks += 1
-	assert_array(swaps).is_empty()
-	return ticks
-
-
-func test_brute_alone_kills_a_shielded_within_30_s() -> void:
-	var p: Player = _rig(&"brute")
-	var s: Shielded = _shielded(Vector2(200, 0))
-	var ticks: int = await _solo_fight(p, s, 40.0)
-	assert_bool(s.alive).is_false()
-	assert_int(ticks).is_less_equal(SOLO_LIMIT_TICKS)
-	assert_str(String(p.active_hero_id())).is_equal("brute")
-	assert_bool(p.party.active_slot().is_dead()).is_false()
-
-
-func test_gunslinger_alone_kills_a_shielded_within_30_s() -> void:
-	var p: Player = _rig(&"gunslinger")
-	var s: Shielded = _shielded(Vector2(200, 0))
-	var ticks: int = await _solo_fight(p, s, 9999.0)
-	await _settle(p)
-	assert_bool(s.alive).is_false()
-	assert_int(ticks).is_less_equal(SOLO_LIMIT_TICKS)
-	assert_str(String(p.active_hero_id())).is_equal("gunslinger")
-	assert_bool(p.party.active_slot().is_dead()).is_false()
 
 
 # --- arena ---

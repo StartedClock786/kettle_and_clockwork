@@ -61,14 +61,6 @@ func _levels(count: int, down: Array) -> Array[bool]:
 	return out
 
 
-## [param count] ticks, held from [param from] (inclusive) to [param to] (exclusive).
-func _hold(count: int, from: int, to: int) -> Array[bool]:
-	var out: Array[bool] = []
-	for i: int in count:
-		out.append(i >= from and i < to)
-	return out
-
-
 func _brute(p: Player) -> BruteKit:
 	return p.kits[0] as BruteKit
 
@@ -94,71 +86,6 @@ func _damage_log(e: Enemy) -> Array:
 func test_new_tuning_defaults() -> void:
 	assert_float(Tuning.globals.attack_buffer).is_equal(0.10)
 	assert_int(Tuning.hero(&"brute").punch_max_targets).is_equal(1)
-
-
-# --- one press = one attack ---
-
-func test_holding_space_for_2_s_punches_once() -> void:
-	var p: Player = _rig()
-	var at: Array[int] = await _run(p, _hold(120, 0, 120), _brute(p).punched)
-	assert_array(at).is_equal([0])
-
-
-func test_holding_space_for_2_s_shoots_once() -> void:
-	var p: Player = _rig(true)
-	var at: Array[int] = await _run(p, _hold(120, 0, 120), _gun(p).shot_fired)
-	assert_array(at).is_equal([0])
-	await _settle(p, 30)
-
-
-func test_release_and_press_after_the_gap_punches_again() -> void:
-	var p: Player = _rig()
-	var at: Array[int] = await _run(p, _levels(60, [0, 1, 2, 40, 41]), _brute(p).punched)
-	assert_array(at).is_equal([0, 40])
-
-
-func test_release_and_press_after_the_gap_shoots_again() -> void:
-	var p: Player = _rig(true)
-	var at: Array[int] = await _run(p, _levels(60, [0, 1, 2, 30, 31]), _gun(p).shot_fired)
-	assert_array(at).is_equal([0, 30])
-	await _settle(p, 30)
-
-
-# --- the 0.10 s buffer ---
-
-func test_punch_press_inside_the_buffer_starts_at_exactly_0_45_s() -> void:
-	var p: Player = _rig()
-	# Tick 22 = 0.367 s: 0.083 s of the gap left, inside the buffer.
-	var at: Array[int] = await _run(p, _levels(60, [0, 22]), _brute(p).punched)
-	assert_array(at).is_equal([0, 27])
-
-
-func test_punch_press_at_0_30_s_is_ignored() -> void:
-	var p: Player = _rig()
-	var at: Array[int] = await _run(p, _levels(60, [0, 18]), _brute(p).punched)
-	assert_array(at).is_equal([0])
-
-
-func test_shot_press_inside_the_buffer_fires_at_exactly_0_30_s() -> void:
-	var p: Player = _rig(true)
-	# Tick 13 = 0.217 s: 0.083 s of the gap left.
-	var at: Array[int] = await _run(p, _levels(40, [0, 13]), _gun(p).shot_fired)
-	assert_array(at).is_equal([0, 18])
-	await _settle(p, 30)
-
-
-func test_shot_press_at_0_15_s_is_ignored() -> void:
-	var p: Player = _rig(true)
-	var at: Array[int] = await _run(p, _levels(40, [0, 9]), _gun(p).shot_fired)
-	assert_array(at).is_equal([0])
-	await _settle(p, 30)
-
-
-func test_buffer_follows_tuning() -> void:
-	Tuning.globals.attack_buffer = 0.2
-	var p: Player = _rig()
-	var at: Array[int] = await _run(p, _levels(60, [0, 18]), _brute(p).punched)  # 0.15 s left
-	assert_array(at).is_equal([0, 27])
 
 
 # --- buffer cleared by swap, auto-tag, rest, wipe ---

@@ -277,22 +277,6 @@ func test_a_wipe_in_the_field_after_resting_there_respawns_him() -> void:
 	assert_object(_runner()).is_not_null()
 
 
-# --- spotting and fleeing in the scene ---
-
-func test_spotted_at_220_px_not_at_221() -> void:
-	_field()
-	var r: LootRunner = _put_runner(Vector2(1900, 640))
-	r.runner_stats = Tuning.runner.duplicate() as RunnerStats
-	r.runner_stats.wander_radius = 0.0  # stands on his spawn point
-	_p().global_position = Vector2(1900, 640 + 221)
-	await _wait(1.0)
-	assert_vector(r.global_position).is_equal(Vector2(1900, 640))
-	assert_int(r.state()).is_equal(S.IDLE)
-	_p().global_position = r.global_position + Vector2(0, 220)
-	await _wait(DT)
-	assert_int(r.state()).is_equal(S.FLEEING)
-
-
 func test_flees_away_from_the_nearest_of_two_players() -> void:
 	_field(2)
 	var r: LootRunner = _put_runner(Vector2(1900, 640))
@@ -302,81 +286,6 @@ func test_flees_away_from_the_nearest_of_two_players() -> void:
 	var moved: Vector2 = r.global_position - Vector2(1900, 640)
 	assert_float(moved.x).is_greater(80.0)  # ran right, away from player 2
 	assert_float(absf(moved.y)).is_less(1.0)
-
-
-func test_runs_2_2_s_at_175_then_stumbles_0_9_s_in_place() -> void:
-	_field()
-	var r: LootRunner = _put_runner(Vector2(1900, 640))
-	_p().global_position = Vector2(1700, 640)
-	await _wait(DT)  # spotted on this tick, ran one tick
-	var start: Vector2 = r.global_position
-	await _wait(1.0)
-	assert_float(r.global_position.distance_to(start)).is_equal_approx(175.0, 0.5)
-	await _wait(1.2 - DT)  # 2.2 s since spotted
-	assert_int(r.state()).is_equal(S.STUMBLING)
-	var stumble_at: Vector2 = r.global_position
-	await _wait(0.85)
-	assert_vector(r.global_position).is_equal(stumble_at)
-	assert_int(r.state()).is_equal(S.STUMBLING)
-	await _wait(0.05)  # 3.1 s
-	assert_int(r.state()).is_equal(S.FLEEING)
-
-
-func test_walls_stop_him_in_a_corner() -> void:
-	_field()
-	var r: LootRunner = _put_runner(_spawner().spawn_points()[0])  # (280, 160)
-	_p().global_position = r.global_position + Vector2(120, 120)
-	await _wait(2.0)
-	# Fled up and left into the corner: inside the walls, near the corner.
-	assert_float(r.global_position.x).is_less(80.0)
-	assert_float(r.global_position.y).is_less(80.0)
-	assert_float(r.global_position.x).is_greater(float(Region.TILE))
-	assert_float(r.global_position.y).is_greater(float(Region.TILE))
-
-
-# --- escaping ---
-
-func test_escapes_at_14_s_with_no_drop_and_a_puff() -> void:
-	_field()
-	var r: LootRunner = _put_runner(Vector2(1900, 640))
-	var escaped: Array = _counter(_spawner().runner_escaped)
-	var kills: Array = _counter(_region().loot_director().kill_recorded)
-	var at_escape: Array = []
-	_spawner().runner_escaped.connect(func(gone: LootRunner) -> void:
-		at_escape.append([gone.is_targetable(), gone.target_info().alive, gone.visible]))
-	_p().global_position = Vector2(1900, 840)
-	await _wait(13.9)
-	assert_bool(r.brain.is_active()).is_true()
-	assert_array(escaped).is_empty()
-	await _wait(0.1 + DT)
-	assert_int(escaped.size()).is_equal(1)
-	assert_object(_runner()).is_null()
-	assert_array(at_escape).is_equal([[false, false, false]])
-	assert_bool(_gs.is_runner_escaped(WorldMap.TEST_FIELD)).is_true()
-	assert_array(_kinds()).is_empty()
-	assert_array(kills).is_empty()
-	assert_int(_spawner().stamps().size()).is_equal(1)
-	assert_bool(_state().runner_caught).is_false()
-
-
-func test_after_escaping_he_stays_gone_across_leaving_and_coming_back_until_a_rest() -> void:
-	_field()
-	_put_runner(Vector2(1900, 640))
-	_p().global_position = Vector2(1900, 840)
-	await _wait(14.1)
-	assert_object(_runner()).is_null()
-	_router.go_to(WorldMap.CAMP, &"east_entry")
-	_enter(&"west_entry")
-	assert_object(_runner()).is_null()
-	assert_array(_runner_nodes()).is_empty()
-	# A rest at camp does not bring back the field's Runner (chunk 3, veto 2).
-	_router.go_to(WorldMap.CAMP, &"east_entry")
-	_region().rest_at(_region().campfire(&"camp"))
-	_enter(&"west_entry")
-	assert_object(_runner()).is_null()
-	_rest_in_field()
-	assert_object(_runner()).is_not_null()
-	assert_bool(_gs.is_runner_escaped(WorldMap.TEST_FIELD)).is_false()
 
 
 func test_an_escape_is_session_only() -> void:
@@ -400,25 +309,6 @@ func test_catching_him_never_counts_a_kill_or_a_shard() -> void:
 	assert_int(_state().kill_count).is_equal(0)
 	assert_int(_state().shards_dropped).is_equal(0)
 	assert_array(kills).is_empty()
-
-
-func test_he_never_wakes_a_cluster_even_fleeing_through_it_or_dying_in_it() -> void:
-	_field()
-	var c: EncounterCluster = _region().cluster(&"1")  # members around (760, 240)
-	var r: LootRunner = _put_runner(Vector2(760, 420))
-	_p().global_position = Vector2(760, 580)  # 160 px from him, 300 px from the cluster
-	assert_float(c.distance_to_nearest_member(_p().global_position)).is_greater(200.0)
-	for i: int in 60:
-		_spawner().step(DT)
-		c.step()
-		await get_tree().physics_frame
-	assert_float(c.distance_to_nearest_member(r.global_position)).is_less(200.0)
-	assert_bool(c.is_aggroed()).is_false()
-	_kill_runner()
-	c.step()
-	assert_bool(c.is_aggroed()).is_false()
-	for m: Enemy in c.living_members():
-		assert_bool(m.dormant).is_true()
 
 
 func test_he_is_in_no_cluster_and_does_not_count_for_loot() -> void:
@@ -594,91 +484,8 @@ func test_two_punches_catch_him() -> void:
 	assert_int(r.state()).is_equal(S.CAUGHT)
 
 
-func test_a_ricochet_bounces_onto_him() -> void:
-	var p: Player = _rig(true)
-	var w: Walker = _walker(Vector2(120, 0))
-	var r: LootRunner = _lone_runner(Vector2(120, 100))  # 100 px from the Walker
-	await _drive(p, 1, true)
-	await _drive(p, 70)
-	assert_float(w.health.current).is_equal(30.0)
-	assert_float(r.health.current).is_equal_approx(22.0, 0.0001)
-
-
-func test_he_never_fights_back() -> void:
-	var p: Player = _rig()
-	var r: LootRunner = _lone_runner(Vector2(20, 0))
-	var hp: float = p.party.active_slot().health.current
-	for i: int in 300:
-		r.step(DT)
-		p.step(DT, Vector2.ZERO, Vector2.ZERO, false)
-		await get_tree().physics_frame
-	assert_float(p.party.active_slot().health.current).is_equal(hp)
-
-
 func test_walkers_ignore_him() -> void:
 	var w: Walker = _walker(Vector2(100, 0))
 	_lone_runner(Vector2(130, 0))
 	w.step(DT)
 	assert_object(w.target).is_null()  # no players: he is not a target for enemies
-
-
-# --- a solo Brute catches him, one press per punch ---
-
-## The Brute chases from 300 px below the spawn point and punches (one press
-## every other tick) whenever he is in reach, dashing when the gap is
-## 60 to 160 px. Returns the seconds it took, or -1 if he got away.
-func _chase_from(index: int, open_field: bool = false) -> float:
-	_field()
-	_rest_in_field()
-	var r: LootRunner = _spawner().spawn(index)
-	var p: Player = _p()
-	var home: Vector2 = r.global_position
-	var down: float = 300.0 if home.y < 640.0 else -300.0
-	p.global_position = home + Vector2(0, down)
-	if open_field:
-		# Mid-field in the middle lane, the Brute 200 px west: he runs east
-		# along the lane with nothing to trap him for 1500 px.
-		r.place_at(Vector2(1300, 640))
-		p.global_position = Vector2(1100, 640)
-	var caught: Array = _counter(_spawner().runner_caught)
-	var ticks: int = 0
-	var press: int = 0
-	while caught.is_empty() and ticks < 30 * 60 and _runner() != null:
-		var to: Vector2 = r.global_position - p.global_position
-		var dist: float = to.length()
-		var attack: bool = false
-		var dash: bool = false
-		if dist <= 48.0:
-			attack = press % 2 == 0
-			press += 1
-		elif dist <= 160.0 and dist >= 60.0:
-			dash = true
-		p.step(DT, to if dist > 30.0 else Vector2.ZERO, to, dash, false, attack, false)
-		_spawner().step(DT)
-		await get_tree().physics_frame
-		ticks += 1
-	return ticks / 60.0 if not caught.is_empty() else -1.0
-
-
-func test_a_solo_brute_catches_him_from_the_west_spawn_within_30_s() -> void:
-	var t: float = await _chase_from(0)
-	prints("solo Brute catch from spawn 0:", t, "s")
-	assert_float(t).is_between(0.0, 30.0)
-
-
-func test_a_solo_brute_catches_him_from_the_east_top_spawn_within_30_s() -> void:
-	var t: float = await _chase_from(1)
-	prints("solo Brute catch from spawn 1:", t, "s")
-	assert_float(t).is_between(0.0, 30.0)
-
-
-func test_a_solo_brute_catches_him_from_the_east_bottom_spawn_within_30_s() -> void:
-	var t: float = await _chase_from(2)
-	prints("solo Brute catch from spawn 2:", t, "s")
-	assert_float(t).is_between(0.0, 30.0)
-
-
-func test_a_solo_brute_catches_him_in_the_open_middle_lane_within_14_s() -> void:
-	var t: float = await _chase_from(0, true)
-	prints("solo Brute catch in the open middle lane:", t, "s")
-	assert_float(t).is_between(0.0, 14.0)

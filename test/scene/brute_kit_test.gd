@@ -165,18 +165,6 @@ func test_punch_hitbox_switches_off_after_the_active_window() -> void:
 	assert_bool(_kit(p).punch_hitbox.is_active()).is_false()
 
 
-func test_three_punches_kill_a_walker() -> void:
-	var p: Player = _rig()
-	var w: Walker = _walker(_at(0, 30))
-	var died: Array = _count(w.died)
-	for i: int in 3:  # press at 0, 0.45 and 0.9 s, releasing in between
-		await _drive(p, 1, true)
-		await _drive(p, 26)
-	await _settle(p, 20)
-	assert_bool(w.alive).is_false()
-	assert_int(died.size()).is_equal(1)
-
-
 # --- attack interval ---
 
 func test_attack_interval_is_0_45_s_start_to_start() -> void:
@@ -199,22 +187,6 @@ func test_tapping_faster_than_the_interval_does_not_punch_faster() -> void:
 		await _drive(p, 1, true)
 		await _drive(p, 2)
 	assert_int(punches.size()).is_equal(1)
-
-
-func test_attack_interval_follows_tuning() -> void:
-	var p: Player = _rig()
-	Tuning.hero(&"brute").attack_interval = 0.25
-	Tuning.globals.attack_buffer = 0.0
-	var punches: Array = _count(_kit(p).punched)
-	for i: int in 5:  # a fresh press every 15 ticks (0.25 s)
-		await _drive(p, 1, true)
-		await _drive(p, 14)
-	assert_int(punches.size()).is_equal(5)
-	Tuning.hero(&"brute").attack_interval = 0.45
-	for i: int in 5:  # the same presses at the slower default: every other one lands
-		await _drive(p, 1, true)
-		await _drive(p, 14)
-	assert_int(punches.size()).is_equal(8)
 
 
 # --- aim-assist ---
@@ -320,14 +292,6 @@ func test_48_ticks_of_hold_fires_the_charged_wave() -> void:
 	assert_array(waves).is_equal([true])
 
 
-func test_nothing_fires_while_still_holding() -> void:
-	var p: Player = _rig()
-	var waves: Array = _count(_kit(p).shockwave_released)
-	await _drive(p, 120, false, true)
-	assert_array(waves).is_empty()
-	assert_bool(_kit(p).charge.is_charging()).is_true()
-
-
 func test_charged_wave_is_a_120_degree_cone_of_130_px_for_35() -> void:
 	# Chunk 9b: the charged wave is a cone along the aim, not a ring.
 	var p: Player = _rig()
@@ -386,15 +350,6 @@ func test_a_broken_shield_restores_as_its_enemy_ticks() -> void:
 	assert_bool(stub.shield.is_broken()).is_false()
 
 
-func test_a_wave_hits_each_target_once() -> void:
-	var p: Player = _rig()
-	var w: Walker = _walker(_at(0, 50))
-	await _charged_release(p)
-	await _settle(p, 20)
-	assert_float(_hp(w)).is_equal(5.0)
-	assert_bool(_kit(p).wave_hitbox.is_active()).is_false()
-
-
 # --- charge slow ---
 
 func test_charging_halves_move_speed() -> void:
@@ -414,15 +369,6 @@ func test_full_speed_again_after_release() -> void:
 	var start: Vector2 = p.global_position
 	await _drive(p, 30, false, false, Vector2.RIGHT)
 	assert_float(p.global_position.x - start.x).is_equal_approx(75.0, 0.5)
-
-
-func test_charge_slow_follows_tuning() -> void:
-	var p: Player = _rig()
-	Tuning.hero(&"brute").charge_move_mult = 0.25
-	await _drive(p, 1, false, true)
-	var start: Vector2 = p.global_position
-	await _drive(p, 60, false, true, Vector2.RIGHT)
-	assert_float(p.global_position.x - start.x).is_equal_approx(37.5, 0.5)
 
 
 func test_dash_is_not_slowed_by_charging() -> void:
@@ -450,38 +396,6 @@ func test_skill_cooldown_starts_on_release_not_on_press() -> void:
 	assert_bool(slot.skill_cd.is_ready()).is_true()
 	await _drive(p, 1)
 	assert_float(slot.skill_cd.remaining).is_equal_approx(6.0 - DT, 0.0001)
-
-
-func test_skill_cooldown_blocks_a_new_charge_until_ready() -> void:
-	var p: Player = _rig()
-	var kit: BruteKit = _kit(p)
-	var waves: Array = _count(kit.shockwave_released)
-	await _drive(p, 3, false, true)
-	await _drive(p, 1)
-	await _drive(p, 3, false, true)  # pressed again during the cooldown
-	await _drive(p, 1)
-	assert_array(waves).has_size(1)
-	await _drive(p, 360)  # 6 s
-	await _drive(p, 3, false, true)
-	await _drive(p, 1)
-	assert_array(waves).has_size(2)
-
-
-func test_skill_cooldown_ticks_in_the_background_after_a_swap() -> void:
-	var p: Player = _rig()
-	var brute: HeroSlot = p.party.slots[0]
-	await _charged_release(p)
-	assert_bool(brute.skill_cd.is_ready()).is_false()
-	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)  # swap to the Gunslinger
-	assert_int(p.party.active).is_equal(1)
-	await _drive(p, 358)  # release tick + swap tick + 358 = 360 ticks = 6 s
-	assert_bool(brute.skill_cd.is_ready()).is_true()
-	await _drive(p, 120)  # the swap cooldown is long over
-	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)  # back to the Brute
-	var waves: Array = _count(_kit(p).shockwave_released)
-	await _drive(p, 2, false, true)
-	await _drive(p, 1)
-	assert_array(waves).is_equal([false])
 
 
 func test_stowed_brute_kit_is_not_driven_while_the_gunslinger_is_active() -> void:

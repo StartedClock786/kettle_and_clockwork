@@ -406,21 +406,6 @@ func test_dummy_takes_hits_and_never_dies() -> void:
 	assert_bool(is_instance_valid(d)).is_true()
 
 
-func test_dummy_never_moves_or_attacks() -> void:
-	var arena: TestArena = _arena()
-	var d: TrainingDummy = arena.get_node("TrainingDummy") as TrainingDummy
-	var p: Player = arena.get_node("PlayerRig") as Player
-	var at: Vector2 = d.global_position
-	p.global_position = at + Vector2(20, 0)
-	var hb: Hitbox = _hit(10.0)
-	hb.knockback = 120.0
-	hb.source = p
-	d.receive_hit(hb)
-	await _physics_frames(60)
-	assert_vector(d.global_position).is_equal(at)
-	assert_float(p.party.active_slot().health.current).is_equal(140.0)
-
-
 func test_dummy_is_in_no_cluster() -> void:
 	var arena: TestArena = _arena()
 	var d: TrainingDummy = arena.get_node("TrainingDummy") as TrainingDummy

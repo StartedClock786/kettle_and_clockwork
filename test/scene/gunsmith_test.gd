@@ -267,29 +267,6 @@ func _shots(p: Player) -> Array:
 	return got
 
 
-## Fires one shot down a column of five Walkers 100 px apart; returns the
-## bounce count.
-func _bounces_down_a_column(p: Player) -> int:
-	for i: int in 5:
-		_walker(Vector2(120, 100 * i))
-	var shots: Array = _shots(p)
-	await _drive(p, 1, true)
-	var got: Array = []
-	(shots[0] as Projectile).bounced.connect(func(t: Node2D, _d: float) -> void: got.append(t))
-	await _drive(p, 70)
-	return got.size()
-
-
-@warning_ignore("unused_parameter")
-func test_bullet_bounces_by_ricochet_level(owned: Array, expected: int, test_parameters := [
-		[[], 1], [["gs_ricochet_2"], 2], [["gs_ricochet_2", "gs_ricochet_3"], 3]]) -> void:
-	var ids: Array[StringName] = []
-	for id: Variant in owned:
-		ids.append(StringName(id))
-	var p: Player = _rig(ids)
-	assert_int(await _bounces_down_a_column(p)).is_equal(expected)
-
-
 func test_heavier_rounds_shot_deals_12() -> void:
 	var p: Player = _rig([HEAVY])
 	var w: Walker = _walker(Vector2(120, 0))
@@ -298,63 +275,6 @@ func test_heavier_rounds_shot_deals_12() -> void:
 	assert_float((shots[0] as Projectile).damage).is_equal_approx(12.0, 0.0001)
 	await _drive(p, 40)
 	assert_float(w.health.current).is_equal_approx(WALKER_HP - 12.0, 0.0001)
-
-
-func test_heavier_rounds_does_not_change_the_volley_damage() -> void:
-	var p: Player = _rig([HEAVY])
-	var shots: Array = _shots(p)
-	await _drive(p, 1, false, true)
-	for b: Variant in shots:
-		assert_float((b as Projectile).damage).is_equal(8.0)
-	await _drive(p, 70)
-
-
-func test_wide_volley_fires_7_bullets_across_80_degrees() -> void:
-	var p: Player = _rig([WIDE])
-	var shots: Array = _shots(p)
-	await _drive(p, 1, false, true)
-	assert_int(shots.size()).is_equal(7)
-	var first: float = rad_to_deg((shots[0] as Projectile).flight.direction.angle())
-	var last: float = rad_to_deg((shots[6] as Projectile).flight.direction.angle())
-	assert_float(first).is_equal_approx(-40.0, 0.001)
-	assert_float(last).is_equal_approx(40.0, 0.001)
-	await _drive(p, 70)
-
-
-func test_volley_bullets_also_use_the_upgraded_bounces() -> void:
-	var p: Player = _rig([R2])
-	var shots: Array = _shots(p)
-	await _drive(p, 1, false, true)
-	for b: Variant in shots:
-		assert_int((b as Projectile).chain.max_bounces).is_equal(2)
-	await _drive(p, 70)
-
-
-func test_f1_base_edits_still_apply_under_owned_upgrades() -> void:
-	var p: Player = _rig([R2, HEAVY, WIDE])
-	Tuning.globals.max_bounces = 2
-	Tuning.hero(&"gunslinger").attack_damage = 20.0
-	Tuning.hero(&"gunslinger").fan_count = 3
-	Tuning.hero(&"gunslinger").fan_spread_deg = 40.0
-	var shots: Array = _shots(p)
-	await _drive(p, 1, true)
-	var shot: Projectile = shots[0] as Projectile
-	assert_float(shot.damage).is_equal_approx(24.0, 0.0001)
-	assert_int(shot.chain.max_bounces).is_equal(3)
-	await _drive(p, 1, false, true)
-	assert_int(shots.size()).is_equal(1 + 5)
-	assert_float(rad_to_deg((shots[1] as Projectile).flight.direction.angle())) \
-		.is_equal_approx(-30.0, 0.001)
-	await _drive(p, 70)
-
-
-func test_without_upgrades_the_slice1_values_hold() -> void:
-	var p: Player = _rig([])
-	var shots: Array = _shots(p)
-	await _drive(p, 1, true)
-	assert_float((shots[0] as Projectile).damage).is_equal(10.0)
-	assert_int((shots[0] as Projectile).chain.max_bounces).is_equal(1)
-	await _drive(p, 70)
 
 
 func test_kit_with_no_region_reads_the_game_state_autoload() -> void:

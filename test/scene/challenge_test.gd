@@ -353,24 +353,6 @@ func test_hero_only_shows_no_countdown() -> void:
 	assert_bool(_p().notice_card.is_countdown_showing()).is_false()
 
 
-# --- success and payout ---
-
-func test_time_limit_won_pays_5_shards_and_a_wax_seal() -> void:
-	_field()
-	_cluster(&"4").aggro()
-	_wait(20.0)
-	# Kill drops lie on the ground (pickups are not stepped, so none is
-	# collected): the wallet changes only by the payout.
-	var before: int = _gs.wallet().shards + _gs.wallet().cores * 10
-	var won: Array = _counter(_ch(C4).challenge_succeeded)
-	_clear(&"4")
-	assert_int(won.size()).is_equal(1)
-	assert_int(_ch(C4).state()).is_equal(S.SUCCEEDED)
-	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(1)
-	assert_int(_gs.wallet().shards + _gs.wallet().cores * 10 - before).is_equal(5)
-	assert_array(_state().challenges_completed).contains_exactly([C4])
-
-
 func test_payout_leaves_shards_dropped_unchanged() -> void:
 	_field()
 	_cluster(&"4").aggro()
@@ -488,117 +470,12 @@ func test_ledger_counts_the_approved_notice() -> void:
 	assert_str(text).contains("1 of 2")
 
 
-# --- time limit failure ---
-
-func test_time_limit_fails_when_the_timer_runs_out() -> void:
-	_field()
-	var lost: Array = _counter(_ch(C4).challenge_failed)
-	_cluster(&"4").aggro()
-	_wait(25.0)
-	assert_int(_ch(C4).state()).is_equal(S.RUNNING)
-	_wait(DT)
-	assert_int(_ch(C4).state()).is_equal(S.FAILED)
-	assert_int(lost.size()).is_equal(1)
-	assert_bool(_gs.is_challenge_failed(C4)).is_true()
-
-
-func test_time_limit_follows_live_tuning_until_it_starts() -> void:
-	_field()
-	_ch(C4).def = _ch(C4).def.duplicate()  # not the shared Tuning copy
-	_ch(C4).def.seconds = 5.0
-	_tick(0.0)
-	_cluster(&"4").aggro()
-	_wait(5.0 + DT)
-	assert_int(_ch(C4).state()).is_equal(S.FAILED)
-
-
-func test_failure_pays_nothing_and_stamps_void() -> void:
-	_field()
-	var stamps: Array = _counter(_ch(C4).stamped)
-	_cluster(&"4").aggro()
-	_wait(26.0)
-	var before: int = _gs.wallet().shards + _gs.wallet().cores * 10
-	_clear(&"4")
-	assert_int(_gs.wallet().shards + _gs.wallet().cores * 10).is_equal(before)
-	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(0)
-	assert_array(_state().challenges_completed).is_empty()
-	assert_int(stamps.size()).is_equal(1)
-	assert_str((stamps[0] as WorldStamp).text).is_equal("VOID")
-	assert_object((stamps[0] as WorldStamp).color).is_equal(WorldStamp.COLOR_RED)
-	assert_str(_ch(C4).post_mark()).is_equal("VOID")
-	# The cluster's base material is still paid.
-	assert_int(_gs.wallet().material(Wallet.BRASS_SCRAP)).is_equal(1)
-
-
-func test_failed_challenge_shows_no_notice_and_stays_failed_after_leaving() -> void:
-	_field()
-	_cluster(&"4").aggro()
-	_wait(26.0)
-	_router.go_to(WorldMap.CAMP, &"east_entry")
-	_enter(&"west_entry")
-	assert_int(_ch(C4).state()).is_equal(S.FAILED)
-	var shown: Array = _counter(_ch(C4).notice_shown)
-	_stand(_nearest_member_pos(&"4", Vector2(1870, 0)) + Vector2(0, -300))
-	assert_array(shown).is_empty()
-	_cluster(&"4").aggro()
-	_clear(&"4")
-	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(0)
-
-
-func test_failed_challenge_rearms_only_after_a_rest_and_can_then_be_won() -> void:
-	_field()
-	_cluster(&"4").aggro()
-	_wait(26.0)
-	_rest_in_field()
-	assert_int(_ch(C4).state()).is_equal(S.IDLE)
-	assert_bool(_gs.is_challenge_failed(C4)).is_false()
-	assert_str(_ch(C4).post_mark()).is_equal("")
-	var shown: Array = _counter(_ch(C4).notice_shown)
-	_stand(_nearest_member_pos(&"4", Vector2(1870, 0)) + Vector2(0, -300))
-	assert_int(shown.size()).is_equal(1)
-	_cluster(&"4").aggro()
-	_clear(&"4")
-	assert_int(_ch(C4).state()).is_equal(S.SUCCEEDED)
-	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(1)
-
-
-func test_a_rest_at_camp_does_not_rearm_a_field_challenge() -> void:
-	_field()
-	_cluster(&"4").aggro()
-	_wait(26.0)
-	_router.travel_to_campfire(&"camp")
-	_region().rest_at(_region().campfire(&"camp"))
-	assert_bool(_gs.is_challenge_failed(C4)).is_true()
-
-
-func test_a_failure_is_not_saved() -> void:
-	_field()
-	_cluster(&"4").aggro()
-	_wait(26.0)
-	_gs.continue_game()
-	_router.start_game()
-	_enter(&"field_fire")
-	assert_int(_ch(C4).state()).is_equal(S.IDLE)
-
-
 func test_leaving_mid_run_fails_the_challenge() -> void:
 	_field()
 	_cluster(&"4").aggro()
 	_wait(3.0)
 	_router.go_to(WorldMap.CAMP, &"east_entry")
 	assert_bool(_gs.is_challenge_failed(C4)).is_true()
-
-
-# --- hero only ---
-
-func test_hero_only_won_with_the_gunslinger_throughout() -> void:
-	_field()
-	_make_gunslinger_active(_p())
-	_cluster(&"6").aggro()
-	_wait(5.0)
-	_clear(&"6")
-	assert_int(_ch(C6).state()).is_equal(S.SUCCEEDED)
-	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(1)
 
 
 func test_hero_only_fails_with_the_brute_at_aggro() -> void:
@@ -608,15 +485,6 @@ func test_hero_only_fails_with_the_brute_at_aggro() -> void:
 	_cluster(&"6").aggro()
 	assert_int(_ch(C6).state()).is_equal(S.FAILED)
 	assert_int(lost.size()).is_equal(1)
-
-
-func test_hero_only_fails_on_a_swap_mid_fight() -> void:
-	_field()
-	_make_gunslinger_active(_p())
-	_cluster(&"6").aggro()
-	_wait(1.0)
-	assert_bool(_p().party.request_swap()).is_true()
-	assert_int(_ch(C6).state()).is_equal(S.FAILED)
 
 
 func test_hero_only_fails_on_an_auto_tag() -> void:
@@ -731,105 +599,6 @@ func test_with_two_rigs_the_notice_shows_once() -> void:
 	assert_bool(_p(2).notice_card.is_card_showing()).is_true()
 	assert_bool(_p(1).notice_card.is_card_showing()).is_false()
 	assert_bool(_p(1).notice_card.is_marker_showing()).is_true()
-
-
-func test_with_two_rigs_a_second_arrival_does_not_show_it_again() -> void:
-	_field(2)
-	var shown: Array = _counter(_ch(C4).notice_shown)
-	var m: Vector2 = _nearest_member_pos(&"4", Vector2(1870, 0))
-	_p(2).global_position = Vector2(300, 640)
-	_stand(m + Vector2(0, -300), 1)
-	_stand(m + Vector2(0, -900), 1)  # p1 walks away, p2 is still far
-	_stand(m + Vector2(0, -300), 2)
-	assert_int(shown.size()).is_equal(2)  # everyone was beyond 400 px
-	_stand(m + Vector2(0, -300), 1)
-	assert_int(shown.size()).is_equal(2)
-
-
-func test_with_two_rigs_hero_only_holds_while_one_player_has_the_gunslinger() -> void:
-	_field(2)
-	_make_gunslinger_active(_p(1))
-	_cluster(&"6").aggro()
-	_make_gunslinger_active(_p(2))
-	_p(1).party.request_swap()  # p1 to the Brute, p2 still holds the Gunslinger
-	_wait(1.0)
-	assert_int(_ch(C6).state()).is_equal(S.RUNNING)
-	_clear(&"6")
-	assert_int(_ch(C6).state()).is_equal(S.SUCCEEDED)
-
-
-func test_with_two_rigs_hero_only_fails_the_moment_no_one_has_it() -> void:
-	_field(2)
-	_make_gunslinger_active(_p(1))
-	_cluster(&"6").aggro()
-	assert_int(_ch(C6).state()).is_equal(S.RUNNING)
-	_p(1).party.request_swap()
-	assert_int(_ch(C6).state()).is_equal(S.FAILED)
-
-
-func test_with_two_rigs_the_countdown_shows_on_both_screens() -> void:
-	_field(2)
-	_cluster(&"4").aggro()
-	assert_bool(_p(1).notice_card.is_countdown_showing()).is_true()
-	assert_bool(_p(2).notice_card.is_countdown_showing()).is_true()
-
-
-func test_with_two_rigs_either_wipe_fails_it() -> void:
-	_field(2)
-	_cluster(&"4").aggro()
-	_wipe(_p(2))
-	assert_int(_ch(C4).state()).is_equal(S.FAILED)
-
-
-# --- a scripted clear inside 25 s, one press per attack ---
-
-## The nearest living, targetable member of the cluster, or null.
-func _target(c: EncounterCluster, from: Vector2) -> Enemy:
-	var best: Enemy = null
-	for e: Enemy in c.living_members():
-		if not e.is_targetable():
-			continue
-		if best == null or from.distance_to(e.global_position) < from.distance_to(best.global_position):
-			best = e
-	return best
-
-
-func test_scripted_one_press_per_attack_clears_cluster_4_inside_25_s() -> void:
-	_field()
-	var p: Player = _p()
-	var ch: AuditChallenge = _ch(C4)
-	var c: EncounterCluster = _cluster(&"4")
-	var wipes: Array = _counter(p.wiped)
-	# Walk down from the middle lane until the cluster wakes.
-	p.global_position = Vector2(1870, 640)
-	var ticks: int = 0
-	var limit: int = 40 * 60
-	var press: int = 0
-	while not c.is_cleared() and ticks < limit:
-		var target: Enemy = _target(c, p.global_position)
-		var move := Vector2.ZERO
-		var aim := Vector2.ZERO
-		var attack: bool = false
-		if not c.is_aggroed():
-			move = Vector2(0, 1)
-		elif target != null:
-			var to: Vector2 = target.global_position - p.global_position
-			aim = to
-			move = to if to.length() > 36.0 else Vector2.ZERO
-			attack = press % 2 == 0  # press, release, press...
-			press += 1
-		p.step(DT, move, aim, false, false, attack, false)
-		ch.step(DT)
-		await get_tree().physics_frame
-		ticks += 1
-	assert_bool(c.is_cleared()).is_true()
-	assert_array(wipes).is_empty()
-	assert_int(ch.state()).override_failure_message(
-			"challenge %s after %.2f s of fighting" % [ch.state(), ch.rules.elapsed]) \
-			.is_equal(S.SUCCEEDED)
-	assert_float(ch.rules.elapsed).is_less_equal(25.0)
-	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(1)
-	prints("cluster 4 scripted clear:", ch.rules.elapsed, "s")
 
 
 # --- GameState's own once-per-save guard ---

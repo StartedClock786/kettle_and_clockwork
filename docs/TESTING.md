@@ -66,13 +66,19 @@ resolve and silently become errors that still pass. Use literals or strings
 ## Layout
 
 - `test/unit/`: pure-logic tests (`src/core/`).
-- `test/scene/`: scene-runner and integration tests that do not simulate input.
+- `test/scene/`: scene-runner and integration tests that do not simulate input
+  and take under 1 s each.
 - `test/input/`: tests that press real actions (`simulate_action_*`,
   `simulate_key_*`, `simulate_mouse_*`, `Input.action_press`/`action_release`,
   `parse_input_event`), including the scripted-input combo in
   `slice1_acceptance_input_test.gd`. A suite that has both kinds is split in
   two: `foo_test.gd` in `test/scene/` and `foo_input_test.gd` here. The
   `InputMap` binding tests simulate nothing and stay in `test/unit/`.
+- `test/slow/`: tests that took 1 s or more each in the 8 Dec 2026 timing
+  (long simulated runs: economy loops, Loot Runner escapes, cooldowns ticked
+  through real seconds, challenge clears). Split the same way:
+  `foo_slow_test.gd` here, the rest in `test/scene/foo_test.gd`;
+  `slice2_acceptance_test.gd` moved whole.
 - Reports are written to `reports/` (git-ignored).
 
 ## Fast loop while developing
@@ -80,20 +86,19 @@ resolve and silently become errors that still pass. Use literals or strings
 `tools/test.sh` wraps the command above (set `$GODOT_BIN` first):
 
 ```bash
-tools/test.sh dev            # everything except test/input/ (while coding)
+tools/test.sh dev            # test/unit + test/scene (while coding)
 tools/test.sh input          # the input tests
 tools/test.sh input res://test/input/player_input_test.gd   # one file
+tools/test.sh slow           # the slow tests (or one file, like input)
 tools/test.sh all            # everything: "suite green" for chunk acceptance
 ```
 
 Extra arguments after the mode go to gdUnit4 (for example `-c`). While coding,
-run `dev` and the input files for the system you are touching. Before the
-commit that closes a chunk, run `all`. New tests that simulate input go in
-`test/input/`.
+run `dev` and the input and slow files for the system you are touching.
+Before the commit that closes a chunk, run `all`. New tests that simulate
+input go in `test/input/`; a new test that takes 1 s or more goes in
+`test/slow/` (check the times in the report under `reports/`).
 
-Measured 8 Dec 2026 (test split, step 1): `all` 1493 tests in 9 min 0 s;
-`dev` 1465 tests in 8 min 40 s; `input` 28 tests in 19 s. The input tests are
-a small share of the time: most of it goes to long simulated runs, led by
-`slice2_acceptance_test.gd` (about 108 s, one 20-seed economy test alone
-54 s), `gunslinger_kit_test.gd` (70 s), `loot_runner_test.gd` (61 s),
-`challenge_test.gd` (54 s) and `brute_kit_test.gd` (40 s).
+Measured 8 Dec 2026 on the test-split branch: `dev` 1340 tests in 2 min 24 s;
+`input` 28 tests in 19 s; `slow` 125 tests in 6 min 9 s; together 1493, the
+same as before the split (`all` was 9 min 0 s).

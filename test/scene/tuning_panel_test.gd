@@ -52,14 +52,6 @@ func _hit(target: Enemy, from: Vector2, damage: float, source_id: StringName = &
 	target.receive_hit(hb)
 
 
-func _gunslinger() -> Player:
-	var p: Player = scene_runner(RIG).scene() as Player
-	p.set_physics_process(false)
-	p.global_position = ORIGIN
-	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)  # Quick-Swap
-	return p
-
-
 func _drive(p: Player, ticks: int, attack: bool = false, swap: bool = false) -> void:
 	for i: int in ticks:
 		p.step(DT, Vector2.ZERO, Vector2.ZERO, false, swap and i == 0, attack, false)
@@ -189,30 +181,6 @@ func test_swap_cooldown_slider_applies_to_the_next_swap() -> void:
 	await _drive(p, 31)  # just over 0.5 s
 	await _drive(p, 1, false, true)
 	assert_str(String(p.active_hero_id())).is_equal("brute")
-
-
-func test_bounce_range_slider_lets_the_next_shot_reach_further() -> void:
-	var panel: TuningPanel = _panel()
-	var p: Player = _gunslinger()
-	_walker(Vector2(120, 0))
-	var other: Walker = _walker(Vector2(120, 180))  # 180 px from the first
-	panel.set_value("bounce_range", 200.0)
-	await _drive(p, 1, true)
-	await _drive(p, 70)
-	assert_float(other.health.current).is_equal_approx(WALKER_HP - 8.0, 0.0001)
-
-
-func test_max_bounces_slider_adds_a_bounce_to_the_next_shot() -> void:
-	var panel: TuningPanel = _panel()
-	var p: Player = _gunslinger()
-	_walker(Vector2(120, 0))
-	var second: Walker = _walker(Vector2(120, 100))
-	var third: Walker = _walker(Vector2(120, 200))
-	panel.set_value("max_bounces", 2.0)
-	await _drive(p, 1, true)
-	await _drive(p, 70)
-	assert_float(second.health.current).is_equal_approx(WALKER_HP - 8.0, 0.0001)
-	assert_float(third.health.current).is_equal_approx(WALKER_HP - 6.4, 0.0001)
 
 
 func _brute() -> Player:

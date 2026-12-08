@@ -244,14 +244,6 @@ func test_a_real_brute_punch_at_the_shadow_hits_the_flyer() -> void:
 	assert_float(_hp(f)).is_equal_approx(FLYER_HP - 18.0 * 0.8, 0.0001)
 
 
-func test_a_gunslinger_shot_hits_the_flyer_for_more() -> void:
-	var p: Player = _rig(&"gunslinger")
-	var f: Flyer = _flyer(Vector2(150, 0))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(f)).is_equal_approx(FLYER_HP - 12.0, 0.0001)
-
-
 func test_flyer_damage_number_is_green_for_the_gunslinger_and_grey_for_the_brute() -> void:
 	var f: Flyer = _flyer(Vector2(200, 0))
 	var got: Array = _count(f.damaged)
@@ -261,22 +253,6 @@ func test_flyer_damage_number_is_green_for_the_gunslinger_and_grey_for_the_brute
 	assert_float((got[1] as DamageResult).matchup_mult).is_equal(0.8)
 	assert_bool((got[0] as DamageResult).tint == DamageCalc.TINT_BUFF).is_true()
 	assert_bool((got[1] as DamageResult).tint == DamageCalc.TINT_NERF).is_true()
-
-
-# --- Flyer: swoop damage ---
-
-func test_flyer_swoop_hits_after_the_windup() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(FLYER)
-	var f: Flyer = runner.scene() as Flyer
-	f.global_position = Vector2.ZERO
-	var p: Player = _add_player(Vector2(28, 0))
-	var hp: Health = p.party.slots[0].health
-	await _physics_frames(20)
-	assert_float(hp.current).is_equal(BRUTE_HP)  # still winding up (0.5 s)
-	await _physics_frames(30)
-	assert_float(hp.current).is_equal_approx(BRUTE_HP - 9.6, 0.0001)  # 8 x 1.2
-	await _physics_frames(30)
-	assert_float(hp.current).is_equal_approx(BRUTE_HP - 9.6, 0.0001)  # one hit per swoop
 
 
 func test_brute_takes_more_and_gunslinger_less_from_a_flyer() -> void:
@@ -458,15 +434,6 @@ func test_surfaced_digger_takes_brute_damage_in_full() -> void:
 	assert_float(_hp(d)).is_equal_approx(DIGGER_HP - 18.0, 0.0001)
 
 
-func test_surfaced_digger_takes_15_percent_more_from_the_gunslinger() -> void:
-	var p: Player = _rig(&"gunslinger")
-	var d: Digger = _digger(Vector2(150, 0))
-	_surface(d)
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(d)).is_equal_approx(DIGGER_HP - 11.5, 0.0001)
-
-
 # --- Digger: skipped by aim-assist and ricochet ---
 
 func test_aim_assist_skips_a_burrowed_digger() -> void:
@@ -484,41 +451,6 @@ func test_aim_assist_picks_a_surfaced_digger() -> void:
 	_surface(d)
 	var aim: Vector2 = p.active_kit().assisted(Vector2.RIGHT)
 	assert_float(aim.angle_to(d.global_position - ORIGIN)).is_equal_approx(0.0, 0.0001)
-
-
-func test_a_bullet_flies_over_a_burrowed_digger() -> void:
-	var p: Player = _rig(&"gunslinger")
-	var d: Digger = _digger(Vector2(100, 0))
-	var w: Walker = _walker(Vector2(220, 0))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(d)).is_equal(DIGGER_HP)
-	assert_float(_hp(w)).is_equal_approx(WALKER_HP - 10.0, 0.0001)
-
-
-func test_ricochet_skips_a_burrowed_digger() -> void:
-	var p: Player = _rig(&"gunslinger")
-	var first: Walker = _walker(Vector2(150, 0))
-	var d: Digger = _digger(Vector2(150, 50))  # nearer, but burrowed
-	var other: Walker = _walker(Vector2(150, -100))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(first)).is_equal_approx(WALKER_HP - 10.0, 0.0001)
-	assert_float(_hp(d)).is_equal(DIGGER_HP)
-	assert_float(_hp(other)).is_equal_approx(WALKER_HP - 8.0, 0.0001)
-
-
-func test_ricochet_reaches_a_surfaced_digger() -> void:
-	var p: Player = _rig(&"gunslinger")
-	var first: Walker = _walker(Vector2(150, 0))
-	var d: Digger = _digger(Vector2(150, 50))
-	var other: Walker = _walker(Vector2(150, -100))
-	_surface(d)
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p)
-	assert_float(_hp(first)).is_equal_approx(WALKER_HP - 10.0, 0.0001)
-	assert_float(_hp(d)).is_equal_approx(DIGGER_HP - 8.0 * 1.15, 0.0001)
-	assert_float(_hp(other)).is_equal(WALKER_HP)
 
 
 func test_a_bounce_to_a_digger_that_burrows_mid_hop_ends_the_chain() -> void:
@@ -540,33 +472,6 @@ func test_a_bounce_to_a_digger_that_burrows_mid_hop_ends_the_chain() -> void:
 	await _settle(p, 10)
 	assert_float(_hp(d)).is_equal(DIGGER_HP)
 	assert_int(bullets.size()).is_equal(1)
-
-
-# --- Digger: the pop-up strike ---
-
-func test_digger_strikes_once_on_surfacing_and_not_before() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(DIGGER)
-	var d: Digger = runner.scene() as Digger
-	d.global_position = Vector2.ZERO
-	var p: Player = _add_player(Vector2(40, 0))
-	var hp: Health = p.party.slots[0].health
-	await _physics_frames(TO_SURFACE - 6)
-	assert_float(hp.current).is_equal(BRUTE_HP)  # telegraphing
-	await _physics_frames(15)
-	assert_float(hp.current).is_equal(BRUTE_HP - 14.0)
-	# Standing in reach for the rest of the surfacing: still only one hit.
-	await _physics_frames(SURFACED_TICKS - 15)
-	assert_float(hp.current).is_equal(BRUTE_HP - 14.0)
-	assert_bool(d.get_node("Hitbox").is_active()).is_false()
-
-
-func test_digger_strikes_again_only_after_resurfacing() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(DIGGER)
-	var d: Digger = runner.scene() as Digger
-	d.global_position = Vector2.ZERO
-	var p: Player = _add_player(Vector2(40, 0))
-	await _physics_frames(2 * (TO_SURFACE + SURFACED_TICKS) - 20)
-	assert_float(p.party.slots[0].health.current).is_equal(BRUTE_HP - 28.0)
 
 
 func test_player_who_moves_away_during_the_telegraph_is_not_hit() -> void:

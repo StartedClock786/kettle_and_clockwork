@@ -255,24 +255,6 @@ func _bare_panel() -> TuningPanel:
 	return panel
 
 
-func test_attack_buffer_slider_changes_the_next_attack() -> void:
-	var panel: TuningPanel = _bare_panel()
-	panel.set_value("attack_buffer", 0.0)
-	var p: Player = _rig()
-	# Tick 22 = 0.367 s: inside the default 0.10 s buffer, outside 0.
-	assert_array(await _press_at(p, 60, [0, 22])).is_equal([0])
-	panel.set_value("attack_buffer", 0.2)
-	# 0.15 s left at tick 18: buffered under 0.2 s, fires when the gap ends.
-	assert_array(await _press_at(p, 60, [0, 18])).is_equal([0, 27])
-
-
-func test_attack_interval_slider_changes_the_next_gap() -> void:
-	var panel: TuningPanel = _bare_panel()
-	panel.set_value("brute/attack_interval", 1.0)
-	var p: Player = _rig()
-	assert_array(await _press_at(p, 90, [0, 40, 70])).is_equal([0, 70])
-
-
 func test_punch_max_targets_slider_changes_the_next_punch() -> void:
 	var panel: TuningPanel = _bare_panel()
 	Tuning.globals.aim_cone_half_angle = 0.0
