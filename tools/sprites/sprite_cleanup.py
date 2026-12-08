@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""
+sprite_cleanup.py - turn AI-generated "pixel art" sheets into clean game sprites
+for Kettle & Clockwork (Godot 4, art drawn at 640x360, 2x upscale).
+
+What it does, per sheet:
+  1. Hard alpha: every pixel becomes fully transparent or fully opaque.
+  2. Slices the sheet into sprites by the empty gaps between them
+     (small stray bits like steam puffs stay with their sprite).
+  3. Removes the baked-in ground shadow at full size (optional, per sheet;
+     add a Sprite2D shadow under the hero in Godot instead).
+  4. Shrinks every sprite of one character by ONE scale factor, chosen so the
+     character's reference pose is `target_height` art pixels tall.
+  5. Locks all of a character's sprites to one shared palette (default 32 colours).
+  6. Places each sprite in a fixed-size frame with the feet at the same anchor
+     point, and writes Godot-ready strips (one row, `hframes` = frame count).
+
+Usage:
+  python3 sprite_cleanup.py sprites.json out/
+
+Requires: Pillow, numpy, scipy  (pip install pillow numpy scipy)
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+ALPHA_CUT = 128          # source alpha below this = transparent
+GAP_MERGE = 40           # px: column gaps smaller than this don't split sprites
+MIN_SPRITE = 6           # px: ignore specks smaller than this
+
+
+# ---------------------------------------------------------------- slicing
+def runs(mask_1d, merge_gap=0):
+    """Return (start, end) runs of True values, merging gaps < merge_gap."""
+    out, start = [], None
+    for i, v in enumerate(mask_1d):
+        if v and start is None:
+            start = i
+        elif not v and start is not None:
+            out.append([start, i])
+            start = None
+    if start is not None:
+        out.append([start, len(mask_1d)])
+    merged = []
+    for r in out:
+        if merged and r[0] - merged[-1][1] < merge_gap:
+            merged[-1][1] = r[1]
+        else:
+            merged.append(r)
+    return [tuple(r) for r in merged if r[1] - r[0] >= MIN_SPRITE]
+
+
+def slice_sheet(rgba):
+    """Rows by horizontal gaps, then sprites inside each row by vertical gaps."""
+    solid = rgba[..., 3] >= ALPHA_CUT
+    rows = []
+    for y0, y1 in runs(solid.any(1), merge_gap=8):
+        band = solid[y0:y1]
+        sprites = []
+        for x0, x1 in runs(band.any(0), merge_gap=GAP_MERGE):
+            ys = np.where(band[:, x0:x1].any(1))[0]
+            sprites.append((x0, y0 + ys[0], x1, y0 + ys[-1] + 1))
+        rows.append(sprites)
+    return rows
+
+
+def body_height(rgba_crop):
+    """Height of the largest connected blob (ignores detached steam, sparks)."""
+    solid = rgba_crop[..., 3] >= ALPHA_CUT
+    lab, n = nd.label(solid)
+    if n == 0:
+        return 0
+    sizes = nd.sum(solid, lab, range(1, n + 1))
+    biggest = 1 + int(np.argmax(sizes))
+    ys = np.where((lab == biggest).any(1))[0]
+    return ys[-1] - ys[0] + 1
+
+
+# ---------------------------------------------------------------- scaling
+def downscale(rgba_crop, scale):
+    """Box-filter shrink with premultiplied alpha, then hard alpha."""
+    h, w = rgba_crop.shape[:2]
+    nw, nh = max(1, round(w / scale)), max(1, round(h / scale))
+    a = rgba_crop[..., 3:4].astype(np.float32) / 255.0
+    a = (a >= ALPHA_CUT / 255.0).astype(np.float32)          # hard alpha first
+    pre = rgba_crop[..., :3].astype(np.float32) * a
+    pre_img = Image.fromarray(np.clip(pre, 0, 255).astype(np.uint8))
+    a_img = Image.fromarray((a[..., 0] * 255).astype(np.uint8))
+    pre_s = np.asarray(pre_img.resize((nw, nh), Image.BOX)).astype(np.float32)
+    a_s = np.asarray(a_img.resize((nw, nh), Image.BOX)).astype(np.float32) / 255.0
+    rgb = np.where(a_s[..., None] > 0, pre_s / np.maximum(a_s[..., None], 1e-6), 0)
+    out = np.zeros((nh, nw, 4), np.uint8)
+    out[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
+    out[..., 3] = np.where(a_s >= 0.5, 255, 0)
+    return out
+
+
+# ---------------------------------------------------------------- shadow
+def remove_shadow(spr, tol=10):
+    """Remove the flat dark ground ellipse. Runs on the full-size source crop:
+    floods from the bottom rows over pixels within `tol` of the shadow colour,
+    staying in the lower 20% of the sprite, so boots and feet survive."""
+    solid = spr[..., 3] > 0
+    if not solid.any():
+        return spr
+    ys = np.where(solid.any(1))[0]
+    bottom = ys[-1]
+    seed_rows = spr[bottom - 1:bottom + 1][..., :3][solid[bottom - 1:bottom + 1]]
+    if len(seed_rows) == 0:
+        return spr
+    shadow = np.median(seed_rows.reshape(-1, 3), axis=0)
+    if shadow.max() > 90:                      # bottom isn't a dark shadow
+        return spr
+    dist = np.abs(spr[..., :3].astype(int) - shadow).max(2)
+    cand = solid & (dist <= tol)
+    top_limit = bottom - max(3, int(0.2 * (bottom - ys[0])))
+    cand[:top_limit] = False
+    lab, _ = nd.label(cand)
+    seeds = set(np.unique(lab[bottom - 1:bottom + 1])) - {0}
+    kill = np.isin(lab, list(seeds))
+    out = spr.copy()
+    out[kill, 3] = 0
+    return out
+
+
+# ---------------------------------------------------------------- palette
+def build_palette(sprites, colours):
+    """Median-cut palette where each distinct colour counts by the square root
+    of how often it appears, so small areas (skin, eyes, gauges) keep their own
+    colours instead of being swallowed by big dark areas."""
+    allpx = np.concatenate([s[s[..., 3] > 0][:, :3] for s in sprites if (s[..., 3] > 0).any()])
+    uniq, counts = np.unique(allpx, axis=0, return_counts=True)
+    px = np.repeat(uniq, np.ceil(np.sqrt(counts)).astype(int), axis=0)
+    side = int(np.ceil(np.sqrt(len(px))))
+    pad = np.zeros((side * side, 3), np.uint8)
+    pad[:len(px)] = px
+    pad[len(px):] = px[0]
+    img = Image.fromarray(pad.reshape(side, side, 3))
+    return img.quantize(colors=colours, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+
+
+def apply_palette(spr, pal_img):
+    rgb = Image.fromarray(spr[..., :3])
+    q = rgb.quantize(palette=pal_img, dither=Image.Dither.NONE).convert("RGB")
+    out = spr.copy()
+    out[..., :3] = np.asarray(q)
+    out[spr[..., 3] == 0] = 0
+    return out
+
+
+# ---------------------------------------------------------------- framing
+def place(spr, frame_w, frame_h, anchor_y, mode):
+    """Put sprite in a frame. mode 'feet': feet centre at (w/2, anchor_y).
+    mode 'center': bounding box centred in the frame."""
+    solid = spr[..., 3] > 0
+    ys, xs = np.where(solid)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    spr = spr[y0:y1, x0:x1]
+    solid = solid[y0:y1, x0:x1]
+    h, w = spr.shape[:2]
+    if mode == "feet":
+        foot_rows = solid[max(0, h - 4):]
+        fx = np.where(foot_rows.any(0))[0]
+        foot_cx = (fx.min() + fx.max() + 1) / 2
+        ox, oy = round(frame_w / 2 - foot_cx), anchor_y - h
+    else:
+        ox, oy = (frame_w - w) // 2, (frame_h - h) // 2
+    frame = np.zeros((frame_h, frame_w, 4), np.uint8)
+    clipped = False
+    for yy in range(h):
+        ty = oy + yy
+        if not 0 <= ty < frame_h:
+            clipped |= solid[yy].any()
+            continue
+        for_x0, for_x1 = max(0, ox), min(frame_w, ox + w)
+        src = spr[yy, for_x0 - ox:for_x1 - ox]
+        if (ox < 0 and solid[yy, :-ox].any()) or (ox + w > frame_w and solid[yy, frame_w - ox:].any()):
+            clipped = True
+        m = src[..., 3] > 0
+        frame[ty, for_x0:for_x1][m] = src[m]
+    return frame, clipped, (w, h)
+
+
+def checker(w, h, s=4):
+    yy, xx = np.mgrid[0:h, 0:w]
+    c = np.where(((yy // s) + (xx // s)) % 2, 70, 90).astype(np.uint8)
+    return np.dstack([c, c, c + 10, np.full_like(c, 255)])
+
+
+def preview(strips, scale=4, pad=8):
+    """Stack strips on a checkerboard, scaled up for viewing."""
+    width = max(s.shape[1] for _, s in strips) * scale + 2 * pad
+    height = sum(s.shape[0] * scale + pad for _, s in strips) + pad
+    canvas = Image.fromarray(checker(width, height, 8))
+    y = pad
+    for _, s in strips:
+        im = Image.fromarray(s).resize((s.shape[1] * scale, s.shape[0] * scale), Image.NEAREST)
+        canvas.alpha_composite(im, (pad, y))
+        y += s.shape[0] * scale + pad
+    return canvas
+
+
+# ---------------------------------------------------------------- main
+def main(cfg_path, out_dir):
+    cfg = json.loads(Path(cfg_path).read_text())
+    base = Path(cfg_path).parent
+    out_dir = Path(out_dir)
+    report = []
+    for char in cfg["characters"]:
+        name = char["name"]
+        target = char["target_height"]
+        cdir = out_dir / name
+        (cdir / "frames").mkdir(parents=True, exist_ok=True)
+        raw = []   # (anim, index, sprite_small, frame_w, frame_h, mode)
+        for sheet in char["sheets"]:
+            rgba = np.asarray(Image.open(base / sheet["file"]).convert("RGBA"))
+            rows = slice_sheet(rgba)
+            labels = sheet["rows"]
+            if len(rows) != len(labels):
+                sys.exit(f"{sheet['file']}: found {len(rows)} rows, config lists {len(labels)}")
+            # reference height for this sheet
+            ref_r, ref_c = sheet.get("ref", [0, 0])
+            x0, y0, x1, y1 = rows[ref_r][ref_c]
+            ref_crop = rgba[y0:y1, x0:x1].copy()
+            ref_crop[..., 3] = np.where(ref_crop[..., 3] >= ALPHA_CUT, 255, 0)
+            if sheet.get("remove_shadow", True):
+                ref_crop = remove_shadow(ref_crop, sheet.get("shadow_tolerance", 10))
+            ref_h = body_height(ref_crop)
+            scale = ref_h / (target * sheet.get("ref_pose_factor", 1.0))
+            report.append(f"{name}/{sheet['file']}: ref body {ref_h}px -> scale 1/{scale:.2f}")
+            for r, (row, lab) in enumerate(zip(rows, labels)):
+                anims = lab if isinstance(lab, list) else [lab]
+                # one name per sprite, or one name for the whole row
+                if len(anims) == 1:
+                    anims = anims * len(row)
+                if len(anims) != len(row):
+                    sys.exit(f"{sheet['file']} row {r}: {len(row)} sprites, labels {anims}")
+                for i, ((x0, y0, x1, y1), anim) in enumerate(zip(row, anims)):
+                    crop = rgba[y0:y1, x0:x1].copy()
+                    crop[..., 3] = np.where(crop[..., 3] >= ALPHA_CUT, 255, 0)
+                    is_fx = anim.startswith("fx_")
+                    if sheet.get("remove_shadow", True) and not is_fx:
+                        crop = remove_shadow(crop, sheet.get("shadow_tolerance", 10))
+                    spr = downscale(crop, scale)
+                    fw, fh = (char["fx_frame"] if is_fx else
+                              char["attack_frame"] if anim in char.get("attack_anims", []) else
+                              char["frame"])
+                    raw.append([anim, spr, fw, fh, "center" if is_fx else "feet"])
+        pal = build_palette([r[1] for r in raw], char.get("colours", 32))
+        # palette swatch
+        cols = np.array(pal.getpalette()[:3 * char.get("colours", 32)], np.uint8).reshape(-1, 3)
+        Image.fromarray(np.repeat(np.repeat(cols[None], 16, 0), 16, 1)).save(cdir / f"{name}_palette.png")
+        anims = {}
+        for anim, spr, fw, fh, mode in raw:
+            spr = apply_palette(spr, pal)
+            if mode == "center":   # grow fx frames to fit, in 16 px steps
+                ys, xs = (spr[..., 3] > 0).nonzero()
+                h, w = int(np.ptp(ys)) + 1, int(np.ptp(xs)) + 1
+                fw, fh = max(fw, -(-w // 16) * 16), max(fh, -(-h // 16) * 16)
+            frame, clipped, size = place(spr, fw, fh, char["anchor_y"], mode)
+            anims.setdefault(anim, []).append(frame)
+            n = len(anims[anim]) - 1
+            Image.fromarray(frame).save(cdir / "frames" / f"{name}_{anim}_{n}.png")
+            if clipped:
+                report.append(f"  WARNING {anim}_{n}: sprite {size} cut off by {fw}x{fh} frame")
+        strips = []
+        for anim, frames in anims.items():
+            strip = np.concatenate(frames, axis=1)
+            Image.fromarray(strip).save(cdir / f"{name}_{anim}.png")
+            strips.append((anim, strip))
+            report.append(f"  {name}_{anim}.png  {len(frames)} frames of "
+                          f"{frames[0].shape[1]}x{frames[0].shape[0]}")
+        preview(strips).save(out_dir / f"{name}_preview.png")
+    (out_dir / "report.txt").write_text("\n".join(report) + "\n")
+    print("\n".join(report))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2])

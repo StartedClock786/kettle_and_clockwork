@@ -1,0 +1,127 @@
+extends GdUnitTestSuite
+## Hero pixel-art sprites: every strip loads with the frames the table says,
+## the pose follows motion and the Brute's punch, and heroes without art keep
+## the placeholder circle.
+
+const DT: float = 1.0 / 60.0
+const RIG: String = "res://scenes/player_rig.tscn"
+
+
+func after_test() -> void:
+	Tuning.load_all()
+
+
+func _sprite(id: StringName) -> HeroSprite:
+	var s: HeroSprite = auto_free(HeroSprite.new())
+	s.set_hero(id)
+	return s
+
+
+# --- art files ---
+
+func test_every_strip_loads_with_the_listed_frames() -> void:
+	for id: StringName in HeroSprite.ART:
+		var frames: SpriteFrames = HeroSprite.build_frames(id)
+		for anim: StringName in HeroSprite.ART[id]:
+			var spec: Array = HeroSprite.ART[id][anim]
+			assert_bool(frames.has_animation(anim)).override_failure_message(
+				"%s has no %s" % [id, anim]).is_true()
+			assert_int(frames.get_frame_count(anim)).is_equal(int(spec[0]))
+			var tex: Texture2D = frames.get_frame_texture(anim, 0)
+			assert_int(tex.get_width()).is_equal(int(spec[1]))
+			assert_int(tex.get_height()).is_equal(64)
+			# The strip is exactly frame count x frame width wide.
+			var sheet: Texture2D = load(HeroSprite.strip_path(id, anim)) as Texture2D
+			assert_int(sheet.get_width()).is_equal(int(spec[0]) * int(spec[1]))
+
+
+func test_sprite_is_nearest_filtered_at_twice_art_scale_with_feet_at_origin() -> void:
+	var s: HeroSprite = _sprite(&"brute")
+	assert_int(s.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
+	assert_vector(s.scale).is_equal(Vector2(2, 2))
+	# Frame centre is 32 art px from the top; feet are at 60, so 28 below centre.
+	assert_vector(s.offset).is_equal(Vector2(0, -28))
+
+
+func test_hero_without_art_stays_hidden() -> void:
+	var s: HeroSprite = _sprite(&"gunslinger")
+	assert_bool(s.visible).is_false()
+	assert_object(s.sprite_frames).is_null()
+
+
+# --- pose ---
+
+func test_facing_snaps_to_the_closest_drawn_direction() -> void:
+	assert_str(HeroSprite.facing_for(Vector2.RIGHT)).is_equal("right")
+	assert_str(HeroSprite.facing_for(Vector2(-1, 0.4))).is_equal("left")
+	assert_str(HeroSprite.facing_for(Vector2(0.3, -1))).is_equal("up")
+	assert_str(HeroSprite.facing_for(Vector2(0.3, 1))).is_equal("down")
+	assert_str(HeroSprite.facing_for(Vector2.ZERO, &"left")).is_equal("left")
+
+
+func test_walking_plays_the_walk_for_that_direction() -> void:
+	var s: HeroSprite = _sprite(&"vampire")
+	s.update_pose(Vector2(0, -150))
+	assert_str(s.animation).is_equal("walk_up")
+	assert_bool(s.is_playing()).is_true()
+	s.update_pose(Vector2(-150, 0))
+	assert_str(s.animation).is_equal("walk_left")
+
+
+func test_standing_holds_the_first_frame_of_the_last_facing() -> void:
+	var s: HeroSprite = _sprite(&"vampire")
+	s.update_pose(Vector2(150, 0))
+	s.update_pose(Vector2.ZERO)
+	assert_str(s.animation).is_equal("walk_right")
+	assert_bool(s.is_playing()).is_false()
+	assert_int(s.frame).is_equal(0)
+
+
+func test_brute_standing_facing_down_uses_the_idle_pose() -> void:
+	var s: HeroSprite = _sprite(&"brute")
+	s.update_pose(Vector2.ZERO)
+	assert_str(s.animation).is_equal("idle_down")
+
+
+func test_sideways_punch_shows_the_punch_mirrored_for_left() -> void:
+	var s: HeroSprite = _sprite(&"brute")
+	s.update_pose(Vector2.ZERO, Vector2.LEFT)
+	assert_str(s.animation).is_equal("attack_punch_right")
+	assert_bool(s.flip_h).is_true()
+	s.update_pose(Vector2.ZERO, Vector2.RIGHT)
+	assert_bool(s.flip_h).is_false()
+	s.update_pose(Vector2.ZERO, Vector2.DOWN)
+	assert_str(s.animation).is_equal("attack_windup")
+
+
+# --- on the player ---
+
+func test_player_shows_the_brute_sprite_and_hides_it_for_the_gunslinger() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(RIG)
+	var p: Player = runner.scene() as Player
+	assert_object(p.hero_sprite).is_not_null()
+	assert_str(p.hero_sprite.hero_id).is_equal("brute")
+	assert_bool(p.hero_sprite.visible).is_true()
+	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)
+	assert_str(p.active_hero_id()).is_equal("gunslinger")
+	assert_bool(p.hero_sprite.visible).is_false()
+
+
+func test_player_walk_drives_the_sprite() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(RIG)
+	var p: Player = runner.scene() as Player
+	for i: int in 5:
+		p.step(DT, Vector2.UP, Vector2.ZERO, false)
+	assert_str(p.hero_sprite.animation).is_equal("walk_up")
+	assert_bool(p.hero_sprite.is_playing()).is_true()
+
+
+func test_brute_punch_shows_the_attack_pose() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(RIG)
+	var p: Player = runner.scene() as Player
+	var shown: bool = false
+	for i: int in 20:
+		p.step(DT, Vector2.ZERO, Vector2.RIGHT, false, false, i < 2)
+		if p.hero_sprite.animation == &"attack_punch_right":
+			shown = true
+	assert_bool(shown).is_true()
