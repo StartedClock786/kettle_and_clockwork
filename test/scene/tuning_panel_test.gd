@@ -93,17 +93,6 @@ func test_toggle_opens_and_closes() -> void:
 	assert_bool(panel.is_open()).is_false()
 
 
-func test_f1_action_toggles_the_panel_in_the_main_scene() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(MAIN)
-	var panel: TuningPanel = runner.scene().get_node("TuningPanel") as TuningPanel
-	runner.simulate_action_pressed(InputSetup.DEBUG_TUNING_PANEL)
-	await runner.simulate_frames(2)
-	assert_bool(panel.is_open()).is_true()
-	runner.simulate_action_pressed(InputSetup.DEBUG_TUNING_PANEL)
-	await runner.simulate_frames(2)
-	assert_bool(panel.is_open()).is_false()
-
-
 func test_has_a_slider_for_every_tuning_key() -> void:
 	var panel: TuningPanel = _panel()
 	for key: String in TuningParams.keys():

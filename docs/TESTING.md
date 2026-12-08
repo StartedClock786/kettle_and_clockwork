@@ -66,5 +66,34 @@ resolve and silently become errors that still pass. Use literals or strings
 ## Layout
 
 - `test/unit/`: pure-logic tests (`src/core/`).
-- `test/scene/`: scene-runner and integration tests.
+- `test/scene/`: scene-runner and integration tests that do not simulate input.
+- `test/input/`: tests that press real actions (`simulate_action_*`,
+  `simulate_key_*`, `simulate_mouse_*`, `Input.action_press`/`action_release`,
+  `parse_input_event`), including the scripted-input combo in
+  `slice1_acceptance_input_test.gd`. A suite that has both kinds is split in
+  two: `foo_test.gd` in `test/scene/` and `foo_input_test.gd` here. The
+  `InputMap` binding tests simulate nothing and stay in `test/unit/`.
 - Reports are written to `reports/` (git-ignored).
+
+## Fast loop while developing
+
+`tools/test.sh` wraps the command above (set `$GODOT_BIN` first):
+
+```bash
+tools/test.sh dev            # everything except test/input/ (while coding)
+tools/test.sh input          # the input tests
+tools/test.sh input res://test/input/player_input_test.gd   # one file
+tools/test.sh all            # everything: "suite green" for chunk acceptance
+```
+
+Extra arguments after the mode go to gdUnit4 (for example `-c`). While coding,
+run `dev` and the input files for the system you are touching. Before the
+commit that closes a chunk, run `all`. New tests that simulate input go in
+`test/input/`.
+
+Measured 8 Dec 2026 (test split, step 1): `all` 1493 tests in 9 min 0 s;
+`dev` 1465 tests in 8 min 40 s; `input` 28 tests in 19 s. The input tests are
+a small share of the time: most of it goes to long simulated runs, led by
+`slice2_acceptance_test.gd` (about 108 s, one 20-seed economy test alone
+54 s), `gunslinger_kit_test.gd` (70 s), `loot_runner_test.gd` (61 s),
+`challenge_test.gd` (54 s) and `brute_kit_test.gd` (40 s).

@@ -312,21 +312,6 @@ func test_interact_through_the_sensor_opens_the_menu_in_the_players_hud() -> voi
 	assert_array(menu.items()).is_equal(["Rest", "Audit Ledger", "Travel"])
 
 
-func test_the_menu_holds_the_player_still() -> void:
-	_start()
-	var menu: CampfireMenu = _open_menu(&"camp")
-	var before: Vector2 = _p1().global_position
-	Input.action_press(&"p1_move_right")
-	await _frames(10)
-	Input.action_release(&"p1_move_right")
-	assert_vector(_p1().global_position).is_equal(before)
-	menu.back()
-	Input.action_press(&"p1_move_right")
-	await _frames(10)
-	Input.action_release(&"p1_move_right")
-	assert_float(_p1().global_position.x).is_greater(before.x)
-
-
 func test_menu_selection_wraps_and_back_closes() -> void:
 	_start()
 	var menu: CampfireMenu = _open_menu(&"camp")

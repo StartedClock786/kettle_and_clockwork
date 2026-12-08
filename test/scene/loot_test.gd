@@ -724,27 +724,3 @@ func test_enemies_outside_the_region_are_not_counted() -> void:
 	add_child(stray)
 	_kill(stray)
 	assert_int(_state().kill_count).is_equal(0)
-
-
-func test_a_real_punch_kill_drops_loot_that_flies_into_the_brute() -> void:
-	_field()
-	_all_shards()
-	_director().auto_step = true
-	var p: Player = _p()
-	var w: Enemy = _walker(p.global_position + Vector2(30, 0))
-	w.health.current = 1.0
-	w.dormant = true  # stands still so the punch lands where aimed
-	# One press of attack, then let physics run: the punch kills inside a
-	# physics callback, and the Shard drops, lands and flies into the Brute.
-	Input.action_press("p1_attack")
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	Input.action_release("p1_attack")
-	for i: int in 40:
-		await get_tree().physics_frame
-	assert_bool(w.alive).is_false()
-	assert_int(_state().kill_count).is_equal(1)
-	for i: int in 30:
-		await get_tree().physics_frame
-	assert_int(_gs.wallet().shards).is_equal(1)
-	assert_array(_director().pickups()).is_empty()

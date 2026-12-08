@@ -132,27 +132,6 @@ func test_f2_is_bound_once() -> void:
 	assert_int((events[0] as InputEventKey).physical_keycode).is_equal(KEY_F2)
 
 
-func test_f2_toggles_the_overlay_and_not_the_panel() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(MAIN)
-	var overlay: DebugOverlay = runner.scene().get_node("DebugOverlay") as DebugOverlay
-	var panel: TuningPanel = runner.scene().get_node("TuningPanel") as TuningPanel
-	runner.simulate_action_pressed(InputSetup.DEBUG_OVERLAY)
-	await runner.simulate_frames(2)
-	assert_bool(overlay.is_open()).is_true()
-	assert_bool(panel.is_open()).is_false()
-	runner.simulate_action_pressed(InputSetup.DEBUG_OVERLAY)
-	await runner.simulate_frames(2)
-	assert_bool(overlay.is_open()).is_false()
-
-
-func test_f1_does_not_open_the_overlay() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(MAIN)
-	var overlay: DebugOverlay = runner.scene().get_node("DebugOverlay") as DebugOverlay
-	runner.simulate_action_pressed(InputSetup.DEBUG_TUNING_PANEL)
-	await runner.simulate_frames(2)
-	assert_bool(overlay.is_open()).is_false()
-
-
 func test_panel_has_a_slider_for_every_slice2_value_under_its_heading() -> void:
 	_field()
 	for p: TuningParam in TuningParams.slice2():

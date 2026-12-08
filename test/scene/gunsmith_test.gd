@@ -74,11 +74,6 @@ func _on_disk() -> SaveData:
 	return SaveStore.new(_dir).read().data
 
 
-func _frames(n: int) -> void:
-	for i: int in n:
-		await get_tree().physics_frame
-
-
 # --- stall and shop ---
 
 func test_the_camp_hub_has_a_gunsmith_stall_and_the_field_has_none() -> void:
@@ -237,52 +232,6 @@ func test_an_empty_stall_opens_no_shop() -> void:
 	assert_bool(_stall().is_open()).is_false()
 	assert_object(_stall().interact(_p1())).is_null()
 	assert_bool(_p1().has_modal()).is_false()
-
-
-func test_the_press_that_opens_the_shop_never_buys() -> void:
-	_camp()
-	_give(1, 2, 0)
-	Input.action_press("p1_interact")
-	var shop: GunsmithShop = _shop()
-	# Same frame: the opening press is still "just pressed".
-	shop.handle_input("p1")
-	assert_bool(_gs.upgrades.is_owned(R2)).is_false()
-	Input.action_release("p1_interact")
-	shop.handle_input("p1")
-	Input.action_press("p1_interact")
-	shop.handle_input("p1")
-	assert_bool(_gs.upgrades.is_owned(R2)).is_true()
-
-
-func test_buys_with_simulated_interact_presses() -> void:
-	_camp()
-	_give(1, 2, 0)
-	var p: Player = _p1()
-	p.global_position = _stall().global_position + Vector2(0, 30)
-	await _frames(3)
-	# First press opens the shop; it must not also buy.
-	Input.action_press("p1_interact")
-	await _frames(3)
-	Input.action_release("p1_interact")
-	await _frames(2)
-	var shop: GunsmithShop = p.modal as GunsmithShop
-	assert_object(shop).is_not_null()
-	assert_bool(_gs.upgrades.is_owned(R2)).is_false()
-	assert_str(String(shop.selected_id())).is_equal(String(R2))
-	# Second press buys the selected row (Ricochet II).
-	Input.action_press("p1_interact")
-	await _frames(3)
-	Input.action_release("p1_interact")
-	await _frames(2)
-	assert_bool(_gs.upgrades.is_owned(R2)).is_true()
-	assert_int(_gs.wallet().cores).is_equal(0)
-	assert_array(_on_disk().upgrades_owned).is_equal([R2])
-	# Dash closes.
-	Input.action_press("p1_dash")
-	await _frames(2)
-	Input.action_release("p1_dash")
-	await _frames(1)
-	assert_bool(p.has_modal()).is_false()
 
 
 # --- kit: upgrades in the field (bare rig, injected upgrades) ---
