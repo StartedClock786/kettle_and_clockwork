@@ -26,16 +26,24 @@ const ART: Dictionary = {
 		&"walk_right": [3, 64, WALK_FPS, true],
 		&"walk_left": [3, 64, WALK_FPS, true],
 		&"idle_down": [1, 64, 1.0, true],
-		&"attack_windup": [1, 96, 1.0, false],
-		&"attack_punch_right": [1, 96, 1.0, false],
+		&"punch_down": [1, 96, 1.0, false],
+		&"punch_up": [1, 96, 1.0, false],
+		&"punch_right": [1, 96, 1.0, false],
+		&"punch_left": [1, 96, 1.0, false],
 	},
 	&"vampire": {
 		&"walk_down": [3, 64, WALK_FPS, true],
 		&"walk_up": [3, 64, WALK_FPS, true],
 		&"walk_right": [3, 64, WALK_FPS, true],
 		&"walk_left": [3, 64, WALK_FPS, true],
-		&"dash_right": [3, 96, 12.0, false],
-		&"claw_right": [2, 96, 10.0, false],
+		&"dash_down": [1, 96, 1.0, false],
+		&"dash_up": [1, 96, 1.0, false],
+		&"dash_right": [1, 96, 1.0, false],
+		&"dash_left": [1, 96, 1.0, false],
+		&"claw_down": [1, 96, 1.0, false],
+		&"claw_up": [1, 96, 1.0, false],
+		&"claw_right": [1, 96, 1.0, false],
+		&"claw_left": [1, 96, 1.0, false],
 	},
 }
 
@@ -105,27 +113,29 @@ static func facing_for(dir: Vector2, fallback: StringName = &"down") -> StringNa
 
 
 ## Picks the animation for this tick. [param velocity] is the body's motion in
-## px/s; [param attack_dir] is non-zero while a melee attack shows (the Brute's
-## punch), pointing where it goes.
-func update_pose(velocity: Vector2, attack_dir: Vector2 = Vector2.ZERO) -> void:
+## px/s. [param pose] names a held action pose (&"punch", &"claw", &"dash")
+## shown while it lasts, facing [param pose_dir]; empty means walk or stand.
+## A pose the hero has no art for falls back to walking.
+func update_pose(velocity: Vector2, pose: StringName = &"", pose_dir: Vector2 = Vector2.ZERO) -> void:
 	if not visible or sprite_frames == null:
 		return
 	var moving: bool = velocity.length() > MOVING_SPEED
 	if moving:
 		facing = facing_for(velocity, facing)
-	if not attack_dir.is_zero_approx() and _show_attack(attack_dir):
+	if pose != &"" and show_pose(pose, pose_dir):
 		return
 	_play_walk(moving)
 
 
-## The attack pose: the sideways punch when it goes left or right (mirrored for
-## left), the wind-up pose otherwise. Returns false when the hero has neither.
-func _show_attack(dir: Vector2) -> bool:
-	var side: bool = absf(dir.x) >= absf(dir.y)
-	var anim: StringName = &"attack_punch_right" if side else &"attack_windup"
+## Shows [param pose] facing [param dir]. Returns false when the hero has no
+## art for it.
+func show_pose(pose: StringName, dir: Vector2) -> bool:
+	var dir_name: StringName = facing_for(dir, facing)
+	var anim: StringName = StringName("%s_%s" % [pose, dir_name])
 	if not sprite_frames.has_animation(anim):
 		return false
-	flip_h = side and dir.x < 0.0
+	facing = dir_name
+	flip_h = false
 	if animation != anim:
 		play(anim)
 	return true

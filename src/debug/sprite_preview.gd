@@ -2,13 +2,23 @@ extends Node2D
 ## Art check: plays every hero animation side by side on a 32 px floor grid,
 ## at the same 2x scale the game uses, so sizes can be judged against tiles.
 ## Open scenes/debug/sprite_preview.tscn and press F6. Not part of the game.
+## Starts zoomed out to show everything; Z toggles the game's real zoom, and
+## the arrow keys pan.
 
-const CELL: Vector2 = Vector2(184.0, 176.0)
-const PER_ROW: int = 5
+const CELL: Vector2 = Vector2(200.0, 176.0)
+const PER_ROW: int = 9
 const ORIGIN: Vector2 = Vector2(112.0, 140.0)
+const PAN_SPEED: float = 900.0
+
+var _camera: Camera2D
 
 
 func _ready() -> void:
+	_camera = Camera2D.new()
+	_camera.zoom = Vector2(0.5, 0.5)
+	# Zoomed out, the 960x540 view covers 1920x1080: frame the grid from the top left.
+	_camera.position = Vector2(960.0, 540.0)
+	add_child(_camera)
 	var cells: Array = []
 	for id: StringName in HeroSprite.ART:
 		for anim: StringName in HeroSprite.ART[id]:
@@ -35,10 +45,22 @@ func _ready() -> void:
 		add_child(label)
 
 
+func _process(delta: float) -> void:
+	var pan := Vector2(
+		Input.get_axis(&"ui_left", &"ui_right"), Input.get_axis(&"ui_up", &"ui_down"))
+	_camera.position += pan * PAN_SPEED * delta / _camera.zoom.x
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_Z:
+		_camera.zoom = Vector2.ONE if _camera.zoom.x < 1.0 else Vector2(0.5, 0.5)
+
+
 func _draw() -> void:
-	var view: Vector2 = get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), Color(0.16, 0.15, 0.18))
-	for x: int in int(view.x / 32.0) + 1:
-		for y: int in int(view.y / 32.0) + 1:
+	var area: Vector2 = Vector2(2048.0, 1088.0)
+	draw_rect(Rect2(Vector2.ZERO, area), Color(0.16, 0.15, 0.18))
+	for x: int in int(area.x / 32.0):
+		for y: int in int(area.y / 32.0):
 			if (x + y) % 2 == 0:
 				draw_rect(Rect2(x * 32.0, y * 32.0, 32.0, 32.0), Color(0.20, 0.19, 0.22))

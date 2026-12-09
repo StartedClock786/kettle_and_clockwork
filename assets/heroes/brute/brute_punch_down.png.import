@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kucnuku8sk3o"
-path="res://.godot/imported/brute_attack_punch_right.png-87414ae9518ced96357ddfaf901b5b0b.ctex"
+uid="uid://dihg6sc23u323"
+path="res://.godot/imported/brute_punch_down.png-258f426f2111180f3cc84bda5a8952d5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/heroes/brute/brute_attack_punch_right.png"
-dest_files=["res://.godot/imported/brute_attack_punch_right.png-87414ae9518ced96357ddfaf901b5b0b.ctex"]
+source_file="res://assets/heroes/brute/brute_punch_down.png"
+dest_files=["res://.godot/imported/brute_punch_down.png-258f426f2111180f3cc84bda5a8952d5.ctex"]
 
 [params]
 

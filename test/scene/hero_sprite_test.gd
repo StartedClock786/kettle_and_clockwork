@@ -83,15 +83,26 @@ func test_brute_standing_facing_down_uses_the_idle_pose() -> void:
 	assert_str(s.animation).is_equal("idle_down")
 
 
-func test_sideways_punch_shows_the_punch_mirrored_for_left() -> void:
+func test_punch_shows_the_pose_for_its_direction() -> void:
 	var s: HeroSprite = _sprite(&"brute")
-	s.update_pose(Vector2.ZERO, Vector2.LEFT)
-	assert_str(s.animation).is_equal("attack_punch_right")
-	assert_bool(s.flip_h).is_true()
-	s.update_pose(Vector2.ZERO, Vector2.RIGHT)
-	assert_bool(s.flip_h).is_false()
-	s.update_pose(Vector2.ZERO, Vector2.DOWN)
-	assert_str(s.animation).is_equal("attack_windup")
+	for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]:
+		s.update_pose(Vector2.ZERO, &"punch", dir)
+		assert_str(s.animation).is_equal("punch_%s" % HeroSprite.facing_for(dir))
+		assert_bool(s.flip_h).is_false()
+
+
+func test_after_a_pose_the_hero_keeps_facing_that_way() -> void:
+	var s: HeroSprite = _sprite(&"vampire")
+	s.update_pose(Vector2.ZERO, &"claw", Vector2.UP)
+	assert_str(s.animation).is_equal("claw_up")
+	s.update_pose(Vector2.ZERO)
+	assert_str(s.animation).is_equal("walk_up")
+
+
+func test_a_pose_without_art_falls_back_to_walking() -> void:
+	var s: HeroSprite = _sprite(&"brute")
+	s.update_pose(Vector2(150, 0), &"claw", Vector2.RIGHT)
+	assert_str(s.animation).is_equal("walk_right")
 
 
 # --- on the player ---
@@ -122,6 +133,22 @@ func test_brute_punch_shows_the_attack_pose() -> void:
 	var shown: bool = false
 	for i: int in 20:
 		p.step(DT, Vector2.ZERO, Vector2.RIGHT, false, false, i < 2)
-		if p.hero_sprite.animation == &"attack_punch_right":
+		if p.hero_sprite.animation == &"punch_right":
 			shown = true
 	assert_bool(shown).is_true()
+
+
+func test_vampire_claw_and_dash_show_their_poses() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(RIG)
+	var p: Player = runner.scene() as Player
+	p.setup_party([&"vampire", &"brute"] as Array[StringName])
+	var seen: Dictionary = {}
+	for i: int in 20:
+		p.step(DT, Vector2.ZERO, Vector2.UP, false, false, i < 2)
+		seen[p.hero_sprite.animation] = true
+	assert_bool(seen.has(&"claw_up")).override_failure_message(str(seen.keys())).is_true()
+	seen.clear()
+	for i: int in 20:
+		p.step(DT, Vector2.LEFT, Vector2.LEFT, i == 0)
+		seen[p.hero_sprite.animation] = true
+	assert_bool(seen.has(&"dash_left")).override_failure_message(str(seen.keys())).is_true()

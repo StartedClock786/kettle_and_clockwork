@@ -6,7 +6,8 @@ for Kettle & Clockwork (Godot 4, art drawn at 640x360, 2x upscale).
 What it does, per sheet:
   1. Hard alpha: every pixel becomes fully transparent or fully opaque.
   2. Slices the sheet into sprites by the empty gaps between them
-     (small stray bits like steam puffs stay with their sprite).
+     (small stray bits like steam puffs stay with their sprite), or at fixed
+     x lines per row ("cuts") when sprites touch.
   3. Removes the baked-in ground shadow at full size (optional, per sheet;
      add a Sprite2D shadow under the hero in Godot instead).
   4. Shrinks every sprite of one character by ONE scale factor, chosen so the
@@ -54,14 +55,25 @@ def runs(mask_1d, merge_gap=0):
     return [tuple(r) for r in merged if r[1] - r[0] >= MIN_SPRITE]
 
 
-def slice_sheet(rgba):
-    """Rows by horizontal gaps, then sprites inside each row by vertical gaps."""
+def slice_sheet(rgba, cuts=None):
+    """Rows by horizontal gaps, then sprites inside each row by vertical gaps.
+    [cuts], when given, is one list of x positions per row: the row is split
+    at exactly those lines instead (for sheets whose sprites touch)."""
     solid = rgba[..., 3] >= ALPHA_CUT
     rows = []
-    for y0, y1 in runs(solid.any(1), merge_gap=8):
+    for r, (y0, y1) in enumerate(runs(solid.any(1), merge_gap=8)):
         band = solid[y0:y1]
         sprites = []
-        for x0, x1 in runs(band.any(0), merge_gap=GAP_MERGE):
+        if cuts:
+            edges = [0] + list(cuts[r]) + [band.shape[1]]
+            spans = []
+            for a, b in zip(edges, edges[1:]):
+                xs = np.where(band[:, a:b].any(0))[0]
+                if len(xs):
+                    spans.append((a + xs[0], a + xs[-1] + 1))
+        else:
+            spans = runs(band.any(0), merge_gap=GAP_MERGE)
+        for x0, x1 in spans:
             ys = np.where(band[:, x0:x1].any(1))[0]
             sprites.append((x0, y0 + ys[0], x1, y0 + ys[-1] + 1))
         rows.append(sprites)
@@ -218,7 +230,7 @@ def main(cfg_path, out_dir):
         raw = []   # (anim, index, sprite_small, frame_w, frame_h, mode)
         for sheet in char["sheets"]:
             rgba = np.asarray(Image.open(base / sheet["file"]).convert("RGBA"))
-            rows = slice_sheet(rgba)
+            rows = slice_sheet(rgba, sheet.get("cuts"))
             labels = sheet["rows"]
             if len(rows) != len(labels):
                 sys.exit(f"{sheet['file']}: found {len(rows)} rows, config lists {len(labels)}")

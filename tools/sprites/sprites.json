@@ -16,10 +16,14 @@
         32
       ],
       "anchor_y": 60,
-      "colours": 32,
+      "colours": 40,
       "attack_anims": [
         "attack_windup",
-        "attack_punch_right"
+        "attack_punch_right",
+        "punch_down",
+        "punch_up",
+        "punch_right",
+        "punch_left"
       ],
       "sheets": [
         {
@@ -49,6 +53,35 @@
             ],
             "fx_shockwave"
           ]
+        },
+        {
+          "file": "source/brute_directions.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            [
+              "x_idle_down",
+              "punch_down",
+              "x_step_down"
+            ],
+            [
+              "x_idle_up",
+              "punch_up",
+              "x_step_up"
+            ],
+            [
+              "x_idle_right",
+              "punch_right",
+              "x_step_right"
+            ],
+            [
+              "x_idle_left",
+              "punch_left",
+              "x_step_left"
+            ]
+          ]
         }
       ]
     },
@@ -68,10 +101,16 @@
         16
       ],
       "anchor_y": 60,
-      "colours": 32,
+      "colours": 40,
       "attack_anims": [
         "dash_right",
-        "claw_right"
+        "claw_right",
+        "dash_down",
+        "dash_up",
+        "dash_left",
+        "claw_down",
+        "claw_up",
+        "claw_left"
       ],
       "sheets": [
         {
@@ -95,13 +134,76 @@
           ],
           "ref_pose_factor": 0.93,
           "rows": [
-            "dash_right",
-            "claw_right",
+            "x_old_dash_right",
+            "x_old_claw_right",
             [
               "fx_bleed_drop",
               "fx_blood_splat",
               "fx_blood_orb",
               "fx_blood_spray"
+            ]
+          ]
+        },
+        {
+          "file": "source/vampire_directions.png",
+          "ref": [
+            0,
+            0
+          ],
+          "cuts": [
+            [
+              240,
+              377,
+              510,
+              745
+            ],
+            [
+              240,
+              377,
+              508,
+              745
+            ],
+            [
+              235,
+              372,
+              507,
+              741
+            ],
+            [
+              243,
+              381,
+              517,
+              734
+            ]
+          ],
+          "rows": [
+            [
+              "x_w0",
+              "x_w1",
+              "x_w2",
+              "dash_down",
+              "claw_down"
+            ],
+            [
+              "x_w0",
+              "x_w1",
+              "x_w2",
+              "dash_up",
+              "claw_up"
+            ],
+            [
+              "x_w0",
+              "x_w1",
+              "x_w2",
+              "dash_right",
+              "claw_right"
+            ],
+            [
+              "x_w0",
+              "x_w1",
+              "x_w2",
+              "dash_left",
+              "claw_left"
             ]
           ]
         }

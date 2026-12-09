@@ -188,11 +188,23 @@ func update_sprite() -> void:
 	if hero_sprite == null or party == null:
 		return
 	hero_sprite.set_hero(active_hero_id())
-	var attack_dir: Vector2 = Vector2.ZERO
+	var pose: StringName = &""
+	var pose_dir: Vector2 = Vector2.ZERO
 	var kit: HeroKit = active_kit()
 	if kit is BruteKit and (kit as BruteKit).is_punching():
-		attack_dir = (kit as BruteKit).punch_dir
-	hero_sprite.update_pose(velocity, attack_dir)
+		pose = &"punch"
+		pose_dir = (kit as BruteKit).punch_dir
+	elif kit is VampireKit and (kit as VampireKit).is_lunging():
+		pose = &"dash"
+		pose_dir = (kit as VampireKit).strike_dir
+	elif kit is VampireKit and (kit as VampireKit).is_clawing():
+		pose = &"claw"
+		pose_dir = (kit as VampireKit).claw_dir
+	elif party.active_slot().dash.is_dashing():
+		# Any hero with dash art shows it during the normal dash too.
+		pose = &"dash"
+		pose_dir = velocity
+	hero_sprite.update_pose(velocity, pose, pose_dir)
 	if is_invulnerable():
 		hero_sprite.modulate = Color(1.6, 1.6, 1.6, 0.7)
 	else:
