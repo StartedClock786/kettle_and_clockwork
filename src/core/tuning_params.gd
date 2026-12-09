@@ -45,6 +45,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"runner": tuning.get(&"runner"),
 		"challenges": tuning.get(&"challenges"),
 		"enemies": tuning.get(&"enemies"),
+		"garlic": tuning.get(&"garlic"),
 	}
 
 
@@ -63,11 +64,28 @@ static func all() -> Array[TuningParam]:
 ## value of shooter_stats.tres, keys "shooter/<field>", the global
 ## dash_bullet_mult and the starters' Shooter matchups); the Heavy (section
 ## 4.4, chunk 4: its values in heavy_stats.tres, keys "heavy/<field>", and
-## the starters' Heavy matchups). Later chunks append theirs.
+## the starters' Heavy matchups); garlic (section 4.5, chunk 5: every value
+## of garlic_tuning.tres, keys "garlic/<field>"). Later chunks append theirs.
 static func slice3() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice3_vampire()
 	out.append_array(_slice3_shooter())
 	out.append_array(_slice3_heavy())
+	out.append_array(_slice3_garlic())
+	return out
+
+
+## Chunk 5: garlic (section 4.5), every value of garlic_tuning.tres.
+static func _slice3_garlic() -> Array[TuningParam]:
+	const GARLIC := "Garlic"
+	var out: Array[TuningParam] = [
+		TuningParam.of("garlic", "ring_radius", 0.0, 300.0, 2.0),
+		TuningParam.of("garlic", "ring_lifesteal_mult", 0.0, 1.0, 0.05),
+		TuningParam.of("garlic", "bullet_bleed_block_time", 0.0, 10.0, 0.1),
+		TuningParam.of("garlic", "censer_radius", 0.0, 300.0, 2.0),
+		TuningParam.of("garlic", "censer_damage_taken_mult", 1.0, 2.0, 0.05),
+	]
+	for p: TuningParam in out:
+		p.in_group(GARLIC)
 	return out
 
 
@@ -313,7 +331,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 	if param.is_hero():
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
-		"loot", "runner":
+		"loot", "runner", "garlic":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -362,6 +380,7 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 	for id: String in PRINT_ENEMY_IDS:
 		_append_block(lines, "[%s_stats.tres]" % id, "enemy", "",
 			enemy_stats.get(StringName(id)) as Object, id)
+	_append_block(lines, "[garlic_tuning.tres]", "garlic", "", extra.get("garlic") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),

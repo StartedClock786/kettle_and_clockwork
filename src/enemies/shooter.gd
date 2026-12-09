@@ -60,6 +60,8 @@ func fire_at(aim_point: Vector2) -> EnemyBullet:
 	bullet.name = "EnemyBullet"
 	bullet.launch(Vector2.ZERO, dir, stats.bullet_speed, stats.bullet_range, stats.damage,
 		self, enemy_id)
+	# A garlic Shooter (section 4.5) fires yellow garlic bullets.
+	bullet.garlic = garlic == GarlicRules.Kind.BULLETS
 	var parent: Node = get_parent() if get_parent() != null else self
 	parent.add_child(bullet)
 	bullet.global_position = global_position

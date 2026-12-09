@@ -59,6 +59,9 @@ var bleed_stats: HeroStats = null
 ## [member GlobalTuning.dash_bullet_mult] of it instead of dodging it. Every
 ## other hit (melee, waves) is still fully dodged by the dash.
 var enemy_bullet: bool = false
+## A garlic bullet (Slice 3 section 4.5, a garlic Shooter's shot): when it
+## hits the Vampire, his bleed cannot be applied for a while.
+var garlic: bool = false
 
 var _active: bool = false
 var _cover_shields: Array[ShieldInfo] = []

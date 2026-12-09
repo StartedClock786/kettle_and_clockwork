@@ -19,6 +19,8 @@ signal expired(bullet: EnemyBullet)
 
 const RADIUS: float = 4.0
 const COLOR: Color = Color(1.0, 0.45, 0.2)
+## A garlic bullet is yellow (Slice 3 section 4.5).
+const GARLIC_COLOR: Color = GarlicSource.COLOR
 
 var flight: ProjectileFlight
 var done: bool = false
@@ -142,5 +144,6 @@ func _draw() -> void:
 	if done:
 		return
 	var tail: Vector2 = _trail_from - global_position
-	draw_line(tail, Vector2.ZERO, Color(COLOR, 0.6), 2.0)
-	draw_circle(Vector2.ZERO, RADIUS, COLOR)
+	var color: Color = GARLIC_COLOR if garlic else COLOR
+	draw_line(tail, Vector2.ZERO, Color(color, 0.6), 2.0)
+	draw_circle(Vector2.ZERO, RADIUS, color)

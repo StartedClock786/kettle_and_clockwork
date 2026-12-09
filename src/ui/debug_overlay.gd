@@ -78,7 +78,15 @@ func lines() -> Array[String]:
 	var state: RegionState = null
 	if region.is_combat_region and gs != null:
 		state = gs.region(region.region_id)
-	return DebugReadout.lines(region.display_name(), state, curve, wallet)
+	var out: Array[String] = DebugReadout.lines(region.display_name(), state, curve, wallet)
+	# Slice 3 (section 4.15): garlic effects on each player's Vampire, for
+	# players who have him in their party.
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		var player: Player = node as Player
+		if player != null and region.is_ancestor_of(player) and player.party != null \
+				and player.party_ids().has(GarlicRules.AFFECTED_HERO):
+			out.append(DebugReadout.garlic_line(player.player_index, player.garlic_effects()))
+	return out
 
 
 func _game_state() -> Node:

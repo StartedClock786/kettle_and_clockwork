@@ -31,3 +31,12 @@ static func wallet_line(wallet: Wallet) -> String:
 	return "Wallet: %d Cores, %d/%d Shards, %d Brass Scrap, %d Wax Seal" % [
 		wallet.cores, wallet.shards, Wallet.SHARDS_PER_CORE,
 		wallet.material(Wallet.BRASS_SCRAP), wallet.material(Wallet.WAX_SEAL)]
+
+
+## Slice 3 (section 4.15): "P1 garlic: ring, censer" for a player whose
+## Vampire is under garlic, "P1 garlic: none" otherwise.
+static func garlic_line(player_index: int, effects: Array[StringName]) -> String:
+	var names: PackedStringArray = []
+	for e: StringName in effects:
+		names.append(String(e))
+	return "P%d garlic: %s" % [player_index, ", ".join(names) if not names.is_empty() else "none"]

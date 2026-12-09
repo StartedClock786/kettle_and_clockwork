@@ -163,3 +163,31 @@ func test_print_values_has_a_heavy_block() -> void:
 	assert_str(text).contains("slam_radius = 60.0")
 	assert_str(text).contains("stagger_time = 1.2")
 	assert_str(text).contains("\"gunslinger/heavy\": 0.8")
+
+
+# --- chunk 5: garlic (section 4.5) ---
+
+func test_every_section_4_5_value_has_a_slider() -> void:
+	for field: String in ["ring_radius", "ring_lifesteal_mult", "bullet_bleed_block_time",
+			"censer_radius", "censer_damage_taken_mult"]:
+		var p: TuningParam = TuningParams.find("garlic/" + field)
+		assert_object(p).override_failure_message(field).is_not_null()
+		assert_str(p.source).is_equal("garlic")
+		assert_str(p.group).is_equal("Garlic")
+
+
+func test_garlic_sliders_read_and_write_the_live_tuning() -> void:
+	var p: TuningParam = TuningParams.find("garlic/censer_damage_taken_mult")
+	assert_float(TuningParams.read(p, _tuning.globals, _m(), _h(), _x())).is_equal(1.2)
+	TuningParams.write(p, _tuning.globals, _m(), 1.15, _h(), _x())
+	assert_float((_tuning.garlic as GarlicTuning).censer_damage_taken_mult) \
+		.is_equal_approx(1.15, 0.0001)
+	var ring: TuningParam = TuningParams.find("garlic/ring_radius")
+	assert_float(TuningParams.read(ring, _tuning.globals, _m(), _h(), _x())).is_equal(72.0)
+
+
+func test_print_values_has_a_garlic_block() -> void:
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h(), _x())
+	assert_str(text).contains("[garlic_tuning.tres]\nring_radius = 72.0")
+	assert_str(text).contains("bullet_bleed_block_time = 3.0")
+	assert_str(text).contains("censer_damage_taken_mult = 1.2")

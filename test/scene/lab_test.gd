@@ -175,3 +175,22 @@ func test_spawn_heavy_drops_an_awake_heavy_next_to_player_1() -> void:
 	assert_vector(h.global_position).is_equal(_p1().global_position + TuningPanel.SPAWN_OFFSET)
 	assert_bool(h.dormant).is_false()
 	assert_bool(h.counts_for_loot).is_false()
+
+
+func test_spawn_garlic_group_drops_a_ring_walker_a_garlic_shooter_and_a_monk() -> void:
+	var lab: Region = _lab()
+	var panel: TuningPanel = lab.get_node("TuningPanel") as TuningPanel
+	assert_str(panel.spawn_garlic_group_button.text).is_equal("Spawn Garlic Group")
+	var group: Array[Enemy] = panel.spawn_garlic_group()
+	assert_int(group.size()).is_equal(3)
+	assert_bool(group[0] is Walker and not group[0] is GarlicCenserMonk).is_true()
+	assert_int(group[0].garlic).is_equal(GarlicRules.Kind.RING)
+	assert_bool(group[1] is Shooter).is_true()
+	assert_int(group[1].garlic).is_equal(GarlicRules.Kind.BULLETS)
+	assert_bool(group[2] is GarlicCenserMonk).is_true()
+	assert_int(group[2].garlic).is_equal(GarlicRules.Kind.CENSER)
+	for e: Enemy in group:
+		assert_bool(e.get_parent() == lab).is_true()
+		assert_bool(e.dormant).is_false()
+		assert_bool(e.counts_for_loot).is_false()
+		assert_object(e.garlic_source).is_not_null()

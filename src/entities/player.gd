@@ -68,6 +68,12 @@ var hero_sprite: HeroSprite
 ## still, attacks nothing, and the menu reads this player's input through
 ## its [code]handle_input(prefix)[/code].
 var modal: Node = null
+## This rig's garlic state (Slice 3 section 4.5): rings and clouds it stands
+## in, and the bleed block from a garlic bullet. Only the Vampire is affected.
+var garlic := GarlicRules.new()
+## The small yellow icons over the head, one per garlic effect on the
+## Vampire (world space, no HUD).
+var garlic_icons: GarlicIcons
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -93,6 +99,8 @@ func _ready() -> void:
 	hero_sprite = HeroSprite.new()
 	hero_sprite.name = "HeroSprite"
 	add_child(hero_sprite)
+	garlic_icons = GarlicIcons.new()
+	add_child(garlic_icons)
 	speech_bubble = SpeechBubble.new()
 	add_child(speech_bubble)
 	var hud: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
@@ -298,14 +306,24 @@ func take_damage(amount: float, through_dash: bool = false) -> float:
 ## an invulnerable kit move), with one exception (Slice 3 section 4.3): an
 ## enemy bullet that hits a hero whose only protection is the dash deals
 ## [member GlobalTuning.dash_bullet_mult] of its damage.
+##
+## Garlic (section 4.5, the Vampire only): inside a censer cloud the hit's
+## damage is multiplied by [member GarlicTuning.censer_damage_taken_mult];
+## a garlic bullet that lands blocks his bleed for a while.
 func receive_hit(hitbox: Hitbox) -> void:
 	var through_dash: bool = hitbox.enemy_bullet and bullet_halved_by_dash()
 	if is_invulnerable() and not through_dash:
 		return
-	var mult: float = Tuning.matchups.get_taken(active_hero_id(), hitbox.source_id)
+	var hero: StringName = active_hero_id()
+	refresh_garlic()
+	var mult: float = Tuning.matchups.get_taken(hero, hitbox.source_id)
 	var raw: float = hitbox.damage
 	if through_dash:
 		raw *= Tuning.globals.dash_bullet_mult
+	raw *= garlic.damage_taken_mult(hero, Tuning.garlic)
+	if hitbox.garlic:
+		garlic.bullet_hit(hero, Tuning.garlic)
+		_show_garlic()
 	var result: DamageResult = DamageCalc.resolve(raw, mult)
 	var number_at: Vector2 = global_position + Vector2(0, -24)
 	take_damage(result.final_damage, through_dash)
@@ -351,6 +369,8 @@ func say(line: String, seconds: float) -> void:
 ## benched ones included (Slice 3 section 4.1).
 func rest() -> void:
 	_cancel_kits()
+	garlic.reset()
+	_show_garlic()
 	_rest_bench()
 	party.rest()
 	refresh_hud()
@@ -360,11 +380,13 @@ func rest() -> void:
 ## Wipe recovery: full rest, first hero active, back to the spawn point.
 func respawn() -> void:
 	_cancel_kits()
+	garlic.reset()
 	_rest_bench()
 	party.reset_to_start()
 	global_position = spawn_position
 	velocity = Vector2.ZERO
 	refresh_hud()
+	_show_garlic()
 	queue_redraw()
 
 
@@ -489,6 +511,8 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
 
 	party.tick(delta)
+	garlic.tick(delta)
+	refresh_garlic()
 	update_opportunity_cue()
 	if wipe_fade != null:
 		wipe_fade.step(delta)
@@ -504,6 +528,43 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \
 			or party.active != _drawn_active:
 		queue_redraw()
+
+
+## Re-reads which garlic rings and clouds this rig stands in now, and
+## updates the icons over the head.
+func refresh_garlic() -> void:
+	var centers: Dictionary = GarlicSource.centers(get_tree() if is_inside_tree() else null)
+	var rings: Array[Vector2] = centers.rings
+	var clouds: Array[Vector2] = centers.clouds
+	garlic.update(global_position, rings, clouds, Tuning.garlic)
+	_show_garlic()
+
+
+## The garlic effects on the active hero now (empty unless it is the
+## Vampire): "ring", "bullets", "censer".
+func garlic_effects() -> Array[StringName]:
+	if party == null:
+		return [] as Array[StringName]
+	return garlic.effects(active_hero_id())
+
+
+## The life-steal multiplier for [param hero_id] where the rig stands now
+## (0 inside a garlic ring for the Vampire, else 1). The Vampire's bite
+## asks this.
+func garlic_lifesteal_mult(hero_id: StringName) -> float:
+	refresh_garlic()
+	return garlic.lifesteal_mult(hero_id, Tuning.garlic)
+
+
+## True while a garlic bullet blocks [param hero_id]'s bleed. [method
+## Enemy.add_bleed] asks this of the rig that applies the bleed.
+func garlic_bleed_blocked(hero_id: StringName) -> bool:
+	return garlic.bleed_blocked(hero_id)
+
+
+func _show_garlic() -> void:
+	if garlic_icons != null:
+		garlic_icons.show_effects(garlic_effects())
 
 
 ## Party values that come from live tuning.
@@ -553,6 +614,7 @@ func _on_party_swapped(from_index: int, to_index: int) -> void:
 	if from_index < kits.size() and kits[from_index] != null:
 		kits[from_index].cancel()
 	refresh_hud()
+	_show_garlic()
 	queue_redraw()
 	swapped.emit(to_index)
 

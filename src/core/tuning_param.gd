@@ -14,7 +14,7 @@ var max_value: float = 1.0
 var step: float = 0.01
 var is_int: bool = false
 var hero_id: String = ""
-## "" (a GlobalTuning field, a matchup or a hero field), "loot", "runner",
+## "" (a GlobalTuning field, a matchup or a hero field), "loot", "runner", "garlic",
 ## "challenge" or "enemy".
 var source: String = ""
 ## The [EnemyStats] id when [member source] is "enemy" (Slice 3).

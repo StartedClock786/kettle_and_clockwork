@@ -16,7 +16,8 @@ extends CanvasLayer
 ## +1 Wax Seal (each saves) and Reset save (deletes the save and goes back to
 ## the title screen). Print values covers the new resources too.
 ## Slice 3 (plan section 4.15) adds Go to Lab and Recruit Vampire; the other Slice 3 sliders and
-## buttons arrive with the chunks that add their values.
+## buttons arrive with the chunks that add their values (chunk 5: the garlic
+## sliders and Spawn Garlic Group).
 
 ## Emitted with the text written by [method print_values].
 signal values_printed(text: String)
@@ -47,6 +48,9 @@ var recruit_vampire_button: Button
 var spawn_shooter_button: Button
 ## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
 var spawn_heavy_button: Button
+## Slice 3 chunk 5: drops an awake mixed garlic group next to player 1 (a
+## ring Walker, a garlic Shooter and a Garlic-Censer Monk).
+var spawn_garlic_group_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -57,6 +61,8 @@ var _root: PanelContainer
 
 const SHOOTER_SCENE: String = "res://scenes/shooter.tscn"
 const HEAVY_SCENE: String = "res://scenes/heavy.tscn"
+const WALKER_SCENE: String = "res://scenes/walker.tscn"
+const MONK_SCENE: String = "res://scenes/garlic_censer_monk.tscn"
 
 
 func _ready() -> void:
@@ -217,7 +223,28 @@ func spawn_heavy() -> Heavy:
 	return _spawn_enemy(HEAVY_SCENE) as Heavy
 
 
-func _spawn_enemy(scene_path: String) -> Enemy:
+## Drops an awake mixed garlic group around [constant SPAWN_OFFSET] from the
+## first player: a ring Walker, a garlic Shooter and a Garlic-Censer Monk
+## (for feeling garlic with the Vampire, then with a starter). They count for
+## nothing. Returns them (empty when there is no region or player).
+func spawn_garlic_group() -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	var plan: Array = [
+		[WALKER_SCENE, GarlicRules.Kind.RING, Vector2(0, -60)],
+		[SHOOTER_SCENE, GarlicRules.Kind.BULLETS, Vector2(80, 0)],
+		[MONK_SCENE, GarlicRules.Kind.CENSER, Vector2(0, 60)],
+	]
+	for entry: Array in plan:
+		var enemy: Enemy = _spawn_enemy(entry[0] as String, entry[1] as GarlicRules.Kind,
+			entry[2] as Vector2)
+		if enemy == null:
+			return out
+		out.append(enemy)
+	return out
+
+
+func _spawn_enemy(scene_path: String, garlic: GarlicRules.Kind = GarlicRules.Kind.NONE,
+		offset: Vector2 = Vector2.ZERO) -> Enemy:
 	var region: Region = Region.of(self)
 	if region == null:
 		return null
@@ -230,8 +257,10 @@ func _spawn_enemy(scene_path: String) -> Enemy:
 		return null
 	var enemy: Enemy = (load(scene_path) as PackedScene).instantiate() as Enemy
 	enemy.counts_for_loot = false
+	if garlic != GarlicRules.Kind.NONE:
+		enemy.garlic = garlic
 	region.add_child(enemy)
-	enemy.global_position = anchor.global_position + SPAWN_OFFSET
+	enemy.global_position = anchor.global_position + SPAWN_OFFSET + offset
 	return enemy
 
 
@@ -331,6 +360,9 @@ func _build() -> void:
 	list.add_child(spawn_shooter_button)
 	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())
 	list.add_child(spawn_heavy_button)
+	spawn_garlic_group_button = _button("Spawn Garlic Group", func() -> void:
+		spawn_garlic_group())
+	list.add_child(spawn_garlic_group_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

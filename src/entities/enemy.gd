@@ -25,6 +25,11 @@ const BLEED_COLOR: Color = Color(0.85, 0.1, 0.2)
 ## (Slice 2 section 3). The Loot Runner and later bosses, mini-bosses and
 ## challenge-spawned targets set it to false.
 @export var counts_for_loot: bool = true
+## The garlic this enemy carries (Slice 3 section 4.5): a ring (garlic
+## chasers, Heavies), yellow bullets (garlic Shooters) or a censer cloud
+## (Garlic-Censer Monks). Any base can carry it: [method _ready] adds a
+## [GarlicSource] child for it.
+@export var garlic: GarlicRules.Kind = GarlicRules.Kind.NONE
 
 var stats: EnemyStats
 var health: Health
@@ -50,6 +55,8 @@ var last_hit_source: Node2D = null
 ## the first stack. Ticks in [method tick_bleed], bypasses shields, and is
 ## credited to the hero that applied it.
 var bleed: BleedState = null
+## The garlic component (a child), or null when [member garlic] is NONE.
+var garlic_source: GarlicSource = null
 
 var _bleed_stats: HeroStats = null
 var _bleed_source: Node2D = null
@@ -87,6 +94,10 @@ func _ready() -> void:
 	circle.radius = stats.hitbox_radius
 	hit_shape.shape = circle
 	_hurtbox.hit_received.connect(receive_hit)
+	if garlic != GarlicRules.Kind.NONE and garlic_source == null:
+		garlic_source = GarlicSource.new(garlic)
+		garlic_source.carrier = self
+		add_child(garlic_source)
 
 
 func _physics_process(delta: float) -> void:
@@ -95,10 +106,15 @@ func _physics_process(delta: float) -> void:
 
 
 ## Adds [param stacks] bleed stacks from the hero [param source_id] (stats
-## [param hero_stats], rig [param source]). Nothing on a dead enemy.
+## [param hero_stats], rig [param source]). Nothing on a dead enemy, and
+## nothing while a garlic bullet blocks that hero's bleed (Slice 3 section
+## 4.5: the rig answers [code]garlic_bleed_blocked(hero_id)[/code]).
 func add_bleed(stacks: int, hero_stats: HeroStats, source: Node2D,
 		source_id: StringName) -> void:
 	if not alive or stacks <= 0 or hero_stats == null:
+		return
+	if is_instance_valid(source) and source.has_method(&"garlic_bleed_blocked") \
+			and bool(source.call(&"garlic_bleed_blocked", source_id)):
 		return
 	if bleed == null:
 		bleed = BleedState.new()

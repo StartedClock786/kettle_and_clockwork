@@ -17,8 +17,9 @@ extends HeroKit
 ## 0.4 s = Bite; hold 0.4 s or longer, then let go = Dash-strike.
 ## - Bite: on the nearest targetable enemy within 56 px
 ##   ([method TargetPicker.nearest]), 16 damage, heals 50% of the damage
-##   dealt after matchups ([LifeSteal]), never above max HP. No target in
-##   range: no bite and no cooldown.
+##   dealt after matchups ([LifeSteal]), never above max HP; nothing inside
+##   a garlic ring (section 4.5). No target in range: no bite and no
+##   cooldown.
 ## - Dash-strike: lunges 160 px along the aim (aim-assisted, locked on
 ##   release) in 0.2 s, invulnerable, through enemies, and hits every enemy
 ##   it passes once for 14 with one bleed stack each.
@@ -177,13 +178,22 @@ func try_bite(aim: Vector2) -> float:
 	target.damaged.connect(on_damaged)
 	target.receive_hit(bite_hit)
 	target.damaged.disconnect(on_damaged)
-	var healed: float = LifeSteal.apply(slot.health, dealt[0], s.bite_heal_fraction)
+	var healed: float = LifeSteal.apply(slot.health, dealt[0], s.bite_heal_fraction,
+		garlic_lifesteal_mult())
 	if player != null and player.has_method(&"refresh_hud"):
 		player.call(&"refresh_hud")
 	_bite_at = target.global_position - global_position
 	_bite_flash = BITE_FLASH_TIME
 	bit.emit(target, dealt[0], healed)
 	return healed
+
+
+## The life-steal multiplier where the Vampire stands now: 0 inside a
+## garlic ring (Slice 3 section 4.5), else 1. The rig decides.
+func garlic_lifesteal_mult() -> float:
+	if player != null and player.has_method(&"garlic_lifesteal_mult"):
+		return float(player.call(&"garlic_lifesteal_mult", slot.hero_id()))
+	return 1.0
 
 
 ## Starts the dash-strike along [param aim] (bent by aim-assist) and the
