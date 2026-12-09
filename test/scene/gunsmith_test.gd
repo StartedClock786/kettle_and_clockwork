@@ -292,3 +292,15 @@ func test_projectile_launch_without_override_uses_globals() -> void:
 	var c: Projectile = auto_free(Projectile.new())
 	c.launch(Vector2.ZERO, Vector2.RIGHT, 420.0, 360.0, 10.0, null, &"gunslinger", g, 0)
 	assert_int(c.chain.max_bounces).is_equal(0)
+
+
+# --- on screen (regression: the shop used to sit at (-180, -130), off screen) ---
+
+func test_shop_is_centred_on_screen() -> void:
+	_camp()
+	var shop: GunsmithShop = _shop()
+	var screen := Rect2(Vector2.ZERO, shop.get_viewport_rect().size)
+	var rect: Rect2 = shop.get_global_rect()
+	assert_bool(screen.encloses(rect)).override_failure_message(
+		"shop %s is not inside the screen %s" % [rect, screen]).is_true()
+	assert_float(rect.get_center().x).is_equal_approx(screen.get_center().x, 1.0)

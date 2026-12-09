@@ -335,3 +335,15 @@ func test_recruit_hero_refuses_unknown_and_repeated_heroes() -> void:
 	assert_bool(_gs.recruit_hero(&"brute")).is_false()
 	assert_bool(_gs.recruit_hero(&"vampire")).is_true()
 	assert_bool(_gs.recruit_hero(&"vampire")).is_false()
+
+
+# --- on screen (regression: the menu used to sit at (-150, -110), off screen) ---
+
+func test_campfire_menu_is_centred_on_screen() -> void:
+	_lab()
+	var menu: CampfireMenu = _menu()
+	var screen := Rect2(Vector2.ZERO, menu.get_viewport_rect().size)
+	var rect: Rect2 = menu.get_global_rect()
+	assert_bool(screen.encloses(rect)).override_failure_message(
+		"menu %s is not inside the screen %s" % [rect, screen]).is_true()
+	assert_float(rect.get_center().x).is_equal_approx(screen.get_center().x, 1.0)

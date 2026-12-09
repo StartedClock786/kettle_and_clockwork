@@ -58,8 +58,21 @@ static func open_for(p_player: Player, p_campfire: Campfire) -> CampfireMenu:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(300, 0)
+	# Centred on the screen: anchor to the middle, then offset from it. (Setting
+	# position here would place the menu at absolute (-150, -110), off screen.)
 	set_anchors_preset(Control.PRESET_CENTER)
-	position = Vector2(-150, -110)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_END
+	offset_left = -150.0
+	offset_right = 150.0
+	offset_top = -110.0
+	offset_bottom = -110.0
+	# A nearly solid background, so the hero sprite behind does not show through.
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.09, 0.09, 0.11, 0.94)
+	bg.set_content_margin_all(10.0)
+	bg.set_corner_radius_all(4)
+	add_theme_stylebox_override(&"panel", bg)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 4)
 	add_child(box)
