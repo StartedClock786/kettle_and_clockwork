@@ -40,3 +40,9 @@ static func garlic_line(player_index: int, effects: Array[StringName]) -> String
 	for e: StringName in effects:
 		names.append(String(e))
 	return "P%d garlic: %s" % [player_index, ", ".join(names) if not names.is_empty() else "none"]
+
+
+## Slice 3 (section 4.15): "Sleeping enemies: 3 of 12" (off-screen sleep,
+## section 2).
+static func sleeping_line(sleeping: int, total: int) -> String:
+	return "Sleeping enemies: %d of %d" % [sleeping, total]

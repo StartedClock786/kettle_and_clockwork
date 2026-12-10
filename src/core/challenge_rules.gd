@@ -147,6 +147,13 @@ func on_abandon() -> void:
 		_fail()
 
 
+## Every member of the cluster leashed home and it went dormant again
+## (Slice 3 section 2): a running challenge fails (VOID).
+func on_cluster_slept() -> void:
+	if state == State.RUNNING:
+		_fail()
+
+
 ## The cluster was cleared. A running challenge succeeds (TIME_LIMIT only
 ## if the time has not run out). Returns true if it succeeded now.
 func on_cleared() -> bool:

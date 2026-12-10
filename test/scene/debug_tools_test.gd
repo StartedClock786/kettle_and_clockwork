@@ -482,3 +482,18 @@ func test_overlay_at_camp_shows_no_loot() -> void:
 		"Region: Camp (no loot)",
 		"Wallet: 0 Cores, 0/10 Shards, 0 Brass Scrap, 1 Wax Seal",
 	])
+
+
+func test_overlay_counts_sleeping_enemies() -> void:
+	_field()
+	var enemies: Array[Enemy] = []
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var e: Enemy = node as Enemy
+		if e != null and e.alive and _region().is_ancestor_of(e):
+			enemies.append(e)
+	assert_int(enemies.size()).is_greater(1)
+	assert_array(_overlay().lines()).contains(["Sleeping enemies: 0 of %d" % enemies.size()])
+	Tuning.globals.sim_radius = 1.0
+	enemies[0].process_tick(1.0 / 60.0)
+	assert_array(_overlay().lines()).contains(["Sleeping enemies: 1 of %d" % enemies.size()])
+	Tuning.load_all()

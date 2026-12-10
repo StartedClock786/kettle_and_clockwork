@@ -11,6 +11,15 @@ extends CharacterBody2D
 signal died(enemy: Enemy)
 ## Emitted for every hit that landed, with the resolved damage.
 signal damaged(result: DamageResult)
+## Emitted when it gives up a chase (leash, Slice 3 section 4.6) and starts
+## walking home.
+signal leashed(enemy: Enemy)
+## Emitted when a leashed walk ends at home (healed, dormant again).
+signal returned_home(enemy: Enemy)
+
+## The grumble puff over a leashed enemy (placeholder).
+const LEASH_TEXT: String = "Hmph."
+const LEASH_COLOR: Color = Color(0.75, 0.75, 0.75)
 
 
 ## Shown instead of a damage number when a charged Shockwave shatters a
@@ -57,6 +66,18 @@ var last_hit_source: Node2D = null
 var bleed: BleedState = null
 ## The garlic component (a child), or null when [member garlic] is NONE.
 var garlic_source: GarlicSource = null
+## Slice 3 section 4.6. An enemy with a home leashes: its
+## [EncounterCluster] gives it one (where it was placed, or its patrol
+## path). Enemies placed outside a cluster have none and never leash.
+var has_home: bool = false
+var home_position: Vector2 = Vector2.ZERO
+## The patrol path it walks while dormant (a patrol group's member), or null.
+var patrol: PatrolPath = null
+var patrol_cursor: PatrolPath.Cursor = null
+var leash: LeashRule = LeashRule.new()
+## True while no player is within [member GlobalTuning.sim_radius]: it does
+## not move, attack or tick any timer (section 2).
+var sleeping: bool = false
 
 var _bleed_stats: HeroStats = null
 var _bleed_source: Node2D = null
@@ -101,8 +122,141 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	process_tick(delta)
+
+
+## One whole frame (tests drive it with an injected delta): asleep beyond
+## the sim radius; else the bleed, then the walk home while leashed, the
+## patrol walk while a dormant patrol member, or the normal [method step],
+## and finally the leash check.
+func process_tick(delta: float) -> void:
+	sleeping = not SimRadius.awake(global_position, _player_positions(), Tuning.globals.sim_radius)
+	if sleeping:
+		return
 	tick_bleed(delta)
+	if not alive:
+		return
+	if is_returning():
+		_step_return(delta)
+		return
+	if dormant and patrol != null:
+		_step_patrol(delta)
+		return
 	step(delta)
+	check_leash()
+
+
+# --- home, patrol and leash (Slice 3 section 4.6) ---
+
+## Gives it a home: [param at] (world space), or with [param path] the
+## nearest point on that patrol path, which it then walks while dormant.
+func set_home(at: Vector2, path: PatrolPath = null) -> void:
+	has_home = true
+	home_position = at
+	patrol = path
+	patrol_cursor = PatrolPath.Cursor.new(path.project(at)) if path != null else null
+
+
+## Where it would walk back to now: its placed position, or the nearest
+## point on its patrol path.
+func home_point() -> Vector2:
+	return patrol.nearest_point(global_position) if patrol != null else home_position
+
+
+func is_returning() -> bool:
+	return leash.returning
+
+
+## An awake enemy with a home that is farther than
+## [member GlobalTuning.leash_radius] from it gives up. Returns true when
+## it leashed now.
+func check_leash() -> bool:
+	if not alive or not has_home or dormant or is_returning():
+		return false
+	if not LeashRule.is_beyond(global_position, home_point(), Tuning.globals.leash_radius):
+		return false
+	start_leash()
+	return true
+
+
+## Gives up: a grumble puff, every attack in progress dropped, the bleed
+## cleared, untargetable (and unhittable) until home.
+func start_leash() -> void:
+	if not alive or is_returning():
+		return
+	leash.start(home_point())
+	target = null
+	_knockback_remaining = 0.0
+	if bleed != null:
+		bleed.clear()
+		queue_redraw()
+	_cancel_actions()
+	_hurtbox.set_deferred("monitorable", false)
+	DamageNumber.spawn_text(self, global_position + Vector2(0, -24), LEASH_TEXT, LEASH_COLOR)
+	leashed.emit(self)
+
+
+## Drops whatever attack is in progress (a leash). Subclasses with their own
+## attack logic (the Shooter's brain, the Heavy's cycle) extend it.
+func _cancel_actions() -> void:
+	cycle.reset()
+	_hitbox.deactivate()
+	queue_redraw()
+
+
+## One tick of the walk home at [member GlobalTuning.leash_return_speed_mult]
+## times its speed. Home: full HP, targetable again, dormant (a patrol
+## member resumes its path from the nearest point).
+func _step_return(delta: float) -> void:
+	var speed: float = stats.move_speed * Tuning.globals.leash_return_speed_mult
+	var motion: Vector2 = leash.step(global_position, speed, delta)
+	if not motion.is_zero_approx():
+		facing = motion.normalized()
+	BodyMotion.move(self, motion)
+	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+	queue_redraw()
+	# Blocked by a wall for a second: put home (no pathfinding).
+	if leash.report(global_position, delta):
+		global_position = leash.home
+	if not leash.returning:
+		_arrive_home()
+
+
+func _arrive_home() -> void:
+	health.heal_full()
+	_hurtbox.set_deferred("monitorable", true)
+	dormant = true
+	if patrol != null:
+		patrol_cursor.s = patrol.project(global_position)
+	returned_home.emit(self)
+
+
+## One tick of a dormant patrol member: along its path at
+## [member GlobalTuning.patrol_speed_mult] times its speed (a hit's
+## knockback still pushes it).
+func _step_patrol(delta: float) -> void:
+	var step_len: float = stats.move_speed * Tuning.globals.patrol_speed_mult * delta
+	patrol.advance(patrol_cursor, step_len)
+	var to_point: Vector2 = patrol.point_at(patrol_cursor.s) - global_position
+	# Off the path (placed beside it, or pushed): catch up a little faster.
+	var motion: Vector2 = to_point.limit_length(step_len * 1.5)
+	if not motion.is_zero_approx():
+		facing = motion.normalized()
+	motion += _knockback_motion(delta)
+	BodyMotion.move(self, motion)
+	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+	queue_redraw()
+
+
+func _player_positions() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not is_inside_tree():
+		return out
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		var player: Node2D = node as Node2D
+		if player != null:
+			out.append(player.global_position)
+	return out
 
 
 ## Adds [param stacks] bleed stacks from the hero [param source_id] (stats
@@ -196,10 +350,11 @@ func _knockback_motion(delta: float) -> Vector2:
 	return _knockback_velocity * push_time
 
 
-## Aim-assist and ricochet may pick this enemy. The Digger overrides this:
-## it is targetable only while surfaced.
+## Aim-assist and ricochet may pick this enemy: alive and not walking home
+## after a leash. The Digger overrides this: it is targetable only while
+## surfaced.
 func is_targetable() -> bool:
-	return alive
+	return alive and not is_returning()
 
 
 ## True when a bullet that hit this enemy ends here instead of ricocheting
@@ -234,7 +389,7 @@ func target_info() -> TargetInfo:
 ## staggering hit calls [method stagger] when the enemy survives. Shows a
 ## tinted damage number.
 func receive_hit(hitbox: Hitbox) -> void:
-	if not alive:
+	if not alive or is_returning():
 		return
 	if hitbox.source != null:
 		last_hit_source = hitbox.source
@@ -279,6 +434,7 @@ func _die() -> void:
 	if bleed != null:
 		bleed.clear()
 	alive = false
+	leash.cancel()
 	cycle.reset()
 	_knockback_remaining = 0.0
 	_hitbox.deactivate()

@@ -9,11 +9,28 @@ extends Node2D
 ## [method reset] (Campfire rest or party wipe) removes whatever is left and
 ## respawns every member as it was placed in the scene, dormant again. The
 ## counting and aggro rules live in the pure [ClusterState].
+##
+## Slice 3 section 4.6:
+## - A cluster with a [Line2D] child is a **patrol group**: its 1 to 3
+##   members walk that path ([PatrolPath]: a closed line loops, an open one
+##   goes back and forth) while dormant, at
+##   [member GlobalTuning.patrol_speed_mult] of their speed. It aggros,
+##   clears and resets like any cluster, but pays no first-clear base
+##   material and carries no Audit Notice (the Region and [AuditChallenge]
+##   check [method is_patrol]).
+## - Every member gets a home ([method Enemy.set_home]) and leashes past
+##   [member GlobalTuning.leash_radius]. A member back home stands dormant
+##   (or patrols) and wakes again on its own by aggro range or damage; when
+##   every living member is home the whole cluster goes dormant again
+##   ([signal cluster_slept]), which fails a running Audit Notice.
 
 ## Emitted once when the whole cluster wakes up.
 signal cluster_aggroed(cluster: EncounterCluster)
 ## Emitted once when the last member dies.
 signal cluster_cleared(cluster: EncounterCluster)
+## Emitted when an awake cluster goes dormant again because every living
+## member leashed home.
+signal cluster_slept(cluster: EncounterCluster)
 
 ## A readable name for debugging and later content ("A", "B", "C").
 @export var cluster_name: StringName = &""
@@ -21,6 +38,8 @@ signal cluster_cleared(cluster: EncounterCluster)
 var state: ClusterState
 ## The living-or-dead members currently spawned (dead ones are freed).
 var members: Array[Enemy] = []
+## The patrol route (world space) when this is a patrol group, else null.
+var patrol: PatrolPath = null
 
 ## How to respawn each member: scene path, position and exported values.
 var _specs: Array[Dictionary] = []
@@ -29,6 +48,7 @@ var _specs: Array[Dictionary] = []
 func _ready() -> void:
 	y_sort_enabled = true
 	add_to_group(&"clusters")
+	patrol = _read_patrol_path()
 	for child: Node in get_children():
 		var enemy: Enemy = child as Enemy
 		if enemy == null:
@@ -38,6 +58,7 @@ func _ready() -> void:
 	state = ClusterState.new(members.size())
 	state.aggroed.connect(_on_state_aggroed)
 	state.cleared.connect(_on_state_cleared)
+	state.slept.connect(_on_state_slept)
 
 
 func _physics_process(_delta: float) -> void:
@@ -45,16 +66,29 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Checks whether a player has come close enough to wake the cluster.
+## While awake, a member back home after a leash wakes again on its own
+## when a player comes within the aggro radius of it.
 func step() -> void:
-	if state.is_aggroed or state.is_cleared:
+	if state.is_cleared:
 		return
-	var mine: Array[Vector2] = living_positions()
 	var players: Array[Vector2] = []
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
 		var player: Node2D = node as Node2D
 		if player != null:
 			players.append(player.global_position)
-	state.notice(mine, players, Tuning.globals.cluster_aggro_radius)
+	var radius: float = Tuning.globals.cluster_aggro_radius
+	if state.is_aggroed:
+		for enemy: Enemy in living_members():
+			if enemy.dormant and not enemy.is_returning() \
+					and ClusterState.nearest_distance(players, enemy.global_position) <= radius:
+				enemy.dormant = false
+		return
+	state.notice(living_positions(), players, radius)
+
+
+## True for a patrol group (it has a path).
+func is_patrol() -> bool:
+	return patrol != null
 
 
 func is_aggroed() -> bool:
@@ -137,9 +171,26 @@ func _free_members() -> void:
 
 func _adopt(enemy: Enemy) -> void:
 	enemy.dormant = true
+	enemy.set_home(enemy.global_position, patrol)
 	members.append(enemy)
 	enemy.died.connect(_on_member_died)
-	enemy.damaged.connect(_on_member_damaged.unbind(1))
+	enemy.damaged.connect(_on_member_damaged.bind(enemy).unbind(1))
+	enemy.returned_home.connect(_on_member_home)
+
+
+## The first [Line2D] child as a [PatrolPath] in world space (hidden in
+## play), or null.
+func _read_patrol_path() -> PatrolPath:
+	for child: Node in get_children():
+		var line: Line2D = child as Line2D
+		if line == null or line.get_point_count() == 0:
+			continue
+		line.visible = false
+		var pts := PackedVector2Array()
+		for i: int in line.get_point_count():
+			pts.append(line.to_global(line.get_point_position(i)))
+		return PatrolPath.new(pts, line.closed)
+	return null
 
 
 func _spec_of(enemy: Enemy) -> Dictionary:
@@ -152,8 +203,19 @@ func _spec_of(enemy: Enemy) -> Dictionary:
 	return {"scene": enemy.scene_file_path, "position": enemy.position, "props": props}
 
 
-func _on_member_damaged() -> void:
+func _on_member_damaged(enemy: Enemy) -> void:
+	if state.is_aggroed and is_instance_valid(enemy):
+		enemy.dormant = false  # a member home after a leash, hit again
 	state.on_member_damaged()
+
+
+## A member got home after a leash: when every living member is home and
+## dormant, the cluster is dormant again.
+func _on_member_home(_enemy: Enemy) -> void:
+	for e: Enemy in living_members():
+		if not e.dormant or e.is_returning():
+			return
+	state.go_dormant()
 
 
 func _on_member_died(enemy: Enemy) -> void:
@@ -171,3 +233,7 @@ func _on_state_aggroed() -> void:
 
 func _on_state_cleared() -> void:
 	cluster_cleared.emit(self)
+
+
+func _on_state_slept() -> void:
+	cluster_slept.emit(self)

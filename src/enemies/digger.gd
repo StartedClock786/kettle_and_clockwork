@@ -60,7 +60,7 @@ func step(delta: float) -> void:
 
 ## Only a surfaced Digger can be aimed at or picked by a ricochet.
 func is_targetable() -> bool:
-	return alive and burrow != null and burrow.is_exposed()
+	return alive and not is_returning() and burrow != null and burrow.is_exposed()
 
 
 ## Burrowed or telegraphing: the hit does nothing at all (no damage, no

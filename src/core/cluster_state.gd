@@ -12,6 +12,9 @@ extends RefCounted
 signal aggroed
 ## Emitted once when the last living member dies.
 signal cleared
+## Emitted when an awake cluster goes dormant again (every living member
+## leashed home).
+signal slept
 
 var member_count: int = 0
 var alive_count: int = 0
@@ -47,6 +50,16 @@ func aggro() -> void:
 		return
 	is_aggroed = true
 	aggroed.emit()
+
+
+## Every living member leashed home (Slice 3 section 2): the cluster is
+## dormant again and can be woken normally. Emits [signal slept] once; does
+## nothing while it is not awake or once it is cleared.
+func go_dormant() -> void:
+	if not is_aggroed or is_cleared:
+		return
+	is_aggroed = false
+	slept.emit()
 
 
 ## Checks whether any living member is within [param radius] of any player

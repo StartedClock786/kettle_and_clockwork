@@ -306,11 +306,12 @@ func _on_gate_entered(_player: Player, gate: RegionGate) -> void:
 
 ## Records the clear for the session and pays the first-ever clear's base
 ## material, flashing the wallet on the player credited with the last kill
-## (every rig if no one is).
+## (every rig if no one is). A patrol group pays nothing (Slice 3 section
+## 4.6).
 func _on_cluster_cleared(c: EncounterCluster) -> void:
 	if game_state == null:
 		return
-	if not game_state.clear_cluster(region_id, c.cluster_id()):
+	if not game_state.clear_cluster(region_id, c.cluster_id(), not c.is_patrol()):
 		return
 	var director: LootDirector = loot_director()
 	var killer: Player = director.last_killer if director != null else null

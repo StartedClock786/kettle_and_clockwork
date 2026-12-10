@@ -191,3 +191,31 @@ func test_print_values_has_a_garlic_block() -> void:
 	assert_str(text).contains("[garlic_tuning.tres]\nring_radius = 72.0")
 	assert_str(text).contains("bullet_bleed_block_time = 3.0")
 	assert_str(text).contains("censer_damage_taken_mult = 1.2")
+
+
+# --- chunk 6: patrols, leash and sleep (section 4.6) ---
+
+func test_patrol_leash_and_sleep_values_have_sliders() -> void:
+	for field: String in ["patrol_speed_mult", "leash_radius", "leash_return_speed_mult",
+			"sim_radius"]:
+		var p: TuningParam = TuningParams.find(field)
+		assert_object(p).override_failure_message(field).is_not_null()
+		assert_bool(p.is_global()).is_true()
+		assert_str(p.group).is_equal("Patrols, leash and sleep")
+
+
+func test_patrol_slider_values_match_the_shipped_defaults_and_write_live() -> void:
+	assert_float(_read("patrol_speed_mult")).is_equal_approx(0.7, 0.0001)
+	assert_float(_read("leash_radius")).is_equal(900.0)
+	assert_float(_read("leash_return_speed_mult")).is_equal(1.5)
+	assert_float(_read("sim_radius")).is_equal(1600.0)
+	_write("leash_radius", 1200.0)
+	assert_float((_tuning.globals as GlobalTuning).leash_radius).is_equal(1200.0)
+
+
+func test_patrol_values_print_in_the_global_block() -> void:
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h())
+	var global_block: String = text.split("[vampire_stats.tres]")[0]
+	for field: String in ["patrol_speed_mult", "leash_radius", "leash_return_speed_mult",
+			"sim_radius"]:
+		assert_str(global_block).contains(field + " = ")

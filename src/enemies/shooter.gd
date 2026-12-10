@@ -75,6 +75,13 @@ func _die() -> void:
 	super._die()
 
 
+## A leash drops a glow in progress (no shot).
+func _cancel_actions() -> void:
+	if brain != null:
+		brain.reset()
+	super._cancel_actions()
+
+
 func _on_glow_started(aim_point: Vector2) -> void:
 	var to_aim: Vector2 = aim_point - global_position
 	if not to_aim.is_zero_approx():

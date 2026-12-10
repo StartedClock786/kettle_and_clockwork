@@ -254,12 +254,16 @@ const BASE_MATERIAL_AMOUNT: int = 1
 ## A cluster of [param region_id] was cleared: it stays cleared for the rest
 ## of the session until a rest there, and the first clear ever (saved per
 ## cluster) pays [constant BASE_MATERIAL_AMOUNT] [constant BASE_MATERIAL]
-## and saves. Returns true when it paid.
-func clear_cluster(region_id: StringName, cluster_id: StringName) -> bool:
+## and saves. Returns true when it paid. A patrol group (Slice 3 section
+## 4.6, [param pays] false) is only kept cleared for the session: it never
+## pays and is not recorded in the save.
+func clear_cluster(region_id: StringName, cluster_id: StringName, pays: bool = true) -> bool:
 	var cleared: Array = clusters_cleared.get(region_id, [])
 	if not cleared.has(cluster_id):
 		cleared.append(cluster_id)
 	clusters_cleared[region_id] = cleared
+	if not pays:
+		return false
 	if not data.region(region_id).mark_cluster_cleared(cluster_id):
 		return false
 	add_material(BASE_MATERIAL, BASE_MATERIAL_AMOUNT)

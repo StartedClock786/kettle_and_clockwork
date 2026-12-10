@@ -86,6 +86,18 @@ func lines() -> Array[String]:
 		if player != null and region.is_ancestor_of(player) and player.party != null \
 				and player.party_ids().has(GarlicRules.AFFECTED_HERO):
 			out.append(DebugReadout.garlic_line(player.player_index, player.garlic_effects()))
+	# Slice 3 (section 4.15): enemies asleep beyond the sim radius (only
+	# where there are enemies).
+	var total: int = 0
+	var asleep: int = 0
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy: Enemy = node as Enemy
+		if enemy != null and enemy.alive and region.is_ancestor_of(enemy):
+			total += 1
+			if enemy.sleeping:
+				asleep += 1
+	if total > 0:
+		out.append(DebugReadout.sleeping_line(asleep, total))
 	return out
 
 

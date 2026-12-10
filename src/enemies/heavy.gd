@@ -94,6 +94,13 @@ func _die() -> void:
 	super._die()
 
 
+## A leash drops a wind-up, a slam or a stagger in progress.
+func _cancel_actions() -> void:
+	if heavy != null:
+		heavy.reset()
+	super._cancel_actions()
+
+
 func _on_heavy_windup_started() -> void:
 	if not _to_target.is_zero_approx():
 		facing = _to_target.normalized()

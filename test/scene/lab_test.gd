@@ -194,3 +194,24 @@ func test_spawn_garlic_group_drops_a_ring_walker_a_garlic_shooter_and_a_monk() -
 		assert_bool(e.dormant).is_false()
 		assert_bool(e.counts_for_loot).is_false()
 		assert_object(e.garlic_source).is_not_null()
+
+
+func test_spawn_patrol_drops_a_dormant_patrol_at_the_far_spawn() -> void:
+	var lab: Region = _lab()
+	var panel: TuningPanel = lab.get_node("TuningPanel") as TuningPanel
+	assert_str(panel.spawn_patrol_button.text).is_equal("Spawn Patrol")
+	var c: EncounterCluster = panel.spawn_patrol()
+	assert_object(c).is_not_null()
+	assert_bool(c.get_parent() == lab).is_true()
+	assert_bool(c.is_patrol()).is_true()
+	assert_bool(c.is_aggroed()).is_false()
+	assert_vector(c.patrol.point_at(0.0)).is_equal(Vector2(1600, 400))
+	assert_float(c.patrol.length()).is_equal_approx(480.0, 0.001)
+	assert_int(c.members.size()).is_equal(2)
+	for e: Enemy in c.members:
+		assert_bool(e is Walker).is_true()
+		assert_bool(e.dormant).is_true()
+		assert_bool(e.counts_for_loot).is_false()
+	# Far enough from the west of the Lab to drag it past the leash radius.
+	assert_float(c.patrol.nearest_point(Vector2(480, 640)).distance_to(Vector2(480, 640))) \
+		.is_greater(Tuning.globals.leash_radius)

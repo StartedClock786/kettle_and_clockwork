@@ -65,12 +65,30 @@ static func all() -> Array[TuningParam]:
 ## dash_bullet_mult and the starters' Shooter matchups); the Heavy (section
 ## 4.4, chunk 4: its values in heavy_stats.tres, keys "heavy/<field>", and
 ## the starters' Heavy matchups); garlic (section 4.5, chunk 5: every value
-## of garlic_tuning.tres, keys "garlic/<field>"). Later chunks append theirs.
+## of garlic_tuning.tres, keys "garlic/<field>"); patrols, leash and
+## sleep (section 4.6, chunk 6: the global leash_radius,
+## leash_return_speed_mult, patrol_speed_mult and sim_radius). Later chunks
+## append theirs.
 static func slice3() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice3_vampire()
 	out.append_array(_slice3_shooter())
 	out.append_array(_slice3_heavy())
 	out.append_array(_slice3_garlic())
+	out.append_array(_slice3_patrols())
+	return out
+
+
+## Chunk 6: patrols, leash and sleep (section 4.6), global values.
+static func _slice3_patrols() -> Array[TuningParam]:
+	const PATROLS := "Patrols, leash and sleep"
+	var out: Array[TuningParam] = [
+		TuningParam.new("patrol_speed_mult", "patrol_speed_mult", 0.0, 2.0, 0.05),
+		TuningParam.new("leash_radius", "leash_radius", 100.0, 3000.0, 25.0),
+		TuningParam.new("leash_return_speed_mult", "leash_return_speed_mult", 0.1, 5.0, 0.1),
+		TuningParam.new("sim_radius", "sim_radius", 200.0, 5000.0, 50.0),
+	]
+	for p: TuningParam in out:
+		p.in_group(PATROLS)
 	return out
 
 

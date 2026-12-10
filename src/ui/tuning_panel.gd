@@ -51,6 +51,9 @@ var spawn_heavy_button: Button
 ## Slice 3 chunk 5: drops an awake mixed garlic group next to player 1 (a
 ## ring Walker, a garlic Shooter and a Garlic-Censer Monk).
 var spawn_garlic_group_button: Button
+## Slice 3 chunk 6: drops a dormant patrol of two Walkers on a north-south
+## path at the Lab's far spawn, for dragging it until it leashes.
+var spawn_patrol_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -243,6 +246,48 @@ func spawn_garlic_group() -> Array[Enemy]:
 	return out
 
 
+## Where [method spawn_patrol] puts its path when the region has no
+## EnemySpawns/Far marker: this far right of player 1.
+const PATROL_FALLBACK_OFFSET: Vector2 = Vector2(1120, 0)
+## Half the length of the spawned patrol's north-south path.
+const PATROL_HALF_LENGTH: float = 240.0
+
+
+## Drops a dormant patrol group (Slice 3 section 4.6) of two Walkers that
+## walk back and forth on a 480 px north-south path centred on the region's
+## EnemySpawns/Far marker (the Lab: 1600, 640), or
+## [constant PATROL_FALLBACK_OFFSET] from player 1. Wake it, run west past
+## the leash radius, and it gives up. The Walkers count for nothing. Returns
+## the cluster, or null when there is no region.
+func spawn_patrol() -> EncounterCluster:
+	var region: Region = Region.of(self)
+	if region == null:
+		return null
+	var at: Vector2
+	var far: Node2D = region.get_node_or_null(^"EnemySpawns/Far") as Node2D
+	if far != null:
+		at = far.global_position
+	else:
+		var anchor: Player = region.player(1)
+		if anchor == null:
+			return null
+		at = anchor.global_position + PATROL_FALLBACK_OFFSET
+	var cluster := EncounterCluster.new()
+	cluster.name = "SpawnedPatrol"
+	cluster.cluster_name = &"spawned_patrol"
+	cluster.position = at
+	var line := Line2D.new()
+	line.points = PackedVector2Array([Vector2(0, -PATROL_HALF_LENGTH), Vector2(0, PATROL_HALF_LENGTH)])
+	cluster.add_child(line)
+	for offset: Vector2 in [Vector2(0, -PATROL_HALF_LENGTH), Vector2(0, -PATROL_HALF_LENGTH + 40.0)]:
+		var enemy: Enemy = (load(WALKER_SCENE) as PackedScene).instantiate() as Enemy
+		enemy.counts_for_loot = false
+		enemy.position = offset
+		cluster.add_child(enemy)
+	region.add_child(cluster, true)
+	return cluster
+
+
 func _spawn_enemy(scene_path: String, garlic: GarlicRules.Kind = GarlicRules.Kind.NONE,
 		offset: Vector2 = Vector2.ZERO) -> Enemy:
 	var region: Region = Region.of(self)
@@ -363,6 +408,8 @@ func _build() -> void:
 	spawn_garlic_group_button = _button("Spawn Garlic Group", func() -> void:
 		spawn_garlic_group())
 	list.add_child(spawn_garlic_group_button)
+	spawn_patrol_button = _button("Spawn Patrol", func() -> void: spawn_patrol())
+	list.add_child(spawn_patrol_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

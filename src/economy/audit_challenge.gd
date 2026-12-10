@@ -80,11 +80,18 @@ func _ready() -> void:
 	rules.failed.connect(_on_failed)
 	if _region != null:
 		cluster = _region.cluster(def.cluster_name)
+	if cluster != null and cluster.is_patrol():
+		# Patrol groups carry no Audit Notices (Slice 3 section 4.6).
+		push_error("AuditChallenge '%s': cluster '%s' is a patrol." % [challenge_id, def.cluster_name])
+		cluster = null
+		rules = null
+		return
 	if cluster == null:
 		push_error("AuditChallenge '%s': no cluster '%s'." % [challenge_id, def.cluster_name])
 	else:
 		cluster.cluster_aggroed.connect(_on_cluster_aggroed.unbind(1))
 		cluster.cluster_cleared.connect(_on_cluster_cleared.unbind(1))
+		cluster.cluster_slept.connect(_on_cluster_slept.unbind(1))
 	restore()
 
 
@@ -258,6 +265,12 @@ func _on_cluster_aggroed() -> void:
 func _on_cluster_cleared() -> void:
 	if rules != null:
 		rules.on_cleared()
+
+
+## Every member leashed home (Slice 3 section 2): a running challenge fails.
+func _on_cluster_slept() -> void:
+	if rules != null:
+		rules.on_cluster_slept()
 
 
 func _on_player_wiped() -> void:
