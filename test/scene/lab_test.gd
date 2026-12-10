@@ -215,3 +215,29 @@ func test_spawn_patrol_drops_a_dormant_patrol_at_the_far_spawn() -> void:
 	# Far enough from the west of the Lab to drag it past the leash radius.
 	assert_float(c.patrol.nearest_point(Vector2(480, 640)).distance_to(Vector2(480, 640))) \
 		.is_greater(Tuning.globals.leash_radius)
+
+
+func test_the_lab_tester_talks_through_the_interact_sensor_and_saves() -> void:
+	var lab: Region = _lab()
+	var npc: Talkable = lab.get_node("LabTester") as Talkable
+	var p: Player = _p1()
+	p.global_position = npc.global_position + Vector2(0, 16)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_bool(p.try_interact()).is_true()
+	var box: DialogueBox = p.modal as DialogueBox
+	assert_object(box).is_not_null()
+	assert_object(box.get_parent()).is_same(p.get_node("HUD"))
+	box.auto_step = false
+	var ended: Array[bool] = []
+	box.finished.connect(func() -> void: ended.append(true))
+	for i: int in 60:
+		if not ended.is_empty():
+			break
+		box.press_dash()
+		box.press_interact()
+		await get_tree().process_frame
+	assert_array(ended).has_size(1)
+	assert_bool(p.has_modal()).is_false()
+	assert_bool(_gs.data.flag(&"lab_npc_met")).is_true()
+	assert_bool(_store_data().flag(&"lab_npc_met")).is_true()

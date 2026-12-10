@@ -74,6 +74,9 @@ var garlic := GarlicRules.new()
 ## The small yellow icons over the head, one per garlic effect on the
 ## Vampire (world space, no HUD).
 var garlic_icons: GarlicIcons
+## The "…" over the head while the active hero's line shows in a dialogue
+## box (Slice 3 section 4.7).
+var talk_bubble: TalkBubble
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -103,6 +106,8 @@ func _ready() -> void:
 	add_child(garlic_icons)
 	speech_bubble = SpeechBubble.new()
 	add_child(speech_bubble)
+	talk_bubble = TalkBubble.new()
+	add_child(talk_bubble)
 	var hud: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
 	if hud != null:
 		# The HUD goes in first so the wipe fade draws over it.
@@ -434,7 +439,8 @@ func has_modal() -> bool:
 	return modal != null and is_instance_valid(modal)
 
 
-## Uses the nearest interactable in range (such as a Campfire). Returns true
+## Uses the nearest interactable in range (a Campfire, or a [Talkable] NPC
+## on the [code]npcs[/code] layer). Returns true
 ## when something was interacted with.
 func try_interact() -> bool:
 	var nearest: Area2D = null

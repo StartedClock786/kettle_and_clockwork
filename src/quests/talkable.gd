@@ -1,0 +1,148 @@
+class_name Talkable
+extends Area2D
+## An NPC you can talk to (Slice 3 plan section 4.7). On the [code]npcs[/code]
+## layer, in the [code]interactables[/code] group, so the player's
+## nearest-interactable rule picks it like a Campfire. Interact opens the
+## dialogue box on the rig that pressed it (2P-readiness), running
+## [member dialogue_file] from [member start_title] against a
+## [DialogueContext] for that rig.
+##
+## A "Talk" prompt shows over it while a player is within
+## [member prompt_radius]; a "…" bubble shows while its own lines are typed.
+## It is drawn as a placeholder unless [member draw_body] is off (when the
+## owning NPC draws itself).
+
+## A conversation started with [param player].
+signal talk_started(player: Player)
+## A conversation with [param player] ended. The quest system (chunk 8)
+## listens for TALK objectives.
+signal talked(npc_id: StringName, player: Player)
+
+const PROMPT: String = "Talk"
+
+## Id used by quests (TALK objectives) and the save.
+@export var npc_id: StringName = &""
+## The name in dialogue lines ("Miller: ...") that this NPC speaks as.
+@export var speaker_name: String = ""
+@export_file("*.dialogue") var dialogue_file: String = ""
+@export var start_title: String = "start"
+@export var prompt_radius: float = 56.0
+@export var draw_body: bool = true
+@export var body_color: Color = Color(0.55, 0.6, 0.45)
+
+## The box running this NPC's conversation now, or null.
+var box: DialogueBox = null
+var talk_bubble: TalkBubble
+var _prompt: Label
+
+
+func _ready() -> void:
+	collision_layer = CollisionLayers.NPCS
+	collision_mask = 0
+	add_to_group(&"interactables")
+	add_to_group(&"talkables")
+	add_to_group(&"poi")
+	if get_node_or_null(^"CollisionShape2D") == null:
+		var shape := CollisionShape2D.new()
+		shape.name = "CollisionShape2D"
+		var circle := CircleShape2D.new()
+		circle.radius = 20.0
+		shape.shape = circle
+		add_child(shape)
+	talk_bubble = TalkBubble.new()
+	add_child(talk_bubble)
+	_prompt = Label.new()
+	_prompt.name = "Prompt"
+	_prompt.text = PROMPT
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.custom_minimum_size = Vector2(60, 0)
+	_prompt.position = Vector2(-30, -44)
+	_prompt.add_theme_font_size_override(&"font_size", 11)
+	_prompt.hide()
+	add_child(_prompt)
+
+
+## True while a conversation with this NPC runs.
+func is_talking() -> bool:
+	return box != null and is_instance_valid(box) and box.is_open()
+
+
+func is_prompt_showing() -> bool:
+	return _prompt.visible
+
+
+## Called by a player's interact sensor. Returns the box (null without a
+## dialogue file, or while this NPC is already talking).
+func interact(player: Player) -> DialogueBox:
+	if is_talking() or dialogue_file == "":
+		return null
+	var resource: DialogueResource = load(dialogue_file) as DialogueResource
+	if resource == null:
+		push_error("Talkable %s: no dialogue at %s" % [name, dialogue_file])
+		return null
+	var data: SaveData = null
+	var gs: Node = _game_state()
+	if gs != null:
+		data = gs.data
+	var ctx := DialogueContext.for_player(player, data)
+	box = DialogueBox.open_for(player, resource, start_title, ctx, self)
+	box.finished.connect(_on_finished.bind(player), CONNECT_ONE_SHOT)
+	_prompt.hide()
+	talk_started.emit(player)
+	return box
+
+
+## The dialogue box shows or hides the "…" over this NPC.
+func show_talking(on: bool) -> void:
+	if talk_bubble != null:
+		talk_bubble.visible = on
+
+
+## Shows the prompt while a player who is free to talk is within range.
+func update_prompt() -> void:
+	var near: bool = false
+	if not is_talking() and is_inside_tree():
+		for node: Node in get_tree().get_nodes_in_group(&"players"):
+			var p: Player = node as Player
+			if p != null and not p.has_modal() \
+					and p.global_position.distance_to(global_position) <= prompt_radius:
+				near = true
+				break
+	_prompt.visible = near
+
+
+func _process(_delta: float) -> void:
+	update_prompt()
+
+
+func _on_finished(player: Player) -> void:
+	box = null
+	show_talking(false)
+	var gs: Node = _game_state()
+	if gs != null and gs.has_method(&"save"):
+		gs.call(&"save")
+	talked.emit(npc_id, player)
+
+
+func _game_state() -> Node:
+	var region: Region = Region.of(self)
+	if region != null and region.game_state != null:
+		return region.game_state
+	return null
+
+
+func _draw() -> void:
+	if not draw_body:
+		return
+	# Placeholder: a person-shaped blob with a hat.
+	draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(12, 5)), Color(0, 0, 0, 0.3))
+	draw_circle(Vector2(0, -10), 10.0, body_color)
+	draw_rect(Rect2(-9, -26, 18, 6), body_color.darkened(0.4))
+
+
+static func _ellipse(center: Vector2, radii: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i: int in 16:
+		var a: float = TAU * float(i) / 16.0
+		out.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
+	return out

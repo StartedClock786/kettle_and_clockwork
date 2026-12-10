@@ -1,0 +1,27 @@
+~ start
+if flag("lab_npc_met")
+	Lab Tester: Back again. The kettle still is not here.
+	=> END
+Lab Tester: Ah, a test subject. Hold still, this is the dialogue box.
+if active_hero == "brute"
+	Brute: I do not hold still.
+elif active_hero == "gunslinger"
+	Gunslinger: Make it quick, I have bullets to bounce.
+elif active_hero == "vampire"
+	Vampire: Do you have anything... thicker than tea?
+Lab Tester: Pick one, for science.
+- The left lever => left
+- The right lever => right
+
+~ left
+Lab Tester: The left lever. Bold. Nothing happens.
+=> done
+
+~ right
+Lab Tester: The right lever. It was also the left lever.
+=> done
+
+~ done
+do set_flag("lab_npc_met")
+Lab Tester: Come back any time. Bring a kettle.
+=> END
