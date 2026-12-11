@@ -18,7 +18,8 @@ extends CanvasLayer
 ## Slice 3 (plan section 4.15) adds Go to Lab and Recruit Vampire; the other Slice 3 sliders and
 ## buttons arrive with the chunks that add their values (chunk 5: the garlic
 ## sliders and Spawn Garlic Group; chunk 10: the shortcut ride times, Unlock
-## all carriage stops and Unlock all shortcuts).
+## all carriage stops and Unlock all shortcuts; chunk 13: the Tax Collector
+## sliders and Give Seal).
 
 ## Emitted with the text written by [method print_values].
 signal values_printed(text: String)
@@ -47,6 +48,8 @@ var go_to_lab_button: Button
 var recruit_vampire_button: Button
 ## Slice 3 chunk 12 (section 4.15): +1 Stamp from a debug source.
 var add_stamp_button: Button
+## Slice 3 chunk 13 (section 4.15).
+var give_seal_button: Button
 ## Slice 3 chunk 3: drops an awake Shooter next to player 1 (Lab testing).
 var spawn_shooter_button: Button
 ## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
@@ -224,6 +227,15 @@ func add_stamp() -> StringName:
 	if gs == null:
 		return &""
 	return gs.add_debug_stamp()
+
+
+## Gives the Foreclosure Seal (section 4.15) as the Tax Collector's death
+## does: a key item (a COLLECT quest event), saved. Nothing if it is held.
+func give_seal() -> bool:
+	var gs: Node = _game_state()
+	if gs == null:
+		return false
+	return bool(gs.give_key_item(BossArena.SEAL))
 
 
 ## Unlocks every carriage stop in [WorldMap] and saves (section 4.15).
@@ -441,6 +453,8 @@ func _build() -> void:
 	list.add_child(recruit_vampire_button)
 	add_stamp_button = _button("+1 Stamp", func() -> void: add_stamp())
 	list.add_child(add_stamp_button)
+	give_seal_button = _button("Give Seal", func() -> void: give_seal())
+	list.add_child(give_seal_button)
 	spawn_shooter_button = _button("Spawn Shooter", func() -> void: spawn_shooter())
 	list.add_child(spawn_shooter_button)
 	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())

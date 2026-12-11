@@ -132,8 +132,11 @@ func test_go_to_lab_works_from_the_lab_itself_and_the_test_field() -> void:
 
 func test_the_west_gate_leads_back_to_camp() -> void:
 	var lab: Region = _lab()
-	assert_int(lab.gates().size()).is_equal(1)
-	var gate: RegionGate = lab.gates()[0]
+	# The west gate, and (chunk 13) the Great Tally Works door in the Lab Keep.
+	assert_int(lab.gates().size()).is_equal(2)
+	var gate: RegionGate = lab.get_node("WestGate") as RegionGate
+	assert_bool(lab.gates().has(gate)).is_true()
+	assert_bool(lab.gates().has(lab.get_node("TallyWorksDoor") as RegionGate)).is_true()
 	assert_str(String(gate.target_scene)).is_equal("camp")
 	assert_object(lab.spawn_marker(gate.target_spawn)).is_null()
 	_router.go_to(gate.target_scene, gate.target_spawn)

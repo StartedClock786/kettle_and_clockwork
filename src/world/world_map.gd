@@ -14,6 +14,10 @@ const TEST_FIELD: StringName = &"test_field"
 const LAB: StringName = &"lab"
 ## Where F1's Go to Lab puts the party.
 const LAB_START_SPAWN: StringName = &"lab_start"
+## The Tax Collector's arena inside the Great Tally (Slice 3 section 4.11).
+## Until the Citadel greybox (chunk 16) its door is in the Lab Keep.
+const GREAT_TALLY_WORKS: StringName = &"great_tally_works"
+const TALLY_WORKS_DOOR_SPAWN: StringName = &"tally_works_door"
 
 const CAMP_CAMPFIRE: StringName = &"camp"
 const FIELD_CAMPFIRE: StringName = &"field"
@@ -24,6 +28,7 @@ const SCENES: Dictionary = {
 	CAMP: "res://scenes/regions/camp_hub.tscn",
 	TEST_FIELD: "res://scenes/regions/test_field.tscn",
 	LAB: "res://scenes/lab.tscn",
+	GREAT_TALLY_WORKS: "res://scenes/regions/citadel/great_tally_works.tscn",
 }
 
 ## Scene id -> name shown to the player (Travel list, ledger).
@@ -31,6 +36,7 @@ const SCENE_NAMES: Dictionary = {
 	CAMP: "Camp",
 	TEST_FIELD: "Test Field",
 	LAB: "Lab",
+	GREAT_TALLY_WORKS: "Great Tally Works",
 }
 
 ## Campfire id -> [scene id, spawn marker id, display name].

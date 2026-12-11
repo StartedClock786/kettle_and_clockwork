@@ -102,6 +102,19 @@ label = "Lab Tax Office"
 position = Vector2(960, 240)
 script = ExtResource("26_gate")
 
+[node name="TallyWorksDoor" type="Area2D" parent="."]
+position = Vector2(960, 64)
+script = ExtResource("5_gate")
+target_scene = &"great_tally_works"
+target_spawn = &"tally_works_door"
+size = Vector2(64, 32)
+label = "Great Tally Works"
+
+[node name="LabKeepSpawn" type="Marker2D" parent="."]
+position = Vector2(960, 144)
+script = ExtResource("4_spawn")
+spawn_id = &"lab_keep"
+
 [node name="LabGateClerk" type="Area2D" parent="."]
 position = Vector2(960, 300)
 script = ExtResource("8_talk")

@@ -8,6 +8,9 @@ var facing: Vector2 = Vector2.RIGHT
 var broken_remaining: float = 0.0
 ## Front arc is +/- this many degrees around [member facing].
 var arc_half_angle_deg: float = 60.0
+## Lowered on purpose (the Tax Collector's filing window, Slice 3 section
+## 4.11): it absorbs nothing, but it is not broken and has no timer.
+var lowered: bool = false
 
 const ANGLE_EPSILON: float = 0.00001
 
@@ -40,6 +43,11 @@ func is_broken() -> bool:
 	return broken_remaining > 0.0
 
 
+## Intact and raised: neither broken nor [member lowered].
+func is_up() -> bool:
+	return not is_broken() and not lowered
+
+
 ## Breaks the shield for [param duration] seconds. (Named break_shield because
 ## "break" is a reserved word in GDScript.) Re-breaking restarts the timer.
 func break_shield(duration: float) -> void:
@@ -48,10 +56,10 @@ func break_shield(duration: float) -> void:
 
 ## True when a hit coming from [param hit_dir] lands on the intact front arc.
 ## [param hit_dir] points from the shield owner toward the attacker. The arc
-## boundary (exactly the half-angle) counts as front. A broken shield never
-## absorbs.
+## boundary (exactly the half-angle) counts as front. A broken or lowered
+## shield never absorbs.
 func absorbs(hit_dir: Vector2) -> bool:
-	if is_broken() or hit_dir.is_zero_approx():
+	if not is_up() or hit_dir.is_zero_approx():
 		return false
 	var angle: float = absf(facing.angle_to(hit_dir))
 	return angle <= deg_to_rad(arc_half_angle_deg) + ANGLE_EPSILON

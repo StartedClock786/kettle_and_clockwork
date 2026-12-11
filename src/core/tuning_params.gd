@@ -47,6 +47,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"enemies": tuning.get(&"enemies"),
 		"garlic": tuning.get(&"garlic"),
 		"citizens": tuning.get(&"citizens"),
+		"tax_collector": tuning.get(&"tax_collector"),
 	}
 
 
@@ -71,8 +72,9 @@ static func all() -> Array[TuningParam]:
 ## leash_return_speed_mult, patrol_speed_mult and sim_radius); citizens
 ## (section 4.9, chunk 9: every value of citizen_tuning.tres, keys
 ## "citizens/<field>"); shortcut ride times (section 4.9, chunk 10: the
-## global funicular_ride_time and lift_ride_time). Later chunks append
-## theirs.
+## global funicular_ride_time and lift_ride_time); the Tax Collector
+## (section 4.11, chunk 13: every value of tax_collector_stats.tres, keys
+## "tax_collector/<field>"). Later chunks append theirs.
 static func slice3() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice3_vampire()
 	out.append_array(_slice3_shooter())
@@ -81,6 +83,50 @@ static func slice3() -> Array[TuningParam]:
 	out.append_array(_slice3_patrols())
 	out.append_array(_slice3_citizens())
 	out.append_array(_slice3_shortcuts())
+	out.append_array(_slice3_tax_collector())
+	return out
+
+
+## Chunk 13: the Clockwork Tax Collector (section 4.11), every value of
+## tax_collector_stats.tres.
+static func _slice3_tax_collector() -> Array[TuningParam]:
+	const BOSS := "Tax Collector"
+	const SRC := "tax_collector"
+	var out: Array[TuningParam] = [
+		TuningParam.of(SRC, "max_hp", 50.0, 3000.0, 10.0),
+		TuningParam.of(SRC, "move_speed", 0.0, 200.0, 5.0),
+		TuningParam.of(SRC, "phase2_at", 0.0, 1.0, 0.01),
+		TuningParam.of(SRC, "phase3_at", 0.0, 1.0, 0.01),
+		TuningParam.of(SRC, "phase3_speed_mult", 1.0, 2.0, 0.05),
+		TuningParam.of(SRC, "suction_every", 1.0, 10.0, 1.0, true),
+		TuningParam.of(SRC, "action_gap", 0.0, 5.0, 0.1),
+		TuningParam.of(SRC, "shield_arc_deg", 0.0, 360.0, 5.0),
+		TuningParam.of(SRC, "shield_absorb", 0.0, 1.0, 0.05),
+		TuningParam.of(SRC, "shield_break_time", 0.0, 20.0, 0.5),
+		TuningParam.of(SRC, "slam_radius", 10.0, 200.0, 5.0),
+		TuningParam.of(SRC, "slam_telegraph", 0.1, 3.0, 0.05),
+		TuningParam.of(SRC, "slam_damage", 0.0, 100.0, 1.0),
+		TuningParam.of(SRC, "coin_count", 1.0, 15.0, 1.0, true),
+		TuningParam.of(SRC, "coin_spread_deg", 0.0, 180.0, 5.0),
+		TuningParam.of(SRC, "coin_speed", 50.0, 600.0, 10.0),
+		TuningParam.of(SRC, "coin_damage", 0.0, 40.0, 1.0),
+		TuningParam.of(SRC, "coin_telegraph", 0.0, 2.0, 0.05),
+		TuningParam.of(SRC, "coin_range", 100.0, 1200.0, 20.0),
+		TuningParam.of(SRC, "weak_time", 0.0, 6.0, 0.1),
+		TuningParam.of(SRC, "weak_damage_mult", 1.0, 3.0, 0.05),
+		TuningParam.of(SRC, "add_interval", 1.0, 60.0, 1.0),
+		TuningParam.of(SRC, "adds_per_wave", 0.0, 8.0, 1.0, true),
+		TuningParam.of(SRC, "max_adds", 0.0, 12.0, 1.0, true),
+		TuningParam.of(SRC, "suction_telegraph", 0.1, 3.0, 0.05),
+		TuningParam.of(SRC, "suction_radius", 0.0, 600.0, 10.0),
+		TuningParam.of(SRC, "suction_speed", 0.0, 300.0, 5.0),
+		TuningParam.of(SRC, "suction_time", 0.0, 8.0, 0.1),
+		TuningParam.of(SRC, "patch_tiles", 1.0, 5.0, 1.0, true),
+		TuningParam.of(SRC, "patch_dps", 0.0, 50.0, 1.0),
+		TuningParam.of(SRC, "patch_max_fraction", 0.0, 1.0, 0.05),
+	]
+	for p: TuningParam in out:
+		p.in_group(BOSS)
 	return out
 
 
@@ -386,7 +432,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 	if param.is_hero():
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
-		"loot", "runner", "garlic", "citizens":
+		"loot", "runner", "garlic", "citizens", "tax_collector":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -438,6 +484,8 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 	_append_block(lines, "[garlic_tuning.tres]", "garlic", "", extra.get("garlic") as Object)
 	_append_block(lines, "[citizen_tuning.tres]", "citizens", "",
 		extra.get("citizens") as Object)
+	_append_block(lines, "[tax_collector_stats.tres]", "tax_collector", "",
+		extra.get("tax_collector") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),

@@ -271,3 +271,47 @@ func test_ride_times_print_in_the_global_block() -> void:
 	var global_block: String = text.split("[vampire_stats.tres]")[0]
 	assert_str(global_block).contains("funicular_ride_time = 8.0")
 	assert_str(global_block).contains("lift_ride_time = 3.0")
+
+
+# --- chunk 13: the Tax Collector (section 4.11) ---
+
+const BOSS_FIELDS: Array[String] = ["max_hp", "move_speed", "phase2_at", "phase3_at",
+	"phase3_speed_mult", "suction_every", "action_gap", "shield_arc_deg", "shield_absorb",
+	"shield_break_time", "slam_radius", "slam_telegraph", "slam_damage", "coin_count",
+	"coin_spread_deg", "coin_speed", "coin_damage", "coin_telegraph", "coin_range",
+	"weak_time", "weak_damage_mult", "add_interval", "adds_per_wave", "max_adds",
+	"suction_telegraph", "suction_radius", "suction_speed", "suction_time", "patch_tiles",
+	"patch_dps", "patch_max_fraction"]
+
+
+func test_every_tax_collector_value_has_a_slider() -> void:
+	for field: String in BOSS_FIELDS:
+		var p: TuningParam = TuningParams.find("tax_collector/" + field)
+		assert_object(p).override_failure_message(field).is_not_null()
+		assert_str(p.source).is_equal("tax_collector")
+		assert_str(p.group).is_equal("Tax Collector")
+	# Every exported number of the resource is covered.
+	for prop: Dictionary in TaxCollectorStats.new().get_property_list():
+		if int(prop.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
+			continue
+		if int(prop.type) in [TYPE_INT, TYPE_FLOAT]:
+			assert_bool(BOSS_FIELDS.has(String(prop.name))) \
+				.override_failure_message(String(prop.name)).is_true()
+
+
+func test_tax_collector_sliders_read_and_write_the_live_resource() -> void:
+	var p: TuningParam = TuningParams.find("tax_collector/slam_damage")
+	assert_float(TuningParams.read(p, _tuning.globals, _m(), _h(), _x())).is_equal(24.0)
+	TuningParams.write(p, _tuning.globals, _m(), 30.0, _h(), _x())
+	assert_float((_tuning.tax_collector as TaxCollectorStats).slam_damage).is_equal(30.0)
+	var count: TuningParam = TuningParams.find("tax_collector/coin_count")
+	assert_bool(count.is_int).is_true()
+	TuningParams.write(count, _tuning.globals, _m(), 9.4, _h(), _x())
+	assert_int((_tuning.tax_collector as TaxCollectorStats).coin_count).is_equal(9)
+
+
+func test_print_values_has_a_tax_collector_block() -> void:
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h(), _x())
+	assert_str(text).contains("[tax_collector_stats.tres]")
+	assert_str(text).contains("weak_damage_mult = 1.5")
+	assert_str(text).contains("patch_max_fraction = 0.4")

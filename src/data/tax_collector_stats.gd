@@ -8,13 +8,18 @@ extends Resource
 @export var move_speed: float = 55.0
 
 @export_group("Phases")
-## Phase 2 starts below this fraction of max HP, phase 3 below the next.
+## Phase 2 starts at or below this fraction of max HP (66%: 594 of 900),
+## phase 3 at or below the next.
 @export var phase2_at: float = 0.66
 @export var phase3_at: float = 0.33
 ## Phase 3 actions run this much faster (1.2 = 20% faster).
 @export var phase3_speed_mult: float = 1.2
 ## Phase 2 and 3: every Nth action is a suction.
 @export var suction_every: int = 3
+## Seconds he walks between two actions (phase 3 divides it by
+## [member phase3_speed_mult]). The plan gives no value; 1.0 is a
+## placeholder (chunk 13).
+@export var action_gap: float = 1.0
 
 @export_group("Ledger shield")
 ## Total front arc (120 = 60 degrees to each side).
@@ -33,6 +38,10 @@ extends Resource
 @export var coin_spread_deg: float = 70.0
 @export var coin_speed: float = 220.0
 @export var coin_damage: float = 8.0
+## The flourish before the coins fly, and how far they fly. The plan gives
+## neither; 0.4 s and 640 px (the arena's width) are placeholders (chunk 13).
+@export var coin_telegraph: float = 0.4
+@export var coin_range: float = 640.0
 
 @export_group("Weak window")
 ## After every stamp slam he files: stands still, no shield.

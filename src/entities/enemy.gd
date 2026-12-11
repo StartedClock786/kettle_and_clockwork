@@ -369,7 +369,7 @@ func stops_ricochet(hit_dir: Vector2) -> bool:
 func shield_info() -> ShieldInfo:
 	if shield == null:
 		return null
-	return ShieldInfo.new(get_instance_id(), global_position, alive and not shield.is_broken(),
+	return ShieldInfo.new(get_instance_id(), global_position, alive and shield.is_up(),
 		shield.facing, shield.arc_half_angle_deg)
 
 
@@ -397,16 +397,17 @@ func receive_hit(hitbox: Hitbox) -> void:
 	var front_hit: bool = shield != null and shield.absorbs(hit_dir)
 	var breaking: bool = hitbox.breaks_shield and shield != null
 	if breaking:
-		shield.break_shield(hitbox.shield_break_duration)
+		shield.break_shield(_shield_break_time(hitbox))
 	if hitbox.knockback > 0.0 and hitbox.source != null and not stats.knockback_immune:
 		var away: Vector2 = global_position - hitbox.source.global_position
 		if not away.is_zero_approx():
 			_knockback_velocity = away.normalized() * hitbox.knockback
 			_knockback_remaining = Tuning.globals.knockback_duration
-	var mult: float = Tuning.matchups.get_dealt(hitbox.source_id, enemy_id)
+	var mult: float = Tuning.matchups.get_dealt(hitbox.source_id, enemy_id) \
+			* _damage_taken_mult()
 	var absorb: float = 0.0
 	if front_hit:
-		absorb = 1.0 if breaking else Tuning.globals.shield_absorb
+		absorb = 1.0 if breaking else _shield_absorb()
 	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult, absorb)
 	health.damage(result.final_damage)
 	var number_at: Vector2 = global_position + Vector2(0, -24)
@@ -423,6 +424,24 @@ func receive_hit(hitbox: Hitbox) -> void:
 		add_bleed(hitbox.bleed_stacks, hitbox.bleed_stats, hitbox.source, hitbox.source_id)
 	if hitbox.staggers:
 		stagger()
+
+
+## Share of a front-arc hit the shield absorbs: the global Shielded value.
+## The Tax Collector's ledger uses his own (Slice 3 section 4.11).
+func _shield_absorb() -> float:
+	return Tuning.globals.shield_absorb
+
+
+## Seconds a shield-breaking [param hitbox] breaks the shield for. The Tax
+## Collector's ledger uses his own time.
+func _shield_break_time(hitbox: Hitbox) -> float:
+	return hitbox.shield_break_duration
+
+
+## Extra multiplier on every hit's damage (1.0; the Tax Collector's filing
+## window takes x1.5). Bleed ticks do not use it.
+func _damage_taken_mult() -> float:
+	return 1.0
 
 
 ## A player attack landed here: citizens within their scatter radius run
