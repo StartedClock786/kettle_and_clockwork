@@ -86,12 +86,33 @@ func travel_to_campfire(campfire_id: StringName) -> Region:
 	return _to_campfire(campfire_id, true)
 
 
+## A carriage trip (Slice 3 section 4.9) to [param stop_id]'s spawn marker:
+## within the scene if it is already shown, otherwise through [method go_to]
+## (HP carries, nothing rests, the respawn point stays). Every arriving
+## player's screen fades in from black. Returns the region it ends in, or
+## null for an unknown stop.
+func travel_to_stop(stop_id: StringName) -> Region:
+	if not WorldMap.has_carriage_stop(stop_id):
+		push_error("SceneRouter: unknown carriage stop '%s'." % stop_id)
+		return null
+	var info: Array = WorldMap.CARRIAGE_STOPS[stop_id] as Array
+	var region: Region = _to_spawn(info[0] as StringName, info[1] as StringName, true)
+	if region != null:
+		for p: Player in region.players():
+			if p.wipe_fade != null:
+				p.wipe_fade.play()
+	return region
+
+
 func _to_campfire(campfire_id: StringName, carry: bool) -> Region:
 	if not WorldMap.has_campfire(campfire_id):
 		push_error("SceneRouter: unknown Campfire '%s'." % campfire_id)
 		return null
-	var scene_id: StringName = WorldMap.campfire_scene(campfire_id)
-	var spawn_id: StringName = WorldMap.campfire_spawn(campfire_id)
+	return _to_spawn(WorldMap.campfire_scene(campfire_id),
+		WorldMap.campfire_spawn(campfire_id), carry)
+
+
+func _to_spawn(scene_id: StringName, spawn_id: StringName, carry: bool) -> Region:
 	var region: Region = current_region()
 	if region != null and current_scene_id == scene_id and carry:
 		region.place_players(spawn_id)

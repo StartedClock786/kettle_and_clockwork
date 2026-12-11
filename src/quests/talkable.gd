@@ -105,8 +105,15 @@ func show_talking(on: bool) -> void:
 		talk_bubble.visible = on
 
 
+## The prompt's text ("Talk"); an NPC with another use (a coachman's
+## "Travel") overrides it.
+func prompt_text() -> String:
+	return PROMPT
+
+
 ## Shows the prompt while a player who is free to talk is within range.
 func update_prompt() -> void:
+	_prompt.text = prompt_text()
 	var near: bool = false
 	if not is_talking() and is_inside_tree():
 		for node: Node in get_tree().get_nodes_in_group(&"players"):

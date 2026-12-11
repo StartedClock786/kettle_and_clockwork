@@ -245,13 +245,20 @@ func active_hero_id() -> StringName:
 	return party.active_slot().hero_id()
 
 
-## Dashing, just swapped in, or in an invulnerable kit move (the Vampire's
-## dash-strike).
+## Dashing, just swapped in, in an invulnerable kit move (the Vampire's
+## dash-strike), or riding a shortcut (Slice 3 section 4.9).
 func is_invulnerable() -> bool:
 	if party == null:
 		return false
+	if is_riding():
+		return true
 	var kit: HeroKit = active_kit()
 	return party.is_invulnerable() or (kit != null and kit.is_invulnerable())
+
+
+## True while this rig rides a [TravelShortcut].
+func is_riding() -> bool:
+	return has_modal() and modal is ShortcutRide
 
 
 ## True when an enemy bullet hitting now would deal reduced damage instead of

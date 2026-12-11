@@ -17,7 +17,8 @@ extends CanvasLayer
 ## the title screen). Print values covers the new resources too.
 ## Slice 3 (plan section 4.15) adds Go to Lab and Recruit Vampire; the other Slice 3 sliders and
 ## buttons arrive with the chunks that add their values (chunk 5: the garlic
-## sliders and Spawn Garlic Group).
+## sliders and Spawn Garlic Group; chunk 10: the shortcut ride times, Unlock
+## all carriage stops and Unlock all shortcuts).
 
 ## Emitted with the text written by [method print_values].
 signal values_printed(text: String)
@@ -54,6 +55,9 @@ var spawn_garlic_group_button: Button
 ## Slice 3 chunk 6: drops a dormant patrol of two Walkers on a north-south
 ## path at the Lab's far spawn, for dragging it until it leashes.
 var spawn_patrol_button: Button
+## Chunk 10 (section 4.15): every carriage stop and every shortcut unlocked.
+var unlock_stops_button: Button
+var unlock_shortcuts_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -207,6 +211,20 @@ func recruit_vampire() -> void:
 	var gs: Node = _game_state()
 	if gs != null:
 		gs.recruit_hero(&"vampire")
+
+
+## Unlocks every carriage stop in [WorldMap] and saves (section 4.15).
+func unlock_all_carriage_stops() -> void:
+	var gs: Node = _game_state()
+	if gs != null:
+		gs.unlock_all_carriage_stops()
+
+
+## Sets every shortcut's flag and saves (section 4.15).
+func unlock_all_shortcuts() -> void:
+	var gs: Node = _game_state()
+	if gs != null:
+		gs.unlock_all_shortcuts()
 
 
 ## Where [method spawn_shooter] and [method spawn_heavy] put the enemy, from
@@ -410,6 +428,10 @@ func _build() -> void:
 	list.add_child(spawn_garlic_group_button)
 	spawn_patrol_button = _button("Spawn Patrol", func() -> void: spawn_patrol())
 	list.add_child(spawn_patrol_button)
+	unlock_stops_button = _button("Unlock all carriage stops", unlock_all_carriage_stops)
+	list.add_child(unlock_stops_button)
+	unlock_shortcuts_button = _button("Unlock all shortcuts", unlock_all_shortcuts)
+	list.add_child(unlock_shortcuts_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

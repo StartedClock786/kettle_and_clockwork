@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -11,6 +11,10 @@
 [ext_resource type="Script" path="res://src/quests/quest_area.gd" id="9_area"]
 [ext_resource type="Script" path="res://src/world/district.gd" id="10_district"]
 [ext_resource type="Script" path="res://src/npcs/citizen.gd" id="11_citizen"]
+[ext_resource type="Script" path="res://src/world/carriage_stop.gd" id="20_stop"]
+[ext_resource type="Script" path="res://src/npcs/coachman.gd" id="21_coach"]
+[ext_resource type="Resource" path="res://src/data/carriage_style_camp.tres" id="22_style"]
+[ext_resource type="Script" path="res://src/world/travel_shortcut.gd" id="23_shortcut"]
 
 [node name="Lab" type="Node2D"]
 y_sort_enabled = true
@@ -159,6 +163,49 @@ position = Vector2(320, -100)
 
 [node name="Waypoint3" type="Marker2D" parent="CitizenE"]
 position = Vector2(-80, -220)
+
+[node name="LabWestStop" type="Node2D" parent="."]
+position = Vector2(320, 960)
+script = ExtResource("20_stop")
+stop_id = &"lab_west"
+style = ExtResource("22_style")
+
+[node name="Coachman" type="Area2D" parent="LabWestStop"]
+position = Vector2(0, 36)
+script = ExtResource("21_coach")
+family = "Testwick"
+first_name = "Alpha"
+
+[node name="Spawn" type="Marker2D" parent="LabWestStop"]
+position = Vector2(0, 72)
+script = ExtResource("4_spawn")
+spawn_id = &"lab_west_stop"
+
+[node name="LabEastStop" type="Node2D" parent="."]
+position = Vector2(1600, 1120)
+script = ExtResource("20_stop")
+stop_id = &"lab_east"
+style = ExtResource("22_style")
+
+[node name="Coachman" type="Area2D" parent="LabEastStop"]
+position = Vector2(0, 36)
+script = ExtResource("21_coach")
+family = "Testwick"
+first_name = "Beta"
+
+[node name="Spawn" type="Marker2D" parent="LabEastStop"]
+position = Vector2(0, 72)
+script = ExtResource("4_spawn")
+spawn_id = &"lab_east_stop"
+
+[node name="LabLift" type="Node2D" parent="."]
+position = Vector2(1824, 0)
+script = ExtResource("23_shortcut")
+flag_id = &"shortcut_lab_lift"
+label = "Lab Lift"
+
+[node name="Path" type="Line2D" parent="LabLift"]
+points = PackedVector2Array(0, 160, 0, 640)
 
 [node name="EnemySpawns" type="Node2D" parent="."]
 

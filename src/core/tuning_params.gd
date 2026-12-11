@@ -70,7 +70,9 @@ static func all() -> Array[TuningParam]:
 ## sleep (section 4.6, chunk 6: the global leash_radius,
 ## leash_return_speed_mult, patrol_speed_mult and sim_radius); citizens
 ## (section 4.9, chunk 9: every value of citizen_tuning.tres, keys
-## "citizens/<field>"). Later chunks append theirs.
+## "citizens/<field>"); shortcut ride times (section 4.9, chunk 10: the
+## global funicular_ride_time and lift_ride_time). Later chunks append
+## theirs.
 static func slice3() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice3_vampire()
 	out.append_array(_slice3_shooter())
@@ -78,6 +80,19 @@ static func slice3() -> Array[TuningParam]:
 	out.append_array(_slice3_garlic())
 	out.append_array(_slice3_patrols())
 	out.append_array(_slice3_citizens())
+	out.append_array(_slice3_shortcuts())
+	return out
+
+
+## Chunk 10: shortcut ride times (section 4.9), global values.
+static func _slice3_shortcuts() -> Array[TuningParam]:
+	const SHORTCUTS := "Shortcuts"
+	var out: Array[TuningParam] = [
+		TuningParam.new("funicular_ride_time", "funicular_ride_time", 0.5, 30.0, 0.5),
+		TuningParam.new("lift_ride_time", "lift_ride_time", 0.5, 15.0, 0.5),
+	]
+	for p: TuningParam in out:
+		p.in_group(SHORTCUTS)
 	return out
 
 

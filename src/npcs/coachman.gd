@@ -1,0 +1,95 @@
+class_name Coachman
+extends Talkable
+## A coachman (Slice 3 plan section 4.9), a child of his [CarriageStop].
+## Each region has one family of identical siblings, one per stop (the
+## Citadel's septuplets Primus to Septimus Whipple): every member of a family
+## shares one look ([method sprite_key]); they differ only by
+## [member first_name], which is also the name they speak as.
+##
+## The first talk runs his greeting and, when it ends, unlocks his stop
+## (saved). After that Interact opens the travel menu instead (the prompt
+## reads "Travel"). His lines are built from a template with his first name
+## and family, so one family needs no file per sibling; they call nothing
+## (section 3 rule 2).
+
+const TRAVEL_PROMPT: String = "Travel"
+## The greeting; {first} and {family} are filled in per coachman.
+const GREETING: String = """~ start
+{first}: {first} {family}, coachman. Wherever you need to be, I am already there.
+{first}: Your ticket is good for my stop now. Speak to me when you want a ride.
+=> END
+"""
+
+## The family's surname. One look per family.
+@export var family: String = ""
+@export var first_name: String = ""
+
+
+func _ready() -> void:
+	if speaker_name == "":
+		speaker_name = first_name
+	if npc_id == &"":
+		npc_id = StringName("coachman_" + first_name.to_snake_case())
+	draw_body = false
+	super._ready()
+	add_to_group(&"coachmen")
+	talked.connect(_on_talked)
+	queue_redraw()
+
+
+## The stop he drives for (his parent), or null.
+func stop() -> CarriageStop:
+	return get_parent() as CarriageStop
+
+
+## Siblings share one sprite: this is the same for every member of a family.
+func sprite_key() -> StringName:
+	return StringName(family.to_snake_case())
+
+
+## The family's placeholder colour (the same for every sibling).
+static func family_color(p_family: String) -> Color:
+	var h: int = absi(hash(p_family.to_snake_case()))
+	return Color.from_hsv(float(h % 360) / 360.0, 0.35, 0.55)
+
+
+## The greeting dialogue text for this coachman.
+func greeting_text() -> String:
+	return GREETING.replace("{first}", first_name).replace("{family}", family)
+
+
+func prompt_text() -> String:
+	var s: CarriageStop = stop()
+	return TRAVEL_PROMPT if s != null and s.is_unlocked() else PROMPT
+
+
+## Before his stop is unlocked: the greeting. After: the travel menu on the
+## rig that pressed (returns null then).
+func interact(player: Player) -> DialogueBox:
+	var s: CarriageStop = stop()
+	if s != null and s.is_unlocked():
+		if is_talking():
+			return null
+		CarriageMenu.open_for(player, s)
+		return null
+	if dialogue_resource == null and dialogue_file == "":
+		dialogue_resource = DialogueBox.manager().create_resource_from_text(
+			greeting_text()) as DialogueResource
+	return super.interact(player)
+
+
+func _on_talked(_npc_id: StringName, _player: Player) -> void:
+	var s: CarriageStop = stop()
+	if s != null:
+		s.unlock()
+
+
+func _draw() -> void:
+	# Placeholder, one per family: a figure in the family colour with a tall
+	# hat and a whip.
+	var c: Color = family_color(family)
+	draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(12, 5)), Color(0, 0, 0, 0.3))
+	draw_circle(Vector2(0, -10), 10.0, c)
+	draw_rect(Rect2(-7, -34, 14, 14), c.darkened(0.55))
+	draw_rect(Rect2(-10, -22, 20, 3), c.darkened(0.55))
+	draw_line(Vector2(10, -8), Vector2(20, -30), Color(0.3, 0.2, 0.1), 2.0)

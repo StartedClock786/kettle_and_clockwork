@@ -166,6 +166,27 @@ func gates() -> Array[RegionGate]:
 	return out
 
 
+## Carriage stops placed here (Slice 3 section 4.9), in scene order.
+func carriage_stops() -> Array[CarriageStop]:
+	var out: Array[CarriageStop] = []
+	_collect(self, out, CarriageStop)
+	return out
+
+
+func carriage_stop(stop_id: StringName) -> CarriageStop:
+	for s: CarriageStop in carriage_stops():
+		if s.stop_id == stop_id:
+			return s
+	return null
+
+
+## In-scene shortcuts (the funicular and lifts, section 4.9).
+func shortcuts() -> Array[TravelShortcut]:
+	var out: Array[TravelShortcut] = []
+	_collect(self, out, TravelShortcut)
+	return out
+
+
 ## The region's LootDirector (combat regions), or null.
 func loot_director() -> LootDirector:
 	var out: Array[LootDirector] = []
@@ -311,6 +332,22 @@ func _on_gate_entered(_player: Player, gate: RegionGate) -> void:
 		return
 	_leaving = true
 	router.go_to.call_deferred(gate.target_scene, gate.target_spawn)
+
+
+## A carriage trip picked in a travel menu here (Slice 3 section 4.9): the
+## router moves the whole party to the stop (deferred, because a menu calls
+## this from input). False while the party is already leaving, without a
+## router, or for a stop the network will not go to from [param from_id].
+func travel_by_carriage(from_id: StringName, to_id: StringName) -> bool:
+	if router == null or _leaving:
+		return false
+	var net: CarriageNet = game_state.carriages() if game_state != null \
+			else WorldMap.carriage_net([] as Array[StringName])
+	if not net.can_travel(from_id, to_id):
+		return false
+	_leaving = true
+	router.travel_to_stop.call_deferred(to_id)
+	return true
 
 
 ## Records the clear for the session and pays the first-ever clear's base

@@ -247,3 +247,27 @@ func test_print_values_has_a_citizen_block() -> void:
 	assert_str(text).contains("[citizen_tuning.tres]\nwander_speed = 50.0")
 	assert_str(text).contains("scatter_speed = 140.0")
 	assert_str(text).contains("ambient_interval = 20.0")
+
+
+# --- chunk 10: shortcut ride times (section 4.9) ---
+
+func test_shortcut_ride_times_have_sliders() -> void:
+	for field: String in ["funicular_ride_time", "lift_ride_time"]:
+		var p: TuningParam = TuningParams.find(field)
+		assert_object(p).override_failure_message(field).is_not_null()
+		assert_bool(p.is_global()).is_true()
+		assert_str(p.group).is_equal("Shortcuts")
+
+
+func test_ride_time_sliders_match_the_defaults_and_write_live() -> void:
+	assert_float(_read("funicular_ride_time")).is_equal(8.0)
+	assert_float(_read("lift_ride_time")).is_equal(3.0)
+	_write("lift_ride_time", 2.0)
+	assert_float((_tuning.globals as GlobalTuning).lift_ride_time).is_equal(2.0)
+
+
+func test_ride_times_print_in_the_global_block() -> void:
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h())
+	var global_block: String = text.split("[vampire_stats.tres]")[0]
+	assert_str(global_block).contains("funicular_ride_time = 8.0")
+	assert_str(global_block).contains("lift_ride_time = 3.0")

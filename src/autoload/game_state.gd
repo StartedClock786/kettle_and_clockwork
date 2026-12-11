@@ -280,6 +280,40 @@ func take_key_item(id: StringName) -> bool:
 	return true
 
 
+## The carriage network on the live save (Slice 3 section 4.9): unlocking
+## through it writes [member SaveData.carriage_stops_unlocked].
+func carriages() -> CarriageNet:
+	return WorldMap.carriage_net(data.carriage_stops_unlocked)
+
+
+func is_stop_unlocked(stop_id: StringName) -> bool:
+	return carriages().is_unlocked(stop_id)
+
+
+## Unlocks a carriage stop (talking to its coachman the first time) and
+## saves. False if unknown or already unlocked.
+func unlock_carriage_stop(stop_id: StringName) -> bool:
+	if not carriages().unlock(stop_id):
+		return false
+	save()
+	return true
+
+
+## F1: unlocks every carriage stop and saves. Returns how many were new.
+func unlock_all_carriage_stops() -> int:
+	var count: int = carriages().unlock_all()
+	save()
+	return count
+
+
+## F1: sets every shortcut's flag ([constant WorldMap.SHORTCUT_FLAGS]) and
+## saves.
+func unlock_all_shortcuts() -> void:
+	for id: StringName in WorldMap.SHORTCUT_FLAGS:
+		data.set_flag(id, true)
+	save()
+
+
 ## The Campfire Ledger's Errands page lines.
 func errand_lines() -> Array[String]:
 	return quests.errand_lines()

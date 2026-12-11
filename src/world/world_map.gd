@@ -41,6 +41,37 @@ const CAMPFIRES: Dictionary = {
 }
 
 
+## Carriage stops (Slice 3 section 4.9, section 3 rule 7): stop id -> [scene
+## id, spawn marker id, display name]. A stop's region is its scene id; the
+## travel menu groups stops by it, in this order. Camp's stop is unlocked
+## from New Game ([constant SaveData.CAMP_STOP]). The Citadel's seven come
+## with its greybox (chunk 16).
+const CAMP_STOP: StringName = &"camp"
+const LAB_WEST_STOP: StringName = &"lab_west"
+const LAB_EAST_STOP: StringName = &"lab_east"
+const CARRIAGE_STOPS: Dictionary = {
+	CAMP_STOP: [CAMP, &"camp_stop", "Camp"],
+	LAB_WEST_STOP: [LAB, &"lab_west_stop", "Lab West"],
+	LAB_EAST_STOP: [LAB, &"lab_east_stop", "Lab East"],
+}
+
+## The saved flag of every in-scene shortcut (Slice 3 section 4.9, 4.14):
+## the Citadel's funicular and two lifts (placed in chunk 16) and the Lab's
+## test lift. F1's Unlock all shortcuts sets these.
+const SHORTCUT_FLAGS: Array[StringName] = [
+	&"shortcut_funicular", &"shortcut_lift_a", &"shortcut_lift_b", &"shortcut_lab_lift",
+]
+
+
+## The carriage network on [param unlocked] (a save's own array, shared).
+static func carriage_net(unlocked: Array[StringName]) -> CarriageNet:
+	return CarriageNet.new(CARRIAGE_STOPS, unlocked, SCENE_NAMES)
+
+
+static func has_carriage_stop(stop_id: StringName) -> bool:
+	return CARRIAGE_STOPS.has(stop_id)
+
+
 static func has_scene(scene_id: StringName) -> bool:
 	return SCENES.has(scene_id)
 

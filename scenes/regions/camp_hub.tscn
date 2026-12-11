@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="7_panel"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="99_overlay"]
 [ext_resource type="Script" path="res://src/economy/gunsmith_stall.gd" id="8_gunsmith"]
+[ext_resource type="Script" path="res://src/world/carriage_stop.gd" id="20_stop"]
+[ext_resource type="Script" path="res://src/npcs/coachman.gd" id="21_coach"]
+[ext_resource type="Resource" path="res://src/data/carriage_style_camp.tres" id="22_style"]
 
 [node name="CampHub" type="Node2D"]
 y_sort_enabled = true
@@ -48,6 +51,23 @@ label = "Test Field"
 position = Vector2(1136, 400)
 script = ExtResource("4_spawn")
 spawn_id = &"east_entry"
+
+[node name="CarriageStop" type="Node2D" parent="."]
+position = Vector2(320, 560)
+script = ExtResource("20_stop")
+stop_id = &"camp"
+style = ExtResource("22_style")
+
+[node name="Coachman" type="Area2D" parent="CarriageStop"]
+position = Vector2(0, 36)
+script = ExtResource("21_coach")
+family = "Hobb"
+first_name = "Ned"
+
+[node name="Spawn" type="Marker2D" parent="CarriageStop"]
+position = Vector2(0, 72)
+script = ExtResource("4_spawn")
+spawn_id = &"camp_stop"
 
 [node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
 position = Vector2(592, 400)
