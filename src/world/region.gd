@@ -39,6 +39,9 @@ const TILE: int = PlaceholderTileset.TILE_SIZE
 @export var rows: int = 24
 ## Interior wall tiles (tile coordinates).
 @export var pillars: Array[Vector2i] = []
+## Interior walls as blocks of tiles (tile coordinates; position and size),
+## for long walls, moats and corridors.
+@export var wall_rects: Array[Rect2i] = []
 
 var router: Node = null
 var game_state: Node = null
@@ -109,9 +112,19 @@ func build_tiles() -> void:
 		for x: int in cols:
 			var cell := Vector2i(x, y)
 			var is_wall: bool = x == 0 or y == 0 or x == cols - 1 or y == rows - 1 \
-					or pillars.has(cell)
+					or is_interior_wall(cell)
 			ground.set_cell(cell, PlaceholderTileset.SOURCE_ID,
 				PlaceholderTileset.WALL if is_wall else PlaceholderTileset.FLOOR)
+
+
+## True for a pillar or a tile inside one of [member wall_rects].
+func is_interior_wall(cell: Vector2i) -> bool:
+	if pillars.has(cell):
+		return true
+	for r: Rect2i in wall_rects:
+		if r.has_point(cell):
+			return true
+	return false
 
 
 func world_size() -> Vector2:

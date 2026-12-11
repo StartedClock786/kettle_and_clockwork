@@ -59,7 +59,15 @@ func test_the_lab_is_a_flat_non_combat_region() -> void:
 	var lab: Region = _lab()
 	assert_str(String(lab.region_id)).is_equal("lab")
 	assert_str(lab.display_name()).is_equal("Lab")
-	assert_vector(Vector2(lab.cols, lab.rows)).is_equal(Vector2(60, 40))
+	# 60 x 40, plus (chunk 14) 23 columns east for the moat and the bridge's
+	# stub, walled off but for the bridge's gap and the stub itself.
+	assert_vector(Vector2(lab.cols, lab.rows)).is_equal(Vector2(83, 40))
+	assert_array(lab.wall_rects).is_equal([Rect2i(59, 1, 23, 27), Rect2i(59, 32, 23, 7),
+		Rect2i(59, 28, 3, 1), Rect2i(59, 31, 3, 1)])
+	for x: int in range(1, 59):
+		for y: int in range(1, 39):
+			var keep: bool = lab.pillars.has(Vector2i(x, y))
+			assert_bool(lab.is_interior_wall(Vector2i(x, y))).is_equal(keep)
 	assert_bool(lab.is_combat_region).is_false()
 	assert_array(lab.clusters()).is_empty()
 	assert_object(lab.loot_director()).is_null()

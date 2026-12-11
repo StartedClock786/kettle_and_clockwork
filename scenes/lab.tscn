@@ -19,14 +19,17 @@
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="25_sign"]
 [ext_resource type="Script" path="res://src/world/tax_office_gate.gd" id="26_gate"]
 [ext_resource type="Script" path="res://src/quests/stand_in_notary.gd" id="27_notary"]
+[ext_resource type="Script" path="res://src/world/drawbridge.gd" id="28_bridge"]
+[ext_resource type="Script" path="res://src/npcs/bridge_keeper.gd" id="29_keeper"]
 
 [node name="Lab" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_region")
 region_id = &"lab"
-cols = 60
+cols = 83
 rows = 40
 pillars = Array[Vector2i]([Vector2i(24, 7), Vector2i(25, 7), Vector2i(26, 7), Vector2i(27, 7), Vector2i(28, 7), Vector2i(31, 7), Vector2i(32, 7), Vector2i(33, 7), Vector2i(34, 7), Vector2i(35, 7), Vector2i(36, 7), Vector2i(24, 1), Vector2i(24, 2), Vector2i(24, 3), Vector2i(24, 4), Vector2i(24, 5), Vector2i(24, 6), Vector2i(36, 1), Vector2i(36, 2), Vector2i(36, 3), Vector2i(36, 4), Vector2i(36, 5), Vector2i(36, 6)])
+wall_rects = Array[Rect2i]([Rect2i(59, 1, 23, 27), Rect2i(59, 32, 23, 7), Rect2i(59, 28, 3, 1), Rect2i(59, 31, 3, 1)])
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -1
@@ -286,6 +289,20 @@ label = "Lab Lift"
 
 [node name="Path" type="Line2D" parent="LabLift"]
 points = PackedVector2Array(0, 160, 0, 640)
+
+[node name="LabDrawbridge" type="StaticBody2D" parent="."]
+position = Vector2(1936, 960)
+script = ExtResource("28_bridge")
+size = Vector2(96, 64)
+
+[node name="LabBridgeKeeper" type="Area2D" parent="."]
+position = Vector2(1856, 904)
+script = ExtResource("29_keeper")
+
+[node name="BriarSign" type="Node2D" parent="."]
+position = Vector2(2560, 960)
+script = ExtResource("25_sign")
+text = "WHISPERING BRIAR — Closed for audit. Reopening soon."
 
 [node name="EnemySpawns" type="Node2D" parent="."]
 

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_seal"]
+script = ExtResource("2_stage")
+objective = 3
+target_id = &"foreclosure_seal"
+short_text = "Win the Foreclosure Seal from the Clockwork Tax Collector."
+
+[sub_resource type="Resource" id="Stage_keeper"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"bridge_keeper"
+short_text = "Take the Foreclosure Seal to the Bridge-Keeper at Floodgate Wharf."
+set_flags = Array[StringName]([&"bridge_citadel_lowered"])
+take_items = Array[StringName]([&"foreclosure_seal"])
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_bridge_seal"
+display_name = "The Foreclosed Bridge"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_seal"), SubResource("Stage_keeper")])

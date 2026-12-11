@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://spwaqcmk8x7a"
+path="res://.godot/imported/bridge_keeper.dialogue-e3fe1048ae340668978cbb9c79f8b512.tres"
+
+[deps]
+
+source_file="res://dialogue/bridge_keeper.dialogue"
+dest_files=["res://.godot/imported/bridge_keeper.dialogue-e3fe1048ae340668978cbb9c79f8b512.tres"]
+
+[params]
+
+defaults=true

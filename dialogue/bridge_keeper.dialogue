@@ -1,0 +1,27 @@
+~ start
+if flag("bridge_citadel_lowered")
+	Bridge-Keeper: She's down and she stays down. My bridge, my own again.
+	Bridge-Keeper: The Briar's closed for audit, mind. Nobody's getting far over there.
+elif has_item("foreclosure_seal")
+	if quest_stage("quest_bridge_seal") < 0
+		do advance_quest("quest_bridge_seal")
+	Bridge-Keeper: Is that... the Collector's own Foreclosure Seal?
+	Bridge-Keeper: Give it here. A seal is the only thing that undoes a seal.
+	if active_hero == "brute"
+		Brute: Take it. It was heavy and it smelled of ink.
+	elif active_hero == "gunslinger"
+		Gunslinger: Fresh off his desk. He won't be needing it.
+	elif active_hero == "vampire"
+		Vampire: Do take it. Paperwork is beneath me.
+	Bridge-Keeper: There. VOID. Stand clear, she's coming down!
+else
+	Bridge-Keeper: Bridge is foreclosed. The Collector nailed the notice up himself.
+	Bridge-Keeper: Can't lower her without his Seal, and he doesn't lend it out.
+	if active_hero == "brute"
+		Brute: I could swim.
+		Bridge-Keeper: Not in that current, you couldn't.
+	elif active_hero == "gunslinger"
+		Gunslinger: So the Seal's in the Keep. Noted.
+	elif active_hero == "vampire"
+		Vampire: Running water. Naturally.
+=> END

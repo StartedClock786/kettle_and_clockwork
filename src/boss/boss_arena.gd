@@ -286,7 +286,7 @@ func _game_state() -> Node:
 	return region.game_state if region != null else null
 
 
-## The arena's walkable tiles: everything but its border and pillars.
+## The arena's walkable tiles: everything but its border and interior walls.
 func _floor_cells() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var region: Region = _region()
@@ -295,7 +295,7 @@ func _floor_cells() -> Array[Vector2i]:
 	for y: int in range(1, region.rows - 1):
 		for x: int in range(1, region.cols - 1):
 			var c := Vector2i(x, y)
-			if not region.pillars.has(c):
+			if not region.is_interior_wall(c):
 				out.append(c)
 	return out
 
