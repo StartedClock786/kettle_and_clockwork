@@ -58,6 +58,7 @@ var spawn_patrol_button: Button
 ## Chunk 10 (section 4.15): every carriage stop and every shortcut unlocked.
 var unlock_stops_button: Button
 var unlock_shortcuts_button: Button
+var visit_districts_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -225,6 +226,13 @@ func unlock_all_shortcuts() -> void:
 	var gs: Node = _game_state()
 	if gs != null:
 		gs.unlock_all_shortcuts()
+
+
+## Marks every district in [WorldMap] visited and saves (section 4.15).
+func visit_all_districts() -> void:
+	var gs: Node = _game_state()
+	if gs != null:
+		gs.visit_all_districts()
 
 
 ## Where [method spawn_shooter] and [method spawn_heavy] put the enemy, from
@@ -432,6 +440,8 @@ func _build() -> void:
 	list.add_child(unlock_stops_button)
 	unlock_shortcuts_button = _button("Unlock all shortcuts", unlock_all_shortcuts)
 	list.add_child(unlock_shortcuts_button)
+	visit_districts_button = _button("Visit all districts", visit_all_districts)
+	list.add_child(visit_districts_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

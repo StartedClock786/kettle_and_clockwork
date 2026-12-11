@@ -1,6 +1,6 @@
 class_name CampfireMenu
 extends PanelContainer
-## One player's Campfire menu: Rest, Party, Ledger. Slice 2 plan
+## One player's Campfire menu: Rest, Party, Map, Ledger. Slice 2 plan
 ## section 4.1, Slice 3 plan section 4.1 (Travel moved to the carriages;
 ## Party added; the Ledger has two pages, the Audit Ledger and the Errands,
 ## section 4.8). Lives in that player's HUD layer (2P-readiness) and holds
@@ -19,10 +19,17 @@ extends PanelContainer
 ## The Ledger opens on its Audit Ledger page; a row turns to the Errands page
 ## (one line per active quest and its current step, then the key items held)
 ## and back. Back returns to the main page from either.
+##
+## Map (Slice 3 section 4.10) shows only where the region has a map (a
+## district): it closes this menu and opens the region's [MapView], which
+## comes back here when closed.
 
 enum Page { MAIN, LEDGER, PARTY, ERRANDS }
 
 const MAIN_ITEMS: Array[String] = ["Rest", "Party", "Ledger"]
+## The main page where the region has a map.
+const MAIN_ITEMS_WITH_MAP: Array[String] = ["Rest", "Party", "Map", "Ledger"]
+const MAP: String = "Map"
 const BACK: String = "Back"
 const AUDIT_PAGE: String = "Audit Ledger"
 const ERRANDS_PAGE: String = "Errands"
@@ -107,7 +114,26 @@ func items() -> Array[String]:
 			return [ERRANDS_PAGE, BACK]
 		Page.ERRANDS:
 			return [AUDIT_PAGE, BACK]
-	return MAIN_ITEMS.duplicate()
+	return MAIN_ITEMS_WITH_MAP.duplicate() if has_map() else MAIN_ITEMS.duplicate()
+
+
+## True where the region has a map (the Map row shows).
+func has_map() -> bool:
+	var region: Region = Region.of(campfire) if campfire != null else null
+	return region != null and region.has_map()
+
+
+## Closes this menu and opens the region's map on this player; the map comes
+## back to this Campfire's menu when closed. Returns the map (null without
+## one).
+func open_map() -> MapView:
+	if not has_map():
+		return null
+	var region: Region = Region.of(campfire)
+	var who: Player = player
+	var fire: Campfire = campfire
+	close()
+	return MapView.open_for(who, region, fire)
 
 
 ## Read-only text lines of the current page: on the ledger, one block per
@@ -218,6 +244,8 @@ func choose() -> void:
 					campfire.rest(player)
 				"Party":
 					open_party_page()
+				"Map":
+					open_map()
 				"Ledger":
 					_go(Page.LEDGER)
 		Page.LEDGER:

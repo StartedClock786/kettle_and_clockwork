@@ -278,7 +278,7 @@ func test_a_completed_stage_stamps_over_the_player() -> void:
 func test_the_ledger_opens_on_the_audit_ledger_and_turns_to_the_errands() -> void:
 	_lab()
 	var menu: CampfireMenu = _menu()
-	assert_array(menu.items()).is_equal(["Rest", "Party", "Ledger"])
+	assert_array(menu.items()).is_equal(["Rest", "Party", "Map", "Ledger"])
 	menu.select_item("Ledger")
 	menu.choose()
 	assert_int(menu.page).is_equal(CampfireMenu.Page.LEDGER)

@@ -314,6 +314,33 @@ func unlock_all_shortcuts() -> void:
 	save()
 
 
+## True once a player has entered the district (Slice 3 section 4.10).
+func is_district_visited(id: StringName) -> bool:
+	return data.districts_visited.has(id)
+
+
+## A player entered district [param id] for the first time: recorded and
+## saved. False if already visited (or no id).
+func visit_district(id: StringName) -> bool:
+	if id == &"" or data.districts_visited.has(id):
+		return false
+	data.districts_visited.append(id)
+	save()
+	return true
+
+
+## F1: visits every district in [constant WorldMap.DISTRICTS] and saves.
+## Returns how many were new.
+func visit_all_districts() -> int:
+	var count: int = 0
+	for id: StringName in WorldMap.DISTRICTS:
+		if not data.districts_visited.has(id):
+			data.districts_visited.append(id)
+			count += 1
+	save()
+	return count
+
+
 ## The Campfire Ledger's Errands page lines.
 func errand_lines() -> Array[String]:
 	return quests.errand_lines()

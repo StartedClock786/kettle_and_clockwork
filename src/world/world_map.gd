@@ -55,6 +55,18 @@ const CARRIAGE_STOPS: Dictionary = {
 	LAB_EAST_STOP: [LAB, &"lab_east_stop", "Lab East"],
 }
 
+## Districts (Slice 3 section 3 rule 6, section 4.10): district id -> scene
+## id. Each is a [District] node placed in that scene (a test checks both
+## ways); the map shows a visited one by name. Ids are unique across the
+## game, since the save keeps one list ([member SaveData.districts_visited]).
+## F1's Visit all districts visits these. The Citadel's seven come with its
+## greybox (chunk 16).
+const DISTRICTS: Dictionary = {
+	&"lab_yard": LAB,
+	&"lab_street": LAB,
+	&"lab_heights": LAB,
+}
+
 ## The saved flag of every in-scene shortcut (Slice 3 section 4.9, 4.14):
 ## the Citadel's funicular and two lifts (placed in chunk 16) and the Lab's
 ## test lift. F1's Unlock all shortcuts sets these.

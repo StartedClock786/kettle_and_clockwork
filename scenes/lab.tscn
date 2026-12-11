@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://src/npcs/coachman.gd" id="21_coach"]
 [ext_resource type="Resource" path="res://src/data/carriage_style_camp.tres" id="22_style"]
 [ext_resource type="Script" path="res://src/world/travel_shortcut.gd" id="23_shortcut"]
+[ext_resource type="Script" path="res://src/world/map_landmark.gd" id="24_landmark"]
+[ext_resource type="Script" path="res://src/world/signpost.gd" id="25_sign"]
 
 [node name="Lab" type="Node2D"]
 y_sort_enabled = true
@@ -73,6 +75,35 @@ script = ExtResource("10_district")
 district_id = &"lab_street"
 display_name = "Lab Street"
 rect = Rect2(640, 760, 640, 280)
+
+[node name="LabYard" type="Node2D" parent="."]
+script = ExtResource("10_district")
+district_id = &"lab_yard"
+display_name = "Lab Yard"
+rect = Rect2(32, 32, 608, 1216)
+
+[node name="LabHeights" type="Node2D" parent="."]
+script = ExtResource("10_district")
+district_id = &"lab_heights"
+display_name = "Lab Heights"
+rect = Rect2(1280, 32, 608, 1216)
+
+[node name="LabTaxOffice" type="Node2D" parent="."]
+position = Vector2(960, 160)
+script = ExtResource("24_landmark")
+kind = 0
+landmark_id = &"lab_tax_office"
+label = "Lab Tax Office"
+
+[node name="StreetSign" type="Node2D" parent="."]
+position = Vector2(608, 736)
+script = ExtResource("25_sign")
+text = "Lab Street"
+
+[node name="LiftSign" type="Node2D" parent="."]
+position = Vector2(1760, 704)
+script = ExtResource("25_sign")
+text = "Lab Lift (up)"
 
 [node name="CitizenA" type="CharacterBody2D" parent="."]
 position = Vector2(700, 800)

@@ -18,7 +18,10 @@ extends Node2D
 ##   one fails when the party leaves;
 ## - the Loot Runner ([RunnerSpawner]) respawns on a rest here;
 ## - its [QuestDirector] turns talks, quest areas, cleared clusters and
-##   bosses into quest events (Slice 3 plan section 4.8).
+##   bosses into quest events (Slice 3 plan section 4.8);
+## - a player entering one of its [District]s marks it visited (saved), and
+##   [method map_model] is what its map shows (Slice 3 section 4.10). A
+##   region has a map when it has a district.
 ##
 ## SceneRouter injects [member router] and [member game_state] before the
 ## region enters the tree; without them (a region opened on its own, such as
@@ -44,6 +47,11 @@ var game_state: Node = null
 var quest_director: QuestDirector = null
 
 var _leaving: bool = false
+## Its districts, collected once in [method _ready] (they never change).
+var _districts: Array[District] = []
+var _districts_ready: bool = false
+## Visited districts without a GameState (a region opened on its own).
+var _visited_local: Array[StringName] = []
 
 @onready var ground: TileMapLayer = $Ground
 
@@ -83,6 +91,12 @@ func _ready() -> void:
 	quest_director.name = "QuestDirector"
 	add_child(quest_director)
 	quest_director.wire(self, game_state)
+	_districts = districts()
+	_districts_ready = true
+
+
+func _physics_process(_delta: float) -> void:
+	track_districts()
 
 
 # --- layout ---
@@ -185,6 +199,87 @@ func shortcuts() -> Array[TravelShortcut]:
 	var out: Array[TravelShortcut] = []
 	_collect(self, out, TravelShortcut)
 	return out
+
+
+## Its districts (Slice 3 section 3 rule 6), in scene order.
+func districts() -> Array[District]:
+	if _districts_ready:
+		return _districts.duplicate()
+	var out: Array[District] = []
+	_collect(self, out, District)
+	return out
+
+
+## True when the region has a map (Slice 3 section 4.1: the Campfire's Map
+## row and the carriage posts' maps): it has at least one district.
+func has_map() -> bool:
+	return not districts().is_empty()
+
+
+## The Tax Office and other landmarks the map always shows.
+func map_landmarks() -> Array[MapLandmark]:
+	var out: Array[MapLandmark] = []
+	_collect(self, out, MapLandmark)
+	return out
+
+
+## Signposts placed here (section 4.10).
+func signposts() -> Array[Signpost]:
+	var out: Array[Signpost] = []
+	_collect(self, out, Signpost)
+	return out
+
+
+func is_district_visited(id: StringName) -> bool:
+	if game_state != null:
+		return bool(game_state.call(&"is_district_visited", id))
+	return _visited_local.has(id)
+
+
+## Marks a district visited (saved through GameState). True the first time.
+func visit_district(id: StringName) -> bool:
+	if game_state != null:
+		return bool(game_state.call(&"visit_district", id))
+	if id == &"" or _visited_local.has(id):
+		return false
+	_visited_local.append(id)
+	return true
+
+
+## Every player standing in a district marks it visited (every physics tick).
+func track_districts() -> void:
+	if _districts.is_empty():
+		return
+	for p: Player in players():
+		for d: District in _districts:
+			if d.contains(p.global_position) and not is_district_visited(d.district_id):
+				visit_district(d.district_id)
+
+
+## What this region's map shows now (Slice 3 section 4.10): its districts
+## (named once visited), discovered Campfires, unlocked carriage stops and
+## shortcuts, and its landmarks. The visited list is the save's own.
+func map_model() -> MapModel:
+	var visited: Array[StringName] = _visited_local
+	var discovered: Array[StringName] = []
+	if game_state != null:
+		visited = (game_state.get(&"data") as SaveData).districts_visited
+		discovered = (game_state.get(&"data") as SaveData).campfires_discovered
+	var m := MapModel.new(Rect2(Vector2.ZERO, world_size()), visited, display_name())
+	for d: District in districts():
+		m.add_district(d.district_id, d.display_name, d.world_rect())
+	for c: Campfire in campfires():
+		if c.campfire_id != &"":
+			m.add_campfire(c.campfire_id, c.display_name(), c.global_position,
+				discovered.has(c.campfire_id))
+	for s: CarriageStop in carriage_stops():
+		m.add_stop(s.stop_id, s.display_name(), s.global_position, s.is_unlocked())
+	for sc: TravelShortcut in shortcuts():
+		m.add_shortcut(sc.flag_id, sc.label, sc.top_position(), sc.bottom_position(),
+			sc.is_unlocked())
+	for l: MapLandmark in map_landmarks():
+		m.add_landmark(l.map_kind(), l.landmark_id, l.label, l.global_position)
+	return m
 
 
 ## The region's LootDirector (combat regions), or null.

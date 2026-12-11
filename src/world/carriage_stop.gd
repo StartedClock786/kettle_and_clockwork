@@ -8,9 +8,12 @@ extends Node2D
 ##
 ## Talking to the coachman the first time unlocks the stop (saved); after that
 ## Interact opens the travel menu. The style is cosmetic: travel never reads
-## it.
+## it. Where the region has a map, the stop gets a [MapPost] (a framed map on
+## a post, section 4.10) beside the carriage.
 
 const DEFAULT_STYLE: String = "res://src/data/carriage_style_camp.tres"
+## Where the map post stands, from the stop (east of the name post).
+const MAP_POST_OFFSET: Vector2 = Vector2(104, 24)
 
 ## The id in the save and in [WorldMap].
 @export var stop_id: StringName = &""
@@ -29,6 +32,12 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	if style == null:
 		style = load(DEFAULT_STYLE) as CarriageStyle
+	var region: Region = Region.of(self)
+	if region != null and region.has_map() and map_post() == null:
+		var post := MapPost.new()
+		post.name = "MapPost"
+		post.position = MAP_POST_OFFSET
+		add_child(post)
 	queue_redraw()
 
 
@@ -56,6 +65,14 @@ func coachman() -> Coachman:
 	for child: Node in get_children():
 		if child is Coachman:
 			return child as Coachman
+	return null
+
+
+## The stop's map post (only where the region has a map), or null.
+func map_post() -> MapPost:
+	for child: Node in get_children():
+		if child is MapPost:
+			return child as MapPost
 	return null
 
 

@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 ## Slice 3 chunk 0, plan section 5: the Lab, the systems test bed for chunks
 ## 1 to 15, reachable from the F1 panel. A flat region with a Campfire, spawn
 ## markers for the party and for enemies, and a gate back to camp. Chunk 9
-## adds a street district with citizens; carriage stops and the map come
-## with chunks 10 and 11.
+## adds a street district with citizens; chunk 10 carriage stops and a lift;
+## chunk 11 two more districts, a Tax Office landmark and signposts.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
