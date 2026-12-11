@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CitizenTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/citizen_tuning.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+wander_speed = 50.0
+pause_min = 1.0
+pause_max = 3.0
+scatter_radius = 200.0
+scatter_speed = 140.0
+calm_time = 3.0
+ambient_radius = 60.0
+ambient_interval = 20.0
+ambient_line_time = 3.0

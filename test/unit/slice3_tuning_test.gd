@@ -35,9 +35,11 @@ func test_every_new_resource_loads() -> void:
 		assert_str(String(_tuning.enemy(id).enemy_id)).is_equal(String(id))
 	assert_object(_tuning.garlic).is_not_null()
 	assert_object(_tuning.tax_collector).is_not_null()
+	assert_object(_tuning.citizens).is_not_null()
 	var live: Node = Engine.get_main_loop().root.get_node_or_null("Tuning")
 	assert_object(live.get("garlic")).is_not_null()
 	assert_object(live.get("tax_collector")).is_not_null()
+	assert_object(live.get("citizens")).is_not_null()
 	assert_object(live.call("hero", &"vampire")).is_not_null()
 	assert_object(live.call("enemy", &"heavy")).is_not_null()
 
@@ -216,12 +218,14 @@ func test_edits_to_new_resources_do_not_leak_between_loads() -> void:
 	_tuning.hero(&"vampire").bite_damage = 99.0
 	_tuning.garlic.censer_damage_taken_mult = 3.0
 	_tuning.tax_collector.max_hp = 1.0
+	_tuning.citizens.scatter_speed = 1.0
 	_tuning.matchups.set_bleed(&"vampire", &"heavy", 9.0)
 	var other: Node = auto_free(load("res://src/autoload/tuning.gd").new())
 	other.load_all()
 	assert_float(other.hero(&"vampire").bite_damage).is_equal(16.0)
 	assert_float(other.garlic.censer_damage_taken_mult).is_equal(1.2)
 	assert_float(other.tax_collector.max_hp).is_equal(900.0)
+	assert_float(other.citizens.scatter_speed).is_equal(140.0)
 	assert_float(other.matchups.get_bleed(&"vampire", &"heavy")).is_equal(1.5)
 	_tuning.load_all()
 	assert_float(_tuning.hero(&"vampire").bite_damage).is_equal(16.0)

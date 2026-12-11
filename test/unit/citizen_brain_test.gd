@@ -1,0 +1,177 @@
+extends GdUnitTestSuite
+## Slice 3 chunk 9 (plan section 4.9), pure part: [CitizenBrain] wanders
+## between waypoints inside its district at 50 px/s with deterministic 1 to
+## 3 s pauses, scatters at 140 px/s from an awake enemy or a landed attack
+## within 200 px, walks on after 3 s of calm, and allows one ambient line per
+## 20 s.
+
+const DT: float = 1.0 / 60.0
+const AREA := Rect2(0, 0, 600, 400)
+
+
+func _brain(points: Array[Vector2], seed: int = 0, area: Rect2 = AREA) -> CitizenBrain:
+	var b := CitizenBrain.new(area, points, seed)
+	b.configure(load("res://src/data/citizen_tuning.tres") as CitizenTuning)
+	return b
+
+
+## Ticks [param b] from [param pos] [param n] times; returns the end position.
+func _run(b: CitizenBrain, pos: Vector2, n: int, enemies: Array[Vector2] = []) -> Vector2:
+	for i: int in n:
+		pos += b.step(pos, DT, enemies)
+	return pos
+
+
+func test_defaults_match_the_plan() -> void:
+	var t: CitizenTuning = load("res://src/data/citizen_tuning.tres") as CitizenTuning
+	assert_float(t.wander_speed).is_equal(50.0)
+	assert_float(t.pause_min).is_equal(1.0)
+	assert_float(t.pause_max).is_equal(3.0)
+	assert_float(t.scatter_radius).is_equal(200.0)
+	assert_float(t.scatter_speed).is_equal(140.0)
+	assert_float(t.calm_time).is_equal(3.0)
+	assert_float(t.ambient_radius).is_equal(60.0)
+	assert_float(t.ambient_interval).is_equal(20.0)
+
+
+func test_walks_to_its_waypoint_at_50_px_per_second() -> void:
+	var b := _brain([Vector2(300, 100)])
+	var pos: Vector2 = _run(b, Vector2(100, 100), 60)
+	assert_float(pos.x).is_equal_approx(150.0, 0.01)
+	assert_float(pos.y).is_equal_approx(100.0, 0.01)
+
+
+func test_pauses_at_a_waypoint_then_walks_to_the_next_and_loops() -> void:
+	var b := _brain([Vector2(100, 100), Vector2(150, 100)])
+	var pos := Vector2(100, 100)
+	pos = _run(b, pos, 1)
+	assert_int(b.state).is_equal(CitizenBrain.State.PAUSE)
+	var pause: float = b.pause_left
+	# Stands still for the whole pause.
+	pos = _run(b, pos, int(pause / DT) - 1)
+	assert_vector(pos).is_equal(Vector2(100, 100))
+	pos = _run(b, pos, 2)
+	assert_int(b.state).is_equal(CitizenBrain.State.WALK)
+	assert_int(b.target_index).is_equal(1)
+	pos = _run(b, pos, 70)
+	assert_float(pos.x).is_equal_approx(150.0, 0.01)
+	# Back to the first waypoint after the second (looping).
+	pos = _run(b, pos, int(3.1 / DT))
+	assert_int(b.target_index).is_equal(0)
+
+
+func test_pauses_are_spread_between_1_and_3_seconds_without_rng() -> void:
+	var b := _brain([Vector2.ZERO])
+	var seen: Dictionary = {}
+	for n: int in 20:
+		var p: float = b.pause_for(n)
+		assert_float(p).is_between(1.0, 3.0)
+		seen[snappedf(p, 0.01)] = true
+	assert_int(seen.size()).is_greater(10)
+	# The same citizen gives the same sequence; another seed a different one.
+	assert_float(_brain([Vector2.ZERO]).pause_for(3)).is_equal(b.pause_for(3))
+	assert_float(_brain([Vector2.ZERO], 1).pause_for(3)).is_not_equal(b.pause_for(3))
+
+
+func test_waypoints_outside_the_district_are_kept_inside_it() -> void:
+	var b := _brain([Vector2(-100, 50), Vector2(900, 900)])
+	assert_vector(b.waypoints[0]).is_equal(Vector2(0, 50))
+	assert_vector(b.waypoints[1]).is_equal(Vector2(600, 400))
+
+
+func test_a_long_wander_never_leaves_the_district() -> void:
+	var b := _brain([Vector2(50, 50), Vector2(550, 60), Vector2(300, 380), Vector2(590, 390)], 7)
+	var pos := Vector2(300, 200)
+	for i: int in 60 * 120:
+		pos += b.step(pos, DT)
+		assert_bool(AREA.grow(0.001).has_point(pos)).is_true()
+
+
+func test_an_awake_enemy_within_200_px_makes_it_run_away_at_140() -> void:
+	var b := _brain([Vector2(500, 100)])
+	var motion: Vector2 = b.step(Vector2(300, 200), DT, [Vector2(150, 200)])
+	assert_bool(b.is_scattering()).is_true()
+	assert_float(motion.x).is_equal_approx(140.0 * DT, 0.001)
+	assert_float(motion.y).is_equal_approx(0.0, 0.001)
+
+
+func test_an_enemy_just_beyond_200_px_is_ignored() -> void:
+	var b := _brain([Vector2(500, 200)])
+	b.step(Vector2(300, 200), DT, [Vector2(99, 200)])
+	assert_bool(b.is_scattering()).is_false()
+	b.step(Vector2(300, 200), DT, [Vector2(100, 200)])
+	assert_bool(b.is_scattering()).is_true()
+
+
+func test_a_landed_attack_within_200_px_makes_it_run() -> void:
+	var b := _brain([Vector2(500, 100)])
+	assert_bool(b.hear_hit(Vector2(300, 200), Vector2(300, 401))).is_false()
+	assert_bool(b.is_scattering()).is_false()
+	assert_bool(b.hear_hit(Vector2(300, 200), Vector2(300, 50))).is_true()
+	var motion: Vector2 = b.step(Vector2(300, 200), DT)
+	assert_float(motion.y).is_equal_approx(140.0 * DT, 0.001)
+
+
+func test_it_stops_running_once_out_of_range_of_the_threat() -> void:
+	var b := _brain([Vector2(500, 100)], 0, Rect2(-1000, -1000, 3000, 3000))
+	b.hear_hit(Vector2(0, 0), Vector2(-100, 0))
+	var pos: Vector2 = _run(b, Vector2.ZERO, 60)
+	assert_float(pos.x).is_equal_approx(100.0, 0.01)
+	assert_bool(b.is_scattering()).is_true()
+
+
+func test_back_to_wandering_after_3_seconds_of_calm() -> void:
+	var b := _brain([Vector2(500, 100)], 0, Rect2(-1000, -1000, 3000, 3000))
+	b.hear_hit(Vector2.ZERO, Vector2(-50, 0))
+	var pos: Vector2 = _run(b, Vector2.ZERO, int(2.9 / DT))
+	assert_bool(b.is_scattering()).is_true()
+	pos = _run(b, pos, int(0.2 / DT))
+	assert_bool(b.is_scattering()).is_false()
+	assert_int(b.state).is_equal(CitizenBrain.State.WALK)
+
+
+func test_calm_only_counts_while_no_enemy_is_near() -> void:
+	var b := _brain([Vector2(500, 100)], 0, AREA)
+	var pos := Vector2(5, 5)  # cornered: it cannot get away
+	var enemy: Array[Vector2] = [Vector2(50, 50)]
+	pos = _run(b, pos, int(5.0 / DT), enemy)
+	assert_bool(b.is_scattering()).is_true()
+	assert_float(b.calm_left).is_equal(3.0)
+	pos = _run(b, pos, int(3.1 / DT))
+	assert_bool(b.is_scattering()).is_false()
+
+
+func test_running_is_kept_inside_the_district() -> void:
+	var b := _brain([Vector2(300, 200)])
+	var pos: Vector2 = _run(b, Vector2(20, 200), 120, [Vector2(120, 200)])
+	assert_float(pos.x).is_equal(0.0)
+	assert_bool(AREA.has_point(pos)).is_true()
+
+
+func test_one_ambient_line_per_20_seconds_in_order() -> void:
+	var b := _brain([Vector2(100, 100)])
+	assert_int(b.try_line(70.0, 60.0, 2)).is_equal(-1)
+	assert_int(b.try_line(60.0, 60.0, 2)).is_equal(0)
+	assert_int(b.try_line(10.0, 60.0, 2)).is_equal(-1)
+	_run(b, Vector2(100, 100), int(19.9 / DT))
+	assert_int(b.try_line(10.0, 60.0, 2)).is_equal(-1)
+	_run(b, Vector2(100, 100), int(0.2 / DT))
+	assert_int(b.try_line(10.0, 60.0, 2)).is_equal(1)
+	_run(b, Vector2(100, 100), int(20.1 / DT))
+	assert_int(b.try_line(10.0, 60.0, 2)).is_equal(0)
+
+
+func test_no_ambient_line_while_scattering_or_without_lines() -> void:
+	var b := _brain([Vector2(100, 100)])
+	assert_int(b.try_line(10.0, 60.0, 0)).is_equal(-1)
+	b.alarm(Vector2(90, 100))
+	assert_int(b.try_line(10.0, 60.0, 2)).is_equal(-1)
+
+
+func test_configure_reads_live_values() -> void:
+	var t := CitizenTuning.new()
+	t.wander_speed = 100.0
+	var b := CitizenBrain.new(AREA, [Vector2(500, 100)])
+	b.configure(t)
+	var motion: Vector2 = b.step(Vector2(100, 100), 1.0)
+	assert_float(motion.x).is_equal_approx(100.0, 0.001)

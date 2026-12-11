@@ -24,6 +24,8 @@ var challenges: Dictionary = {}
 ## Slice 3: garlic (section 4.5) and the Clockwork Tax Collector (4.11).
 var garlic: GarlicTuning
 var tax_collector: TaxCollectorStats
+## Slice 3: citizens (section 4.9).
+var citizens: CitizenTuning
 
 
 func _ready() -> void:
@@ -48,6 +50,7 @@ func load_all() -> void:
 		challenges[id] = _load_copy("%schallenge_%s.tres" % [DATA_DIR, id]) as ChallengeDef
 	garlic = _load_copy(DATA_DIR + "garlic_tuning.tres") as GarlicTuning
 	tax_collector = _load_copy(DATA_DIR + "tax_collector_stats.tres") as TaxCollectorStats
+	citizens = _load_copy(DATA_DIR + "citizen_tuning.tres") as CitizenTuning
 
 
 func hero(id: StringName) -> HeroStats:

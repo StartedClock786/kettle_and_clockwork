@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
 ## Slice 3 chunk 0, plan section 5: the Lab, the systems test bed for chunks
 ## 1 to 15, reachable from the F1 panel. A flat region with a Campfire, spawn
-## markers for the party and for enemies, and a gate back to camp. Carriage
-## stops and districts are added by chunks 10 and 11.
+## markers for the party and for enemies, and a gate back to camp. Chunk 9
+## adds a street district with citizens; carriage stops and the map come
+## with chunks 10 and 11.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -241,3 +242,45 @@ func test_the_lab_tester_talks_through_the_interact_sensor_and_saves() -> void:
 	assert_bool(p.has_modal()).is_false()
 	assert_bool(_gs.data.flag(&"lab_npc_met")).is_true()
 	assert_bool(_store_data().flag(&"lab_npc_met")).is_true()
+
+
+func test_the_lab_street_is_a_district_full_of_citizens() -> void:
+	var lab: Region = _lab()
+	var street: District = District.find(get_tree(), &"lab_street")
+	assert_object(street).is_not_null()
+	assert_bool(lab.is_ancestor_of(street)).is_true()
+	var rect: Rect2 = street.world_rect()
+	assert_bool(Rect2(Vector2.ZERO, lab.world_size()).encloses(rect)).is_true()
+	var citizens: Array[Citizen] = []
+	for node: Node in get_tree().get_nodes_in_group(&"citizens"):
+		if lab.is_ancestor_of(node):
+			citizens.append(node as Citizen)
+	assert_int(citizens.size()).is_greater_equal(4)
+	for c: Citizen in citizens:
+		assert_object(c.district).is_same(street)
+		assert_bool(rect.has_point(c.global_position)).is_true()
+		assert_int(c.brain.waypoints.size()).is_greater_equal(2)
+		for w: Vector2 in c.brain.waypoints:
+			assert_bool(rect.grow(0.01).has_point(w)).is_true()
+		assert_int(c.lines.size()).is_greater_equal(1)
+	# Away from where the party arrives, so a citizen is not in your face.
+	assert_bool(rect.has_point(lab.spawn_marker(WorldMap.LAB_START_SPAWN).global_position)) \
+		.is_false()
+
+
+func test_a_fight_in_the_lab_street_scatters_the_citizens_nearby() -> void:
+	var lab: Region = _lab()
+	var p: Player = _p1()
+	p.global_position = Vector2(960, 900)
+	var heavy: Heavy = (lab.get_node("TuningPanel") as TuningPanel).spawn_heavy()
+	assert_object(heavy).is_not_null()
+	for c: Node in get_tree().get_nodes_in_group(&"citizens"):
+		(c as Citizen).process_tick(1.0 / 60.0)
+	var running: int = 0
+	for c: Node in get_tree().get_nodes_in_group(&"citizens"):
+		var citizen: Citizen = c as Citizen
+		var near: bool = citizen.global_position.distance_to(heavy.global_position) <= 200.0
+		assert_bool(citizen.is_scattering()).is_equal(near)
+		if near:
+			running += 1
+	assert_int(running).is_greater_equal(1)

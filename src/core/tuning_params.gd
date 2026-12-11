@@ -46,6 +46,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"challenges": tuning.get(&"challenges"),
 		"enemies": tuning.get(&"enemies"),
 		"garlic": tuning.get(&"garlic"),
+		"citizens": tuning.get(&"citizens"),
 	}
 
 
@@ -67,14 +68,35 @@ static func all() -> Array[TuningParam]:
 ## the starters' Heavy matchups); garlic (section 4.5, chunk 5: every value
 ## of garlic_tuning.tres, keys "garlic/<field>"); patrols, leash and
 ## sleep (section 4.6, chunk 6: the global leash_radius,
-## leash_return_speed_mult, patrol_speed_mult and sim_radius). Later chunks
-## append theirs.
+## leash_return_speed_mult, patrol_speed_mult and sim_radius); citizens
+## (section 4.9, chunk 9: every value of citizen_tuning.tres, keys
+## "citizens/<field>"). Later chunks append theirs.
 static func slice3() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice3_vampire()
 	out.append_array(_slice3_shooter())
 	out.append_array(_slice3_heavy())
 	out.append_array(_slice3_garlic())
 	out.append_array(_slice3_patrols())
+	out.append_array(_slice3_citizens())
+	return out
+
+
+## Chunk 9: citizens (section 4.9), every value of citizen_tuning.tres.
+static func _slice3_citizens() -> Array[TuningParam]:
+	const CITIZENS := "Citizens"
+	var out: Array[TuningParam] = [
+		TuningParam.of("citizens", "wander_speed", 0.0, 300.0, 5.0),
+		TuningParam.of("citizens", "pause_min", 0.0, 10.0, 0.1),
+		TuningParam.of("citizens", "pause_max", 0.0, 10.0, 0.1),
+		TuningParam.of("citizens", "scatter_radius", 0.0, 600.0, 10.0),
+		TuningParam.of("citizens", "scatter_speed", 0.0, 400.0, 5.0),
+		TuningParam.of("citizens", "calm_time", 0.0, 15.0, 0.1),
+		TuningParam.of("citizens", "ambient_radius", 0.0, 300.0, 5.0),
+		TuningParam.of("citizens", "ambient_interval", 0.0, 120.0, 1.0),
+		TuningParam.of("citizens", "ambient_line_time", 0.1, 10.0, 0.1),
+	]
+	for p: TuningParam in out:
+		p.in_group(CITIZENS)
 	return out
 
 
@@ -349,7 +371,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 	if param.is_hero():
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
-		"loot", "runner", "garlic":
+		"loot", "runner", "garlic", "citizens":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -399,6 +421,8 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 		_append_block(lines, "[%s_stats.tres]" % id, "enemy", "",
 			enemy_stats.get(StringName(id)) as Object, id)
 	_append_block(lines, "[garlic_tuning.tres]", "garlic", "", extra.get("garlic") as Object)
+	_append_block(lines, "[citizen_tuning.tres]", "citizens", "",
+		extra.get("citizens") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),

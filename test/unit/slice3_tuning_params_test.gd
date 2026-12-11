@@ -219,3 +219,31 @@ func test_patrol_values_print_in_the_global_block() -> void:
 	for field: String in ["patrol_speed_mult", "leash_radius", "leash_return_speed_mult",
 			"sim_radius"]:
 		assert_str(global_block).contains(field + " = ")
+
+
+# --- chunk 9: citizens (section 4.9) ---
+
+func test_every_section_4_9_citizen_value_has_a_slider() -> void:
+	for field: String in ["wander_speed", "pause_min", "pause_max", "scatter_radius",
+			"scatter_speed", "calm_time", "ambient_radius", "ambient_interval",
+			"ambient_line_time"]:
+		var p: TuningParam = TuningParams.find("citizens/" + field)
+		assert_object(p).override_failure_message(field).is_not_null()
+		assert_str(p.source).is_equal("citizens")
+		assert_str(p.group).is_equal("Citizens")
+
+
+func test_citizen_sliders_read_and_write_the_live_tuning() -> void:
+	var p: TuningParam = TuningParams.find("citizens/scatter_radius")
+	assert_float(TuningParams.read(p, _tuning.globals, _m(), _h(), _x())).is_equal(200.0)
+	TuningParams.write(p, _tuning.globals, _m(), 250.0, _h(), _x())
+	assert_float((_tuning.citizens as CitizenTuning).scatter_radius).is_equal(250.0)
+	var speed: TuningParam = TuningParams.find("citizens/scatter_speed")
+	assert_float(TuningParams.read(speed, _tuning.globals, _m(), _h(), _x())).is_equal(140.0)
+
+
+func test_print_values_has_a_citizen_block() -> void:
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h(), _x())
+	assert_str(text).contains("[citizen_tuning.tres]\nwander_speed = 50.0")
+	assert_str(text).contains("scatter_speed = 140.0")
+	assert_str(text).contains("ambient_interval = 20.0")

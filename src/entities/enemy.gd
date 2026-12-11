@@ -415,6 +415,7 @@ func receive_hit(hitbox: Hitbox) -> void:
 	else:
 		DamageNumber.spawn(self, number_at, result.final_damage, result.tint)
 	damaged.emit(result)
+	_alert_citizens()
 	if health.is_dead():
 		_die()
 		return
@@ -422,6 +423,13 @@ func receive_hit(hitbox: Hitbox) -> void:
 		add_bleed(hitbox.bleed_stacks, hitbox.bleed_stats, hitbox.source, hitbox.source_id)
 	if hitbox.staggers:
 		stagger()
+
+
+## A player attack landed here: citizens within their scatter radius run
+## (Slice 3 section 4.9). Bleed ticks are not attacks and do not call it.
+func _alert_citizens() -> void:
+	if is_inside_tree():
+		get_tree().call_group(&"citizens", &"notice_hit", global_position)
 
 
 ## A staggering hit landed and this enemy survived (Slice 3 section 4.4).

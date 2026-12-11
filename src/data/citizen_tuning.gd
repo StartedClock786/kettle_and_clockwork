@@ -1,0 +1,28 @@
+class_name CitizenTuning
+extends Resource
+## Citizens wandering the city (Slice 3 plan section 4.9). They are never hurt
+## and never targeted; they wander, scatter from fights and say ambient lines.
+
+@export_group("Wander")
+## Walking speed between waypoints, px/s.
+@export var wander_speed: float = 50.0
+## The pause at each waypoint is spread between these, deterministically
+## (no RNG).
+@export var pause_min: float = 1.0
+@export var pause_max: float = 3.0
+
+@export_group("Scatter")
+## An awake enemy or a landed player attack this close makes a citizen run.
+@export var scatter_radius: float = 200.0
+## Running speed away from the threat, px/s.
+@export var scatter_speed: float = 140.0
+## Seconds without a threat before it goes back to wandering.
+@export var calm_time: float = 3.0
+
+@export_group("Ambient lines")
+## A player this close hears a line.
+@export var ambient_radius: float = 60.0
+## At most one line per this many seconds, per citizen.
+@export var ambient_interval: float = 20.0
+## How long a line stays in its bubble.
+@export var ambient_line_time: float = 3.0

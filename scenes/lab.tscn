@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7_overlay"]
 [ext_resource type="Script" path="res://src/quests/talkable.gd" id="8_talk"]
 [ext_resource type="Script" path="res://src/quests/quest_area.gd" id="9_area"]
+[ext_resource type="Script" path="res://src/world/district.gd" id="10_district"]
+[ext_resource type="Script" path="res://src/npcs/citizen.gd" id="11_citizen"]
 
 [node name="Lab" type="Node2D"]
 y_sort_enabled = true
@@ -61,6 +63,102 @@ position = Vector2(256, 192)
 script = ExtResource("9_area")
 area_id = &"lab_shelf"
 label = "Shelf"
+
+[node name="LabStreet" type="Node2D" parent="."]
+script = ExtResource("10_district")
+district_id = &"lab_street"
+display_name = "Lab Street"
+rect = Rect2(640, 760, 640, 280)
+
+[node name="CitizenA" type="CharacterBody2D" parent="."]
+position = Vector2(700, 800)
+script = ExtResource("11_citizen")
+citizen_id = &"lab_citizen_a"
+district_id = &"lab_street"
+lines = PackedStringArray("Lovely day for an audit.", "Mind the cobbles.")
+spread_seed = 0
+body_color = Color(0.85, 0.72, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="CitizenA"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="CitizenA"]
+position = Vector2(200, 20)
+
+[node name="Waypoint3" type="Marker2D" parent="CitizenA"]
+position = Vector2(120, 160)
+
+[node name="CitizenB" type="CharacterBody2D" parent="."]
+position = Vector2(1000, 800)
+script = ExtResource("11_citizen")
+citizen_id = &"lab_citizen_b"
+district_id = &"lab_street"
+lines = PackedStringArray("Have you seen my kettle?", "The Tally never sleeps.")
+spread_seed = 1
+body_color = Color(0.6, 0.75, 0.85, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="CitizenB"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="CitizenB"]
+position = Vector2(200, 60)
+
+[node name="Waypoint3" type="Marker2D" parent="CitizenB"]
+position = Vector2(100, 180)
+
+[node name="CitizenC" type="CharacterBody2D" parent="."]
+position = Vector2(880, 900)
+script = ExtResource("11_citizen")
+citizen_id = &"lab_citizen_c"
+district_id = &"lab_street"
+lines = PackedStringArray("Stamps, stamps, stamps.", "They say the Collector counts in his sleep.")
+spread_seed = 2
+body_color = Color(0.8, 0.6, 0.75, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="CitizenC"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="CitizenC"]
+position = Vector2(-180, 100)
+
+[node name="Waypoint3" type="Marker2D" parent="CitizenC"]
+position = Vector2(120, 100)
+
+[node name="CitizenD" type="CharacterBody2D" parent="."]
+position = Vector2(1200, 780)
+script = ExtResource("11_citizen")
+citizen_id = &"lab_citizen_d"
+district_id = &"lab_street"
+lines = PackedStringArray("Fresh bread! Well, Tuesday's.", "No loitering. Unless you've paid.")
+spread_seed = 3
+body_color = Color(0.7, 0.8, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="CitizenD"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="CitizenD"]
+position = Vector2(40, 220)
+
+[node name="Waypoint3" type="Marker2D" parent="CitizenD"]
+position = Vector2(-240, 10)
+
+[node name="CitizenE" type="CharacterBody2D" parent="."]
+position = Vector2(760, 1000)
+script = ExtResource("11_citizen")
+citizen_id = &"lab_citizen_e"
+district_id = &"lab_street"
+lines = PackedStringArray("Testing, testing.", "I'm only here for the Lab.")
+spread_seed = 4
+body_color = Color(0.9, 0.85, 0.7, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="CitizenE"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="CitizenE"]
+position = Vector2(320, -100)
+
+[node name="Waypoint3" type="Marker2D" parent="CitizenE"]
+position = Vector2(-80, -220)
 
 [node name="EnemySpawns" type="Node2D" parent="."]
 
