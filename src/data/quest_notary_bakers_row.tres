@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_stamp"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"notary_bakers_row"
+short_text = "Get the Baker's Row notary's stamp."
+reward_stamp = &"notary_bakers_row"
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_notary_bakers_row"
+display_name = "Stand-in Notary (Baker's Row)"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_stamp")])

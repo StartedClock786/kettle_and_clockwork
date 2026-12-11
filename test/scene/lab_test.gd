@@ -64,7 +64,13 @@ func test_the_lab_is_a_flat_non_combat_region() -> void:
 	assert_array(lab.clusters()).is_empty()
 	assert_object(lab.loot_director()).is_null()
 	assert_object(lab.runner_spawner()).is_null()
-	assert_array(lab.pillars).is_empty()
+	# Flat but for the Lab Keep (chunk 12): its walls are the only pillars,
+	# a box at tiles x 24 to 36, y 0 to 7, with a 2-tile gap for the gate.
+	for cell: Vector2i in lab.pillars:
+		var on_side: bool = (cell.x == 24 or cell.x == 36) and cell.y >= 1 and cell.y <= 6
+		var on_front: bool = cell.y == 7 and cell.x >= 24 and cell.x <= 36
+		assert_bool(on_side or on_front).override_failure_message(str(cell)).is_true()
+	assert_int(lab.pillars.size()).is_equal(23)
 
 
 func test_the_lab_has_a_campfire_spawns_and_enemy_spawn_points() -> void:

@@ -104,6 +104,12 @@ func stamps() -> int:
 	return data.stamps.size()
 
 
+## True once [param source_id] has stamped the Appointment Slip (a notary
+## asks this about himself).
+func stamped(source_id: String) -> bool:
+	return data.stamps.has(StringName(source_id))
+
+
 func in_party(hero_id: String) -> bool:
 	return party.has(hero_id)
 

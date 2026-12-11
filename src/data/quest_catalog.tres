@@ -1,9 +1,13 @@
-[gd_resource type="Resource" script_class="QuestCatalog" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="QuestCatalog" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/data/quest_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="2_def"]
 [ext_resource type="Resource" path="res://src/data/quest_lab_errand.tres" id="3_lab"]
+[ext_resource type="Resource" path="res://src/data/quest_appointment.tres" id="4_appt"]
+[ext_resource type="Resource" path="res://src/data/quest_notary_bakers_row.tres" id="5_nbr"]
+[ext_resource type="Resource" path="res://src/data/quest_notary_bureau_terrace.tres" id="6_nbt"]
+[ext_resource type="Resource" path="res://src/data/quest_notary_gilded_heights.tres" id="7_ngh"]
 
 [resource]
 script = ExtResource("1_cat")
-quests = Array[ExtResource("2_def")]([ExtResource("3_lab")])
+quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("5_nbr"), ExtResource("6_nbt"), ExtResource("7_ngh")])

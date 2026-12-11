@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_issue"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"appointment_slip_issued"
+short_text = "Ask the clerk at the Tax Office for an appointment."
+give_items = Array[StringName]([&"appointment_slip"])
+
+[sub_resource type="Resource" id="Stage_stamps"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"appointment_slip_full"
+short_text = "Have the Appointment Slip stamped by three notaries."
+
+[sub_resource type="Resource" id="Stage_show"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"tax_clerk"
+short_text = "Show the stamped slip to the clerk at the Tax Office."
+set_flags = Array[StringName]([&"appointment_kept"])
+take_items = Array[StringName]([&"appointment_slip"])
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_appointment"
+display_name = "The Appointment"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_issue"), SubResource("Stage_stamps"), SubResource("Stage_show")])

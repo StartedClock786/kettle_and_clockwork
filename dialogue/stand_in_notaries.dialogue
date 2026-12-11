@@ -1,0 +1,39 @@
+# Slice 3 only: the three stand-in notaries (plan section 4.10), tagged
+# temporary_stand_in. Slice 4 deletes this file with them; side quests give
+# the stamps from then on. The stamp itself is the quest's (QuestDef data).
+
+~ bakers_row
+if stamped("notary_bakers_row")
+	Notary Crumb: Your slip already has my stamp. One per notary, by law.
+elif stamps() >= 3
+	Notary Crumb: Three stamps already? Then the Keep is expecting you, not me.
+else
+	Notary Crumb: Notary Crumb, temporarily of Baker's Row. Stamps while you wait.
+	if not has_item("appointment_slip")
+		Notary Crumb: No slip? I keep a spare for just such a crisis. There.
+	Notary Crumb: KA-CHUNK. Duly stamped, flour and all.
+=> END
+
+~ bureau_terrace
+if stamped("notary_bureau_terrace")
+	Notary Quill: Already stamped. A second stamp would need a form, and the form is out of stock.
+elif stamps() >= 3
+	Notary Quill: Your slip is full. I am not permitted to stamp the margins.
+else
+	Notary Quill: Notary Quill, Bureau Terrace, acting. Slip, please.
+	if not has_item("appointment_slip")
+		Notary Quill: No slip? Irregular. Here is one. Do not tell the clerk.
+	Notary Quill: KA-CHUNK. Stamped in triplicate, on one slip.
+=> END
+
+~ gilded_heights
+if stamped("notary_gilded_heights")
+	Notary Gilt: Darling, you have my stamp. It is gold leaf. One is plenty.
+elif stamps() >= 3
+	Notary Gilt: Three stamps? How very complete. Off to the Keep with you.
+else
+	Notary Gilt: Notary Gilt, Gilded Heights, for now. Do hold still.
+	if not has_item("appointment_slip")
+		Notary Gilt: No slip? How common. Take one of mine.
+	Notary Gilt: KA-CHUNK. There. It even sparkles.
+=> END

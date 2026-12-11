@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://ch8uti55wvldw"
+path="res://.godot/imported/tax_clerk.dialogue-8968b3501a0bdb94699701d712a72599.tres"
+
+[deps]
+
+source_file="res://dialogue/tax_clerk.dialogue"
+dest_files=["res://.godot/imported/tax_clerk.dialogue-8968b3501a0bdb94699701d712a72599.tres"]
+
+[params]
+
+defaults=true

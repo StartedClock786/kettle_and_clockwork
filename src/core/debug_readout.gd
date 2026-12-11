@@ -62,3 +62,20 @@ static func quests_line(rules: QuestRules) -> String:
 	if parts.is_empty():
 		return ""
 	return "Quests: " + ", ".join(parts)
+
+
+## Slice 3 (section 4.15): "Stamps: 2/3 (notary_bakers_row, debug_1)", or
+## "Stamps: 3/3, appointment kept"; empty while the slip has no stamp and
+## the appointment is not kept.
+static func stamps_line(book: StampBook) -> String:
+	if book == null or (book.count() == 0 and not book.is_kept()):
+		return ""
+	var names: PackedStringArray = []
+	for s: StringName in book.sources():
+		names.append(String(s))
+	var line: String = "Stamps: %d/%d" % [book.count(), StampBook.SLOTS]
+	if not names.is_empty():
+		line += " (%s)" % ", ".join(names)
+	if book.is_kept():
+		line += ", appointment kept"
+	return line

@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://src/world/travel_shortcut.gd" id="23_shortcut"]
 [ext_resource type="Script" path="res://src/world/map_landmark.gd" id="24_landmark"]
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="25_sign"]
+[ext_resource type="Script" path="res://src/world/tax_office_gate.gd" id="26_gate"]
+[ext_resource type="Script" path="res://src/quests/stand_in_notary.gd" id="27_notary"]
 
 [node name="Lab" type="Node2D"]
 y_sort_enabled = true
@@ -24,6 +26,7 @@ script = ExtResource("1_region")
 region_id = &"lab"
 cols = 60
 rows = 40
+pillars = Array[Vector2i]([Vector2i(24, 7), Vector2i(25, 7), Vector2i(26, 7), Vector2i(27, 7), Vector2i(28, 7), Vector2i(31, 7), Vector2i(32, 7), Vector2i(33, 7), Vector2i(34, 7), Vector2i(35, 7), Vector2i(36, 7), Vector2i(24, 1), Vector2i(24, 2), Vector2i(24, 3), Vector2i(24, 4), Vector2i(24, 5), Vector2i(24, 6), Vector2i(36, 1), Vector2i(36, 2), Vector2i(36, 3), Vector2i(36, 4), Vector2i(36, 5), Vector2i(36, 6)])
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -1
@@ -94,6 +97,39 @@ script = ExtResource("24_landmark")
 kind = 0
 landmark_id = &"lab_tax_office"
 label = "Lab Tax Office"
+
+[node name="LabKeepGate" type="StaticBody2D" parent="."]
+position = Vector2(960, 240)
+script = ExtResource("26_gate")
+
+[node name="LabGateClerk" type="Area2D" parent="."]
+position = Vector2(960, 300)
+script = ExtResource("8_talk")
+npc_id = &"tax_clerk"
+speaker_name = "Gate Clerk"
+dialogue_file = "res://dialogue/tax_clerk.dialogue"
+body_color = Color(0.55, 0.45, 0.3, 1)
+
+[node name="NotaryBakersRow" type="Area2D" parent="." groups=["temporary_stand_in"]]
+position = Vector2(160, 448)
+script = ExtResource("27_notary")
+stamp_source = &"notary_bakers_row"
+speaker_name = "Notary Crumb"
+start_title = "bakers_row"
+
+[node name="NotaryBureauTerrace" type="Area2D" parent="." groups=["temporary_stand_in"]]
+position = Vector2(1248, 896)
+script = ExtResource("27_notary")
+stamp_source = &"notary_bureau_terrace"
+speaker_name = "Notary Quill"
+start_title = "bureau_terrace"
+
+[node name="NotaryGildedHeights" type="Area2D" parent="." groups=["temporary_stand_in"]]
+position = Vector2(1440, 288)
+script = ExtResource("27_notary")
+stamp_source = &"notary_gilded_heights"
+speaker_name = "Notary Gilt"
+start_title = "gilded_heights"
 
 [node name="StreetSign" type="Node2D" parent="."]
 position = Vector2(608, 736)
@@ -247,7 +283,7 @@ position = Vector2(800, 640)
 position = Vector2(1600, 640)
 
 [node name="North" type="Marker2D" parent="EnemySpawns"]
-position = Vector2(960, 240)
+position = Vector2(960, 416)
 
 [node name="South" type="Marker2D" parent="EnemySpawns"]
 position = Vector2(960, 1040)

@@ -227,10 +227,43 @@ func test_a_stamp_reward_goes_on_the_slip_only_while_it_has_room() -> void:
 
 
 func test_a_source_stamps_only_once() -> void:
+	# Chunk 12: the rule lives in StampBook; QuestRules.give_stamp is its
+	# instance entry point (the static helper of chunk 8 is gone).
 	var data := SaveData.new()
-	assert_bool(QuestRules.give_stamp(data, &"baker")).is_true()
-	assert_bool(QuestRules.give_stamp(data, &"baker")).is_false()
+	var r := _rules([], data)
+	assert_bool(r.give_stamp(&"baker")).is_true()
+	assert_bool(r.give_stamp(&"baker")).is_false()
 	assert_array(data.stamps).is_equal([&"baker"])
+
+
+func test_a_stamp_emits_stamped_with_the_count() -> void:
+	var r := _rules([])
+	var got: Array = []
+	r.stamped.connect(func(src: StringName, n: int) -> void: got.append([src, n]))
+	r.give_stamp(&"a")
+	r.give_stamp(&"a")
+	r.give_stamp(&"b")
+	assert_array(got).is_equal([[&"a", 1], [&"b", 2]])
+
+
+func test_the_flags_a_stamp_raises_are_flag_events() -> void:
+	# The first stamp issues the slip, the third fills it: both move a quest
+	# waiting on those flags, from a stamp reward or a direct stamp.
+	var issued := stage(O.FLAG, StampBook.ISSUED_FLAG, "Get a slip.")
+	issued.give_items = [StampBook.SLIP]
+	var full := stage(O.FLAG, StampBook.FULL_FLAG, "Fill it.")
+	var show := stage(O.TALK, &"clerk", "Show it.")
+	var notary := stage(O.TALK, &"notary", "Stamp.")
+	notary.reward_stamp = &"notary"
+	var data := SaveData.new()
+	var r := _rules([quest(&"appt", [issued, full, show]), quest(&"n", [notary])], data)
+	r.notify(O.TALK, &"notary")
+	assert_int(r.state.stage(&"appt")).is_equal(1)
+	assert_array(data.key_items).is_equal([StampBook.SLIP])
+	r.give_stamp(&"x")
+	assert_int(r.state.stage(&"appt")).is_equal(1)
+	r.give_stamp(&"y")
+	assert_int(r.state.stage(&"appt")).is_equal(2)
 
 
 func test_completing_sets_the_stages_flags() -> void:

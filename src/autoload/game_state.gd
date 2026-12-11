@@ -280,6 +280,32 @@ func take_key_item(id: StringName) -> bool:
 	return true
 
 
+## The Appointment Slip on the live save (Slice 3 section 4.10).
+func stamp_book() -> StampBook:
+	return StampBook.new(data)
+
+
+## The prefix of F1's debug stamp sources ("debug_1", "debug_2", ...).
+const DEBUG_STAMP_PREFIX: String = "debug_"
+
+
+## F1's +1 Stamp (section 4.15): stamps the slip from the first debug source
+## that has not stamped yet, through QuestRules (so the slip's flags move the
+## Appointment quest as a notary's stamp would), and saves. Returns the
+## source used, or an empty id when the slip is full.
+func add_debug_stamp() -> StringName:
+	if stamp_book().is_full():
+		return &""
+	var i: int = 1
+	while data.stamps.has(StringName(DEBUG_STAMP_PREFIX + str(i))):
+		i += 1
+	var source := StringName(DEBUG_STAMP_PREFIX + str(i))
+	if not quests.give_stamp(source):
+		return &""
+	save()
+	return source
+
+
 ## The carriage network on the live save (Slice 3 section 4.9): unlocking
 ## through it writes [member SaveData.carriage_stops_unlocked].
 func carriages() -> CarriageNet:

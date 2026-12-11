@@ -45,6 +45,8 @@ var reset_save_button: Button
 var go_to_lab_button: Button
 ## Slice 3 (plan section 4.15): adds the Vampire to the roster (saved).
 var recruit_vampire_button: Button
+## Slice 3 chunk 12 (section 4.15): +1 Stamp from a debug source.
+var add_stamp_button: Button
 ## Slice 3 chunk 3: drops an awake Shooter next to player 1 (Lab testing).
 var spawn_shooter_button: Button
 ## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
@@ -212,6 +214,16 @@ func recruit_vampire() -> void:
 	var gs: Node = _game_state()
 	if gs != null:
 		gs.recruit_hero(&"vampire")
+
+
+## Stamps the Appointment Slip once from a debug source (section 4.15),
+## through the quests like a notary's stamp, and saves. Returns the source
+## used ("debug_1", ...), or an empty id when the slip is full.
+func add_stamp() -> StringName:
+	var gs: Node = _game_state()
+	if gs == null:
+		return &""
+	return gs.add_debug_stamp()
 
 
 ## Unlocks every carriage stop in [WorldMap] and saves (section 4.15).
@@ -427,6 +439,8 @@ func _build() -> void:
 	list.add_child(go_to_lab_button)
 	recruit_vampire_button = _button("Recruit Vampire", recruit_vampire)
 	list.add_child(recruit_vampire_button)
+	add_stamp_button = _button("+1 Stamp", func() -> void: add_stamp())
+	list.add_child(add_stamp_button)
 	spawn_shooter_button = _button("Spawn Shooter", func() -> void: spawn_shooter())
 	list.add_child(spawn_shooter_button)
 	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())

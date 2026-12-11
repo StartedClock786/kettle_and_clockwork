@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_stamp"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"notary_bureau_terrace"
+short_text = "Get the Bureau Terrace notary's stamp."
+reward_stamp = &"notary_bureau_terrace"
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_notary_bureau_terrace"
+display_name = "Stand-in Notary (Bureau Terrace)"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_stamp")])

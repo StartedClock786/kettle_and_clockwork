@@ -27,6 +27,8 @@ signal quest_completed(quest_id: StringName)
 signal paid(cores: int, shards: int)
 ## A stage recruited a hero.
 signal hero_recruited(hero_id: StringName)
+## A stamp went on the Appointment Slip ([param count] stamps on it now).
+signal stamped(source_id: StringName, count: int)
 
 const Objective := QuestStageDef.Objective
 const NO_ERRANDS: String = "No errands."
@@ -198,18 +200,27 @@ func _apply(s: QuestStageDef) -> void:
 	if cores > 0 or shards > 0:
 		paid.emit(cores, shards)
 	if s.reward_stamp != &"":
-		give_stamp(data, s.reward_stamp)
+		give_stamp(s.reward_stamp)
 	if s.recruit_hero != &"" and SaveData.HERO_IDS.has(s.recruit_hero) \
 			and not data.roster.has(s.recruit_hero):
 		data.roster.append(s.recruit_hero)
 		hero_recruited.emit(s.recruit_hero)
 
 
-## Puts [param source_id]'s stamp on the Appointment Slip: only while it has
-## fewer than [constant SaveData.STAMP_SLOTS] and that source has not stamped
-## yet (section 4.10). Chunk 12's StampBook takes this rule over.
-static func give_stamp(p_data: SaveData, source_id: StringName) -> bool:
-	if p_data.stamps.size() >= SaveData.STAMP_SLOTS or p_data.stamps.has(source_id):
+## Puts [param source_id]'s stamp on the Appointment Slip through
+## [StampBook] (only while it has fewer than three and that source has not
+## stamped yet, section 4.10). The flags the stamp raises (the slip issued,
+## the slip full) are FLAG events, so the Appointment quest moves on. A stage
+## with a [member QuestStageDef.reward_stamp] calls this; so does F1's
+## +1 Stamp (through GameState). Returns false when the stamp was refused.
+func give_stamp(source_id: StringName) -> bool:
+	var book := StampBook.new(data)
+	if not book.give_stamp(source_id):
 		return false
-	p_data.stamps.append(source_id)
+	stamped.emit(source_id, book.count())
+	for f: StringName in book.raised:
+		_queue.append([Objective.FLAG, f])
+	if not _running:
+		_running = true
+		_drain()
 	return true

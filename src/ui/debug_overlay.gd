@@ -103,6 +103,11 @@ func lines() -> Array[String]:
 		var quest_line: String = DebugReadout.quests_line(gs.get(&"quests") as QuestRules)
 		if quest_line != "":
 			out.append(quest_line)
+		# Slice 3 (section 4.15): the Appointment Slip's stamps (only once
+		# it has one).
+		var stamp_line: String = DebugReadout.stamps_line(StampBook.new(gs.get(&"data") as SaveData))
+		if stamp_line != "":
+			out.append(stamp_line)
 	return out
 
 

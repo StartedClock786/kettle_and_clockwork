@@ -84,3 +84,13 @@ func test_the_context_offers_no_reward_functions() -> void:
 			"recruit", "recruit_hero", "pay", "reward", "wallet", "upgrades"]:
 		assert_bool(ctx.has_method(banned)).override_failure_message(banned).is_false()
 		assert_bool(banned in ctx).override_failure_message(banned).is_false()
+
+
+func test_stamped_tells_whether_a_source_has_stamped() -> void:
+	# Chunk 12: a notary asks this about himself. Read only.
+	var data := SaveData.new()
+	data.stamps.append(&"notary_bakers_row")
+	var ctx := DialogueContext.make("brute", data)
+	assert_bool(ctx.stamped("notary_bakers_row")).is_true()
+	assert_bool(ctx.stamped("notary_gilded_heights")).is_false()
+	assert_array(data.stamps).is_equal([&"notary_bakers_row"])
