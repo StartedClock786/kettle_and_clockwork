@@ -98,7 +98,7 @@ func _on_disk() -> SaveData:
 func test_the_campfire_menu_has_rest_party_and_ledger_and_no_travel() -> void:
 	_lab()
 	var menu: CampfireMenu = _menu()
-	assert_array(menu.items()).is_equal(["Rest", "Party", "Audit Ledger"])
+	assert_array(menu.items()).is_equal(["Rest", "Party", "Ledger"])
 	assert_bool(menu.items().has("Travel")).is_false()
 	assert_bool(_region().has_method(&"travel_to")).is_false()
 

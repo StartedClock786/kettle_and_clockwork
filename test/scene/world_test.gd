@@ -313,7 +313,7 @@ func test_interact_through_the_sensor_opens_the_menu_in_the_players_hud() -> voi
 	var menu: CampfireMenu = _p1().modal as CampfireMenu
 	assert_object(menu).is_not_null()
 	assert_object(menu.get_parent()).is_same(_p1().get_node("HUD"))
-	assert_array(menu.items()).is_equal(["Rest", "Party", "Audit Ledger"])
+	assert_array(menu.items()).is_equal(["Rest", "Party", "Ledger"])
 
 
 func test_menu_selection_wraps_and_back_closes() -> void:
@@ -393,7 +393,7 @@ func test_rest_resets_the_cooldowns() -> void:
 func test_ledger_lists_visited_regions_without_numbers() -> void:
 	_start()
 	var menu: CampfireMenu = _open_menu(&"camp")
-	menu.select_item("Audit Ledger")
+	menu.select_item("Ledger")
 	menu.choose()
 	assert_array(menu.info_lines()).contains([CampfireMenu.LEDGER_EMPTY])
 	menu.back()
@@ -401,7 +401,7 @@ func test_ledger_lists_visited_regions_without_numbers() -> void:
 	_router.go_to(WorldMap.TEST_FIELD, &"field_fire")
 	_gs.region(&"test_field").kill_count = 37
 	menu = _open_menu(&"field")
-	menu.select_item("Audit Ledger")
+	menu.select_item("Ledger")
 	menu.choose()
 	assert_array(menu.info_lines()).contains(["Test Field"])
 	for line: String in menu.info_lines():

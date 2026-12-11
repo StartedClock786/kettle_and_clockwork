@@ -4,7 +4,7 @@ extends Area2D
 ##
 ## In a region ([Region] ancestor) with a [member campfire_id], Interact
 ## discovers it (saved) and opens this player's Campfire menu: Rest, Party,
-## Audit Ledger (Slice 3 section 4.1: Travel moved to the carriages). Rest heals and revives every player, resets their
+## Ledger (Audit Ledger and Errands pages; Slice 3 section 4.1: Travel moved to the carriages). Rest heals and revives every player, resets their
 ## cooldowns and the region's clusters, records this Campfire as the respawn
 ## point and saves.
 ##

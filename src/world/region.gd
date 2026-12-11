@@ -16,7 +16,9 @@ extends Node2D
 ##   clear of each cluster ever pays its base material (plan section 4.5);
 ## - mini challenges ([AuditChallenge]) re-arm on a rest here, and a running
 ##   one fails when the party leaves;
-## - the Loot Runner ([RunnerSpawner]) respawns on a rest here.
+## - the Loot Runner ([RunnerSpawner]) respawns on a rest here;
+## - its [QuestDirector] turns talks, quest areas, cleared clusters and
+##   bosses into quest events (Slice 3 plan section 4.8).
 ##
 ## SceneRouter injects [member router] and [member game_state] before the
 ## region enters the tree; without them (a region opened on its own, such as
@@ -37,6 +39,9 @@ const TILE: int = PlaceholderTileset.TILE_SIZE
 
 var router: Node = null
 var game_state: Node = null
+## Turns talks, areas, clusters and bosses here into quest events (Slice 3
+## section 4.8); made in [method _ready].
+var quest_director: QuestDirector = null
 
 var _leaving: bool = false
 
@@ -74,6 +79,10 @@ func _ready() -> void:
 		c.cluster_cleared.connect(_on_cluster_cleared)
 	for ch: AuditChallenge in challenges():
 		ch.wire_players(players())
+	quest_director = QuestDirector.new()
+	quest_director.name = "QuestDirector"
+	add_child(quest_director)
+	quest_director.wire(self, game_state)
 
 
 # --- layout ---

@@ -14,8 +14,8 @@ extends Area2D
 
 ## A conversation started with [param player].
 signal talk_started(player: Player)
-## A conversation with [param player] ended. The quest system (chunk 8)
-## listens for TALK objectives.
+## A conversation with [param player] ended. The region's QuestDirector
+## turns it into a TALK objective event.
 signal talked(npc_id: StringName, player: Player)
 
 const PROMPT: String = "Talk"
@@ -30,6 +30,9 @@ const PROMPT: String = "Talk"
 @export var draw_body: bool = true
 @export var body_color: Color = Color(0.55, 0.6, 0.45)
 
+## A compiled dialogue to run instead of loading [member dialogue_file]
+## (tests and NPCs built in code).
+var dialogue_resource: DialogueResource = null
 ## The box running this NPC's conversation now, or null.
 var box: DialogueBox = null
 var talk_bubble: TalkBubble
@@ -74,9 +77,11 @@ func is_prompt_showing() -> bool:
 ## Called by a player's interact sensor. Returns the box (null without a
 ## dialogue file, or while this NPC is already talking).
 func interact(player: Player) -> DialogueBox:
-	if is_talking() or dialogue_file == "":
+	if is_talking() or (dialogue_file == "" and dialogue_resource == null):
 		return null
-	var resource: DialogueResource = load(dialogue_file) as DialogueResource
+	var resource: DialogueResource = dialogue_resource
+	if resource == null:
+		resource = load(dialogue_file) as DialogueResource
 	if resource == null:
 		push_error("Talkable %s: no dialogue at %s" % [name, dialogue_file])
 		return null
@@ -85,6 +90,8 @@ func interact(player: Player) -> DialogueBox:
 	if gs != null:
 		data = gs.data
 	var ctx := DialogueContext.for_player(player, data)
+	if gs != null and gs.has_method(&"wire_dialogue"):
+		gs.call(&"wire_dialogue", ctx)
 	box = DialogueBox.open_for(player, resource, start_title, ctx, self)
 	box.finished.connect(_on_finished.bind(player), CONNECT_ONE_SHOT)
 	_prompt.hide()

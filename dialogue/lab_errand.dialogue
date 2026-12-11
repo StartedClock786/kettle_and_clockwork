@@ -1,0 +1,26 @@
+~ start
+if quest_done("quest_lab_errand")
+	Lab Clerk: The kettle is home. Science may resume.
+	=> END
+elif has_item("lab_kettle")
+	Lab Clerk: My kettle! You found it on the shelf.
+	if active_hero == "brute"
+		Brute: It was heavy. I carried it anyway.
+	elif active_hero == "gunslinger"
+		Gunslinger: Did not even dent it. You are welcome.
+	elif active_hero == "vampire"
+		Vampire: It smells of tea. Disappointing.
+	Lab Clerk: Here, a Core for the trouble. Do not tell the Auditor.
+	=> END
+elif quest_stage("quest_lab_errand") >= 1
+	Lab Clerk: The far shelf, up north-west. The kettle is not going to walk.
+	=> END
+Lab Clerk: You there. I need my kettle, and it is on the far shelf.
+Lab Clerk: Up north-west, past the fire. Bring it back and I will make it worth your while.
+if active_hero == "brute"
+	Brute: Fine. I like shelves.
+elif active_hero == "gunslinger"
+	Gunslinger: An errand. Lovely.
+elif active_hero == "vampire"
+	Vampire: I do not fetch. ...Which shelf?
+=> END

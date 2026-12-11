@@ -1,8 +1,9 @@
 class_name CampfireMenu
 extends PanelContainer
-## One player's Campfire menu: Rest, Party, Audit Ledger. Slice 2 plan
+## One player's Campfire menu: Rest, Party, Ledger. Slice 2 plan
 ## section 4.1, Slice 3 plan section 4.1 (Travel moved to the carriages;
-## Party added). Lives in that player's HUD layer (2P-readiness) and holds
+## Party added; the Ledger has two pages, the Audit Ledger and the Errands,
+## section 4.8). Lives in that player's HUD layer (2P-readiness) and holds
 ## the player still while open ([member Player.modal]).
 ##
 ## Input: move up/down selects, Interact chooses, Dash or ui_cancel goes back
@@ -14,11 +15,17 @@ extends PanelContainer
 ## goes back to the main page, or refuses (and says why) when no hero in it
 ## can fight. The new party takes effect on confirm: nothing heals and the
 ## first hero is active. Each player edits their own party.
+##
+## The Ledger opens on its Audit Ledger page; a row turns to the Errands page
+## (one line per active quest and its current step, then the key items held)
+## and back. Back returns to the main page from either.
 
-enum Page { MAIN, LEDGER, PARTY }
+enum Page { MAIN, LEDGER, PARTY, ERRANDS }
 
-const MAIN_ITEMS: Array[String] = ["Rest", "Party", "Audit Ledger"]
+const MAIN_ITEMS: Array[String] = ["Rest", "Party", "Ledger"]
 const BACK: String = "Back"
+const AUDIT_PAGE: String = "Audit Ledger"
+const ERRANDS_PAGE: String = "Errands"
 const LEDGER_EMPTY: String = AuditLedger.EMPTY
 const PARTY_HINT: String = "Interact: in / to front / out. Dash: done."
 const PARTY_ORDER_HINT: String = "Interact: to front. Dash: done."
@@ -97,7 +104,9 @@ func items() -> Array[String]:
 				out.append(party_row(id))
 			return out
 		Page.LEDGER:
-			return [BACK]
+			return [ERRANDS_PAGE, BACK]
+		Page.ERRANDS:
+			return [AUDIT_PAGE, BACK]
 	return MAIN_ITEMS.duplicate()
 
 
@@ -108,6 +117,12 @@ func info_lines() -> Array[String]:
 	if page == Page.PARTY:
 		var hint: String = PARTY_ORDER_HINT if pending.order_only() else PARTY_HINT
 		return [PARTY_REFUSED if _refused else hint]
+	if page == Page.ERRANDS:
+		var g: Node = _game_state()
+		if g == null or not g.has_method(&"errand_lines"):
+			return [QuestRules.NO_ERRANDS]
+		var lines: Array[String] = g.call(&"errand_lines")
+		return lines
 	if page != Page.LEDGER:
 		return []
 	var gs: Node = _game_state()
@@ -203,10 +218,12 @@ func choose() -> void:
 					campfire.rest(player)
 				"Party":
 					open_party_page()
-				"Audit Ledger":
+				"Ledger":
 					_go(Page.LEDGER)
 		Page.LEDGER:
-			_go(Page.MAIN)
+			_go(Page.ERRANDS if text == ERRANDS_PAGE else Page.MAIN)
+		Page.ERRANDS:
+			_go(Page.LEDGER if text == AUDIT_PAGE else Page.MAIN)
 		Page.PARTY:
 			_refused = false
 			pending.press(pending.recruited[selected])
@@ -264,7 +281,9 @@ func _render() -> void:
 		return
 	match page:
 		Page.LEDGER:
-			_title.text = "Audit Ledger"
+			_title.text = AUDIT_PAGE
+		Page.ERRANDS:
+			_title.text = ERRANDS_PAGE
 		Page.PARTY:
 			_title.text = "Party"
 		_:

@@ -100,7 +100,7 @@ func _open_ledger() -> Array[String]:
 	var p: Player = _region().player(1)
 	_region().campfire(&"field").interact(p)
 	var menu: CampfireMenu = p.modal as CampfireMenu
-	menu.select_item("Audit Ledger")
+	menu.select_item("Ledger")
 	menu.choose()
 	var lines: Array[String] = menu.info_lines()
 	menu.close()

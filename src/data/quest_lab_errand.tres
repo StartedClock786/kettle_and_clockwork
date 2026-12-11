@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_ask"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"lab_clerk"
+short_text = "Ask the Lab Clerk what he needs."
+
+[sub_resource type="Resource" id="Stage_fetch"]
+script = ExtResource("2_stage")
+objective = 1
+target_id = &"lab_shelf"
+short_text = "Fetch the kettle from the Lab's far shelf."
+give_items = Array[StringName]([&"lab_kettle"])
+
+[sub_resource type="Resource" id="Stage_return"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"lab_clerk"
+short_text = "Bring the kettle to the Lab Clerk."
+set_flags = Array[StringName]([&"lab_errand_done"])
+take_items = Array[StringName]([&"lab_kettle"])
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_lab_errand"
+display_name = "The Lab Kettle"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_ask"), SubResource("Stage_fetch"), SubResource("Stage_return")])

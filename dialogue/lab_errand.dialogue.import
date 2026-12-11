@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://djtdvig0slrdw"
+path="res://.godot/imported/lab_errand.dialogue-b74d9b997c3aac47f25e20c6d4f2cb2b.tres"
+
+[deps]
+
+source_file="res://dialogue/lab_errand.dialogue"
+dest_files=["res://.godot/imported/lab_errand.dialogue-b74d9b997c3aac47f25e20c6d4f2cb2b.tres"]
+
+[params]
+
+defaults=true

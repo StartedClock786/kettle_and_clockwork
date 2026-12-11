@@ -15,6 +15,12 @@ signal upgrades_changed
 var store: SaveStore = SaveStore.new()
 var data: SaveData = SaveData.new()
 var upgrades: UpgradeState = UpgradeState.new()
+## The quests (Slice 3 plan section 4.8), on [member data]'s quest
+## dictionary; rebuilt on New Game and Continue. The only payer of quest
+## rewards (section 3 rule 2).
+var quests: QuestRules = QuestRules.new(data)
+## The QuestDefs [member quests] runs; null = the catalog's.
+var quest_defs_override: Variant = null
 ## The one loot RNG (plan section 3, rule 5). Seeded at launch, not saved;
 ## tests replace it with [method set_rng].
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -214,6 +220,80 @@ func recruit_hero(id: StringName) -> bool:
 	return true
 
 
+# --- quests and key items (Slice 3 plan section 4.8) ---
+
+## Tests: runs [param defs] instead of the catalog's quests (on the live
+## save; kept across New Game and Continue).
+func set_quest_defs(defs: Array[QuestDef]) -> void:
+	quest_defs_override = defs.duplicate()
+	_rebuild_quests()
+
+
+## An objective happened ([QuestStageDef.Objective] and its target id).
+## Completes every matching stage through QuestRules, which pays their
+## rewards, and saves if anything completed. Returns the stages completed.
+func quest_event(objective: QuestStageDef.Objective, target_id: StringName) -> int:
+	var n: int = quests.notify(objective, target_id)
+	if n > 0:
+		save()
+	return n
+
+
+## Dialogue's advance_quest (DialogueContext.quest_handler): starts the quest
+## or completes its current stage through QuestRules, and saves.
+func advance_quest(quest_id: StringName) -> bool:
+	if not quests.advance(quest_id):
+		return false
+	save()
+	return true
+
+
+## Sets a world or quest flag (a FLAG objective event) and saves.
+func set_flag(id: StringName, value: bool = true) -> void:
+	data.set_flag(id, value)
+	if value:
+		quest_event(QuestStageDef.Objective.FLAG, id)
+	save()
+
+
+func has_key_item(id: StringName) -> bool:
+	return data.key_items.has(id)
+
+
+## A key item picked up in the world (a COLLECT objective event); saved.
+## False if already held.
+func give_key_item(id: StringName) -> bool:
+	if id == &"" or data.key_items.has(id):
+		return false
+	data.key_items.append(id)
+	quest_event(QuestStageDef.Objective.COLLECT, id)
+	save()
+	return true
+
+
+## Removes a key item and saves. False if it was not held.
+func take_key_item(id: StringName) -> bool:
+	if not data.key_items.has(id):
+		return false
+	data.key_items.erase(id)
+	save()
+	return true
+
+
+## The Campfire Ledger's Errands page lines.
+func errand_lines() -> Array[String]:
+	return quests.errand_lines()
+
+
+## Hooks a dialogue's context into the quests: advance_quest runs through
+## QuestRules and a flag it sets is a FLAG event (dialogue still pays
+## nothing itself).
+func wire_dialogue(ctx: DialogueContext) -> void:
+	ctx.quest_handler = func(id: StringName) -> void: advance_quest(id)
+	ctx.flag_set.connect(func(id: StringName) -> void:
+		quest_event(QuestStageDef.Objective.FLAG, id))
+
+
 # --- session ---
 
 ## Clears every session-only value (as after a rest or a fresh start).
@@ -385,6 +465,7 @@ func _challenge_region(challenge_id: StringName) -> StringName:
 func _start(p_data: SaveData) -> void:
 	data = p_data
 	_rebuild_upgrades()
+	_rebuild_quests()
 	reset_session()
 	in_game = true
 	wallet_changed.emit()
@@ -413,6 +494,25 @@ func _catalog() -> UpgradeCatalog:
 	if tuning != null:
 		return tuning.get(&"upgrades") as UpgradeCatalog
 	return load("res://src/data/upgrade_catalog.tres") as UpgradeCatalog
+
+
+const QUEST_CATALOG: String = "res://src/data/quest_catalog.tres"
+
+
+## Builds [member quests] on the save's quest dictionary from the catalog (or
+## [member quest_defs_override]).
+func _rebuild_quests() -> void:
+	var defs: Array[QuestDef] = []
+	if quest_defs_override is Array:
+		for d: Variant in quest_defs_override:
+			if d is QuestDef:
+				defs.append(d as QuestDef)
+	else:
+		var catalog: QuestCatalog = load(QUEST_CATALOG) as QuestCatalog
+		if catalog != null:
+			defs = catalog.quests
+	quests = QuestRules.new(data, defs)
+	quests.paid.connect(func(_c: int, _s: int) -> void: wallet_changed.emit())
 
 
 func _note(result: SaveDecodeResult) -> void:

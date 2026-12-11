@@ -98,6 +98,11 @@ func lines() -> Array[String]:
 				asleep += 1
 	if total > 0:
 		out.append(DebugReadout.sleeping_line(asleep, total))
+	# Slice 3 (section 4.15): active quest stages (only while one is active).
+	if gs != null:
+		var quest_line: String = DebugReadout.quests_line(gs.get(&"quests") as QuestRules)
+		if quest_line != "":
+			out.append(quest_line)
 	return out
 
 

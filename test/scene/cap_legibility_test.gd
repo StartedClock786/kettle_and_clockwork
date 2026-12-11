@@ -138,7 +138,7 @@ func _open_ledger() -> CampfireMenu:
 	var p: Player = _p()
 	_region().campfire(&"field").interact(p)
 	var menu: CampfireMenu = p.modal as CampfireMenu
-	menu.select_item("Audit Ledger")
+	menu.select_item("Ledger")
 	menu.choose()
 	return menu
 
@@ -202,7 +202,7 @@ func test_ledger_at_camp_lists_the_field_once_visited() -> void:
 	_router.start_game()
 	_region().campfire(&"camp").interact(_p())
 	var menu: CampfireMenu = _p().modal as CampfireMenu
-	menu.select_item("Audit Ledger")
+	menu.select_item("Ledger")
 	menu.choose()
 	assert_array(menu.info_lines()).is_equal([CampfireMenu.LEDGER_EMPTY])
 	menu.close()
@@ -211,7 +211,7 @@ func test_ledger_at_camp_lists_the_field_once_visited() -> void:
 	_router.go_to(WorldMap.CAMP, &"camp_fire")
 	_region().campfire(&"camp").interact(_p())
 	menu = _p().modal as CampfireMenu
-	menu.select_item("Audit Ledger")
+	menu.select_item("Ledger")
 	menu.choose()
 	assert_array(menu.info_lines()).contains(["Test Field", "  Thinning"])
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6_panel"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7_overlay"]
 [ext_resource type="Script" path="res://src/quests/talkable.gd" id="8_talk"]
+[ext_resource type="Script" path="res://src/quests/quest_area.gd" id="9_area"]
 
 [node name="Lab" type="Node2D"]
 y_sort_enabled = true
@@ -46,6 +47,20 @@ script = ExtResource("8_talk")
 npc_id = &"lab_tester"
 speaker_name = "Lab Tester"
 dialogue_file = "res://dialogue/lab_npc.dialogue"
+
+[node name="LabClerk" type="Area2D" parent="."]
+position = Vector2(672, 480)
+script = ExtResource("8_talk")
+npc_id = &"lab_clerk"
+speaker_name = "Lab Clerk"
+dialogue_file = "res://dialogue/lab_errand.dialogue"
+body_color = Color(0.45, 0.5, 0.7, 1)
+
+[node name="LabShelf" type="Area2D" parent="."]
+position = Vector2(256, 192)
+script = ExtResource("9_area")
+area_id = &"lab_shelf"
+label = "Shelf"
 
 [node name="EnemySpawns" type="Node2D" parent="."]
 

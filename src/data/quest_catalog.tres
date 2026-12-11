@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="QuestCatalog" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://src/data/quest_lab_errand.tres" id="3_lab"]
+
+[resource]
+script = ExtResource("1_cat")
+quests = Array[ExtResource("2_def")]([ExtResource("3_lab")])

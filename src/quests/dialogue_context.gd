@@ -26,8 +26,8 @@ var roster: Array[String] = []
 ## without a game gets its own empty save.
 var data: SaveData = SaveData.new()
 ## Optional: called with the quest id instead of the plain stage bump below.
-## QuestRules (chunk 8) takes this over, so stage completion and its rewards
-## run through the quest system.
+## [method GameState.wire_dialogue] sets it, so stage completion and its
+## rewards run through QuestRules.
 var quest_handler: Callable = Callable()
 
 
@@ -81,8 +81,10 @@ func quest_done(quest_id: String) -> bool:
 	return entry is Dictionary and bool((entry as Dictionary).get("done", false))
 
 
-## Advances [param quest_id] by one stage. Until the quest system exists
-## (chunk 8) this only bumps the saved stage; it never pays anything.
+## Advances [param quest_id] by one stage: through [member quest_handler]
+## (QuestRules, which starts the quest or completes its current stage and
+## pays what the QuestDef says) when set; otherwise (a context without a
+## game) it only bumps the saved stage and never pays anything.
 func advance_quest(quest_id: String) -> void:
 	var id := StringName(quest_id)
 	if quest_handler.is_valid():

@@ -46,3 +46,19 @@ static func garlic_line(player_index: int, effects: Array[StringName]) -> String
 ## section 2).
 static func sleeping_line(sleeping: int, total: int) -> String:
 	return "Sleeping enemies: %d of %d" % [sleeping, total]
+
+
+## Slice 3 (section 4.15): "Quests: quest_lab_errand 2/3, ..." with each
+## active quest's current stage (1-based) of its stage count; empty when no
+## quest is active.
+static func quests_line(rules: QuestRules) -> String:
+	if rules == null:
+		return ""
+	var parts: PackedStringArray = []
+	for id: StringName in rules.state.active_ids():
+		var d: QuestDef = rules.def(id)
+		var count: int = d.stages.size() if d != null else 0
+		parts.append("%s %d/%d" % [id, rules.state.stage(id) + 1, count])
+	if parts.is_empty():
+		return ""
+	return "Quests: " + ", ".join(parts)
