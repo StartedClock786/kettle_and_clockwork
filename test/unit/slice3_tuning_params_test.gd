@@ -315,3 +315,40 @@ func test_print_values_has_a_tax_collector_block() -> void:
 	assert_str(text).contains("[tax_collector_stats.tres]")
 	assert_str(text).contains("weak_damage_mult = 1.5")
 	assert_str(text).contains("patch_max_fraction = 0.4")
+
+
+# --- chunk 17: linked wake (section 2, section 4.6) ---
+
+func test_link_wake_fraction_has_a_slider_in_the_patrols_heading() -> void:
+	var p: TuningParam = TuningParams.find("link_wake_fraction")
+	assert_object(p).is_not_null()
+	assert_bool(p.is_global()).is_true()
+	assert_str(p.group).is_equal("Patrols, leash and sleep")
+	assert_float(_read("link_wake_fraction")).is_equal(0.5)
+	var text: String = TuningParams.print_text(_tuning.globals, _m(), _h())
+	assert_str(text.split("[vampire_stats.tres]")[0]).contains("link_wake_fraction = 0.5")
+	_write("link_wake_fraction", 0.25)
+	assert_float((_tuning.globals as GlobalTuning).link_wake_fraction).is_equal(0.25)
+
+
+func test_the_citadel_time_limits_have_sliders() -> void:
+	for id: String in ["citadel_wharf_c1", "citadel_outer_ward_c1"]:
+		var p: TuningParam = TuningParams.find("challenge/%s/seconds" % id)
+		assert_object(p).override_failure_message(id).is_not_null()
+		assert_str(p.group).is_equal("Citadel Audit Notices")
+	var tide: TuningParam = TuningParams.find("challenge/citadel_wharf_c1/seconds")
+	assert_float(TuningParams.read(tide, _tuning.globals, _m(), _h(), _x())).is_equal(60.0)
+	TuningParams.write(tide, _tuning.globals, _m(), 45.0, _h(), _x())
+	assert_float((_tuning.challenges[&"citadel_wharf_c1"] as ChallengeDef).seconds).is_equal(45.0)
+	var bell: TuningParam = TuningParams.find("challenge/citadel_outer_ward_c1/seconds")
+	assert_float(TuningParams.read(bell, _tuning.globals, _m(), _h(), _x())).is_equal(150.0)
+
+
+func test_the_citadels_four_audit_notices_load() -> void:
+	var ids: Array = []
+	for def: ChallengeDef in _tuning.challenges.values():
+		if def.region_id == &"citadel":
+			ids.append(def.challenge_id)
+			assert_str(String(def.cluster_name)).ends_with("_c1")
+	assert_array(ids).contains_exactly_in_any_order([&"citadel_wharf_c1",
+		&"citadel_garrison_c1", &"citadel_gilded_c1", &"citadel_outer_ward_c1"])

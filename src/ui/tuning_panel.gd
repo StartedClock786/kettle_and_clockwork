@@ -333,20 +333,20 @@ func spawn_patrol() -> EncounterCluster:
 		if anchor == null:
 			return null
 		at = anchor.global_position + PATROL_FALLBACK_OFFSET
-	var cluster := EncounterCluster.new()
-	cluster.name = "SpawnedPatrol"
-	cluster.cluster_name = &"spawned_patrol"
-	cluster.position = at
+	var patrol := EncounterCluster.new()
+	patrol.name = "SpawnedPatrol"
+	patrol.cluster_name = &"spawned_patrol"
+	patrol.position = at
 	var line := Line2D.new()
 	line.points = PackedVector2Array([Vector2(0, -PATROL_HALF_LENGTH), Vector2(0, PATROL_HALF_LENGTH)])
-	cluster.add_child(line)
+	patrol.add_child(line)
 	for offset: Vector2 in [Vector2(0, -PATROL_HALF_LENGTH), Vector2(0, -PATROL_HALF_LENGTH + 40.0)]:
 		var enemy: Enemy = (load(WALKER_SCENE) as PackedScene).instantiate() as Enemy
 		enemy.counts_for_loot = false
 		enemy.position = offset
-		cluster.add_child(enemy)
-	region.add_child(cluster, true)
-	return cluster
+		patrol.add_child(enemy)
+	region.add_child(patrol, true)
+	return patrol
 
 
 func _spawn_enemy(scene_path: String, garlic: GarlicRules.Kind = GarlicRules.Kind.NONE,

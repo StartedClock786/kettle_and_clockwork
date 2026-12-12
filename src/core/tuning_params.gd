@@ -69,12 +69,15 @@ static func all() -> Array[TuningParam]:
 ## the starters' Heavy matchups); garlic (section 4.5, chunk 5: every value
 ## of garlic_tuning.tres, keys "garlic/<field>"); patrols, leash and
 ## sleep (section 4.6, chunk 6: the global leash_radius,
-## leash_return_speed_mult, patrol_speed_mult and sim_radius); citizens
+## leash_return_speed_mult, patrol_speed_mult and sim_radius; chunk 17:
+## link_wake_fraction); citizens
 ## (section 4.9, chunk 9: every value of citizen_tuning.tres, keys
 ## "citizens/<field>"); shortcut ride times (section 4.9, chunk 10: the
 ## global funicular_ride_time and lift_ride_time); the Tax Collector
 ## (section 4.11, chunk 13: every value of tax_collector_stats.tres, keys
-## "tax_collector/<field>"). Later chunks append theirs.
+## "tax_collector/<field>"); the Citadel's Audit Notice time limits (chunk 17,
+## "challenge/citadel_wharf_c1/seconds" and the Outer Ward's). Later chunks
+## append theirs.
 static func slice3() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice3_vampire()
 	out.append_array(_slice3_shooter())
@@ -84,6 +87,20 @@ static func slice3() -> Array[TuningParam]:
 	out.append_array(_slice3_citizens())
 	out.append_array(_slice3_shortcuts())
 	out.append_array(_slice3_tax_collector())
+	out.append_array(_slice3_audit_notices())
+	return out
+
+
+## Chunk 17: the time limits of the Citadel's two TIME_LIMIT Audit Notices
+## (area doc section 5), like the Test Field's in Slice 2.
+static func _slice3_audit_notices() -> Array[TuningParam]:
+	const NOTICES := "Citadel Audit Notices"
+	var out: Array[TuningParam] = [
+		TuningParam.challenge("citadel_wharf_c1", "seconds", 5.0, 300.0, 1.0),
+		TuningParam.challenge("citadel_outer_ward_c1", "seconds", 5.0, 400.0, 1.0),
+	]
+	for p: TuningParam in out:
+		p.in_group(NOTICES)
 	return out
 
 
@@ -169,6 +186,7 @@ static func _slice3_patrols() -> Array[TuningParam]:
 		TuningParam.new("leash_radius", "leash_radius", 100.0, 3000.0, 25.0),
 		TuningParam.new("leash_return_speed_mult", "leash_return_speed_mult", 0.1, 5.0, 0.1),
 		TuningParam.new("sim_radius", "sim_radius", 200.0, 5000.0, 50.0),
+		TuningParam.new("link_wake_fraction", "link_wake_fraction", 0.0, 1.0, 0.05),
 	]
 	for p: TuningParam in out:
 		p.in_group(PATROLS)

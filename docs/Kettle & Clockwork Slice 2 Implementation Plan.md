@@ -8,7 +8,7 @@ Slice 2 starts only after Slice 1 is done: chunks 7 to 11 (including 9b) complet
 
 *Gate passed 6 Dec 2026: the user declared Slice 1 final, and `main` at `0861fa2` was tagged `slice1-poc`.*
 
-*Slice 2 closed 7 Dec 2026: chunks 0 to 10 done, chunk 11 first accepted by the user without its tests and tagged `slice2-economy`; the chunk 11 tests were then built the same evening (see the status table). The playtest checklist and kill-count measurement are still open.*
+*Slice 2 closed 7 Dec 2026: chunks 0 to 10 done, chunk 11 first accepted by the user without its tests and tagged `slice2-economy`; the chunk 11 tests were then built the same evening (see the status table). The playtest checklist is still open; the kill-count measurement was recorded from the chunk 11 scripted run on 12 Dec 2026 (user, Slice 3 gate 2 waived), see below.*
 
 ## 1. What we are building
 
@@ -382,6 +382,8 @@ Do them in order; do not start a chunk while the suite is red.
 
 **Kill-count measurement (answers the Thread 3 open item):** record kills on your first thorough clear of the Test Field, kills per cluster, time taken, and Cores at the end. Extrapolate to a full region: if a thorough real-region clear would land well under 80 kills, raise cluster density in the Slice 3 Castle Outskirts rather than changing the curve.
 
+*Recorded 12 Dec 2026 from the chunk 11 scripted run, not a hand-played clear (the user waived Slice 3's gate 2 rather than play it): **42 kills** on a thorough clear (clusters 1 to 8: 3, 5, 5, 4, 6, 6, 5, 8), Shard tally 26 to 32, **Cores at the end** (the Runner's included, before the shop) **4 or 5** with both challenges, **3 or 4** without. **Time: not measured**, left to the playtest. Extrapolation: the Test Field is one small region; the Slice 3 Citadel holds 91 counted enemies, inside the 80 to 100 target, so no density change. Its own scripted thorough clear (Slice 3 chunk 17) gives 91 kills and 6 Cores.*
+
 ## 7. Rules for the implementing thread
 
 Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, never silently change a rule (stop, state the conflict, propose a fix, wait), keep placeholder art trivial, update the status table after each chunk. Approved changes go in the Changes log below.
@@ -402,7 +404,7 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 | 8 Loot Runner | **Done** (commit `5a726c7` on branch `slice2`, also on `main`; 67 new tests, 1304 green in total; 18 of 18 targeted mutations caught. The manual check in a window is still yours: from the Field Campfire walk toward one of the field's corners (top left, top right or bottom right) until the gold-glinting clerk bolts; catch him once as the Brute (Dash, or punch while he stumbles) and once as the Gunslinger; the first catch drops a gold Core, later ones Health and a poop; the ledger then says *apprehended*) |
 | 9 Gunsmith and upgrades | **Done** (commit `0c9fdbe` on branch `slice2`, also on `main`; 43 new tests, 1347 green in total; 13 of 13 targeted mutations caught, a 14th was equivalent and its redundant check was removed. The manual check in a window is still yours: in camp, walk to the Gunsmith stall up and right of the Campfire, Interact; with 1 Core and 2 Brass Scrap buy Ricochet II; then in the field shoot a Walker standing next to two others and watch the shot bounce twice) |
 | 10 Tuning panel and debug tools | **Done** (commit `1ffb339` on branch `slice2`, also on `main`; 69 new tests, 1416 green in total; 14 of 14 targeted mutations caught. The manual check in a window is still yours: in the Test Field press F1, scroll to Debug, Set kill count to 99, kill two Walkers and read the OVER QUOTA stamp (the chunk 5 check); press F2 and watch the kill count and Shard chance change as you fight) |
-| 11 Slice 2 acceptance | **Tests done** (7 Dec 2026, after the earlier acceptance without them; 15 new tests, 1431 green in total; 9 of 9 targeted mutations caught. The test work found and fixed one bug, see the chunk 11 notes. **Still yours:** the playtest checklist and the kill-count measurement below, which need a real play session; the Slice 3 plan needs the measurement before its chunk 17. The `slice2-economy` tag stays on the earlier commit; move it if it should include these tests) |
+| 11 Slice 2 acceptance | **Tests done** (7 Dec 2026, after the earlier acceptance without them; 15 new tests, 1431 green in total; 9 of 9 targeted mutations caught. The test work found and fixed one bug, see the chunk 11 notes. **Still yours:** the playtest checklist below, which needs a real play session. The kill-count measurement was recorded from the scripted run on 12 Dec 2026 (Slice 3 gate 2 waived by the user), time left to the playtest. The `slice2-economy` tag stays on the earlier commit; move it if it should include these tests) |
 
 **Changes log**
 

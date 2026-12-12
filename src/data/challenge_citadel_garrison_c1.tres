@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ChallengeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/challenge_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+challenge_id = &"citadel_garrison_c1"
+region_id = &"citadel"
+cluster_name = &"garrison_c1"
+template = 2
+seconds = 0.0
+hero_id = &""
+notice_text = "AUDIT NOTICE: Inspection: not a scratch on the uniform."

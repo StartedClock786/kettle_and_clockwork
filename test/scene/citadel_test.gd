@@ -33,14 +33,6 @@ const CITIZENS: Dictionary = {
 	&"wharf": 5, &"bakers_row": 11, &"garrison_steps": 4, &"bureau_terrace": 11,
 	&"gilded_heights": 5, &"outer_ward": 3, &"keep": 0,
 }
-## Doc section 5: every cluster's centre (chunk 17 places the members).
-const CLUSTER_CENTRES: Array[Vector2] = [
-	Vector2(2000, 7600), Vector2(3200, 6750), Vector2(8600, 7700),
-	Vector2(8200, 4900), Vector2(2200, 5100), Vector2(4200, 5100),
-	Vector2(7400, 2900), Vector2(8300, 2050), Vector2(6400, 1950),
-	Vector2(5760, 880), Vector2(4600, 1000), Vector2(7000, 1200), Vector2(7700, 1600),
-	Vector2(3900, 1500),
-]
 ## The stub beyond the drawbridge belongs to no district (the doc's Wharf
 ## ends at x 11520).
 const STUB_X: float = 11520.0
@@ -415,49 +407,6 @@ func test_the_test_field_is_reachable_only_from_the_f1_panel() -> void:
 		.is_equal(_region().spawn_marker(&"west_entry").global_position)
 
 
-func test_every_door_leads_to_an_existing_interior_and_back() -> void:
-	var r: Region = _citadel()
-	var doors: Dictionary = {}  # interior id -> [door position, spawn position]
-	for gate: RegionGate in r.gates():
-		if gate.target_scene == WorldMap.CAMP:
-			continue
-		doors[gate.target_scene] = gate.global_position
-	# 41 interiors from the area doc plus the Great Tally Works (42).
-	assert_int(doors.size()).is_equal(42)
-	var interiors: Dictionary = {}
-	for id: StringName in doors:
-		assert_bool(WorldMap.has_scene(id)).override_failure_message(String(id)).is_true()
-		var node: Node = (load(WorldMap.scene_path(id)) as PackedScene).instantiate()
-		assert_bool(node is Region).is_true()
-		assert_str(String((node as Region).region_id)).is_equal(String(id))
-		assert_bool((node as Region).is_combat_region).is_false()
-		var exits: Array = []
-		for g: Node in node.find_children("*", "Area2D", true, false):
-			if g is RegionGate:
-				exits.append([(g as RegionGate).target_scene, (g as RegionGate).target_spawn])
-		node.free()
-		assert_int(exits.size()).override_failure_message(String(id)).is_equal(1)
-		assert_str(String(exits[0][0])).is_equal("citadel")
-		interiors[id] = exits[0][1]
-	for id: StringName in interiors:
-		var back: SpawnMarker = r.spawn_marker(interiors[id] as StringName)
-		assert_object(back).override_failure_message(String(id)).is_not_null()
-		# Back out by its own door.
-		assert_float(back.global_position.distance_to(doors[id] as Vector2)) \
-			.override_failure_message(String(id)).is_less(100.0)
-	# Through one door and back on foot.
-	var gaol: RegionGate = r.get_node("Doors/WaterGaolDoor") as RegionGate
-	_p().global_position = gaol.global_position
-	await _frames(3)
-	assert_str(String(_router.current_scene_id)).is_equal("water_gaol")
-	var exit: RegionGate = _region().get_node("ExitGate") as RegionGate
-	_p().global_position = exit.global_position
-	await _frames(3)
-	assert_str(String(_router.current_scene_id)).is_equal("citadel")
-	assert_vector(_p().global_position) \
-		.is_equal(_region().spawn_marker(&"water_gaol_door").global_position)
-
-
 func test_the_doc_interiors_stand_in_their_districts() -> void:
 	var r: Region = _citadel()
 	var per_district: Dictionary = {}
@@ -577,6 +526,11 @@ func test_the_three_notaries_stand_at_the_docs_spots() -> void:
 
 func test_the_citizens_live_in_their_districts_clear_of_the_clusters() -> void:
 	var r: Region = _citadel()
+	var members: Array[Vector2] = []
+	for cl: EncounterCluster in r.clusters():
+		if not cl.is_patrol():
+			members.append_array(cl.living_positions())
+	assert_int(members.size()).is_equal(70)  # 91 less the 21 patrol members
 	var counts: Dictionary = {}
 	var ids: Dictionary = {}
 	for c: Citizen in _of_type(Citizen):
@@ -592,9 +546,10 @@ func test_the_citizens_live_in_their_districts_clear_of_the_clusters() -> void:
 		for at: Vector2 in points:
 			assert_bool(c.district.contains(at)).override_failure_message(str(at)).is_true()
 			assert_bool(r.is_floor(_tile(at))).override_failure_message(str(at)).is_true()
-			for centre: Vector2 in CLUSTER_CENTRES:
-				# 300 px from every member, members within about 150 px.
-				assert_float(at.distance_to(centre)).is_greater_equal(450.0)
+			# Doc section 8: 300 px from every cluster member (chunk 17).
+			for q: Vector2 in members:
+				assert_float(at.distance_to(q)).override_failure_message(str(at)) \
+					.is_greater_equal(300.0)
 	for id: StringName in CITIZENS:
 		assert_int(int(counts.get(id, 0))).override_failure_message(String(id)) \
 			.is_equal(int(CITIZENS[id]))

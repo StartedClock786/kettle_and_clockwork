@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ChallengeDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/challenge_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+challenge_id = &"citadel_gilded_c1"
+region_id = &"citadel"
+cluster_name = &"gilded_c1"
+template = 1
+seconds = 0.0
+hero_id = &"gunslinger"
+notice_text = "AUDIT NOTICE: Gentlemen settle matters with pistols. No brawling on the lawn."

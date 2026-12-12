@@ -3,3 +3,4 @@ reports/
 export/
 exports/
 *.tmp
+__pycache__/

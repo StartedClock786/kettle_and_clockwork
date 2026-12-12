@@ -8,8 +8,11 @@ const HERO_IDS: Array[StringName] = [&"brute", &"gunslinger", &"vampire"]
 const ENEMY_IDS: Array[StringName] = [&"walker", &"shielded", &"flyer", &"digger",
 		&"shooter", &"heavy"]
 const DATA_DIR: String = "res://src/data/"
-## Mini challenges, loaded from challenge_<id>.tres (Slice 2 section 4.5).
-const CHALLENGE_IDS: Array[StringName] = [&"test_field_c4", &"test_field_c6"]
+## Mini challenges, loaded from challenge_<id>.tres (Slice 2 section 4.5),
+## and the Citadel's four Audit Notices (Slice 3 chunk 17, area doc 5).
+const CHALLENGE_IDS: Array[StringName] = [&"test_field_c4", &"test_field_c6",
+		&"citadel_wharf_c1", &"citadel_garrison_c1", &"citadel_gilded_c1",
+		&"citadel_outer_ward_c1"]
 
 var heroes: Dictionary = {}
 var enemies: Dictionary = {}

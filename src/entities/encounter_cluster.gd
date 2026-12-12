@@ -23,6 +23,16 @@ extends Node2D
 ##   (or patrols) and wakes again on its own by aggro range or damage; when
 ##   every living member is home the whole cluster goes dormant again
 ##   ([signal cluster_slept]), which fails a running Audit Notice.
+## - A cluster whose enemies sit in [ClusterSubGroup] children has **linked
+##   sub-groups** (section 2 "Linked wake", the gatehouse siege): each
+##   sub-group wakes on its own by aggro range or a hit on one of its
+##   members, or when its linked sub-group has lost
+##   [member GlobalTuning.link_wake_fraction] of its members ([WakeLink]).
+##   The first wake is the cluster's one [signal cluster_aggroed] (an Audit
+##   Notice's timer starts there); a full leash or a reset puts every
+##   sub-group back to dormant.
+## - Every cluster and patrol is a point of interest (group [code]poi[/code],
+##   section 3 rule 9).
 
 ## Emitted once when the whole cluster wakes up.
 signal cluster_aggroed(cluster: EncounterCluster)
@@ -40,6 +50,8 @@ var state: ClusterState
 var members: Array[Enemy] = []
 ## The patrol route (world space) when this is a patrol group, else null.
 var patrol: PatrolPath = null
+## The linked wake of the sub-groups, or null when there are none.
+var link: WakeLink = null
 
 ## How to respawn each member: scene path, position and exported values.
 var _specs: Array[Dictionary] = []
@@ -48,8 +60,22 @@ var _specs: Array[Dictionary] = []
 func _ready() -> void:
 	y_sort_enabled = true
 	add_to_group(&"clusters")
+	add_to_group(&"poi")
 	patrol = _read_patrol_path()
 	for child: Node in get_children():
+		var group: ClusterSubGroup = child as ClusterSubGroup
+		if group != null:
+			if link == null:
+				link = WakeLink.new()
+			var n: int = 0
+			for sub: Node in group.get_children():
+				var e: Enemy = sub as Enemy
+				if e != null:
+					_specs.append(_spec_of(e))
+					_adopt(e)
+					n += 1
+			link.add_group(group.sub_id(), n, group.wake_link)
+			continue
 		var enemy: Enemy = child as Enemy
 		if enemy == null:
 			continue
@@ -77,6 +103,9 @@ func step() -> void:
 		if player != null:
 			players.append(player.global_position)
 	var radius: float = Tuning.globals.cluster_aggro_radius
+	if link != null:
+		_step_sub_groups(players, radius)
+		return
 	if state.is_aggroed:
 		for enemy: Enemy in living_members():
 			if enemy.dormant and not enemy.is_returning() \
@@ -84,6 +113,66 @@ func step() -> void:
 				enemy.dormant = false
 		return
 	state.notice(living_positions(), players, radius)
+
+
+## With sub-groups: a dormant member near a player wakes its sub-group, or,
+## when that sub-group is already awake (it got home after a leash), only
+## itself.
+func _step_sub_groups(players: Array[Vector2], radius: float) -> void:
+	for enemy: Enemy in living_members():
+		if not enemy.dormant or enemy.is_returning():
+			continue
+		if ClusterState.nearest_distance(players, enemy.global_position) > radius:
+			continue
+		var id: StringName = sub_group_of(enemy)
+		if link.is_awake(id):
+			if state.is_aggroed:
+				enemy.dormant = false
+		else:
+			wake_sub_group(id)
+
+
+## True when the cluster's enemies sit in linked sub-groups.
+func has_sub_groups() -> bool:
+	return link != null
+
+
+## The sub-group id of [param enemy] (its [ClusterSubGroup] parent), or &"".
+func sub_group_of(enemy: Enemy) -> StringName:
+	if not is_instance_valid(enemy):
+		return &""
+	var group: ClusterSubGroup = enemy.get_parent() as ClusterSubGroup
+	return group.sub_id() if group != null else &""
+
+
+## The living members of sub-group [param id].
+func sub_group_members(id: StringName) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for e: Enemy in living_members():
+		if sub_group_of(e) == id:
+			out.append(e)
+	return out
+
+
+func is_sub_group_awake(id: StringName) -> bool:
+	return link != null and link.is_awake(id)
+
+
+## Wakes sub-group [param id] and every sub-group its link chain wakes with
+## it; the first wake is the whole cluster's aggro.
+func wake_sub_group(id: StringName) -> void:
+	if link == null or state.is_cleared:
+		return
+	_wake_members(link.wake(id, Tuning.globals.link_wake_fraction))
+	if not state.is_aggroed:
+		state.aggro()
+
+
+func _wake_members(ids: Array[StringName]) -> void:
+	for id: StringName in ids:
+		for e: Enemy in sub_group_members(id):
+			if not e.is_returning():
+				e.dormant = false
 
 
 ## True for a patrol group (it has a path).
@@ -143,7 +232,12 @@ func clear_quietly() -> void:
 
 
 ## Wakes the whole cluster at once (also used by tests and later content).
+## With sub-groups it wakes the lead sub-groups (those without a link); the
+## linked ones follow by their links.
 func aggro() -> void:
+	if link != null and not state.is_cleared and not link.any_awake():
+		for id: StringName in link.lead_ids():
+			_wake_members(link.wake(id, Tuning.globals.link_wake_fraction))
 	state.aggro()
 
 
@@ -156,15 +250,18 @@ func reset() -> void:
 		for key: String in spec.props:
 			enemy.set(key, spec.props[key])
 		enemy.position = spec.position
-		add_child(enemy)
+		var parent: Node = spec.parent if is_instance_valid(spec.parent) else self
+		parent.add_child(enemy)
 		_adopt(enemy)
+	if link != null:
+		link.reset()
 	state.reset(members.size())
 
 
 func _free_members() -> void:
 	for enemy: Enemy in members:
 		if is_instance_valid(enemy):
-			remove_child(enemy)
+			enemy.get_parent().remove_child(enemy)
 			enemy.queue_free()
 	members.clear()
 
@@ -200,10 +297,18 @@ func _spec_of(enemy: Enemy) -> Dictionary:
 		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE and usage & PROPERTY_USAGE_STORAGE:
 			var value: Variant = enemy.get(p.name)
 			props[p.name] = value.duplicate() if value is Resource else value
-	return {"scene": enemy.scene_file_path, "position": enemy.position, "props": props}
+	return {"scene": enemy.scene_file_path, "position": enemy.position, "props": props,
+		"parent": enemy.get_parent()}
 
 
 func _on_member_damaged(enemy: Enemy) -> void:
+	if link != null:
+		var id: StringName = sub_group_of(enemy)
+		if not link.is_awake(id):
+			wake_sub_group(id)
+		elif state.is_aggroed and is_instance_valid(enemy):
+			enemy.dormant = false  # a member home after a leash, hit again
+		return
 	if state.is_aggroed and is_instance_valid(enemy):
 		enemy.dormant = false  # a member home after a leash, hit again
 	state.on_member_damaged()
@@ -219,12 +324,21 @@ func _on_member_home(_enemy: Enemy) -> void:
 
 
 func _on_member_died(enemy: Enemy) -> void:
+	var id: StringName = sub_group_of(enemy)
 	state.on_member_died()
 	members.erase(enemy)
 	enemy.queue_free()
+	if link != null:
+		var woken: Array[StringName] = link.on_member_died(id, Tuning.globals.link_wake_fraction)
+		if not state.is_cleared:
+			_wake_members(woken)
 
 
 func _on_state_aggroed() -> void:
+	if link != null:
+		# Only the awake sub-groups' members (wake_sub_group / aggro).
+		cluster_aggroed.emit(self)
+		return
 	for enemy: Enemy in members:
 		if is_instance_valid(enemy):
 			enemy.dormant = false
@@ -236,4 +350,6 @@ func _on_state_cleared() -> void:
 
 
 func _on_state_slept() -> void:
+	if link != null:
+		link.sleep()
 	cluster_slept.emit(self)

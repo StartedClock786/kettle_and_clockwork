@@ -52,6 +52,9 @@ extends Resource
 ## Enemies and citizens farther than this from every player do not process
 ## (section 2).
 @export var sim_radius: float = 1600.0
+## A linked sub-group wakes when the sub-group it is linked to has lost this
+## fraction of its members (section 2 "Linked wake", the gatehouse siege).
+@export var link_wake_fraction: float = 0.5
 ## How long a ride on the grand funicular takes, top to bottom or back
 ## (Slice 3 section 4.9: about 8 s).
 @export var funicular_ride_time: float = 8.0

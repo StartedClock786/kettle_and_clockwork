@@ -12,6 +12,11 @@ pixels (x east, y south, north is uphill). Writes:
 - the generated blocks of src/world/world_map.gd (scenes, Campfires, carriage
   stops, districts)
 
+Chunk 17 adds the combat (doc section 5): 12 clusters (the gatehouse siege
+in 3 linked sub-groups), 10 patrols, the 4 Audit Notice posts and the Loot
+Runner's 3 spawn points, and checks the doc's rules before writing (spacing,
+patrols clear of the stair, garlic share, kill total, Runner spawns).
+
 Run from the project root:  python3 tools/citadel/make_citadel.py
 then re-import (godot --headless --path . --import). The output is
 deterministic: running it twice gives the same files.
@@ -220,16 +225,16 @@ STORY = [
     ("edmunds_bakery", "Edmund's Bakery", "bakers_row", (4550, 5720)),
     ("collateral_ward", "The Collateral Ward", "bakers_row", (4150, 5720)),
     ("the_mill", "The Mill", "bakers_row", (3460, 6060)),
-    ("barracks", "The Barracks", "garrison_steps", (8200, 4600)),
+    ("barracks", "The Barracks", "garrison_steps", (8200, 4500)),
     ("infirmary", "The Infirmary", "garrison_steps", (7000, 4350)),
     ("lost_and_found", "Lost & Found", "garrison_steps", (6900, 5200)),
-    ("quartermasters", "The Quartermaster's", "garrison_steps", (4200, 4800)),
+    ("quartermasters", "The Quartermaster's", "garrison_steps", (4200, 4700)),
     ("hall_of_windows", "The Hall of Windows", "bureau_terrace", (4200, 3560)),
     ("pompington_manor", "Pompington Manor", "gilded_heights", (3600, 2620)),
     ("tax_arena", "The Tax Arena", "gilded_heights", (7600, 2420)),
-    ("hall_of_smiles", "The Hall of Smiles", "gilded_heights", (6500, 1880)),
-    ("castle_kitchens", "The Castle Kitchens", "outer_ward", (7000, 1100)),
-    ("impound_vault", "The Impound Vault", "outer_ward", (3800, 1300)),
+    ("hall_of_smiles", "The Hall of Smiles", "gilded_heights", (6700, 1880)),
+    ("castle_kitchens", "The Castle Kitchens", "outer_ward", (7300, 1000)),
+    ("impound_vault", "The Impound Vault", "outer_ward", (3700, 1150)),
     ("guest_wing", "The Guest Wing", "outer_ward", (6800, 800)),
 ]
 SHELLS = [
@@ -324,6 +329,299 @@ CACHE_NOTES = {
     "keep": ["behind a gear"],
 }
 
+# --- combat (doc section 5; Slice 3 chunk 17) ---
+# Enemy codes (doc section 0): W Walker, S Shielded, F Flyer, D Digger,
+# Sh Shooter, H Heavy, M Garlic-Censer Monk; a "g" prefix carries garlic
+# (a ring for W and H, yellow bullets for Sh). A Monk always carries its censer.
+ENEMY_SCENES = {
+    "W": "res://scenes/walker.tscn", "S": "res://scenes/shielded.tscn",
+    "F": "res://scenes/flyer.tscn", "D": "res://scenes/digger.tscn",
+    "Sh": "res://scenes/shooter.tscn", "H": "res://scenes/heavy.tscn",
+    "M": "res://scenes/garlic_censer_monk.tscn",
+}
+GARLIC_KIND = {"W": 1, "H": 1, "Sh": 2}   # GarlicRules.Kind: RING 1, BULLETS 2
+SPACING = 400          # member to member between groups, and to patrol paths
+STAIR_CLEAR = 400      # patrol paths from the Grand Stair and every landing
+DOOR_CLEAR = 250       # doors and their spawns from every cluster member
+REST_CLEAR = 250       # Campfires and carriage stops from every cluster member
+MEMBER_GRID = 48       # members stand on a 48 px grid round their centre
+
+# Aggro ignores walls, so no member and no patrol path stands within the
+# aggro radius (200 px) of another district's floor (CROSS_TIER_CLEAR): a
+# player on the tier above or below never wakes a group it cannot reach. The
+# Keep is the exception (it is gated, and the siege's group A guards its gate).
+CROSS_TIER_CLEAR = 200
+
+# Clusters: id, district, name, centre (doc, moved where noted), members, Audit
+# Notice (challenge id) or None. Moves (doc section 0 allows about 200 px):
+# - gilded_c3 100 px west and 100 px south, so its members keep 400 px from
+#   the Courtyard Monks' path (the doc's spots were 343 px apart);
+# - wharf_c2 50 px south, so the water gaol's door does not open into it.
+# - outer_ward_c2 50 px north and the siege's group C 50 px north, clear of
+#   the tier below (CROSS_TIER_CLEAR) and of the Courtyard Monks' new path.
+# Chunk 17 also moved six of chunk 16's story doors (the Barracks, the
+# Quartermaster's, the Hall of Smiles, the Castle Kitchens, the Impound
+# Vault) up to 300 px, so that no door opens within 250 px of a cluster
+# member (DOOR_CLEAR).
+CLUSTERS = [
+    ("wharf_c1", "wharf", "Mudlark Dig", (2000, 7600), ["D"] * 5 + ["W", "gSh"], "citadel_wharf_c1"),
+    ("wharf_c2", "wharf", "Garlic Keepers", (3200, 6800), ["gW"] * 3 + ["gH", "W"], None),
+    ("wharf_c3", "wharf", "Toll-Bridge Toughs", (8600, 7700), ["W", "W", "S", "D", "D"], None),
+    ("garrison_c1", "garrison_steps", "The Drill Yard", (8200, 4900),
+     ["H", "W", "W", "W", "S", "S", "Sh"], "citadel_garrison_c1"),
+    ("garrison_c2", "garrison_steps", "Trench Practice", (2200, 5100), ["D", "D", "D", "gSh", "W"], None),
+    ("garrison_c3", "garrison_steps", "The Evidence Yard", (4200, 5100), ["W", "W", "S", "gW", "F"], None),
+    ("gilded_c1", "gilded_heights", "The Garden Party", (7400, 2900),
+     ["S", "S", "S", "F", "F", "gSh", "gW"], "citadel_gilded_c1"),
+    ("gilded_c2", "gilded_heights", "Arena Forecourt", (8300, 2050), ["S", "S", "gH", "M", "Sh"], None),
+    ("gilded_c3", "gilded_heights", "Sculpture Garden", (6300, 2050), ["F", "F", "gW", "gW", "gSh"], None),
+    ("outer_ward_c1", "outer_ward", "The Gatehouse Siege", (5760, 880), None, "citadel_outer_ward_c1"),
+    ("outer_ward_c2", "outer_ward", "Kitchen Garden", (7700, 1550), ["M", "M", "gW", "gW", "W"], None),
+    ("outer_ward_c3", "outer_ward", "Impound Vault Yard", (3900, 1500), ["H", "S", "S", "Sh", "gSh"], None),
+]
+# The siege's linked sub-groups (doc 5.4): id, centre, members, linked to.
+SIEGE = [
+    ("A", (5760, 880), ["S", "gW", "gW"], ""),
+    ("B", (4600, 1000), ["Sh", "gSh", "gSh"], "A"),
+    ("C", (7000, 1150), ["M", "M", "gH"], "B"),
+]
+# Patrols: id, district, name, path (world px, first point first), closed,
+# members. Moves, each to keep CROSS_TIER_CLEAR or the 400 px spacing: the
+# Courtyard Monks walk at y 1600 (doc 1780); the Barracks Wall runs from
+# (9200, 4150) (doc 9000, 4100); the Rich Digger's lawn ends at y 3050 (doc
+# 3100); the Promenade Guard walks y 2000 to 2200 (doc 1900 to 2100); the
+# Beadles walk y 3700 (doc 3800).
+PATROLS = [
+    ("wharf_p1", "wharf", "Quay Watch", [(7200, 7000), (10400, 7000)], False, ["W", "Sh"]),
+    ("wharf_p2", "wharf", "Warehouse Round",
+     [(600, 6600), (1400, 6600), (1400, 7200), (600, 7200)], True, ["gW", "W"]),
+    ("garrison_p1", "garrison_steps", "Scaffold Square",
+     [(3000, 4200), (3800, 4200), (3800, 4600), (3000, 4600)], True, ["W", "W", "S"]),
+    ("garrison_p2", "garrison_steps", "Barracks Wall",
+     [(9200, 4150), (10000, 4150), (10000, 4500)], False, ["W", "Sh"]),
+    ("gilded_p1", "gilded_heights", "The Rich Digger",
+     [(3000, 2800), (4200, 2800), (4200, 3050), (3000, 3050)], True, ["D"]),
+    ("gilded_p2", "gilded_heights", "Promenade Guard",
+     [(4300, 2000), (4800, 2000), (4800, 2200), (4300, 2200)], True, ["S", "gW", "F"]),
+    ("outer_ward_p1", "outer_ward", "West Battlements", [(3300, 800), (3300, 1300)], False, ["gSh", "Sh"]),
+    ("outer_ward_p2", "outer_ward", "Courtyard Monks", [(6750, 1600), (7200, 1600)], False, ["M", "gW"]),
+    ("bakers_p1", "bakers_row", "Market Watch", [(6800, 6000), (9600, 6000)], False, ["W", "W"]),
+    ("bureau_p1", "bureau_terrace", "Beadles", [(7000, 3700), (8800, 3700)], False, ["S", "W"]),
+]
+# The Loot Runner's spawn points (doc 5.1 to 5.3). The Wharf's moved 120 px
+# north (the doc's y 7900 is on the sea wall).
+RUNNER_SPAWNS = [("SpawnWharf", (6900, 7780)), ("SpawnGarrison", (6400, 4100)),
+                 ("SpawnGilded", (4800, 3050))]
+# Audit Notice posts, one per signature cluster, at its edge.
+AUDIT_POSTS = [("AuditPostWharf", "citadel_wharf_c1", (2000, 7440)),
+               ("AuditPostGarrison", "citadel_garrison_c1", (8200, 5060)),
+               ("AuditPostGilded", "citadel_gilded_c1", (7400, 2740)),
+               ("AuditPostOuterWard", "citadel_outer_ward_c1", (5900, 1000))]
+# The doc's totals (section 5.6).
+KILL_TOTAL = 91
+GARLIC_TOTAL = 31
+
+
+def member_offsets(n, centre):
+    """[n] grid points round [centre] on solid floor, nearest first."""
+    pts = []
+    for dy in range(-3, 4):
+        for dx in range(-3, 4):
+            pts.append((dx * MEMBER_GRID, dy * MEMBER_GRID))
+    pts.sort(key=lambda d: (d[0] ** 2 + d[1] ** 2, math.atan2(d[1], d[0])))
+    out = []
+    for d in pts:
+        q = (centre[0] + d[0], centre[1] + d[1])
+        if solid_floor_px(*q):
+            out.append(d)
+        if len(out) == n:
+            return out
+    sys.exit("no room for %d members at %s" % (n, centre))
+
+
+def seg_dist(p, a, b):
+    ax, ay = a; bx, by = b
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / l2))
+    return math.dist(p, (ax + t * dx, ay + t * dy))
+
+
+def path_segments(path, closed):
+    segs = list(zip(path, path[1:]))
+    if closed:
+        segs.append((path[-1], path[0]))
+    return segs
+
+
+def path_dist(p, path, closed):
+    return min(seg_dist(p, a, b) for a, b in path_segments(path, closed))
+
+
+def rect_dist(p, r):
+    x, y, w, h = r
+    dx = max(x - p[0], 0, p[0] - (x + w))
+    dy = max(y - p[1], 0, p[1] - (y + h))
+    return math.hypot(dx, dy)
+
+
+def path_rect_dist(path, closed, r):
+    """Smallest distance from a path to a rect, sampled every 8 px."""
+    best = 1e9
+    for a, b in path_segments(path, closed):
+        n = max(1, int(math.dist(a, b) // 8))
+        for i in range(n + 1):
+            t = i / n
+            best = min(best, rect_dist((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])), r))
+    return best
+
+
+def cross_tier_dist(points, did):
+    """Smallest distance from [points] to a floor tile (its nearest point) of
+    another district than [did], the Keep left out; 1e9 if none within 240."""
+    best = 1e9
+    for p in points:
+        tx, ty = int(p[0] // TILE), int(p[1] // TILE)
+        for yy in range(ty - 8, ty + 9):
+            for xx in range(tx - 8, tx + 9):
+                if not (0 <= xx < COLS and 0 <= yy < ROWS) or not FLOOR[yy * COLS + xx]:
+                    continue
+                other = district_at(xx * TILE + 16, yy * TILE + 16)
+                if other in (did, None, "keep"):
+                    continue
+                q = (min(max(p[0], xx * TILE), xx * TILE + TILE), min(max(p[1], yy * TILE), yy * TILE + TILE))
+                best = min(best, math.dist(p, q))
+    return best
+
+
+def facing_for(centre, on_stair=False):
+    if on_stair:
+        return (0, 1)
+    return (-1, 0) if centre[0] > STAIR_X else (1, 0)
+
+
+class Group:
+    """One placed cluster, siege sub-group or patrol: members in world px."""
+    def __init__(self, gid, did, name, kind):
+        self.gid, self.did, self.name, self.kind = gid, did, name, kind
+        self.members = []      # (code, world pos)
+        self.subs = []         # siege: (sub id, centre, [(code, pos)], link)
+        self.path = None
+        self.closed = False
+        self.challenge = None
+        self.centre = None
+
+
+def plan_combat():
+    groups = []
+    for cid, did, name, centre, codes, challenge in CLUSTERS:
+        g = Group(cid, did, name, "cluster")
+        g.centre = centre
+        g.challenge = challenge
+        if codes is None:
+            for sid, sc, scodes, link in SIEGE:
+                ms = [(c, (sc[0] + d[0], sc[1] + d[1]))
+                      for c, d in zip(scodes, member_offsets(len(scodes), sc))]
+                g.subs.append((sid, sc, ms, link))
+                g.members += ms
+        else:
+            g.members = [(c, (centre[0] + d[0], centre[1] + d[1]))
+                         for c, d in zip(codes, member_offsets(len(codes), centre))]
+        groups.append(g)
+    for pid, did, name, path, closed, codes in PATROLS:
+        g = Group(pid, did, name, "patrol")
+        g.path, g.closed = path, closed
+        g.centre = path[0]
+        a, b = path[0], path[1]
+        L = math.dist(a, b)
+        for k, c in enumerate(codes):
+            t = min(1.0, k * 48 / L)
+            g.members.append((c, (round(a[0] + t * (b[0] - a[0])), round(a[1] + t * (b[1] - a[1])))))
+        groups.append(g)
+    return groups
+
+
+def combat_problems(groups):
+    """The doc's section 5 and 11 rules; returns a list of problems."""
+    out = []
+    kills = sum(len(g.members) for g in groups)
+    garlic = sum(1 for g in groups for c, _ in g.members if c.startswith("g") or c == "M")
+    if kills != KILL_TOTAL:
+        out.append("kills %d, doc says %d" % (kills, KILL_TOTAL))
+    if garlic != GARLIC_TOTAL:
+        out.append("garlic %d, doc says %d" % (garlic, GARLIC_TOTAL))
+    for g in groups:
+        for c, p in g.members:
+            if not solid_floor_px(*p):
+                out.append("%s %s at %s not on solid floor" % (g.gid, c, p))
+            if district_at(*p) != g.did:
+                out.append("%s %s at %s outside %s" % (g.gid, c, p, g.did))
+        if g.path:
+            for q in g.path:
+                if not solid_floor_px(*q):
+                    out.append("%s path point %s not on solid floor" % (g.gid, q))
+            stair = (STAIR_X - 128, 0, 256, 8128)
+            d = min([path_rect_dist(g.path, g.closed, stair)] +
+                    [path_rect_dist(g.path, g.closed, landing_rect(l)) for l in LANDINGS])
+            if d < STAIR_CLEAR:
+                out.append("%s path %d px from the stair or a landing" % (g.gid, d))
+    for i, g in enumerate(groups):
+        for h in groups[i + 1:]:
+            for _, p in g.members:
+                for _, q in h.members:
+                    if math.dist(p, q) < SPACING:
+                        out.append("%s and %s members %d px apart" % (g.gid, h.gid, math.dist(p, q)))
+                if h.path and path_dist(p, h.path, h.closed) < SPACING:
+                    out.append("%s member %s %d px from %s's path" % (g.gid, p, path_dist(p, h.path, h.closed), h.gid))
+            if g.path:
+                for _, q in h.members:
+                    if path_dist(q, g.path, g.closed) < SPACING:
+                        out.append("%s member %s %d px from %s's path" % (h.gid, q, path_dist(q, g.path, g.closed), g.gid))
+    for g in groups:
+        pts = [p for _, p in g.members]
+        if g.path:
+            for a, b in path_segments(g.path, g.closed):
+                n = max(1, int(math.dist(a, b) // 16))
+                pts += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
+        d = cross_tier_dist(pts, g.did)
+        if d <= CROSS_TIER_CLEAR:
+            out.append("%s %d px from another tier's floor" % (g.gid, d))
+    for name, p in RUNNER_SPAWNS:
+        if not solid_floor_px(*p):
+            out.append("%s not on solid floor" % name)
+        for g in groups:
+            for _, q in g.members:
+                if math.dist(p, q) < SPACING:
+                    out.append("%s %d px from a %s member" % (name, math.dist(p, q), g.gid))
+            if g.path and path_dist(p, g.path, g.closed) < SPACING:
+                out.append("%s %d px from %s's path" % (name, path_dist(p, g.path, g.closed), g.gid))
+    by_id = {g.gid: g for g in groups}
+    for name, ch, p in AUDIT_POSTS:
+        own = [g for g in groups if g.challenge == ch][0]
+        if not solid_floor_px(*p):
+            out.append("%s not on solid floor" % name)
+        if min(math.dist(p, q) for _, q in own.members) > 200:
+            out.append("%s more than 200 px from its cluster" % name)
+        for g in groups:
+            if g is own:
+                continue
+            for _, q in g.members:
+                if math.dist(p, q) <= 320:
+                    out.append("%s within 320 px of %s" % (name, g.gid))
+    clusters = [g for g in groups if g.kind == "cluster"]
+    rest = [(sid, p) for sid, _, p, _, _ in STOPS] + [(fid, p) for fid, p, _ in CAMPFIRES]
+    for rid, p in rest:
+        for g in clusters:
+            for _, q in g.members:
+                if math.dist(p, q) < REST_CLEAR:
+                    out.append("%s %d px from a %s member" % (rid, math.dist(p, q), g.gid))
+    return out
+
+
+COMBAT = plan_combat()
+CLUSTER_MEMBERS = [p for g in COMBAT if g.kind == "cluster" for _, p in g.members]
+
+
 # Fixed points of interest (for the coverage pass; the scene's own nodes are
 # what the test counts).
 CAMP_GATE = (5760, 8072)
@@ -401,6 +699,10 @@ def door_ok(p, layout):
             return False
     for q in [CAMP_GATE, TALLY_DOOR, TAX_GATE]:
         if math.dist(p, q) < 200:
+            return False
+    # Chunk 17: no door opens into a cluster's aggro range.
+    for q in CLUSTER_MEMBERS:
+        if math.dist(p, q) < DOOR_CLEAR or math.dist(spawn, q) < DOOR_CLEAR:
             return False
     return True
 
@@ -542,7 +844,10 @@ def plan():
 def citizen_ok(p):
     if near_stair(p, 40):
         return False
-    return all(math.dist(p, c) >= CLUSTER_CLEARANCE for c in CLUSTER_CENTRES)
+    if not all(math.dist(p, c) >= CLUSTER_CLEARANCE for c in CLUSTER_CENTRES):
+        return False
+    # Doc section 8: 300 px from every cluster member (chunk 17 placed them).
+    return all(math.dist(p, q) >= 300 for q in CLUSTER_MEMBERS)
 
 
 def companions(p, did, i):
@@ -799,10 +1104,68 @@ def write_citadel(lay):
             sc.node("Waypoint%d" % (k + 1), "Marker2D", "Citizens/" + n,
                     [("position", vec((w[0] - wps[0][0], w[1] - wps[0][1])))])
 
+    write_combat(sc, E)
+
     sc.node("PlayerRig", None, ".", [("position", vec(CAMP_GATE_SPAWN))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", E(panel))])
     sc.node("DebugOverlay", "CanvasLayer", ".", [("script", E(overlay))])
     open(os.path.join(ROOT, "scenes/regions/citadel/citadel.tscn"), "w").write(sc.text())
+
+
+def write_combat(sc, E):
+    """Chunk 17: the clusters (the siege in linked sub-groups), patrols, Audit
+    Notice posts and the Loot Runner's spawner (doc section 5)."""
+    cluster = E(sc.res("Script", "res://src/entities/encounter_cluster.gd"))
+    sub = E(sc.res("Script", "res://src/entities/cluster_sub_group.gd"))
+    audit = E(sc.res("Script", "res://src/economy/audit_challenge.gd"))
+    runner = E(sc.res("Script", "res://src/economy/runner_spawner.gd"))
+    scenes = {c: sc.res("PackedScene", path) for c, path in ENEMY_SCENES.items()}
+
+    def members(parent, origin, ms, on_stair=False):
+        counts = {}
+        for code, p in ms:
+            base = code[1:] if code.startswith("g") else code
+            counts[base] = counts.get(base, 0) + 1
+            name = {"W": "Walker", "S": "Shielded", "F": "Flyer", "D": "Digger",
+                    "Sh": "Shooter", "H": "Heavy", "M": "Monk"}[base]
+            if counts[base] > 1:
+                name += str(counts[base])
+            props = [("position", vec((p[0] - origin[0], p[1] - origin[1])))]
+            if code.startswith("g"):
+                props.append(("garlic", str(GARLIC_KIND[base])))
+            if base == "S":
+                props.append(("initial_facing", vec(facing_for(origin, on_stair))))
+            sc.node(name, None, parent, props, instance=scenes[base])
+
+    sc.node("Encounters", "Node2D", ".", [("y_sort_enabled", "true")])
+    for g in COMBAT:
+        node = pascal(g.gid)
+        parent = "Encounters/" + node
+        sc.node(node, "Node2D", "Encounters", [("y_sort_enabled", "true"),
+                ("position", vec(g.centre)), ("script", cluster),
+                ("cluster_name", '&"%s"' % g.gid)])
+        if g.path:
+            pts = ", ".join("%s, %s" % (f(x - g.centre[0]), f(y - g.centre[1])) for x, y in g.path)
+            props = [("visible", "false"), ("points", "PackedVector2Array(%s)" % pts)]
+            if g.closed:
+                props.append(("closed", "true"))
+            sc.node("Path", "Line2D", parent, props)
+        if g.subs:
+            for sid, sc_, ms, link in g.subs:
+                sc.node(sid, "Node2D", parent, [("position", vec((sc_[0] - g.centre[0], sc_[1] - g.centre[1]))),
+                        ("script", sub), ("group_id", '&"%s"' % sid), ("wake_link", '&"%s"' % link)])
+                members(parent + "/" + sid, sc_, ms, on_stair=(sc_[0] == STAIR_X))
+        else:
+            members(parent, g.centre, g.members)
+
+    sc.node("AuditPosts", "Node2D", ".")
+    for name, ch, p in AUDIT_POSTS:
+        sc.node(name, "Node2D", "AuditPosts", [("position", vec(p)), ("script", audit),
+                ("challenge_id", '&"%s"' % ch)])
+
+    sc.node("RunnerSpawner", "Node2D", ".", [("y_sort_enabled", "true"), ("script", runner)])
+    for name, p in RUNNER_SPAWNS:
+        sc.node(name, "Marker2D", "RunnerSpawner", [("position", vec(p))])
 
 
 def write_scenery(sc, script):
@@ -882,6 +1245,9 @@ def write_world_map(lay):
 
 
 def main():
+    problems = combat_problems(COMBAT)
+    if problems:
+        sys.exit("combat layout breaks the doc's rules:\n  " + "\n  ".join(problems))
     lay, walk = plan()
     write_citadel(lay)
     for iid, name, did, _ in STORY + SHELLS:
@@ -889,6 +1255,11 @@ def main():
     write_world_map(lay)
     print("walkable screens: %d, points of interest placed: %d" % (len(walk), len(lay.pois)))
     print("doors: %d, citizens: %d, caches: %d" % (len(lay.doors), len(lay.citizens), len(lay.caches)))
+    kills = sum(len(g.members) for g in COMBAT)
+    garlic = sum(1 for g in COMBAT for c, _ in g.members if c.startswith("g") or c == "M")
+    print("combat: %d clusters, %d patrols, %d counted enemies, %d with garlic (%.0f%%)" % (
+        sum(1 for g in COMBAT if g.kind == "cluster"), sum(1 for g in COMBAT if g.kind == "patrol"),
+        kills, garlic, 100.0 * garlic / kills))
     for line in lay.report:
         print("  " + line)
 

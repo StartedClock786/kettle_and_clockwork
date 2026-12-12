@@ -16,7 +16,12 @@ func test_all_slice2_resources_load() -> void:
 	assert_object(_tuning.loot).is_not_null()
 	assert_object(_tuning.runner).is_not_null()
 	assert_object(_tuning.upgrades).is_not_null()
-	assert_int(_tuning.challenges.size()).is_equal(2)
+	# The Test Field's two (Slice 3 chunk 17 adds the Citadel's four).
+	var field: int = 0
+	for def: ChallengeDef in _tuning.challenges.values():
+		if def.region_id == &"test_field":
+			field += 1
+	assert_int(field).is_equal(2)
 	var live: Node = Engine.get_main_loop().root.get_node_or_null("Tuning")
 	assert_object(live.get("loot")).is_not_null()
 	assert_object(live.get("upgrades")).is_not_null()

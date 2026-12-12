@@ -140,6 +140,7 @@ func test_world_globals_match_plan() -> void:
 	assert_float(g.leash_return_speed_mult).is_equal(1.5)
 	assert_float(g.patrol_speed_mult).is_equal(0.7)
 	assert_float(g.sim_radius).is_equal(1600.0)
+	assert_float(g.link_wake_fraction).is_equal(0.5)
 
 
 func test_tax_collector_defaults_match_plan() -> void:
