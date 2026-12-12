@@ -44,6 +44,7 @@ var add_wax_seal_button: Button
 var reset_save_button: Button
 ## Slice 3 (plan section 4.15): jumps to the Lab test bed.
 var go_to_lab_button: Button
+var go_to_test_field_button: Button
 ## Slice 3 (plan section 4.15): adds the Vampire to the roster (saved).
 var recruit_vampire_button: Button
 ## Slice 3 chunk 12 (section 4.15): +1 Stamp from a debug source.
@@ -209,6 +210,16 @@ func go_to_lab() -> void:
 	var r: Node = _router()
 	if r != null:
 		r.go_to.call_deferred(WorldMap.LAB, WorldMap.LAB_START_SPAWN)
+
+
+## Takes the party to the Test Field's west entry (deferred). Since Slice 3
+## chunk 16 camp's east gate leads to the Citadel, so this is the only way
+## there (section 4.15). HP carries as through a gate; nothing rests.
+func go_to_test_field() -> void:
+	close()
+	var r: Node = _router()
+	if r != null:
+		r.go_to.call_deferred(WorldMap.TEST_FIELD, WorldMap.TEST_FIELD_ENTRY_SPAWN)
 
 
 ## Adds the Vampire to the roster and saves. He shows on every Campfire's
@@ -449,6 +460,8 @@ func _build() -> void:
 	list.add_child(wallet_row)
 	go_to_lab_button = _button("Go to Lab", go_to_lab)
 	list.add_child(go_to_lab_button)
+	go_to_test_field_button = _button("Go to Test Field", go_to_test_field)
+	list.add_child(go_to_test_field_button)
 	recruit_vampire_button = _button("Recruit Vampire", recruit_vampire)
 	list.add_child(recruit_vampire_button)
 	add_stamp_button = _button("+1 Stamp", func() -> void: add_stamp())

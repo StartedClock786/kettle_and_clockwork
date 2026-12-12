@@ -1,0 +1,1900 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://src/world/region.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/campfire.tscn" id="3"]
+[ext_resource type="Script" path="res://src/world/spawn_marker.gd" id="4"]
+[ext_resource type="Script" path="res://src/world/region_gate.gd" id="5"]
+[ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
+[ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+[ext_resource type="Script" path="res://src/quests/talkable.gd" id="8"]
+[ext_resource type="Script" path="res://src/world/district.gd" id="9"]
+[ext_resource type="Script" path="res://src/npcs/citizen.gd" id="10"]
+[ext_resource type="Script" path="res://src/world/carriage_stop.gd" id="11"]
+[ext_resource type="Script" path="res://src/npcs/coachman.gd" id="12"]
+[ext_resource type="Resource" path="res://src/data/carriage_style_citadel.tres" id="13"]
+[ext_resource type="Script" path="res://src/world/travel_shortcut.gd" id="14"]
+[ext_resource type="Script" path="res://src/world/map_landmark.gd" id="15"]
+[ext_resource type="Script" path="res://src/world/citadel_landmark.gd" id="16"]
+[ext_resource type="Script" path="res://src/world/great_tally.gd" id="17"]
+[ext_resource type="Script" path="res://src/world/signpost.gd" id="18"]
+[ext_resource type="Script" path="res://src/world/tax_office_gate.gd" id="19"]
+[ext_resource type="Script" path="res://src/quests/stand_in_notary.gd" id="20"]
+[ext_resource type="Script" path="res://src/world/drawbridge.gd" id="21"]
+[ext_resource type="Script" path="res://src/npcs/bridge_keeper.gd" id="22"]
+[ext_resource type="Script" path="res://src/world/cache_spot.gd" id="23"]
+[ext_resource type="Script" path="res://src/world/scenery.gd" id="24"]
+[ext_resource type="Script" path="res://src/economy/loot_director.gd" id="25"]
+
+[node name="Citadel" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+region_id = &"citadel"
+is_combat_region = true
+cols = 381
+rows = 254
+wall_rects = Array[Rect2i]([Rect2i(338, 197, 22, 32), Rect2i(338, 233, 22, 20)])
+walkable_rects = Array[Rect2i]([Rect2i(1, 197, 359, 50), Rect2i(20, 169, 320, 27), Rect2i(40, 124, 280, 44), Rect2i(60, 102, 240, 21), Rect2i(80, 57, 200, 44), Rect2i(100, 23, 160, 33), Rect2i(140, 1, 80, 21), Rect2i(176, 247, 8, 6), Rect2i(176, 196, 8, 1), Rect2i(176, 168, 8, 1), Rect2i(176, 123, 8, 1), Rect2i(176, 101, 8, 1), Rect2i(176, 56, 8, 1), Rect2i(176, 22, 8, 1), Rect2i(79, 196, 4, 1), Rect2i(291, 196, 4, 1), Rect2i(73, 168, 4, 1), Rect2i(273, 168, 4, 1), Rect2i(91, 123, 4, 1), Rect2i(266, 101, 4, 1), Rect2i(116, 56, 4, 1), Rect2i(360, 229, 20, 4)])
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -1
+
+[node name="Scenery" type="Node2D" parent="."]
+script = ExtResource("24")
+rects = Array[Rect2]([Rect2(5632, 720, 256, 7380), Rect2(5200, 7440, 1120, 320), Rect2(5200, 5690, 1120, 320), Rect2(5200, 4540, 1120, 320), Rect2(5200, 3440, 1120, 320), Rect2(5200, 2340, 1120, 320), Rect2(5200, 1390, 1120, 320), Rect2(5840, 290, 1120, 320), Rect2(640, 6304, 10240, 24), Rect2(1280, 5408, 8960, 24), Rect2(1920, 3968, 7680, 24), Rect2(2560, 3264, 6400, 24), Rect2(3200, 1824, 5120, 24), Rect2(4480, 736, 2560, 24), Rect2(10816, 6304, 704, 1792), Rect2(5600, 6720, 320, 60)])
+rect_colors = PackedColorArray(0.75, 0.72, 0.66, 0.55, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0.35, 0.55, 0.85, 0.8, 0.55, 0.42, 0.28, 0.9)
+lines = Array[PackedVector2Array]([PackedVector2Array(3200, 6320, 3200, 6750, 10816, 6750), PackedVector2Array(1000, 5700, 10500, 5700), PackedVector2Array(2800, 5700, 2800, 6200, 3200, 6280), PackedVector2Array(1500, 4500, 9800, 4500), PackedVector2Array(2400, 3300, 2400, 3900), PackedVector2Array(3300, 3300, 3300, 3900), PackedVector2Array(4200, 3300, 4200, 3900), PackedVector2Array(5100, 3300, 5100, 3900), PackedVector2Array(6000, 3300, 6000, 3900), PackedVector2Array(6900, 3300, 6900, 3900), PackedVector2Array(7800, 3300, 7800, 3900), PackedVector2Array(8700, 3300, 8700, 3900), PackedVector2Array(2900, 2200, 8600, 2200), PackedVector2Array(3400, 800, 8100, 800, 8100, 1750, 3400, 1750, 3400, 800), PackedVector2Array(4600, 120, 6900, 120), PackedVector2Array(1200, 6242, 1200, 6332), PackedVector2Array(2800, 5346, 2800, 5436), PackedVector2Array(9200, 5346, 9200, 5436), PackedVector2Array(7200, 3906, 7200, 3996), PackedVector2Array(4100, 3202, 4100, 3292), PackedVector2Array(6900, 1762, 6900, 1852), PackedVector2Array(5960, 420, 5960, 8000), PackedVector2Array(6040, 420, 6040, 8000)])
+line_colors = PackedColorArray(0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.4, 0.33, 0.22, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.5, 0.45, 0.35, 0.9, 0.5, 0.45, 0.35, 0.9)
+line_widths = PackedFloat32Array(48, 28, 20, 14, 10, 10, 10, 10, 10, 10, 10, 10, 18, 16, 20, 22, 22, 22, 22, 22, 22, 6, 6)
+
+[node name="Districts" type="Node2D" parent="."]
+
+[node name="Wharf" type="Node2D" parent="Districts"]
+script = ExtResource("9")
+district_id = &"wharf"
+display_name = "Floodgate Wharf"
+rect = Rect2(0, 6300, 11520, 1800)
+tint = Color(0.45, 0.33, 0.2, 0.22)
+
+[node name="BakersRow" type="Node2D" parent="Districts"]
+script = ExtResource("9")
+district_id = &"bakers_row"
+display_name = "Baker's Row"
+rect = Rect2(640, 5400, 10240, 900)
+tint = Color(0.78, 0.42, 0.3, 0.2)
+
+[node name="GarrisonSteps" type="Node2D" parent="Districts"]
+script = ExtResource("9")
+district_id = &"garrison_steps"
+display_name = "Garrison Steps"
+rect = Rect2(1280, 3960, 8960, 1440)
+tint = Color(0.45, 0.47, 0.52, 0.22)
+
+[node name="BureauTerrace" type="Node2D" parent="Districts"]
+script = ExtResource("9")
+district_id = &"bureau_terrace"
+display_name = "Bureau Terrace"
+rect = Rect2(1920, 3240, 7680, 720)
+tint = Color(0.95, 0.95, 0.88, 0.2)
+
+[node name="GildedHeights" type="Node2D" parent="Districts"]
+script = ExtResource("9")
+district_id = &"gilded_heights"
+display_name = "Gilded Heights"
+rect = Rect2(2560, 1800, 6400, 1440)
+tint = Color(0.96, 0.86, 0.55, 0.22)
+
+[node name="OuterWard" type="Node2D" parent="Districts"]
+script = ExtResource("9")
+district_id = &"outer_ward"
+display_name = "The Outer Ward"
+rect = Rect2(3200, 720, 5120, 1080)
+tint = Color(0.3, 0.3, 0.36, 0.25)
+
+[node name="Keep" type="Node2D" parent="Districts"]
+script = ExtResource("9")
+district_id = &"keep"
+display_name = "The Keep"
+rect = Rect2(4480, 0, 2560, 720)
+tint = Color(0.82, 0.62, 0.25, 0.25)
+
+[node name="LootDirector" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("25")
+
+[node name="CampGate" type="Area2D" parent="."]
+position = Vector2(5760, 8072)
+script = ExtResource("5")
+target_scene = &"camp"
+target_spawn = &"east_entry"
+size = Vector2(256, 32)
+label = "Camp"
+
+[node name="CampGateSpawn" type="Marker2D" parent="."]
+position = Vector2(5760, 7960)
+script = ExtResource("4")
+spawn_id = &"camp_gate"
+
+[node name="TaxOfficeGate" type="StaticBody2D" parent="."]
+position = Vector2(5760, 720)
+script = ExtResource("19")
+size = Vector2(256, 32)
+
+[node name="GateClerk" type="Area2D" parent="."]
+position = Vector2(5760, 790)
+script = ExtResource("8")
+npc_id = &"tax_clerk"
+speaker_name = "Gate Clerk"
+dialogue_file = "res://dialogue/tax_clerk.dialogue"
+body_color = Color(0.55, 0.45, 0.3, 1)
+
+[node name="TaxOffice" type="Node2D" parent="."]
+position = Vector2(5520, 820)
+script = ExtResource("15")
+kind = 0
+landmark_id = &"tax_office"
+label = "Tax Office"
+
+[node name="GreatTally" type="Node2D" parent="."]
+position = Vector2(5760, 250)
+script = ExtResource("17")
+landmark_id = &"great_tally"
+label = "The Great Tally"
+
+[node name="TallyWorksDoor" type="Area2D" parent="."]
+position = Vector2(5760, 430)
+script = ExtResource("5")
+target_scene = &"great_tally_works"
+target_spawn = &"tally_works_door"
+size = Vector2(64, 32)
+label = "Great Tally Works"
+
+[node name="KeepTallySpawn" type="Marker2D" parent="."]
+position = Vector2(5760, 500)
+script = ExtResource("4")
+spawn_id = &"keep_tally"
+
+[node name="Drawbridge" type="StaticBody2D" parent="."]
+position = Vector2(11168, 7392)
+script = ExtResource("21")
+size = Vector2(704, 128)
+
+[node name="BridgeKeeper" type="Area2D" parent="."]
+position = Vector2(10650, 7400)
+script = ExtResource("22")
+
+[node name="BriarSign" type="Node2D" parent="."]
+position = Vector2(12100, 7392)
+script = ExtResource("18")
+text = "WHISPERING BRIAR — Closed for audit. Reopening soon."
+
+[node name="Campfires" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="CitadelWharf" parent="Campfires" instance=ExtResource("3")]
+position = Vector2(6250, 7600)
+campfire_id = &"citadel_wharf"
+
+[node name="CitadelWharfSpawn" type="Marker2D" parent="Campfires"]
+position = Vector2(6200, 7600)
+script = ExtResource("4")
+spawn_id = &"citadel_wharf_fire"
+
+[node name="CitadelGarrison" parent="Campfires" instance=ExtResource("3")]
+position = Vector2(6250, 4700)
+campfire_id = &"citadel_garrison"
+
+[node name="CitadelGarrisonSpawn" type="Marker2D" parent="Campfires"]
+position = Vector2(6200, 4700)
+script = ExtResource("4")
+spawn_id = &"citadel_garrison_fire"
+
+[node name="CitadelBureau" parent="Campfires" instance=ExtResource("3")]
+position = Vector2(6250, 3600)
+campfire_id = &"citadel_bureau"
+
+[node name="CitadelBureauSpawn" type="Marker2D" parent="Campfires"]
+position = Vector2(6200, 3600)
+script = ExtResource("4")
+spawn_id = &"citadel_bureau_fire"
+
+[node name="CitadelGilded" parent="Campfires" instance=ExtResource("3")]
+position = Vector2(6250, 2500)
+campfire_id = &"citadel_gilded"
+
+[node name="CitadelGildedSpawn" type="Marker2D" parent="Campfires"]
+position = Vector2(6200, 2500)
+script = ExtResource("4")
+spawn_id = &"citadel_gilded_fire"
+
+[node name="CitadelOuterWard" parent="Campfires" instance=ExtResource("3")]
+position = Vector2(6250, 1550)
+campfire_id = &"citadel_outer_ward"
+
+[node name="CitadelOuterWardSpawn" type="Marker2D" parent="Campfires"]
+position = Vector2(6200, 1550)
+script = ExtResource("4")
+spawn_id = &"citadel_outer_ward_fire"
+
+[node name="CarriageStops" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="CitadelWharf" type="Node2D" parent="CarriageStops"]
+position = Vector2(5270, 7600)
+script = ExtResource("11")
+stop_id = &"citadel_wharf"
+style = ExtResource("13")
+
+[node name="Coachman" type="Area2D" parent="CarriageStops/CitadelWharf"]
+position = Vector2(0, 36)
+script = ExtResource("12")
+family = "Whipple"
+first_name = "Primus"
+
+[node name="Spawn" type="Marker2D" parent="CarriageStops/CitadelWharf"]
+position = Vector2(0, 72)
+script = ExtResource("4")
+spawn_id = &"citadel_wharf_stop"
+
+[node name="CitadelBakersRow" type="Node2D" parent="CarriageStops"]
+position = Vector2(5270, 5850)
+script = ExtResource("11")
+stop_id = &"citadel_bakers_row"
+style = ExtResource("13")
+
+[node name="Coachman" type="Area2D" parent="CarriageStops/CitadelBakersRow"]
+position = Vector2(0, 36)
+script = ExtResource("12")
+family = "Whipple"
+first_name = "Secundus"
+
+[node name="Spawn" type="Marker2D" parent="CarriageStops/CitadelBakersRow"]
+position = Vector2(0, 72)
+script = ExtResource("4")
+spawn_id = &"citadel_bakers_row_stop"
+
+[node name="CitadelGarrison" type="Node2D" parent="CarriageStops"]
+position = Vector2(5270, 4700)
+script = ExtResource("11")
+stop_id = &"citadel_garrison"
+style = ExtResource("13")
+
+[node name="Coachman" type="Area2D" parent="CarriageStops/CitadelGarrison"]
+position = Vector2(0, 36)
+script = ExtResource("12")
+family = "Whipple"
+first_name = "Tertius"
+
+[node name="Spawn" type="Marker2D" parent="CarriageStops/CitadelGarrison"]
+position = Vector2(0, 72)
+script = ExtResource("4")
+spawn_id = &"citadel_garrison_stop"
+
+[node name="CitadelBureau" type="Node2D" parent="CarriageStops"]
+position = Vector2(5270, 3600)
+script = ExtResource("11")
+stop_id = &"citadel_bureau"
+style = ExtResource("13")
+
+[node name="Coachman" type="Area2D" parent="CarriageStops/CitadelBureau"]
+position = Vector2(0, 36)
+script = ExtResource("12")
+family = "Whipple"
+first_name = "Quartus"
+
+[node name="Spawn" type="Marker2D" parent="CarriageStops/CitadelBureau"]
+position = Vector2(0, 72)
+script = ExtResource("4")
+spawn_id = &"citadel_bureau_stop"
+
+[node name="CitadelGilded" type="Node2D" parent="CarriageStops"]
+position = Vector2(5270, 2500)
+script = ExtResource("11")
+stop_id = &"citadel_gilded"
+style = ExtResource("13")
+
+[node name="Coachman" type="Area2D" parent="CarriageStops/CitadelGilded"]
+position = Vector2(0, 36)
+script = ExtResource("12")
+family = "Whipple"
+first_name = "Quintus"
+
+[node name="Spawn" type="Marker2D" parent="CarriageStops/CitadelGilded"]
+position = Vector2(0, 72)
+script = ExtResource("4")
+spawn_id = &"citadel_gilded_stop"
+
+[node name="CitadelOuterWard" type="Node2D" parent="CarriageStops"]
+position = Vector2(5270, 1550)
+script = ExtResource("11")
+stop_id = &"citadel_outer_ward"
+style = ExtResource("13")
+
+[node name="Coachman" type="Area2D" parent="CarriageStops/CitadelOuterWard"]
+position = Vector2(0, 36)
+script = ExtResource("12")
+family = "Whipple"
+first_name = "Sextus"
+
+[node name="Spawn" type="Marker2D" parent="CarriageStops/CitadelOuterWard"]
+position = Vector2(0, 72)
+script = ExtResource("4")
+spawn_id = &"citadel_outer_ward_stop"
+
+[node name="CitadelKeep" type="Node2D" parent="CarriageStops"]
+position = Vector2(6400, 600)
+script = ExtResource("11")
+stop_id = &"citadel_keep"
+style = ExtResource("13")
+
+[node name="Coachman" type="Area2D" parent="CarriageStops/CitadelKeep"]
+position = Vector2(0, 36)
+script = ExtResource("12")
+family = "Whipple"
+first_name = "Septimus"
+
+[node name="Spawn" type="Marker2D" parent="CarriageStops/CitadelKeep"]
+position = Vector2(0, 72)
+script = ExtResource("4")
+spawn_id = &"citadel_keep_stop"
+
+[node name="Shortcuts" type="Node2D" parent="."]
+
+[node name="GrandFunicular" type="Node2D" parent="Shortcuts"]
+script = ExtResource("14")
+flag_id = &"shortcut_funicular"
+kind = 0
+sign_text = "Operated from above."
+label = "Grand Funicular"
+
+[node name="Path" type="Line2D" parent="Shortcuts/GrandFunicular"]
+points = PackedVector2Array(4800, 1650, 4720, 2700, 4660, 4100, 4620, 5600, 4600, 6500)
+
+[node name="LiftA" type="Node2D" parent="Shortcuts"]
+script = ExtResource("14")
+flag_id = &"shortcut_lift_a"
+kind = 1
+sign_text = "Operated from above."
+label = "Goods Hoist"
+
+[node name="Path" type="Line2D" parent="Shortcuts/LiftA"]
+points = PackedVector2Array(1500, 5300, 300, 6450)
+
+[node name="LiftB" type="Node2D" parent="Shortcuts"]
+script = ExtResource("14")
+flag_id = &"shortcut_lift_b"
+kind = 1
+sign_text = "Operated from above."
+label = "Staff Only"
+
+[node name="Path" type="Line2D" parent="Shortcuts/LiftB"]
+points = PackedVector2Array(8700, 3100, 9100, 3350)
+
+[node name="Landmarks" type="Node2D" parent="."]
+
+[node name="GreatFalls" type="Node2D" parent="Landmarks"]
+position = Vector2(3200, 6340)
+script = ExtResource("16")
+landmark_id = &"great_falls"
+label = "The Great Falls"
+look = 0
+
+[node name="MillWheel" type="Node2D" parent="Landmarks"]
+position = Vector2(3200, 6150)
+script = ExtResource("16")
+landmark_id = &"mill_wheel"
+label = "The Mill's Great Wheel"
+look = 1
+
+[node name="Scaffold" type="Node2D" parent="Landmarks"]
+position = Vector2(3400, 4400)
+script = ExtResource("16")
+landmark_id = &"scaffold"
+label = "The Scaffold"
+look = 2
+
+[node name="FoundersFountain" type="Node2D" parent="Landmarks"]
+position = Vector2(5760, 3480)
+script = ExtResource("16")
+landmark_id = &"founders_fountain"
+label = "Founders' Fountain"
+look = 3
+
+[node name="TaxArenaDome" type="Node2D" parent="Landmarks"]
+position = Vector2(7600, 2300)
+script = ExtResource("16")
+landmark_id = &"tax_arena_dome"
+label = "The Tax Arena"
+look = 4
+
+[node name="Gatehouse" type="Node2D" parent="Landmarks"]
+position = Vector2(5000, 1450)
+script = ExtResource("16")
+landmark_id = &"gatehouse"
+label = "The Castle Gatehouse"
+look = 5
+
+[node name="Signposts" type="Node2D" parent="."]
+
+[node name="SignWharfLanding" type="Node2D" parent="Signposts"]
+position = Vector2(5480, 7490)
+script = ExtResource("18")
+text = "Up: Baker's Row. Down: the camp gate. Mill-race Steps: west."
+
+[node name="SignBakersLanding" type="Node2D" parent="Signposts"]
+position = Vector2(5480, 5740)
+script = ExtResource("18")
+text = "Up: Garrison Steps. Down: Floodgate Wharf. Towpath Ramp: east."
+
+[node name="SignGarrisonLanding" type="Node2D" parent="Signposts"]
+position = Vector2(5480, 4590)
+script = ExtResource("18")
+text = "Up: Bureau Terrace. Down: Baker's Row. Recruits' Stair: west."
+
+[node name="SignBureauLanding" type="Node2D" parent="Signposts"]
+position = Vector2(5480, 3700)
+script = ExtResource("18")
+text = "Up: Gilded Heights. Down: Garrison Steps. Recruits' Stair: west."
+
+[node name="SignGildedLanding" type="Node2D" parent="Signposts"]
+position = Vector2(5480, 2390)
+script = ExtResource("18")
+text = "Up: The Outer Ward. Down: Bureau Terrace. Tradesmen's Stair: west."
+
+[node name="SignOuterLanding" type="Node2D" parent="Signposts"]
+position = Vector2(5480, 1440)
+script = ExtResource("18")
+text = "Up: The Keep (Tax Office). Down: Gilded Heights. Tradesmen's Stair: west."
+
+[node name="SignKeepLanding" type="Node2D" parent="Signposts"]
+position = Vector2(6600, 450)
+script = ExtResource("18")
+text = "Down: The Outer Ward."
+
+[node name="SignMillRace" type="Node2D" parent="Signposts"]
+position = Vector2(2700, 6380)
+script = ExtResource("18")
+text = "Mill-race Steps: up to Baker's Row."
+
+[node name="SignCargoRamp" type="Node2D" parent="Signposts"]
+position = Vector2(9500, 6380)
+script = ExtResource("18")
+text = "Cargo Ramp: up to Baker's Row."
+
+[node name="SignBackStair" type="Node2D" parent="Signposts"]
+position = Vector2(2500, 5480)
+script = ExtResource("18")
+text = "Bakers' Back Stair: up to Garrison Steps."
+
+[node name="SignTowpath" type="Node2D" parent="Signposts"]
+position = Vector2(8900, 5480)
+script = ExtResource("18")
+text = "Towpath Ramp: up to Garrison Steps."
+
+[node name="SignRecruits" type="Node2D" parent="Signposts"]
+position = Vector2(3100, 4040)
+script = ExtResource("18")
+text = "Recruits' Stair: up to Bureau Terrace."
+
+[node name="SignServants" type="Node2D" parent="Signposts"]
+position = Vector2(8700, 3320)
+script = ExtResource("18")
+text = "Servants' Ramp: up to Gilded Heights."
+
+[node name="SignTradesmen" type="Node2D" parent="Signposts"]
+position = Vector2(3900, 1880)
+script = ExtResource("18")
+text = "Tradesmen's Stair: up to The Outer Ward."
+
+[node name="SignFunicular" type="Node2D" parent="Signposts"]
+position = Vector2(4720, 6560)
+script = ExtResource("18")
+text = "Grand Funicular, Wharf station: up to The Outer Ward."
+
+[node name="SignCampGate" type="Node2D" parent="Signposts"]
+position = Vector2(5980, 7880)
+script = ExtResource("18")
+text = "Gilded Citadel. Camp: south, through the gate."
+
+[node name="SignDrawbridge" type="Node2D" parent="Signposts"]
+position = Vector2(10600, 7300)
+script = ExtResource("18")
+text = "Whispering Briar: east, over the drawbridge."
+
+[node name="NotaryBakersRow" type="Area2D" parent="." groups=["temporary_stand_in"]]
+position = Vector2(4550, 5850)
+script = ExtResource("20")
+stamp_source = &"notary_bakers_row"
+speaker_name = "Notary Crumb"
+start_title = "bakers_row"
+
+[node name="NotaryBureauTerrace" type="Area2D" parent="." groups=["temporary_stand_in"]]
+position = Vector2(4200, 3700)
+script = ExtResource("20")
+stamp_source = &"notary_bureau_terrace"
+speaker_name = "Notary Quill"
+start_title = "bureau_terrace"
+
+[node name="NotaryGildedHeights" type="Area2D" parent="." groups=["temporary_stand_in"]]
+position = Vector2(3200, 2500)
+script = ExtResource("20")
+stamp_source = &"notary_gilded_heights"
+speaker_name = "Notary Gilt"
+start_title = "gilded_heights"
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="BargeesFlophouseDoor" type="Area2D" parent="Doors"]
+position = Vector2(8304, 6384)
+script = ExtResource("5")
+target_scene = &"bargees_flophouse"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Bargee's Flophouse"
+
+[node name="BargeesFlophouseSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(8304, 6448)
+script = ExtResource("4")
+spawn_id = &"bargees_flophouse_door"
+
+[node name="CustomsHouseDoor" type="Area2D" parent="Doors"]
+position = Vector2(624, 6848)
+script = ExtResource("5")
+target_scene = &"customs_house"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Half-Sunk Customs House"
+
+[node name="CustomsHouseSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(624, 6912)
+script = ExtResource("4")
+spawn_id = &"customs_house_door"
+
+[node name="EelMongersShackDoor" type="Area2D" parent="Doors"]
+position = Vector2(7024, 6384)
+script = ExtResource("5")
+target_scene = &"eel_mongers_shack"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Eel-Monger's Shack"
+
+[node name="EelMongersShackSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(7024, 6448)
+script = ExtResource("4")
+spawn_id = &"eel_mongers_shack_door"
+
+[node name="KnotExactlyDoor" type="Area2D" parent="Doors"]
+position = Vector2(10736, 6384)
+script = ExtResource("5")
+target_scene = &"knot_exactly"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Knot Exactly"
+
+[node name="KnotExactlySpawn" type="Marker2D" parent="Doors"]
+position = Vector2(10736, 6448)
+script = ExtResource("4")
+spawn_id = &"knot_exactly_door"
+
+[node name="LeakyLedgerDoor" type="Area2D" parent="Doors"]
+position = Vector2(1904, 6384)
+script = ExtResource("5")
+target_scene = &"leaky_ledger"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Leaky Ledger"
+
+[node name="LeakyLedgerSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(1904, 6448)
+script = ExtResource("4")
+spawn_id = &"leaky_ledger_door"
+
+[node name="TollHouseDoor" type="Area2D" parent="Doors"]
+position = Vector2(10450, 7250)
+script = ExtResource("5")
+target_scene = &"toll_house"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Bridge-Keeper's Toll House"
+
+[node name="TollHouseSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(10450, 7314)
+script = ExtResource("4")
+spawn_id = &"toll_house_door"
+
+[node name="WaterGaolDoor" type="Area2D" parent="Doors"]
+position = Vector2(3200, 6420)
+script = ExtResource("5")
+target_scene = &"water_gaol"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Water Gaol"
+
+[node name="WaterGaolSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3200, 6484)
+script = ExtResource("4")
+spawn_id = &"water_gaol_door"
+
+[node name="CollateralWardDoor" type="Area2D" parent="Doors"]
+position = Vector2(4150, 5720)
+script = ExtResource("5")
+target_scene = &"collateral_ward"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Collateral Ward"
+
+[node name="CollateralWardSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(4150, 5784)
+script = ExtResource("4")
+spawn_id = &"collateral_ward_door"
+
+[node name="ConfiscatedHatsDoor" type="Area2D" parent="Doors"]
+position = Vector2(688, 5472)
+script = ExtResource("5")
+target_scene = &"confiscated_hats"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Previously Confiscated Hats"
+
+[node name="ConfiscatedHatsSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(688, 5536)
+script = ExtResource("4")
+spawn_id = &"confiscated_hats_door"
+
+[node name="EdmundsBakeryDoor" type="Area2D" parent="Doors"]
+position = Vector2(4550, 5720)
+script = ExtResource("5")
+target_scene = &"edmunds_bakery"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Edmund's Bakery"
+
+[node name="EdmundsBakerySpawn" type="Marker2D" parent="Doors"]
+position = Vector2(4550, 5784)
+script = ExtResource("4")
+spawn_id = &"edmunds_bakery_door"
+
+[node name="MadameFortunaDoor" type="Area2D" parent="Doors"]
+position = Vector2(10800, 5472)
+script = ExtResource("5")
+target_scene = &"madame_fortuna"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Madame Fortuna's Futures"
+
+[node name="MadameFortunaSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(10800, 5536)
+script = ExtResource("4")
+spawn_id = &"madame_fortuna_door"
+
+[node name="OneShoeCobblerDoor" type="Area2D" parent="Doors"]
+position = Vector2(9584, 5472)
+script = ExtResource("5")
+target_scene = &"one_shoe_cobbler"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "One Shoe Cobbler"
+
+[node name="OneShoeCobblerSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(9584, 5536)
+script = ExtResource("4")
+spawn_id = &"one_shoe_cobbler_door"
+
+[node name="TeethPulledDoor" type="Area2D" parent="Doors"]
+position = Vector2(688, 5664)
+script = ExtResource("5")
+target_scene = &"teeth_pulled"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Teeth Pulled, Debts Pulled Forward"
+
+[node name="TeethPulledSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(688, 5728)
+script = ExtResource("4")
+spawn_id = &"teeth_pulled_door"
+
+[node name="TheMillDoor" type="Area2D" parent="Doors"]
+position = Vector2(3460, 6060)
+script = ExtResource("5")
+target_scene = &"the_mill"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Mill"
+
+[node name="TheMillSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3460, 6124)
+script = ExtResource("4")
+spawn_id = &"the_mill_door"
+
+[node name="WickAndWaxDoor" type="Area2D" parent="Doors"]
+position = Vector2(3184, 5472)
+script = ExtResource("5")
+target_scene = &"wick_and_wax"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Wick & Wax"
+
+[node name="WickAndWaxSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3184, 5536)
+script = ExtResource("4")
+spawn_id = &"wick_and_wax_door"
+
+[node name="BarracksDoor" type="Area2D" parent="Doors"]
+position = Vector2(8200, 4600)
+script = ExtResource("5")
+target_scene = &"barracks"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Barracks"
+
+[node name="BarracksSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(8200, 4664)
+script = ExtResource("4")
+spawn_id = &"barracks_door"
+
+[node name="Bunkhouse7Door" type="Area2D" parent="Doors"]
+position = Vector2(1904, 4688)
+script = ExtResource("5")
+target_scene = &"bunkhouse_7"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Bunkhouse 7"
+
+[node name="Bunkhouse7Spawn" type="Marker2D" parent="Doors"]
+position = Vector2(1904, 4752)
+script = ExtResource("4")
+spawn_id = &"bunkhouse_7_door"
+
+[node name="DentsInAndOutDoor" type="Area2D" parent="Doors"]
+position = Vector2(7024, 4032)
+script = ExtResource("5")
+target_scene = &"dents_in_and_out"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Dents In & Out"
+
+[node name="DentsInAndOutSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(7024, 4096)
+script = ExtResource("4")
+spawn_id = &"dents_in_and_out_door"
+
+[node name="InfirmaryDoor" type="Area2D" parent="Doors"]
+position = Vector2(7000, 4350)
+script = ExtResource("5")
+target_scene = &"infirmary"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Infirmary"
+
+[node name="InfirmarySpawn" type="Marker2D" parent="Doors"]
+position = Vector2(7000, 4414)
+script = ExtResource("4")
+spawn_id = &"infirmary_door"
+
+[node name="LaundryOfGrievancesDoor" type="Area2D" parent="Doors"]
+position = Vector2(9584, 4032)
+script = ExtResource("5")
+target_scene = &"laundry_of_grievances"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Laundry of Grievances"
+
+[node name="LaundryOfGrievancesSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(9584, 4096)
+script = ExtResource("4")
+spawn_id = &"laundry_of_grievances_door"
+
+[node name="LostAndFoundDoor" type="Area2D" parent="Doors"]
+position = Vector2(6900, 5200)
+script = ExtResource("5")
+target_scene = &"lost_and_found"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Lost & Found"
+
+[node name="LostAndFoundSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(6900, 5264)
+script = ExtResource("4")
+spawn_id = &"lost_and_found_door"
+
+[node name="MessHallDoor" type="Area2D" parent="Doors"]
+position = Vector2(1904, 4032)
+script = ExtResource("5")
+target_scene = &"mess_hall"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Mess Hall"
+
+[node name="MessHallSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(1904, 4096)
+script = ExtResource("4")
+spawn_id = &"mess_hall_door"
+
+[node name="QuartermastersDoor" type="Area2D" parent="Doors"]
+position = Vector2(4200, 4800)
+script = ExtResource("5")
+target_scene = &"quartermasters"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Quartermaster's"
+
+[node name="QuartermastersSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(4200, 4864)
+script = ExtResource("4")
+spawn_id = &"quartermasters_door"
+
+[node name="RecruitingOfficeDoor" type="Area2D" parent="Doors"]
+position = Vector2(8304, 4032)
+script = ExtResource("5")
+target_scene = &"recruiting_office"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Recruiting Office"
+
+[node name="RecruitingOfficeSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(8304, 4096)
+script = ExtResource("4")
+spawn_id = &"recruiting_office_door"
+
+[node name="ArchiveOfLostApplicationsDoor" type="Area2D" parent="Doors"]
+position = Vector2(8950, 3300)
+script = ExtResource("5")
+target_scene = &"archive_of_lost_applications"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Archive of Lost Applications"
+
+[node name="ArchiveOfLostApplicationsSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(8950, 3364)
+script = ExtResource("4")
+spawn_id = &"archive_of_lost_applications_door"
+
+[node name="HallOfWindowsDoor" type="Area2D" parent="Doors"]
+position = Vector2(4200, 3560)
+script = ExtResource("5")
+target_scene = &"hall_of_windows"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Hall of Windows"
+
+[node name="HallOfWindowsSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(4200, 3624)
+script = ExtResource("4")
+spawn_id = &"hall_of_windows_door"
+
+[node name="MinistryOfQueuesDoor" type="Area2D" parent="Doors"]
+position = Vector2(1968, 3504)
+script = ExtResource("5")
+target_scene = &"ministry_of_queues"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Ministry of Queues"
+
+[node name="MinistryOfQueuesSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(1968, 3568)
+script = ExtResource("4")
+spawn_id = &"ministry_of_queues_door"
+
+[node name="NotaryOfNotariesDoor" type="Area2D" parent="Doors"]
+position = Vector2(3184, 3312)
+script = ExtResource("5")
+target_scene = &"notary_of_notaries"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Notary of Notaries"
+
+[node name="NotaryOfNotariesSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3184, 3376)
+script = ExtResource("4")
+spawn_id = &"notary_of_notaries_door"
+
+[node name="OfficeOfFormsDoor" type="Area2D" parent="Doors"]
+position = Vector2(1968, 3312)
+script = ExtResource("5")
+target_scene = &"office_of_forms"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Office of Forms About Forms"
+
+[node name="OfficeOfFormsSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(1968, 3376)
+script = ExtResource("4")
+spawn_id = &"office_of_forms_door"
+
+[node name="TheRubberStampDoor" type="Area2D" parent="Doors"]
+position = Vector2(3440, 3312)
+script = ExtResource("5")
+target_scene = &"the_rubber_stamp"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Rubber Stamp"
+
+[node name="TheRubberStampSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3440, 3376)
+script = ExtResource("4")
+spawn_id = &"the_rubber_stamp_door"
+
+[node name="CroquetClubDoor" type="Area2D" parent="Doors"]
+position = Vector2(3440, 1872)
+script = ExtResource("5")
+target_scene = &"croquet_club"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Croquet Club"
+
+[node name="CroquetClubSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3440, 1936)
+script = ExtResource("4")
+spawn_id = &"croquet_club_door"
+
+[node name="FeatherstoneSalonDoor" type="Area2D" parent="Doors"]
+position = Vector2(8304, 2528)
+script = ExtResource("5")
+target_scene = &"featherstone_salon"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Lady Featherstone's Salon"
+
+[node name="FeatherstoneSalonSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(8304, 2592)
+script = ExtResource("4")
+spawn_id = &"featherstone_salon_door"
+
+[node name="HallOfSmilesDoor" type="Area2D" parent="Doors"]
+position = Vector2(6500, 1880)
+script = ExtResource("5")
+target_scene = &"hall_of_smiles"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Hall of Smiles"
+
+[node name="HallOfSmilesSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(6500, 1944)
+script = ExtResource("4")
+spawn_id = &"hall_of_smiles_door"
+
+[node name="ParfumerieExquiseDoor" type="Area2D" parent="Doors"]
+position = Vector2(3184, 1872)
+script = ExtResource("5")
+target_scene = &"parfumerie_exquise"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Parfumerie Exquise"
+
+[node name="ParfumerieExquiseSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3184, 1936)
+script = ExtResource("4")
+spawn_id = &"parfumerie_exquise_door"
+
+[node name="PompingtonManorDoor" type="Area2D" parent="Doors"]
+position = Vector2(3600, 2620)
+script = ExtResource("5")
+target_scene = &"pompington_manor"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Pompington Manor"
+
+[node name="PompingtonManorSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3600, 2684)
+script = ExtResource("4")
+spawn_id = &"pompington_manor_door"
+
+[node name="SmileStudioDoor" type="Area2D" parent="Doors"]
+position = Vector2(8304, 1872)
+script = ExtResource("5")
+target_scene = &"smile_studio"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "Smile Studio"
+
+[node name="SmileStudioSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(8304, 1936)
+script = ExtResource("4")
+spawn_id = &"smile_studio_door"
+
+[node name="TaxArenaDoor" type="Area2D" parent="Doors"]
+position = Vector2(7600, 2420)
+script = ExtResource("5")
+target_scene = &"tax_arena"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Tax Arena"
+
+[node name="TaxArenaSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(7600, 2484)
+script = ExtResource("4")
+spawn_id = &"tax_arena_door"
+
+[node name="TheWigBracketDoor" type="Area2D" parent="Doors"]
+position = Vector2(4464, 2528)
+script = ExtResource("5")
+target_scene = &"the_wig_bracket"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Wig Bracket"
+
+[node name="TheWigBracketSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(4464, 2592)
+script = ExtResource("4")
+spawn_id = &"the_wig_bracket_door"
+
+[node name="CastleKitchensDoor" type="Area2D" parent="Doors"]
+position = Vector2(7000, 1100)
+script = ExtResource("5")
+target_scene = &"castle_kitchens"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Castle Kitchens"
+
+[node name="CastleKitchensSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(7000, 1164)
+script = ExtResource("4")
+spawn_id = &"castle_kitchens_door"
+
+[node name="GuestWingDoor" type="Area2D" parent="Doors"]
+position = Vector2(6800, 800)
+script = ExtResource("5")
+target_scene = &"guest_wing"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Guest Wing"
+
+[node name="GuestWingSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(6800, 864)
+script = ExtResource("4")
+spawn_id = &"guest_wing_door"
+
+[node name="ImpoundVaultDoor" type="Area2D" parent="Doors"]
+position = Vector2(3800, 1300)
+script = ExtResource("5")
+target_scene = &"impound_vault"
+target_spawn = &"door"
+size = Vector2(48, 32)
+label = "The Impound Vault"
+
+[node name="ImpoundVaultSpawn" type="Marker2D" parent="Doors"]
+position = Vector2(3800, 1364)
+script = ExtResource("4")
+spawn_id = &"impound_vault_door"
+
+[node name="Caches" type="Node2D" parent="."]
+
+[node name="BehindTheFalls" type="Node2D" parent="Caches"]
+position = Vector2(3200, 6360)
+script = ExtResource("23")
+cache_id = &"behind_the_falls"
+note = "behind the great falls (once dry)"
+
+[node name="UnderTheStairBridge" type="Node2D" parent="Caches"]
+position = Vector2(5960, 6780)
+script = ExtResource("23")
+cache_id = &"under_the_stair_bridge"
+note = "under the Stair Bridge"
+
+[node name="FunicularTrestle" type="Node2D" parent="Caches"]
+position = Vector2(4660, 5600)
+script = ExtResource("23")
+cache_id = &"funicular_trestle"
+note = "on the funicular's trestles"
+
+[node name="MillRace" type="Node2D" parent="Caches"]
+position = Vector2(2760, 6200)
+script = ExtResource("23")
+cache_id = &"mill_race"
+note = "in the mill-race, by the falls"
+
+[node name="LiftATop" type="Node2D" parent="Caches"]
+position = Vector2(1560, 5300)
+script = ExtResource("23")
+cache_id = &"lift_a_top"
+note = "at the top of the Goods Hoist"
+
+[node name="ScaffoldTrapdoor" type="Node2D" parent="Caches"]
+position = Vector2(3460, 4460)
+script = ExtResource("23")
+cache_id = &"scaffold_trapdoor"
+note = "under the scaffold's trapdoor"
+
+[node name="UnderTheFountain" type="Node2D" parent="Caches"]
+position = Vector2(5760, 3520)
+script = ExtResource("23")
+cache_id = &"under_the_fountain"
+note = "under Founders' Fountain"
+
+[node name="ArchiveAttic" type="Node2D" parent="Caches"]
+position = Vector2(9150, 3420)
+script = ExtResource("23")
+cache_id = &"archive_attic"
+note = "behind the Archive, by Lift B"
+
+[node name="LiftBTop" type="Node2D" parent="Caches"]
+position = Vector2(8760, 3100)
+script = ExtResource("23")
+cache_id = &"lift_b_top"
+note = "at the top of the Staff Only lift"
+
+[node name="HedgeMazeHeart" type="Node2D" parent="Caches"]
+position = Vector2(7300, 3150)
+script = ExtResource("23")
+cache_id = &"hedge_maze_heart"
+note = "in the hedge maze's heart"
+
+[node name="WestBattlements" type="Node2D" parent="Caches"]
+position = Vector2(3360, 1000)
+script = ExtResource("23")
+cache_id = &"west_battlements"
+note = "on the west battlements"
+
+[node name="MoatRing" type="Node2D" parent="Caches"]
+position = Vector2(7700, 800)
+script = ExtResource("23")
+cache_id = &"moat_ring"
+note = "in the moat ring"
+
+[node name="TallyGears" type="Node2D" parent="Caches"]
+position = Vector2(5980, 300)
+script = ExtResource("23")
+cache_id = &"tally_gears"
+note = "inside the Tally's gears"
+
+[node name="KeepCistern" type="Node2D" parent="Caches"]
+position = Vector2(4700, 200)
+script = ExtResource("23")
+cache_id = &"keep_cistern"
+note = "in the Tally's cistern"
+
+[node name="Screen010" type="Node2D" parent="Caches"]
+position = Vector2(624, 7568)
+script = ExtResource("23")
+cache_id = &"screen_0_10"
+note = "under the pilings"
+
+[node name="Screen110" type="Node2D" parent="Caches"]
+position = Vector2(1904, 7568)
+script = ExtResource("23")
+cache_id = &"screen_1_10"
+note = "in a lobster pot"
+
+[node name="Screen310" type="Node2D" parent="Caches"]
+position = Vector2(4464, 7568)
+script = ExtResource("23")
+cache_id = &"screen_3_10"
+note = "inside a half-sunk skiff"
+
+[node name="Screen510" type="Node2D" parent="Caches"]
+position = Vector2(7024, 7568)
+script = ExtResource("23")
+cache_id = &"screen_5_10"
+note = "behind the net sheds"
+
+[node name="Screen610" type="Node2D" parent="Caches"]
+position = Vector2(8304, 7568)
+script = ExtResource("23")
+cache_id = &"screen_6_10"
+note = "in the eel traps"
+
+[node name="Screen710" type="Node2D" parent="Caches"]
+position = Vector2(9584, 7568)
+script = ExtResource("23")
+cache_id = &"screen_7_10"
+note = "on the warehouse roof"
+
+[node name="Screen89" type="Node2D" parent="Caches"]
+position = Vector2(10736, 6848)
+script = ExtResource("23")
+cache_id = &"screen_8_9"
+note = "under the sea wall's drain"
+
+[node name="Citizens" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="CitadelCitizen01" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(1904, 6848)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_01"
+district_id = &"wharf"
+lines = PackedStringArray("Mind the mud. It's taxed.", "Tide's late. Probably audited.")
+spread_seed = 0
+body_color = Color(0.85, 0.72, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen01"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen01"]
+position = Vector2(240, 0)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen01"]
+position = Vector2(120, 156)
+
+[node name="CitadelCitizen02" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(3504, 7104)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_02"
+district_id = &"wharf"
+lines = PackedStringArray("Tide's late. Probably audited.", "Eels again for supper.")
+spread_seed = 1
+body_color = Color(0.6, 0.75, 0.85, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen02"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen02"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen02"]
+position = Vector2(-70, 172)
+
+[node name="CitadelCitizen03" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(7024, 6848)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_03"
+district_id = &"wharf"
+lines = PackedStringArray("Eels again for supper.", "That bridge has been up since spring.")
+spread_seed = 2
+body_color = Color(0.8, 0.6, 0.75, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-17, 180)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-216, 79)
+
+[node name="CitadelCitizen04" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(8304, 6848)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_04"
+district_id = &"wharf"
+lines = PackedStringArray("That bridge has been up since spring.", "Mind the mud. It's taxed.")
+spread_seed = 3
+body_color = Color(0.7, 0.8, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen04"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen04"]
+position = Vector2(-187, 113)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen04"]
+position = Vector2(-224, -65)
+
+[node name="CitadelCitizen05" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(9584, 6848)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_05"
+district_id = &"wharf"
+lines = PackedStringArray("Mind the mud. It's taxed.", "Tide's late. Probably audited.")
+spread_seed = 4
+body_color = Color(0.9, 0.85, 0.7, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen05"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen05"]
+position = Vector2(-238, -25)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen05"]
+position = Vector2(-90, -167)
+
+[node name="CitadelCitizen06" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(688, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_06"
+district_id = &"bakers_row"
+lines = PackedStringArray("Fresh bread! Well, Tuesday's.", "Flour's up a copper again.")
+spread_seed = 5
+body_color = Color(0.75, 0.65, 0.5, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen06"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen06"]
+position = Vector2(240, 0)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen06"]
+position = Vector2(120, 156)
+
+[node name="CitadelCitizen07" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(1904, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_07"
+district_id = &"bakers_row"
+lines = PackedStringArray("Flour's up a copper again.", "The wheel never stops. Neither do the fees.")
+spread_seed = 6
+body_color = Color(0.85, 0.72, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen07"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen07"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen07"]
+position = Vector2(-70, 172)
+
+[node name="CitadelCitizen08" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(3184, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_08"
+district_id = &"bakers_row"
+lines = PackedStringArray("The wheel never stops. Neither do the fees.", "Mind the barges.")
+spread_seed = 7
+body_color = Color(0.6, 0.75, 0.85, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen08"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen08"]
+position = Vector2(-17, 180)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen08"]
+position = Vector2(-216, 79)
+
+[node name="CitadelCitizen09" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4464, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_09"
+district_id = &"bakers_row"
+lines = PackedStringArray("Mind the barges.", "Lovely day for a queue.")
+spread_seed = 8
+body_color = Color(0.8, 0.6, 0.75, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen09"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen09"]
+position = Vector2(-187, 113)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen09"]
+position = Vector2(237, -28)
+
+[node name="CitadelCitizen10" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(5936, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_10"
+district_id = &"bakers_row"
+lines = PackedStringArray("Lovely day for a queue.", "Fresh bread! Well, Tuesday's.")
+spread_seed = 9
+body_color = Color(0.7, 0.8, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen10"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen10"]
+position = Vector2(238, 25)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen10"]
+position = Vector2(90, 167)
+
+[node name="CitadelCitizen11" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(7024, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_11"
+district_id = &"bakers_row"
+lines = PackedStringArray("Fresh bread! Well, Tuesday's.", "Flour's up a copper again.")
+spread_seed = 10
+body_color = Color(0.9, 0.85, 0.7, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen11"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen11"]
+position = Vector2(239, -16)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen11"]
+position = Vector2(138, 147)
+
+[node name="CitadelCitizen12" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(8304, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_12"
+district_id = &"bakers_row"
+lines = PackedStringArray("Flour's up a copper again.", "The wheel never stops. Neither do the fees.")
+spread_seed = 11
+body_color = Color(0.75, 0.65, 0.5, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen12"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen12"]
+position = Vector2(235, 37)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen12"]
+position = Vector2(74, 171)
+
+[node name="CitadelCitizen13" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(9584, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_13"
+district_id = &"bakers_row"
+lines = PackedStringArray("The wheel never stops. Neither do the fees.", "Mind the barges.")
+spread_seed = 12
+body_color = Color(0.85, 0.72, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen13"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen13"]
+position = Vector2(240, -3)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen13"]
+position = Vector2(124, 154)
+
+[node name="CitadelCitizen14" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(10800, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_14"
+district_id = &"bakers_row"
+lines = PackedStringArray("Mind the barges.", "Lovely day for a queue.")
+spread_seed = 13
+body_color = Color(0.6, 0.75, 0.85, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen14"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen14"]
+position = Vector2(-66, 173)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen14"]
+position = Vector2(-233, 44)
+
+[node name="CitadelCitizen15" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(688, 6128)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_15"
+district_id = &"bakers_row"
+lines = PackedStringArray("Lovely day for a queue.", "Fresh bread! Well, Tuesday's.")
+spread_seed = 14
+body_color = Color(0.8, 0.6, 0.75, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen15"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen15"]
+position = Vector2(13, -180)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen15"]
+position = Vector2(214, -82)
+
+[node name="CitadelCitizen16" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(1904, 6128)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_16"
+district_id = &"bakers_row"
+lines = PackedStringArray("Fresh bread! Well, Tuesday's.", "Flour's up a copper again.")
+spread_seed = 15
+body_color = Color(0.7, 0.8, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen16"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen16"]
+position = Vector2(-236, 31)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen16"]
+position = Vector2(-154, -138)
+
+[node name="CitadelCitizen17" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(9584, 4688)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_17"
+district_id = &"garrison_steps"
+lines = PackedStringArray("Halt! No, carry on.", "Drill at six. Again at seven.")
+spread_seed = 16
+body_color = Color(0.9, 0.85, 0.7, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen17"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen17"]
+position = Vector2(240, 0)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen17"]
+position = Vector2(120, 156)
+
+[node name="CitadelCitizen18" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(3184, 4032)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_18"
+district_id = &"garrison_steps"
+lines = PackedStringArray("Drill at six. Again at seven.", "Who took the jam?")
+spread_seed = 17
+body_color = Color(0.75, 0.65, 0.5, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen18"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen18"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen18"]
+position = Vector2(-70, 172)
+
+[node name="CitadelCitizen19" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4464, 4032)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_19"
+district_id = &"garrison_steps"
+lines = PackedStringArray("Who took the jam?", "Halt! No, carry on.")
+spread_seed = 18
+body_color = Color(0.85, 0.72, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen19"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen19"]
+position = Vector2(-17, 180)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen19"]
+position = Vector2(-216, 79)
+
+[node name="CitadelCitizen20" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(5936, 4032)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_20"
+district_id = &"garrison_steps"
+lines = PackedStringArray("Halt! No, carry on.", "Drill at six. Again at seven.")
+spread_seed = 19
+body_color = Color(0.6, 0.75, 0.85, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen20"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen20"]
+position = Vector2(237, -28)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen20"]
+position = Vector2(151, 140)
+
+[node name="CitadelCitizen21" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(1968, 3312)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_21"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Form B-7, in triplicate.", "The queue starts behind the queue.")
+spread_seed = 20
+body_color = Color(0.8, 0.6, 0.75, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen21"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen21"]
+position = Vector2(240, 0)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen21"]
+position = Vector2(120, 156)
+
+[node name="CitadelCitizen22" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(3184, 3312)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_22"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("The queue starts behind the queue.", "Have you been stamped?")
+spread_seed = 21
+body_color = Color(0.7, 0.8, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen22"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen22"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen22"]
+position = Vector2(-70, 172)
+
+[node name="CitadelCitizen23" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4464, 3312)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_23"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Have you been stamped?", "Pending. Always pending.")
+spread_seed = 22
+body_color = Color(0.9, 0.85, 0.7, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen23"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen23"]
+position = Vector2(-17, 180)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen23"]
+position = Vector2(-216, 79)
+
+[node name="CitadelCitizen24" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(5360, 3312)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_24"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Pending. Always pending.", "Mind the sluice; it has a form number.")
+spread_seed = 23
+body_color = Color(0.75, 0.65, 0.5, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen24"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen24"]
+position = Vector2(-237, 28)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen24"]
+position = Vector2(224, 65)
+
+[node name="CitadelCitizen25" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(7024, 3312)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_25"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Mind the sluice; it has a form number.", "Form B-7, in triplicate.")
+spread_seed = 24
+body_color = Color(0.85, 0.72, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen25"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen25"]
+position = Vector2(238, 25)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen25"]
+position = Vector2(90, 167)
+
+[node name="CitadelCitizen26" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(8304, 3312)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_26"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Form B-7, in triplicate.", "The queue starts behind the queue.")
+spread_seed = 25
+body_color = Color(0.6, 0.75, 0.85, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen26"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen26"]
+position = Vector2(239, -16)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen26"]
+position = Vector2(138, 147)
+
+[node name="CitadelCitizen27" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(9520, 3312)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_27"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("The queue starts behind the queue.", "Have you been stamped?")
+spread_seed = 26
+body_color = Color(0.8, 0.6, 0.75, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen27"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen27"]
+position = Vector2(-50, 176)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen27"]
+position = Vector2(-228, 56)
+
+[node name="CitadelCitizen28" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(1968, 3840)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_28"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Have you been stamped?", "Pending. Always pending.")
+spread_seed = 27
+body_color = Color(0.7, 0.8, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen28"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen28"]
+position = Vector2(206, -93)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen28"]
+position = Vector2(-4, -180)
+
+[node name="CitadelCitizen29" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(3184, 3840)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_29"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Pending. Always pending.", "Mind the sluice; it has a form number.")
+spread_seed = 28
+body_color = Color(0.9, 0.85, 0.7, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen29"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen29"]
+position = Vector2(231, 50)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen29"]
+position = Vector2(-233, 44)
+
+[node name="CitadelCitizen30" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4464, 3840)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_30"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Mind the sluice; it has a form number.", "Form B-7, in triplicate.")
+spread_seed = 29
+body_color = Color(0.75, 0.65, 0.5, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen30"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen30"]
+position = Vector2(-240, -9)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen30"]
+position = Vector2(-109, -160)
+
+[node name="CitadelCitizen31" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(5360, 3840)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_31"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Form B-7, in triplicate.", "The queue starts behind the queue.")
+spread_seed = 30
+body_color = Color(0.85, 0.72, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen31"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen31"]
+position = Vector2(-236, 31)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen31"]
+position = Vector2(226, 62)
+
+[node name="CitadelCitizen32" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(3184, 1872)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_32"
+district_id = &"gilded_heights"
+lines = PackedStringArray("Garlic? In public? Ghastly.", "Do you have an appointment?")
+spread_seed = 31
+body_color = Color(0.6, 0.75, 0.85, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen32"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen32"]
+position = Vector2(240, 0)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen32"]
+position = Vector2(120, 156)
+
+[node name="CitadelCitizen33" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4464, 1872)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_33"
+district_id = &"gilded_heights"
+lines = PackedStringArray("Do you have an appointment?", "My wig is a higher bracket than yours.")
+spread_seed = 32
+body_color = Color(0.8, 0.6, 0.75, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen33"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen33"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen33"]
+position = Vector2(-70, 172)
+
+[node name="CitadelCitizen34" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(5552, 1872)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_34"
+district_id = &"gilded_heights"
+lines = PackedStringArray("My wig is a higher bracket than yours.", "Garlic? In public? Ghastly.")
+spread_seed = 33
+body_color = Color(0.7, 0.8, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen34"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen34"]
+position = Vector2(-17, 180)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen34"]
+position = Vector2(-216, 79)
+
+[node name="CitadelCitizen35" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(7024, 1872)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_35"
+district_id = &"gilded_heights"
+lines = PackedStringArray("Garlic? In public? Ghastly.", "Do you have an appointment?")
+spread_seed = 34
+body_color = Color(0.9, 0.85, 0.7, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen35"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen35"]
+position = Vector2(224, 65)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen35"]
+position = Vector2(38, 178)
+
+[node name="CitadelCitizen36" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(8752, 2000)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_36"
+district_id = &"gilded_heights"
+lines = PackedStringArray("Do you have an appointment?", "My wig is a higher bracket than yours.")
+spread_seed = 35
+body_color = Color(0.75, 0.65, 0.5, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen36"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen36"]
+position = Vector2(148, -142)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen36"]
+position = Vector2(90, 167)
+
+[node name="CitadelCitizen37" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4144, 1088)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_37"
+district_id = &"outer_ward"
+lines = PackedStringArray("The gate closes for lunch.", "The Tally is watching.")
+spread_seed = 36
+body_color = Color(0.85, 0.72, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen37"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen37"]
+position = Vector2(-208, -90)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen37"]
+position = Vector2(0, -180)
+
+[node name="CitadelCitizen38" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4144, 1088)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_38"
+district_id = &"outer_ward"
+lines = PackedStringArray("The Tally is watching.", "Cabbages are under guard, I hear.")
+spread_seed = 37
+body_color = Color(0.6, 0.75, 0.85, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen38"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen38"]
+position = Vector2(-230, -53)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen38"]
+position = Vector2(-54, -175)
+
+[node name="CitadelCitizen39" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(6000, 1280)
+script = ExtResource("10")
+citizen_id = &"citadel_citizen_39"
+district_id = &"outer_ward"
+lines = PackedStringArray("Cabbages are under guard, I hear.", "The gate closes for lunch.")
+spread_seed = 38
+body_color = Color(0.8, 0.6, 0.75, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelCitizen39"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelCitizen39"]
+position = Vector2(134, -149)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen39"]
+position = Vector2(239, 13)
+
+[node name="PlayerRig" parent="." instance=ExtResource("2")]
+position = Vector2(5760, 7960)
+
+[node name="TuningPanel" type="CanvasLayer" parent="."]
+script = ExtResource("6")
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("7")

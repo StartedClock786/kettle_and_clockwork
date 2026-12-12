@@ -36,8 +36,8 @@ spawn_id = &"tally_works_door"
 [node name="ExitGate" type="Area2D" parent="."]
 position = Vector2(480, 592)
 script = ExtResource("4_gate")
-target_scene = &"lab"
-target_spawn = &"lab_keep"
+target_scene = &"citadel"
+target_spawn = &"keep_tally"
 size = Vector2(64, 32)
 label = "Out"
 

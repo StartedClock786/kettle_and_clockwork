@@ -9,8 +9,12 @@ const TAG: String = "temporary_stand_in"
 const NOTARY_SCRIPT: String = "res://src/quests/stand_in_notary.gd"
 const ROOTS: Array[String] = ["res://scenes", "res://src", "res://test/fixtures"]
 
-## "scene path:node name" of every stand-in. Chunk 16 adds the Citadel's.
+## "scene path:node name" of every stand-in: the Lab's three and (chunk 16)
+## the Citadel's three, at the area doc's notary spots.
 const EXPECTED_NODES: Array[String] = [
+	"res://scenes/regions/citadel/citadel.tscn:NotaryBakersRow",
+	"res://scenes/regions/citadel/citadel.tscn:NotaryBureauTerrace",
+	"res://scenes/regions/citadel/citadel.tscn:NotaryGildedHeights",
 	"res://scenes/lab.tscn:NotaryBakersRow",
 	"res://scenes/lab.tscn:NotaryBureauTerrace",
 	"res://scenes/lab.tscn:NotaryGildedHeights",

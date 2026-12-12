@@ -17,6 +17,11 @@ extends Area2D
 signal entered_by(player: Player)
 
 
+func _enter_tree() -> void:
+	# A door or gate is a point of interest (Slice 3 section 3 rule 9).
+	add_to_group(&"poi")
+
+
 func _ready() -> void:
 	collision_layer = CollisionLayers.TRIGGERS
 	collision_mask = CollisionLayers.PLAYERS

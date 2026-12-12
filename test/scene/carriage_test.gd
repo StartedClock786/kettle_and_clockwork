@@ -227,15 +227,23 @@ func test_selection_skips_headings_and_wraps() -> void:
 	_lab()
 	_gs.unlock_all_carriage_stops()
 	var menu: CarriageMenu = _menu(_stop(WorldMap.LAB_WEST_STOP))
-	assert_array(menu.items()).is_equal(["Camp", "Lab West (here)", "Lab East"])
+	# Chunk 16: every stop includes the Citadel's seven (its heading last).
+	assert_array(menu.headings()).is_equal(["Camp", "Lab", "Gilded Citadel"])
+	assert_array(menu.items()).is_equal(["Camp", "Lab West (here)", "Lab East",
+		"Floodgate Wharf", "Baker's Row", "Garrison Steps", "Bureau Terrace", "Gilded Heights",
+		"The Outer Ward", "The Keep"])
 	assert_str(menu.selected_row().text).is_equal("Camp")
 	menu.move(1)
 	assert_str(menu.selected_row().text).is_equal("Lab West (here)")
 	menu.move(1)
+	assert_str(menu.selected_row().text).is_equal("Lab East")
 	menu.move(1)
+	assert_str(menu.selected_row().text).is_equal("Floodgate Wharf")
+	for i: int in 7:
+		menu.move(1)
 	assert_str(menu.selected_row().text).is_equal("Camp")
 	menu.move(-1)
-	assert_str(menu.selected_row().text).is_equal("Lab East")
+	assert_str(menu.selected_row().text).is_equal("The Keep")
 	menu.close()
 
 

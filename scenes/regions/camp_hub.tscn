@@ -43,9 +43,9 @@ spawn_id = &"camp_fire"
 [node name="EastGate" type="Area2D" parent="."]
 position = Vector2(1232, 400)
 script = ExtResource("5_gate")
-target_scene = &"test_field"
-target_spawn = &"west_entry"
-label = "Test Field"
+target_scene = &"citadel"
+target_spawn = &"camp_gate"
+label = "Gilded Citadel"
 
 [node name="EastEntry" type="Marker2D" parent="."]
 position = Vector2(1136, 400)

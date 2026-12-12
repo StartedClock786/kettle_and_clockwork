@@ -12,6 +12,8 @@ const TINT: Color = Color(0.85, 0.75, 0.45, 0.12)
 ## The district's area, in this node's local space (put the node at the
 ## origin to give it in region space).
 @export var rect: Rect2 = Rect2()
+## Its floor tint (greybox): the Citadel's tiers get richer as you climb.
+@export var tint: Color = TINT
 
 
 func _enter_tree() -> void:
@@ -45,4 +47,4 @@ static func find(tree: SceneTree, id: StringName) -> District:
 
 func _draw() -> void:
 	if rect.size.x > 0.0 and rect.size.y > 0.0:
-		draw_rect(rect, TINT)
+		draw_rect(rect, tint)

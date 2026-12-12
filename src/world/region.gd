@@ -42,6 +42,13 @@ const TILE: int = PlaceholderTileset.TILE_SIZE
 ## Interior walls as blocks of tiles (tile coordinates; position and size),
 ## for long walls, moats and corridors.
 @export var wall_rects: Array[Rect2i] = []
+## Big regions (the Citadel, Slice 3 chunk 16): the floor as blocks of tiles.
+## When set, only these blocks (minus [member pillars] and
+## [member wall_rects]) are floor; a tile next to floor (8 neighbours) is
+## wall, and everything else (cliff and sky) has no tile at all, so it costs
+## no collision. Empty (every other region): floor everywhere inside the
+## border, as before.
+@export var walkable_rects: Array[Rect2i] = []
 
 var router: Node = null
 var game_state: Node = null
@@ -104,10 +111,14 @@ func _physics_process(_delta: float) -> void:
 
 # --- layout ---
 
-## Fills the tile layer: border walls, pillars, floor everywhere else.
+## Fills the tile layer: border walls, pillars, floor everywhere else (or,
+## with [member walkable_rects], floor only there; see [method floor_grid]).
 func build_tiles() -> void:
 	ground.tile_set = PlaceholderTileset.build()
 	ground.clear()
+	if not walkable_rects.is_empty():
+		_build_walkable_tiles()
+		return
 	for y: int in rows:
 		for x: int in cols:
 			var cell := Vector2i(x, y)
@@ -115,6 +126,56 @@ func build_tiles() -> void:
 					or is_interior_wall(cell)
 			ground.set_cell(cell, PlaceholderTileset.SOURCE_ID,
 				PlaceholderTileset.WALL if is_wall else PlaceholderTileset.FLOOR)
+
+
+## With [member walkable_rects]: one byte per tile, row by row (index
+## y * cols + x): 1 = floor, 0 = not floor. Clipped inside the border.
+func floor_grid() -> PackedByteArray:
+	var grid := PackedByteArray()
+	grid.resize(cols * rows)
+	var inner := Rect2i(1, 1, cols - 2, rows - 2)
+	for r: Rect2i in walkable_rects:
+		_fill(grid, r.intersection(inner), 1)
+	for r: Rect2i in wall_rects:
+		_fill(grid, r.intersection(inner), 0)
+	for c: Vector2i in pillars:
+		if inner.has_point(c):
+			grid[c.y * cols + c.x] = 0
+	return grid
+
+
+## True when [param cell] is floor (any region).
+func is_floor(cell: Vector2i) -> bool:
+	return ground.get_cell_atlas_coords(cell) == PlaceholderTileset.FLOOR \
+			and ground.get_cell_source_id(cell) == PlaceholderTileset.SOURCE_ID
+
+
+func _fill(grid: PackedByteArray, r: Rect2i, value: int) -> void:
+	for y: int in range(r.position.y, r.end.y):
+		var row: int = y * cols
+		for x: int in range(r.position.x, r.end.x):
+			grid[row + x] = value
+
+
+func _build_walkable_tiles() -> void:
+	var grid: PackedByteArray = floor_grid()
+	for y: int in rows:
+		var row: int = y * cols
+		for x: int in cols:
+			if grid[row + x] == 1:
+				ground.set_cell(Vector2i(x, y), PlaceholderTileset.SOURCE_ID, PlaceholderTileset.FLOOR)
+				continue
+			var near_floor: bool = false
+			for dy: int in range(maxi(y - 1, 0), mini(y + 2, rows)):
+				var nrow: int = dy * cols
+				for dx: int in range(maxi(x - 1, 0), mini(x + 2, cols)):
+					if grid[nrow + dx] == 1:
+						near_floor = true
+						break
+				if near_floor:
+					break
+			if near_floor:
+				ground.set_cell(Vector2i(x, y), PlaceholderTileset.SOURCE_ID, PlaceholderTileset.WALL)
 
 
 ## True for a pillar or a tile inside one of [member wall_rects].

@@ -149,24 +149,32 @@ func _point_blocked(at: Vector2) -> bool:
 
 # --- the arena and its door ---
 
-func test_the_lab_keep_door_leads_to_the_arena_and_its_exit_back() -> void:
+## The Lab Keep keeps a door to the arena (Lab tests); since chunk 16 the
+## arena's exit leads to the Citadel's Keep, by its own door to the arena.
+func test_the_lab_keep_door_leads_to_the_arena_and_its_exit_to_the_citadel_keep() -> void:
 	_gs.new_game()
 	_router.start_game()
 	_router.go_to(WorldMap.LAB, WorldMap.LAB_START_SPAWN)
 	var door: RegionGate = _region().get_node("TallyWorksDoor") as RegionGate
 	assert_str(String(door.target_scene)).is_equal("great_tally_works")
 	assert_object(_region().spawn_marker(door.target_spawn)).is_null()
+	# The Lab's arena door is behind the Lab's Tax Office gate.
+	var keep_gate: TaxOfficeGate = _region().get_node("LabKeepGate") as TaxOfficeGate
+	assert_float(door.global_position.y).is_less(keep_gate.global_position.y)
 	_router.go_to(door.target_scene, door.target_spawn)
 	assert_str(String(_region().region_id)).is_equal("great_tally_works")
 	assert_bool(_region().is_combat_region).is_false()
 	var exit: RegionGate = _region().get_node("ExitGate") as RegionGate
-	assert_str(String(exit.target_scene)).is_equal("lab")
+	assert_str(String(exit.target_scene)).is_equal("citadel")
+	assert_str(String(exit.target_spawn)).is_equal("keep_tally")
 	_router.go_to(exit.target_scene, exit.target_spawn)
-	assert_str(String(_region().region_id)).is_equal("lab")
-	assert_object(_region().spawn_marker(&"lab_keep")).is_not_null()
-	# The arena's door is behind the Tax Office gate.
-	var keep_gate: TaxOfficeGate = _region().get_node("LabKeepGate") as TaxOfficeGate
-	assert_float(door.global_position.y).is_less(keep_gate.global_position.y)
+	assert_str(String(_region().region_id)).is_equal("citadel")
+	var at: Vector2 = _region().spawn_marker(&"keep_tally").global_position
+	var citadel_door: RegionGate = _region().get_node("TallyWorksDoor") as RegionGate
+	assert_str(String(citadel_door.target_scene)).is_equal("great_tally_works")
+	assert_float(at.distance_to(citadel_door.global_position)).is_less(100.0)
+	# Inside the Keep: north of the Tax Office gate.
+	assert_float(at.y).is_less((_region().get_node("TaxOfficeGate") as Node2D).global_position.y)
 
 
 func test_the_arena_is_30_by_20_tiles_and_he_uses_his_stats() -> void:

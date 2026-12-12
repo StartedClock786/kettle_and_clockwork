@@ -1,0 +1,46 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/world/region.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
+[ext_resource type="Script" path="res://src/world/spawn_marker.gd" id="3"]
+[ext_resource type="Script" path="res://src/world/region_gate.gd" id="4"]
+[ext_resource type="Script" path="res://src/world/signpost.gd" id="5"]
+[ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
+[ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+
+[node name="LeakyLedger" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+region_id = &"leaky_ledger"
+cols = 16
+rows = 10
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -1
+
+[node name="NameSign" type="Node2D" parent="."]
+position = Vector2(256, 96)
+script = ExtResource("5")
+text = "The Leaky Ledger"
+
+[node name="DoorSpawn" type="Marker2D" parent="."]
+position = Vector2(256, 200)
+script = ExtResource("3")
+spawn_id = &"door"
+
+[node name="ExitGate" type="Area2D" parent="."]
+position = Vector2(256, 272)
+script = ExtResource("4")
+target_scene = &"citadel"
+target_spawn = &"leaky_ledger_door"
+size = Vector2(64, 32)
+label = "Out"
+
+[node name="PlayerRig" parent="." instance=ExtResource("2")]
+position = Vector2(256, 200)
+
+[node name="TuningPanel" type="CanvasLayer" parent="."]
+script = ExtResource("6")
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("7")

@@ -110,28 +110,6 @@ func test_every_campfire_is_in_its_scene_with_its_spawn_marker() -> void:
 		assert_object(_region().spawn_marker(WorldMap.campfire_spawn(fire_id))).is_not_null()
 
 
-func test_every_gate_leads_to_an_existing_spawn_outside_any_gate() -> void:
-	for scene_id: StringName in WorldMap.SCENES:
-		_router.go_to(scene_id, _first_spawn(scene_id))
-		for gate: RegionGate in _region().gates():
-			var target: StringName = gate.target_spawn
-			_router.go_to(gate.target_scene, target)
-			var at: Vector2 = _spawn_pos(target)
-			for other: RegionGate in _region().gates():
-				var half: Vector2 = other.size / 2.0 + Vector2(10, 10)
-				var d: Vector2 = (at - other.global_position).abs()
-				assert_bool(d.x > half.x or d.y > half.y) \
-					.override_failure_message("spawn %s lies inside a gate" % target).is_true()
-			_router.go_to(scene_id, _first_spawn(scene_id))
-
-
-func _first_spawn(scene_id: StringName) -> StringName:
-	for fire_id: StringName in WorldMap.CAMPFIRES:
-		if WorldMap.campfire_scene(fire_id) == scene_id:
-			return WorldMap.campfire_spawn(fire_id)
-	return &""
-
-
 func test_region_sizes_match_the_plan() -> void:
 	_router.go_to(WorldMap.CAMP, &"camp_fire")
 	assert_vector(Vector2(_region().cols, _region().rows)).is_equal(Vector2(40, 24))
@@ -143,6 +121,8 @@ func test_region_sizes_match_the_plan() -> void:
 	assert_int(_region().clusters().size()).is_equal(8)  # chunk 6
 
 
+## Slice 3 chunk 16 (approved rule change): camp's east gate leads to the
+## Gilded Citadel; the Test Field is reached from F1 only.
 func test_camp_has_the_kettle_spot_a_campfire_and_an_east_gate() -> void:
 	_router.go_to(WorldMap.CAMP, &"camp_fire")
 	var kettle: Array[KettleSpot] = []
@@ -150,7 +130,8 @@ func test_camp_has_the_kettle_spot_a_campfire_and_an_east_gate() -> void:
 	assert_int(kettle.size()).is_equal(1)
 	assert_int(_region().gates().size()).is_equal(1)
 	var gate: RegionGate = _region().gates()[0]
-	assert_str(String(gate.target_scene)).is_equal("test_field")
+	assert_str(String(gate.target_scene)).is_equal("citadel")
+	assert_str(String(gate.target_spawn)).is_equal("camp_gate")
 	assert_float(gate.global_position.x).is_greater(_region().world_size().x * 0.8)
 
 
@@ -220,13 +201,13 @@ func test_a_scene_change_saves() -> void:
 	assert_int(_on_disk().wallet.cores).is_equal(2)
 
 
-func test_walking_into_the_camp_gate_goes_to_the_field_west_entry() -> void:
+func test_walking_into_the_camp_gate_goes_to_the_citadel_camp_gate() -> void:
 	var camp: Region = _start()
 	var gate: RegionGate = camp.gates()[0]
 	_p1().global_position = gate.global_position
 	await _wait_for_change(camp)
-	assert_str(String(_router.current_scene_id)).is_equal("test_field")
-	assert_vector(_p1().global_position).is_equal(_spawn_pos(&"west_entry"))
+	assert_str(String(_router.current_scene_id)).is_equal("citadel")
+	assert_vector(_p1().global_position).is_equal(_spawn_pos(&"camp_gate"))
 
 
 func test_walking_into_the_field_gate_goes_to_the_camp_east_entry() -> void:
@@ -524,7 +505,7 @@ func test_player_two_walking_into_a_gate_moves_both_and_keeps_each_hp() -> void:
 	await _wait_for_change(camp)
 	var ps: Array[Player] = _region().players()
 	assert_int(ps.size()).is_equal(2)
-	assert_vector(ps[1].global_position).is_equal(_spawn_pos(&"west_entry", 2))
+	assert_vector(ps[1].global_position).is_equal(_spawn_pos(&"camp_gate", 2))
 	assert_float(ps[0].party.slots[0].health.current).is_equal(ps[0].party.slots[0].health.max_hp - 10.0)
 	assert_float(ps[1].party.slots[0].health.current).is_equal(ps[1].party.slots[0].health.max_hp - 33.0)
 

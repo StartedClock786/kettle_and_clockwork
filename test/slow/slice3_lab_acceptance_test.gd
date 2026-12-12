@@ -25,7 +25,8 @@ extends GdUnitTestSuite
 ##     Great Tally Works door.
 ## 10. Rest, then the Clockwork Tax Collector beaten by the Vampire + Brute
 ##     party (scripted play, one press per attack, his adds, coins, suction
-##     and patches on real physics): the Seal, the Core, the flag.
+##     and patches on real physics): the Seal, the Core, the flag; out on
+##     foot into the Citadel's Keep (chunk 16), then back to the Lab.
 ## 11. The Seal to the Bridge-Keeper: the bridge lowers, the party walks over
 ##     the stub to the Whispering Briar sign.
 ## 12. The Errands page is empty, and quitting and continuing restores the
@@ -458,10 +459,15 @@ func _step_10_the_tax_collector() -> void:
 	# into the wallet on the way out).
 	var exit: RegionGate = region.get_node("ExitGate") as RegionGate
 	await _walk_to(exit.global_position, 60 * 10)
-	var back: bool = await _until(func() -> bool: return _router.current_scene_id == WorldMap.LAB, 120)
+	# Since chunk 16 the arena's door opens into the Citadel's Keep; the run
+	# goes back to the Lab from there (F1's Go to Lab, a placement).
+	var back: bool = await _until(func() -> bool: return _router.current_scene_id == WorldMap.CITADEL, 120)
 	_fast(false)
 	assert_bool(back).is_true()
 	assert_int(_gs.wallet().cores).is_equal(2)
+	assert_vector(_p().global_position) \
+		.is_equal(_region().spawn_marker(WorldMap.KEEP_TALLY_SPAWN).global_position)
+	_router.go_to(WorldMap.LAB, &"lab_keep")
 
 
 func _step_11_seal_and_bridge() -> void:
@@ -515,7 +521,10 @@ func _step_12_errands_and_continue() -> void:
 	assert_array(_gs.data.roster).contains([&"brute", &"gunslinger", &"vampire"])
 	assert_int(_gs.data.stamps.size()).is_equal(3)
 	assert_int(_gs.wallet().cores).is_equal(2)
-	assert_array(_gs.data.districts_visited) \
+	# The Keep counts too if a physics tick ran there on the way back.
+	var lab_districts: Array[StringName] = _gs.data.districts_visited.filter(
+		func(id: StringName) -> bool: return id != &"keep")
+	assert_array(lab_districts) \
 		.contains_exactly_in_any_order([&"lab_yard", &"lab_street", &"lab_heights"])
 	assert_array(_gs.data.carriage_stops_unlocked) \
 		.contains_exactly_in_any_order([WorldMap.CAMP_STOP, WorldMap.LAB_WEST_STOP, WorldMap.LAB_EAST_STOP])
