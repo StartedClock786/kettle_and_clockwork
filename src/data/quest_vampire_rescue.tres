@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_voice"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"vampire_falls"
+short_text = "A voice behind the great falls is asking for his tailor."
+
+[sub_resource type="Resource" id="Stage_miller"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"miller"
+short_text = "Somebody upstream keeps the falls running. Try the mill on Baker's Row."
+
+[sub_resource type="Resource" id="Stage_clerk"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"customs_clerk"
+short_text = "The Miller's contract is registered at the Customs House."
+
+[sub_resource type="Resource" id="Stage_tell"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"vampire_falls"
+short_text = "Tell the man behind the falls what the ledger says."
+
+[sub_resource type="Resource" id="Stage_miller_again"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"miller"
+short_text = "Tell the Miller whose debt he's been paying."
+
+[sub_resource type="Resource" id="Stage_falls"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"mill_wheel_stopped"
+short_text = "Watch the falls."
+set_flags = Array[StringName]([&"gaol_alarm_raised"])
+
+[sub_resource type="Resource" id="Stage_cell"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"vampire_cell"
+short_text = "Open the cell."
+set_flags = Array[StringName]([&"hero_vampire_recruited"])
+recruit_hero = &"vampire"
+
+[sub_resource type="Resource" id="Stage_keepers"]
+script = ExtResource("2_stage")
+objective = 2
+target_id = &"wharf_c2"
+short_text = "Get him out past the Garlic Keepers."
+
+[sub_resource type="Resource" id="Stage_quay"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"vampire_quay_seen"
+short_text = "Walk him out onto the quay."
+set_flags = Array[StringName]([&"falls_ledge_open"])
+clear_flags = Array[StringName]([&"mill_wheel_stopped"])
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_vampire_rescue"
+display_name = "Is It Tuesday?"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_voice"), SubResource("Stage_miller"), SubResource("Stage_clerk"), SubResource("Stage_tell"), SubResource("Stage_miller_again"), SubResource("Stage_falls"), SubResource("Stage_cell"), SubResource("Stage_keepers"), SubResource("Stage_quay")])

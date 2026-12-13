@@ -54,8 +54,14 @@ func _p() -> Player:
 	return _region().player(1)
 
 
+## A New Game's Citadel as it stands after the Vampire's rescue (chunk 18):
+## the Garlic Keepers have arrived (they are withheld before, so a clear would
+## miss them) and the ledge to the water gaol is open (the falls block its
+## door before).
 func _citadel() -> Region:
 	_gs.new_game()
+	_gs.data.set_flag(VampireRescue.ARRIVED_FLAG, true)
+	_gs.data.set_flag(FallsCurtain.LEDGE_FLAG, true)
 	_router.start_game()
 	_router.go_to(WorldMap.CITADEL, WorldMap.CITADEL_ENTRY_SPAWN)
 	return _region()

@@ -1,0 +1,131 @@
+# The Vampire rescue quest, "Is It Tuesday?" (Slice 3 plan chunk 18; the
+# Vampire Rescue Quest doc, 13 Dec 2026). Stage indices of
+# quest_vampire_rescue: 0 the voice, 1 the Miller, 2 the Customs House,
+# 3 telling him, 4 the Miller again, 5 the falls stopping, 6 the cell,
+# 7 the Garlic Keepers, 8 the quay. Only the Brute and the Gunslinger can be
+# in the party before he is, so only they react. Names are placeholders
+# until the naming session: "the Count", the Miller, the Customs Clerk.
+# Dialogue gives nothing here (plan section 3 rule 2): the Vampire joining
+# the roster is the quest's stage 7 data.
+
+~ falls
+if quest_stage("quest_vampire_rescue") <= 0
+	Voice: You there! Yes, you. Has my tailor sent you?
+	if active_hero == "brute"
+		Brute: ...Waterfall's talking.
+	elif active_hero == "gunslinger"
+		Gunslinger: Nobody sent us, friend. Who's asking?
+	Voice: Splendid. Then you're free. I've been waiting on him for, oh, some weeks.
+	Voice: Tell him the usual: the plum frock coat, let out a quarter inch. The waistcoat is fine. I am always fine.
+	if active_hero == "brute"
+		Brute: Why don't you walk out?
+	elif active_hero == "gunslinger"
+		Gunslinger: Door's right there behind you, isn't it?
+	Voice: Running water, my friend. Can't cross it. A family condition.
+	Voice: Ordinarily someone turns the river off for me. There's a mill upstream that ought to oblige. Tell them I'll pay. I always pay.
+	Voice: The Tax Lord, now. There's a man who owes me money. A modest loan. Does he still have that dreadful cough?
+	if active_hero == "gunslinger"
+		Gunslinger: Which Tax Lord?
+		Voice: The Tax Lord. The only one. Honestly.
+		Gunslinger: Water's coming from that wheel up there. Somebody's turning it.
+elif quest_stage("quest_vampire_rescue") <= 2
+	Voice: The mill upstream, my friend. Ask them nicely to turn the river off. Tell them I'll pay.
+elif quest_stage("quest_vampire_rescue") == 3
+	Voice: Ah, you're back. Is the coat ready?
+	if active_hero == "brute"
+		Brute: It's been two hundred years.
+	elif active_hero == "gunslinger"
+		Gunslinger: Friend. It's been two hundred years.
+	Voice: Two hundred. Delightful. Next you'll tell me bread costs more than a ha'penny.
+	if active_hero == "brute"
+		Brute: Three coppers.
+	elif active_hero == "gunslinger"
+		Gunslinger: Three coppers a loaf.
+	Voice: ...Three.
+	Voice: Was there a war?
+	if active_hero == "brute"
+		Brute: Taxes.
+	elif active_hero == "gunslinger"
+		Gunslinger: Taxes.
+elif quest_stage("quest_vampire_rescue") <= 5
+	Voice: ...
+else
+	Voice: The door, my friend. Do come round. I'd stand, but.
+=> END
+
+~ miller
+if quest_done("quest_vampire_rescue")
+	Miller: Flour. Just flour. For me. Feels like a holiday.
+	if active_hero == "vampire"
+		Miller: ...Sorry about the two hundred years.
+		Vampire: Not your doing. Your coffee, however, is.
+elif quest_stage("quest_vampire_rescue") == 1
+	Miller: Stop the wheel? Can't. Contract says it turns.
+	Miller: My dad turned it, his dad turned it, his dad before him. 'Until the debt is settled.' That's the wording.
+	if active_hero == "brute"
+		Brute: What debt?
+	elif active_hero == "gunslinger"
+		Gunslinger: Whose debt?
+	Miller: No idea. Nobody ever said. It's registered down at the Customs House, if you want to argue with a ledger.
+	Miller: Good luck. He's been arguing with the river for thirty years.
+	Miller: Granddad used to say the falls sing at night. Mind you, Granddad also said he'd seen a fish with a hat.
+elif quest_stage("quest_vampire_rescue") == 4
+	Miller: The Customs House said what?
+	if active_hero == "brute"
+		Brute: The debt is his. The man behind the falls.
+	elif active_hero == "gunslinger"
+		Gunslinger: Your family's been working off the Crown's debt to a man in a cell. Behind your waterfall.
+	Miller: ...That's daft.
+	Miller: Show me.
+elif quest_stage("quest_vampire_rescue") >= 5
+	Miller: Brake's on. First time in four generations. Go on, then.
+elif quest_stage("quest_vampire_rescue") == 2
+	Miller: Customs House is on the quay, east of the falls. Mind your boots, he's always half under.
+else
+	Miller: The wheel turns. Always has. Contract says so.
+=> END
+
+~ customs_clerk
+if quest_done("quest_vampire_rescue")
+	Customs Clerk: Contract voided by the debtor's heirs' miller. There's no form for that. I'm writing one.
+elif quest_stage("quest_vampire_rescue") == 2
+	Customs Clerk: Water rights, mill contracts, river licences, drowning permits. What'll it be.
+	Customs Clerk: The Baker's Row mill? One moment.
+	Customs Clerk: WHEEL CONTRACT, BAKER'S ROW MILL. The Miller and heirs shall keep the wheel turning until the debt is settled.
+	Customs Clerk: Debtor: the Crown. Creditor: the Count. Principal: one city. Interest: compounding. Dated two hundred years ago.
+	Customs Clerk: Two hundred years and change. Still open. Interest's been compounding the whole time.
+	Customs Clerk: ...Huh. The Crown owes him the Crown.
+	if active_hero == "brute"
+		Brute: Two hundred years. He said weeks.
+	elif active_hero == "gunslinger"
+		Gunslinger: So the Citadel's built on a loan it never paid back. And they put the lender behind a waterfall.
+		Gunslinger: ...Sounds about right.
+elif flag("gaol_alarm_raised")
+	Customs Clerk: Irregular water level. Form 9 says ring the bell, so I rang the bell.
+elif quest_stage("quest_vampire_rescue") > 2
+	Customs Clerk: Still open. Still compounding. I've checked twice.
+else
+	Customs Clerk: Water rights, mill contracts, river licences, drowning permits. What'll it be.
+	Customs Clerk: Nothing? Then mind the drips.
+=> END
+
+~ cell
+Count: Two hundred years. And not one of you thought to bring tea.
+Count: Forgive me. I seem to be... somewhat famished.
+if active_hero == "brute"
+	Brute: Lean on me.
+elif active_hero == "gunslinger"
+	Gunslinger: You're not biting me.
+Count: Of course not. There are bound to be more deserving necks along the way.
+=> END
+
+~ quay
+Vampire: I lent them enough for a town hall.
+if in_party("brute")
+	Brute: ...Big town hall.
+elif in_party("gunslinger")
+	Gunslinger: They got their money's worth.
+do set_flag("vampire_quay_seen")
+Vampire: Well. One is out of date, not out of style. Shall we?
+Vampire: I believe somebody up there owes me rather a lot of money.
+=> END

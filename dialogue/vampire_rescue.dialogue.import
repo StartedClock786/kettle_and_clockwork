@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://dnpvj1prh1k88"
+path="res://.godot/imported/vampire_rescue.dialogue-50bba8f73ea156e58530114880193cb8.tres"
+
+[deps]
+
+source_file="res://dialogue/vampire_rescue.dialogue"
+dest_files=["res://.godot/imported/vampire_rescue.dialogue-50bba8f73ea156e58530114880193cb8.tres"]
+
+[params]
+
+defaults=true

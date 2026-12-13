@@ -185,6 +185,8 @@ func _apply(s: QuestStageDef) -> void:
 	for f: StringName in s.set_flags:
 		data.set_flag(f, true)
 		_queue.append([Objective.FLAG, f])
+	for f: StringName in s.clear_flags:
+		data.set_flag(f, false)
 	for item: StringName in s.take_items:
 		data.key_items.erase(item)
 	for item: StringName in s.give_items:

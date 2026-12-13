@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://src/world/carriage_stop.gd" id="20_stop"]
 [ext_resource type="Script" path="res://src/npcs/coachman.gd" id="21_coach"]
 [ext_resource type="Resource" path="res://src/data/carriage_style_camp.tres" id="22_style"]
+[ext_resource type="Script" path="res://src/world/vampire_camp_spot.gd" id="23_vampire"]
 
 [node name="CampHub" type="Node2D"]
 y_sort_enabled = true
@@ -30,6 +31,10 @@ script = ExtResource("6_kettle")
 [node name="GunsmithStall" type="Area2D" parent="."]
 position = Vector2(864, 304)
 script = ExtResource("8_gunsmith")
+
+[node name="VampireCampSpot" type="Node2D" parent="."]
+position = Vector2(448, 288)
+script = ExtResource("23_vampire")
 
 [node name="Campfire" parent="." instance=ExtResource("3_fire")]
 position = Vector2(640, 400)

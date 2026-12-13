@@ -33,6 +33,15 @@ extends Node2D
 ##   sub-group back to dormant.
 ## - Every cluster and patrol is a point of interest (group [code]poi[/code],
 ##   section 3 rule 9).
+##
+## Slice 3 chunk 18 (Vampire Rescue Quest doc section 6): a cluster with a
+## [member hidden_until_flag] is **withheld** while that saved flag is not
+## set: it stays in the scene (its members are counted by layout tests) but
+## is hidden, does not process (no aggro, no attacks; its bodies and boxes
+## leave the physics space), and its members are out of the
+## [code]enemies[/code] and garlic groups, so nothing targets them and no
+## ring or cloud acts. [method release] (once the flag is set) brings it in;
+## from then on it is a normal cluster. The Garlic Keepers arrive this way.
 
 ## Emitted once when the whole cluster wakes up.
 signal cluster_aggroed(cluster: EncounterCluster)
@@ -44,6 +53,8 @@ signal cluster_slept(cluster: EncounterCluster)
 
 ## A readable name for debugging and later content ("A", "B", "C").
 @export var cluster_name: StringName = &""
+## While this saved flag is not set the cluster is withheld (chunk 18).
+@export var hidden_until_flag: StringName = &""
 
 var state: ClusterState
 ## The living-or-dead members currently spawned (dead ones are freed).
@@ -52,6 +63,9 @@ var members: Array[Enemy] = []
 var patrol: PatrolPath = null
 ## The linked wake of the sub-groups, or null when there are none.
 var link: WakeLink = null
+
+## True while the cluster is withheld ([member hidden_until_flag]).
+var withheld: bool = false
 
 ## How to respawn each member: scene path, position and exported values.
 var _specs: Array[Dictionary] = []
@@ -85,6 +99,49 @@ func _ready() -> void:
 	state.aggroed.connect(_on_state_aggroed)
 	state.cleared.connect(_on_state_cleared)
 	state.slept.connect(_on_state_slept)
+	if hidden_until_flag != &"" and not _gate_flag_set():
+		_withhold(true)
+
+
+## Brings a withheld cluster in (its flag is set): shown, processing, its
+## members targetable. Does nothing to a cluster that is not withheld.
+func release() -> void:
+	if withheld:
+		_withhold(false)
+
+
+func _withhold(on: bool) -> void:
+	withheld = on
+	visible = not on
+	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	for enemy: Enemy in members:
+		if is_instance_valid(enemy):
+			_withhold_member(enemy, on)
+
+
+func _withhold_member(enemy: Enemy, on: bool) -> void:
+	if on:
+		enemy.remove_from_group(&"enemies")
+	else:
+		enemy.add_to_group(&"enemies")
+	var src: GarlicSource = enemy.garlic_source
+	if src != null and is_instance_valid(src):
+		if on:
+			src.remove_from_group(GarlicSource.GROUP)
+		else:
+			src.add_to_group(GarlicSource.GROUP)
+
+
+## True when [member hidden_until_flag] is set in the save (the region's
+## GameState, else the autoload).
+func _gate_flag_set() -> bool:
+	var region: Region = Region.of(self)
+	var gs: Node = region.game_state if region != null else null
+	if gs == null and is_inside_tree():
+		gs = get_node_or_null(^"/root/GameState")
+	if gs == null:
+		return false
+	return (gs.get(&"data") as SaveData).flag(hidden_until_flag)
 
 
 func _physics_process(_delta: float) -> void:
@@ -95,7 +152,7 @@ func _physics_process(_delta: float) -> void:
 ## While awake, a member back home after a leash wakes again on its own
 ## when a player comes within the aggro radius of it.
 func step() -> void:
-	if state.is_cleared:
+	if state.is_cleared or withheld:
 		return
 	var players: Array[Vector2] = []
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
@@ -270,6 +327,8 @@ func _adopt(enemy: Enemy) -> void:
 	enemy.dormant = true
 	enemy.set_home(enemy.global_position, patrol)
 	members.append(enemy)
+	if withheld:
+		_withhold_member(enemy, true)
 	enemy.died.connect(_on_member_died)
 	enemy.damaged.connect(_on_member_damaged.bind(enemy).unbind(1))
 	enemy.returned_home.connect(_on_member_home)

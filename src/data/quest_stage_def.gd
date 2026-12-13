@@ -15,6 +15,9 @@ enum Objective { TALK, REACH, CLEAR, COLLECT, DEFEAT, FLAG }
 
 @export_group("On complete")
 @export var set_flags: Array[StringName] = []
+## Flags turned off (a world change undone, such as the falls running again
+## after the Vampire's rescue). Not an event.
+@export var clear_flags: Array[StringName] = []
 @export var give_items: Array[StringName] = []
 @export var take_items: Array[StringName] = []
 @export var reward_cores: int = 0

@@ -7,7 +7,11 @@ extends GdUnitTestSuite
 ## Searched recursively; the addon's own examples are not game dialogue.
 const ROOTS: Array[String] = ["res://dialogue", "res://test/fixtures", "res://scenes", "res://src"]
 ## Matched case-insensitively against every line (comments included, so a
-## commented-out call is caught too).
+## commented-out call is caught too). On a spoken line ("Speaker: text") only
+## the code inside it is searched (inline mutations and expressions:
+## [code][do ...][/code], [code][set ...][/code], [code]{{ ... }}[/code]), so
+## a character may say "I'll pay" (the Vampire does, chunk 18) while a call
+## hidden in a line is still caught.
 const BANNED: Array[String] = [
 	"wallet", "add_cores", "add_shards", "add_material", "spend", "\\bbuy\\b",
 	"upgrade", "key_item", "give_item", "take_item", "give_stamp", "add_stamp",
@@ -28,6 +32,27 @@ static func dialogue_files(dir_path: String) -> Array[String]:
 	return out
 
 
+## A spoken line: a speaker's name, a colon and the text (not a comment,
+## title, condition, mutation, jump or response).
+static var _spoken := RegEx.create_from_string("^\\s*[^\\s#~=\\-\\[{][^:\\[{]*: ")
+## Code inside a spoken line.
+static var _inline := RegEx.create_from_string("\\[(do|set|if)\\b[^\\]]*\\]|\\{\\{.*?\\}\\}")
+
+
+## The part of [param line] to search: all of it, or on a spoken line only
+## the code inside it.
+static func searchable(line: String) -> String:
+	var stripped: String = line.strip_edges()
+	var first: String = stripped.split(" ", false, 1)[0] if stripped != "" else ""
+	if first in ["if", "elif", "else", "do", "set", "while", "match", "when", "using", "import"] \
+			or _spoken.search(line) == null:
+		return line
+	var parts: PackedStringArray = []
+	for m: RegExMatch in _inline.search_all(line):
+		parts.append(m.get_string())
+	return " ".join(parts)
+
+
 ## The banned calls found in [param text], as "line N: pattern".
 static func violations(text: String) -> Array[String]:
 	var out: Array[String] = []
@@ -35,7 +60,7 @@ static func violations(text: String) -> Array[String]:
 	for pattern: String in BANNED:
 		var re := RegEx.create_from_string("(?i)" + pattern)
 		for i: int in lines.size():
-			if re.search(lines[i]) != null:
+			if re.search(searchable(lines[i])) != null:
 				out.append("line %d: %s" % [i + 1, pattern])
 	return out
 
@@ -64,3 +89,16 @@ func test_the_search_catches_a_reward_call() -> void:
 	assert_array(violations("do give_stamp(\"notary\")")).is_not_empty()
 	assert_array(violations("using GameState")).is_not_empty()
 	assert_array(violations("do set_flag(\"x\")\ndo advance_quest(\"q\")")).is_empty()
+
+
+func test_a_character_may_say_pay_but_code_in_a_line_is_still_caught() -> void:
+	# Spoken words are not calls (chunk 18: "Tell them I'll pay. I always pay.").
+	assert_array(violations("Voice: Tell them I'll pay. I always pay.")).is_empty()
+	assert_array(violations("\tVoice: A reward? An upgrade? Recruit me.")).is_empty()
+	# Code inside a spoken line, and every other kind of line, still is.
+	assert_array(violations("Voice: Here. [do recruit_hero(\"vampire\")]")).is_not_empty()
+	assert_array(violations("Voice: You have {{GameState.data.wallet}} Cores.")).is_not_empty()
+	assert_array(violations("Voice: Paid. [set x = GameState.pay()]")).is_not_empty()
+	assert_array(violations("# do pay(5)")).is_not_empty()
+	assert_array(violations("if GameState.data.roster.has(\"vampire\")")).is_not_empty()
+	assert_array(violations("- Pay me => pay")).is_not_empty()

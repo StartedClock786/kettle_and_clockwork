@@ -20,6 +20,11 @@ extends Node2D
 ## - **Re-entry after a win:** he is gone, the doors stay open, only the
 ##   ledger is there. No rematch.
 ##
+## - **The Vampire's intro (chunk 18, Vampire Rescue Quest doc section 5):**
+##   if the Vampire is in a party when the fight starts, the Collector and he
+##   trade three lines in speech bubbles ([member intro]). Flavor only: the
+##   fight runs meanwhile.
+##
 ## "The Tally stops" (the Great Tally's face freezing) needs the Tally,
 ## which comes with the Citadel greybox (chunk 16); it reads the same flag.
 
@@ -39,6 +44,14 @@ const PATCH_TICK: float = 0.5
 const PATCH_COLOR: Color = Color(0.55, 0.05, 0.05, 0.55)
 const PATCH_EDGE: Color = Color(0.9, 0.2, 0.15, 0.9)
 const BARS_COLOR: Color = Color(0.25, 0.22, 0.2)
+## The intro exchange with the Vampire (placeholder name until the naming
+## session): the Collector, the Vampire, the Collector.
+const INTRO_LINES: Array[String] = [
+	"The Count. Your file is marked DECEASED, PENDING.",
+	"I am neither. And I believe YOUR file is marked OVERDUE.",
+	"Creditor accounts are closed for audit. Until further notice.",
+]
+const INTRO_LINE_TIME: float = 2.5
 
 @export var boss_path: NodePath = ^"../TaxCollector"
 @export var exit_gate_path: NodePath = ^"../ExitGate"
@@ -57,6 +70,8 @@ var ledger: BossLedger = null
 var grid: ForeclosureGrid = null
 ## Boss bars shown now, one per player HUD.
 var boss_bars: Array[BossBar] = []
+## The Vampire intro playing now, or null.
+var intro: LineSequence = null
 
 var _set_up: bool = false
 var _locked: bool = false
@@ -145,7 +160,31 @@ func start_fight() -> void:
 	boss.wake()
 	_lock_doors(true)
 	_show_bars()
+	_play_vampire_intro()
 	fight_started.emit()
+
+
+## The Collector and the Vampire trade lines when a party with the Vampire
+## starts the fight (the first such player says his line).
+func _play_vampire_intro() -> void:
+	var vampire: Player = null
+	for p: Player in _players():
+		if p.party_ids().has(&"vampire"):
+			vampire = p
+			break
+	if vampire == null or boss == null:
+		return
+	var said: SpeechBubble = boss.get_node_or_null(^"SpeechBubble") as SpeechBubble
+	if said == null:
+		said = SpeechBubble.new()
+		boss.add_child(said)
+	intro = LineSequence.new()
+	intro.name = "VampireIntro"
+	intro.add(said, INTRO_LINES[0], INTRO_LINE_TIME)
+	intro.add(vampire.speech_bubble, INTRO_LINES[1], INTRO_LINE_TIME)
+	intro.add(said, INTRO_LINES[2], INTRO_LINE_TIME)
+	add_child(intro)
+	intro.step(0.0)
 
 
 ## A wipe: everything back to before the fight.

@@ -274,6 +274,20 @@ func test_completing_sets_the_stages_flags() -> void:
 	assert_bool(r.data.flag(&"mill_wheel_stopped")).is_true()
 
 
+func test_completing_clears_the_stages_clear_flags_without_an_event() -> void:
+	var data := SaveData.new()
+	data.set_flag(&"mill_wheel_stopped", true)
+	var s := stage(O.TALK, &"count")
+	s.clear_flags = [&"mill_wheel_stopped"]
+	var r := _rules([quest(&"q", [s]),
+		quest(&"other", [stage(O.FLAG, &"mill_wheel_stopped")])], data)
+	r.notify(O.TALK, &"count")
+	assert_bool(r.data.flag(&"mill_wheel_stopped")).is_false()
+	assert_bool(r.state.is_done(&"q")).is_true()
+	# Clearing a flag is not a FLAG event: the other quest did not start.
+	assert_int(r.state.stage(&"other")).is_equal(-1)
+
+
 # --- chained and already-met stages ---
 
 func test_a_flag_set_by_one_quest_completes_anothers_flag_stage() -> void:

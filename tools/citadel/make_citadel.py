@@ -12,6 +12,13 @@ pixels (x east, y south, north is uphill). Writes:
 - the generated blocks of src/world/world_map.gd (scenes, Campfires, carriage
   stops, districts)
 
+Chunk 18 adds the Vampire rescue quest (Vampire Rescue Quest doc, area doc
+section 6): the falls in front of the water gaol (a FallsCurtain that blocks
+the gaol door while the water runs), the voice behind them, the Miller at his
+wheel and his walk down the Mill-race Steps, the Customs House door on the
+quay, the quest's director node at the quay spot, the Garlic Keepers withheld
+until they arrive, and the people inside the Water Gaol and the Customs House.
+
 Chunk 17 adds the combat (doc section 5): 12 clusters (the gatehouse siege
 in 3 linked sub-groups), 10 patrols, the 4 Audit Notice posts and the Loot
 Runner's 3 spawn points, and checks the doc's rules before writing (spacing,
@@ -242,7 +249,7 @@ SHELLS = [
     ("eel_mongers_shack", "Eel-Monger's Shack", "wharf", None),
     ("bargees_flophouse", "The Bargee's Flophouse", "wharf", None),
     ("knot_exactly", "Knot Exactly", "wharf", None),
-    ("customs_house", "The Half-Sunk Customs House", "wharf", None),
+    ("customs_house", "The Half-Sunk Customs House", "wharf", (3900, 6950)),
     ("confiscated_hats", "Previously Confiscated Hats", "bakers_row", None),
     ("wick_and_wax", "Wick & Wax", "bakers_row", None),
     ("one_shoe_cobbler", "One Shoe Cobbler", "bakers_row", None),
@@ -637,6 +644,34 @@ BRIDGE_KEEPER = (10650, 7400)
 BRIAR_SIGN = (12100, 7392)
 DOOR_SPAWN_OFFSET = 64
 
+# --- the Vampire rescue quest (chunk 18; quest doc sections 2, 4 and 6) ---
+# The falls cover the alcove behind them, from the wall row above the Wharf
+# (y 6304) to just short of the gaol door's spawn (y 6484), so the door at
+# (3200, 6420) cannot be reached while the water runs.
+FALLS_CURTAIN = (3200, 6382)
+FALLS_SIZE = (224, 156)
+FALLS_VOICE = (3200, 6450)
+# The Miller stands beside his wheel (the doc's (3200, 6100) is the wheel's
+# hub, 100 px east), and walks down the Mill-race Steps to the foot of the
+# falls and back.
+MILLER = (3300, 6110)
+MILLER_WALK = [MILLER, (2592, 6110), (2592, 6420), (3060, 6520)]
+# The quay spot the Vampire walks out to after the Keepers (doc 4.9): on the
+# river bank east of the falls, looking up the Grand Stair.
+QUAY_SPOT = (3500, 6800)
+# The Garlic Keepers stay out of the scene until they arrive (doc section 6).
+KEEPERS_GATE_FLAG = "garlic_keepers_arrived"
+# The two interiors with people in them.
+INTERIOR_EXTRAS = {
+    "water_gaol": [
+        ("GaolCellDecor", "res://src/world/gaol_cell_decor.gd", (256, 60), []),
+        ("CellVampire", "res://src/npcs/cell_vampire.gd", (300, 140), []),
+    ],
+    "customs_house": [
+        ("CustomsClerk", "res://src/npcs/customs_clerk.gd", (256, 140), []),
+    ],
+}
+
 
 def landing_rect(did):
     cx, cy = LANDINGS[did]
@@ -752,8 +787,10 @@ def plan():
         assert district_at(*p) == did
         lay.add(p)
     for p in [CAMP_GATE, TAX_GATE, TAX_CLERK, TAX_LANDMARK, GREAT_TALLY, TALLY_DOOR,
-              DRAWBRIDGE, BRIDGE_KEEPER, BRIAR_SIGN]:
+              DRAWBRIDGE, BRIDGE_KEEPER, BRIAR_SIGN, FALLS_VOICE, MILLER]:
         lay.add(p)
+    for p in MILLER_WALK + [FALLS_VOICE, QUAY_SPOT]:
+        check(p, "vampire rescue")
     for cid, did, p, _ in CACHES:
         assert district_at(*p) == did, cid
         lay.add(p)
@@ -949,6 +986,10 @@ def write_interior(iid, name, did):
     sc.node("ExitGate", "Area2D", ".", [("position", vec((256, 272))),
             ("script", "ExtResource(%s)" % gate), ("target_scene", '&"citadel"'),
             ("target_spawn", '&"%s_door"' % iid), ("size", vec((64, 32))), ("label", '"Out"')])
+    for node, script, p, props in INTERIOR_EXTRAS.get(iid, []):
+        extra = sc.res("Script", script)
+        sc.node(node, "Area2D" if "/npcs/" in script else "Node2D", ".",
+                [("position", vec(p)), ("script", "ExtResource(%s)" % extra)] + props)
     sc.node("PlayerRig", None, ".", [("position", vec((256, 200)))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", "ExtResource(%s)" % panel)])
     sc.node("DebugOverlay", "CanvasLayer", ".", [("script", "ExtResource(%s)" % overlay)])
@@ -989,6 +1030,10 @@ def write_citadel(lay):
     cache = R("Script", "res://src/world/cache_spot.gd")
     scenery = R("Script", "res://src/world/scenery.gd")
     loot = R("Script", "res://src/economy/loot_director.gd")
+    falls = R("Script", "res://src/world/falls_curtain.gd")
+    voice = R("Script", "res://src/npcs/falls_voice.gd")
+    miller = R("Script", "res://src/npcs/miller.gd")
+    rescue = R("Script", "res://src/quests/vampire_rescue.gd")
     E = lambda i: "ExtResource(%s)" % i
 
     walk = "Array[Rect2i]([%s])" % ", ".join(rect2i(r) for r in WALKABLE)
@@ -1106,6 +1151,18 @@ def write_citadel(lay):
 
     write_combat(sc, E)
 
+    # The Vampire rescue quest (chunk 18).
+    sc.node("FallsCurtain", "StaticBody2D", ".", [("position", vec(FALLS_CURTAIN)),
+            ("script", E(falls)), ("size", vec(FALLS_SIZE)),
+            ("door_path", 'NodePath("../Doors/WaterGaolDoor")')])
+    sc.node("FallsVoice", "Area2D", ".", [("position", vec(FALLS_VOICE)), ("script", E(voice)),
+            ("falls_path", 'NodePath("../FallsCurtain")')])
+    pts = ", ".join("%s, %s" % (f(x), f(y)) for x, y in MILLER_WALK)
+    sc.node("Miller", "Area2D", ".", [("position", vec(MILLER)), ("script", E(miller)),
+            ("walk_path", "PackedVector2Array(%s)" % pts),
+            ("falls_voice_path", 'NodePath("../FallsVoice")')])
+    sc.node("VampireRescue", "Node2D", ".", [("position", vec(QUAY_SPOT)), ("script", E(rescue))])
+
     sc.node("PlayerRig", None, ".", [("position", vec(CAMP_GATE_SPAWN))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", E(panel))])
     sc.node("DebugOverlay", "CanvasLayer", ".", [("script", E(overlay))])
@@ -1141,9 +1198,11 @@ def write_combat(sc, E):
     for g in COMBAT:
         node = pascal(g.gid)
         parent = "Encounters/" + node
-        sc.node(node, "Node2D", "Encounters", [("y_sort_enabled", "true"),
-                ("position", vec(g.centre)), ("script", cluster),
-                ("cluster_name", '&"%s"' % g.gid)])
+        props = [("y_sort_enabled", "true"), ("position", vec(g.centre)), ("script", cluster),
+                 ("cluster_name", '&"%s"' % g.gid)]
+        if g.gid == "wharf_c2":
+            props.append(("hidden_until_flag", '&"%s"' % KEEPERS_GATE_FLAG))
+        sc.node(node, "Node2D", "Encounters", props)
         if g.path:
             pts = ", ".join("%s, %s" % (f(x - g.centre[0]), f(y - g.centre[1])) for x, y in g.path)
             props = [("visible", "false"), ("points", "PackedVector2Array(%s)" % pts)]
