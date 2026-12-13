@@ -1,0 +1,331 @@
+# The Citadel's gag shops (Slice 3 plan chunk 19, Citadel Area Design doc
+# section 7.2). One title per shell interior, named by its interior id (one
+# exception: the enlisting office's id holds a banned word). Each is the
+# keeper's gag and an answer from the active hero only. Placeholder lines:
+# Slice 4 fills the shops in. These lines set nothing and call nothing.
+
+# --- Floodgate Wharf ---
+
+~ leaky_ledger
+Landlord: Mind the buckets. Every drip from the roof gets an invoice tied to it.
+Landlord: That one by your boot is yours now. You were standing under it.
+if active_hero == "brute"
+	Brute: I'll drink it. Then there's no drip.
+	Landlord: That's the Drinking-From-The-Bucket surcharge, that is.
+elif active_hero == "gunslinger"
+	Gunslinger: Who gets the invoice for the roof?
+	Landlord: The roof's in arrears, love. Has been for years.
+elif active_hero == "vampire"
+	Vampire: Damp, dunned and dreary. How very authentic.
+=> END
+
+~ eel_mongers_shack
+Eel-Monger: Eels! Three for two coppers!
+Eel-Monger: Eel licence, three coppers. Can't hold an eel without one. Can't hold one with one, either. Slippery.
+if active_hero == "brute"
+	Brute: I'll hold it without a licence.
+	Eel-Monger: That's what they all say. Then it's in your shirt.
+elif active_hero == "gunslinger"
+	Gunslinger: So the licence costs more than the eels.
+	Eel-Monger: The licence doesn't wriggle off, does it?
+elif active_hero == "vampire"
+	Vampire: I'll pass. I prefer my supper to stay still.
+=> END
+
+~ bargees_flophouse
+Flophouse Keeper: Beds by the hour. The hourly rate's charged by the minute.
+Flophouse Keeper: In advance. You've had two minutes of looking at the beds already.
+if active_hero == "brute"
+	Brute: I'll sleep standing up. Outside.
+elif active_hero == "gunslinger"
+	Gunslinger: I'll keep my boots on and my minutes to myself.
+elif active_hero == "vampire"
+	Vampire: Have you anything in a coffin? Long stay.
+	Flophouse Keeper: Long stays are charged by the second, sir.
+=> END
+
+~ knot_exactly
+Ropemaker: Every knot leaves this shop with a certificate saying it is a knot.
+Ropemaker: This one's a reef knot. Says so right here. Stamped and everything.
+if active_hero == "brute"
+	Brute: What if it comes undone?
+	Ropemaker: Then the certificate's void. Separate certificate for that.
+elif active_hero == "gunslinger"
+	Gunslinger: Who checks the certificates?
+	Ropemaker: The Knot Inspectorate. Lovely people. Very tied up.
+elif active_hero == "vampire"
+	Vampire: I once escaped a hangman's knot. Was it certified?
+	Ropemaker: Clearly not.
+=> END
+
+# --- Baker's Row ---
+
+~ confiscated_hats
+Milliner: Previously confiscated, lovingly resold. Every hat still has its evidence tag.
+Milliner: Exhibit 14B, there. Lovely brim. Barely seized.
+if active_hero == "brute"
+	Brute: Got one big enough for me?
+	Milliner: Exhibit 3. Taken off a bear, I'm told.
+elif active_hero == "gunslinger"
+	Gunslinger: I've got a hat. And nobody's taking it.
+	Milliner: That's what Exhibit 9 said.
+elif active_hero == "vampire"
+	Vampire: A top hat with a tag. Like a gentleman awaiting trial.
+=> END
+
+~ wick_and_wax
+Chandler: Candles! Light tax included.
+Chandler: Darkness is taxed separately. Most folk on the Row can't afford the dark.
+if active_hero == "brute"
+	Brute: I'll stand in the dark for free.
+	Chandler: Not on this street you won't.
+elif active_hero == "gunslinger"
+	Gunslinger: And the shadow a candle throws?
+	Chandler: Darkness, technically. Pay at the counter.
+elif active_hero == "vampire"
+	Vampire: I have lived in the dark for two centuries. I shall not be settling up.
+=> END
+
+~ one_shoe_cobbler
+Cobbler: Single shoes. Finest on the Row.
+Cobbler: The right one's two coppers. The left one is taxed as a luxury.
+if active_hero == "brute"
+	Brute: I'll hop.
+	Cobbler: Hopping licence is round the corner.
+elif active_hero == "gunslinger"
+	Gunslinger: Why's the left a luxury?
+	Cobbler: Nobody needs two feet, says the Tax Office.
+elif active_hero == "vampire"
+	Vampire: My shoes are hand-made in a country that no longer exists.
+=> END
+
+~ madame_fortuna
+Madame Fortuna: Sit, sit. Cross my palm with copper and I shall read your future.
+Madame Fortuna: I see... a fine. Late filing. Ninety coppers. The spirits are never wrong.
+if active_hero == "brute"
+	Brute: I didn't file anything.
+	Madame Fortuna: That is why it is late, dear.
+elif active_hero == "gunslinger"
+	Gunslinger: Do you ever see anything but fines?
+	Madame Fortuna: Once. It was a surcharge.
+elif active_hero == "vampire"
+	Vampire: And how far ahead do you see?
+	Madame Fortuna: About as far as the next quarter.
+=> END
+
+~ teeth_pulled
+Barber-Dentist: Teeth pulled, debts pulled forward! Fees due today? I'll take a tooth as collateral.
+Barber-Dentist: You get it back when you've settled. Mostly.
+if active_hero == "brute"
+	Brute: Which tooth?
+	Barber-Dentist: Your choice! The front ones fetch more.
+elif active_hero == "gunslinger"
+	Gunslinger: I'll keep my teeth and my debts where they are.
+elif active_hero == "vampire"
+	Vampire: Touch my teeth and you will be the collateral.
+	Barber-Dentist: ...Next customer!
+=> END
+
+# --- Garrison Steps ---
+
+~ mess_hall
+Mess Cook: Soup of the day: Regulation.
+Mess Cook: Same as yesterday's. Regulation is regulation.
+if active_hero == "brute"
+	Brute: I'll have three bowls.
+	Mess Cook: Regulation says one. Regulation also says nobody checks.
+elif active_hero == "gunslinger"
+	Gunslinger: What's in it?
+	Mess Cook: Classified.
+elif active_hero == "vampire"
+	Vampire: Does it come with a red?
+	Mess Cook: Only if you cut yourself on the bread.
+=> END
+
+~ dents_in_and_out
+Armourer: Dents knocked out, two coppers.
+Armourer: Dents knocked in, free of charge. Very popular with the regulars.
+if active_hero == "brute"
+	Brute: I do that for free too.
+	Armourer: Then we're competitors.
+elif active_hero == "gunslinger"
+	Gunslinger: Who wants dents knocked in?
+	Armourer: Recruits. Makes the armour look experienced.
+elif active_hero == "vampire"
+	Vampire: My armour is a waistcoat. Please keep your hammer away from it.
+=> END
+
+~ enlistment_office
+Recruiting Sergeant: ENLIST! Debts forgiven!
+Recruiting Sergeant: Don't mind the asterisk. Nobody minds the asterisk. Nobody reads it either.
+if active_hero == "brute"
+	Brute: What does the asterisk say?
+	Recruiting Sergeant: Something about 'until death'. Small print.
+elif active_hero == "gunslinger"
+	Gunslinger: I read it. It's the size of a door.
+	Recruiting Sergeant: Most recruits walk straight through it.
+elif active_hero == "vampire"
+	Vampire: Until death, you say? I'd be a bargain.
+=> END
+
+~ laundry_of_grievances
+Laundress: Complaints washed, pressed and returned.
+Laundress: Unread. Saves everyone the bother.
+if active_hero == "brute"
+	Brute: I have a complaint. The soup.
+	Laundress: Into the tub with the others.
+elif active_hero == "gunslinger"
+	Gunslinger: Does any complaint ever get read?
+	Laundress: One did. We had to rewash it.
+elif active_hero == "vampire"
+	Vampire: Can you get blood out of a grievance?
+	Laundress: Cold water. Always cold water.
+=> END
+
+~ bunkhouse_7
+Retired Sergeant: Atten-SHUN! ...Not you. The cat.
+Retired Sergeant: She outranks me now. Colonel since Tuesday. I salute first.
+if active_hero == "brute"
+	Brute: Can I pet the colonel?
+	Retired Sergeant: Only if she gives the order.
+elif active_hero == "gunslinger"
+	Gunslinger: How did a cat make colonel?
+	Retired Sergeant: Caught every rat in the barracks. Nobody else caught one.
+elif active_hero == "vampire"
+	Vampire: Is it Tuesday?
+	Retired Sergeant: It's always Tuesday somewhere, sir.
+=> END
+
+# --- Bureau Terrace ---
+
+~ office_of_forms
+Clerk of Forms: To ask for a form, fill in the form for asking for a form.
+Clerk of Forms: That form is on back order. Fill in Form 2 to ask for it.
+if active_hero == "brute"
+	Brute: Where's Form 1?
+	Clerk of Forms: Nobody has ever seen Form 1.
+elif active_hero == "gunslinger"
+	Gunslinger: This is a loop, isn't it?
+	Clerk of Forms: There's a form for reporting loops. It's on back order.
+elif active_hero == "vampire"
+	Vampire: I have outlived four of your governments. I can outlast a form.
+=> END
+
+~ notary_of_notaries
+Head Notary: I notarise the other notaries' work. Every seal in the city passes my desk.
+Head Notary: Nobody notarises mine. It keeps me up at night.
+if active_hero == "brute"
+	Brute: I'll vouch for you.
+	Head Notary: Are you notarised?
+elif active_hero == "gunslinger"
+	Gunslinger: So who checks you?
+	Head Notary: Exactly. Exactly!
+elif active_hero == "vampire"
+	Vampire: I also sleep poorly. We should start a club.
+=> END
+
+~ archive_of_lost_applications
+Archivist: Welcome to the Archive. Every drawer is labelled PENDING.
+Archivist: Yours? Pending. Mine? Also pending. The Archive's own application to exist? Pending.
+if active_hero == "brute"
+	Brute: Can I open one?
+	Archivist: Not without an application. It's pending.
+elif active_hero == "gunslinger"
+	Gunslinger: What's behind the back door?
+	Archivist: Staff only. Pending further staff.
+elif active_hero == "vampire"
+	Vampire: I filed something here in the old king's reign.
+	Archivist: Then it should be along any century now.
+=> END
+
+~ ministry_of_queues
+Queue Warden: This is the practice queue, for beginners.
+Queue Warden: The queue for the practice queue starts outside. Behind the gentleman who is also practising.
+if active_hero == "brute"
+	Brute: I'll stand here, then.
+	Queue Warden: Splendid posture. Back of the queue.
+elif active_hero == "gunslinger"
+	Gunslinger: What's at the front?
+	Queue Warden: Nobody knows. Nobody's got there.
+elif active_hero == "vampire"
+	Vampire: I have all the time in the world. Which is precisely why I won't spend it here.
+=> END
+
+~ the_rubber_stamp
+Tea Lady: Cup of tea, dear? Hold on, let me stamp it APPROVED first.
+Tea Lady: Unapproved tea is just hot water with ideas.
+if active_hero == "brute"
+	Brute: Can I have the hot water with ideas?
+	Tea Lady: Not in here, dear.
+elif active_hero == "gunslinger"
+	Gunslinger: Does the stamp change the taste?
+	Tea Lady: Makes it official.
+elif active_hero == "vampire"
+	Vampire: At last. Someone in this city takes tea seriously.
+=> END
+
+# --- Gilded Heights ---
+
+~ parfumerie_exquise
+Parfumier: Bienvenue! Our bestseller: Eau de Sans-Ail.
+Parfumier: Garlic-free, for the nervous noble. Not one whiff.
+if active_hero == "brute"
+	Brute: Smells like nothing.
+	Parfumier: Exactly! Nothing of garlic.
+elif active_hero == "gunslinger"
+	Gunslinger: Why would nobles be nervous of garlic?
+	Parfumier: One hears things about the falls, madame.
+elif active_hero == "vampire"
+	Vampire: A whole bottle, if you please. No. Two.
+=> END
+
+~ smile_studio
+Portraitist: Portraits! Sit still, look grim. The smile is painted on afterwards.
+Portraitist: For a fee. Grimaces are free.
+if active_hero == "brute"
+	Brute: I'm smiling now.
+	Portraitist: Please stop. It's bad for business.
+elif active_hero == "gunslinger"
+	Gunslinger: Just paint the hat.
+elif active_hero == "vampire"
+	Vampire: You may paint me, but I shan't appear in the varnish. Long story.
+=> END
+
+~ the_wig_bracket
+Wigmaker: One wig height per tax bracket. Higher wig, higher bracket.
+Wigmaker: Yours would be... a modest bracket.
+if active_hero == "brute"
+	Brute: I'm tall. Does that count?
+	Wigmaker: Height of head, sir, not height of person.
+elif active_hero == "gunslinger"
+	Gunslinger: And the top bracket?
+	Wigmaker: Has to duck under the Keep gate.
+elif active_hero == "vampire"
+	Vampire: My hair is my own and it is in no bracket.
+=> END
+
+~ featherstone_salon
+Lady Featherstone: Wuff.
+Lady Featherstone: Wuff wuff. Wuff.
+if active_hero == "brute"
+	Brute: Good dog. Good lady.
+	Lady Featherstone: Wuff!
+elif active_hero == "gunslinger"
+	Gunslinger: She holds the title? Fair enough. She's the only one here who isn't lying.
+elif active_hero == "vampire"
+	Vampire: Your Ladyship.
+	Lady Featherstone: ...Grrr.
+=> END
+
+~ croquet_club
+Club Secretary: Members only, I'm afraid.
+Club Secretary: And if you see the mole, it's not a member either. Tell it so.
+if active_hero == "brute"
+	Brute: What does the mole look like?
+	Club Secretary: Top hat. Monocle. Quite the cheek.
+elif active_hero == "gunslinger"
+	Gunslinger: I could deal with the mole.
+	Club Secretary: No shooting on the green. It's in the rules. Rule four.
+elif active_hero == "vampire"
+	Vampire: I was a member here once. In the previous building.
+=> END

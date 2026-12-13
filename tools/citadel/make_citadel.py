@@ -19,6 +19,9 @@ wheel and his walk down the Mill-race Steps, the Customs House door on the
 quay, the quest's director node at the quay spot, the Garlic Keepers withheld
 until they arrive, and the people inside the Water Gaol and the Customs House.
 
+Chunk 19 puts a keeper in every gag shop (doc section 7.2): a ShopKeeper
+with the shop's gag lines (dialogue/citadel_interiors.dialogue).
+
 Chunk 17 adds the combat (doc section 5): 12 clusters (the gatehouse siege
 in 3 linked sub-groups), 10 patrols, the 4 Audit Notice posts and the Loot
 Runner's 3 spawn points, and checks the doc's rules before writing (spacing,
@@ -661,7 +664,49 @@ MILLER_WALK = [MILLER, (2592, 6110), (2592, 6420), (3060, 6520)]
 QUAY_SPOT = (3500, 6800)
 # The Garlic Keepers stay out of the scene until they arrive (doc section 6).
 KEEPERS_GATE_FLAG = "garlic_keepers_arrived"
-# The two interiors with people in them.
+# Chunk 19: the keeper of every gag shop (doc section 7.2), speaking the
+# shop's own title of dialogue/citadel_interiors.dialogue. The Half-Sunk
+# Customs House has its clerk from chunk 18 instead.
+KEEPER_SPOT = (352, 136)
+# A keeper's title is its interior id, except where the id holds a word the
+# dialogue reward search bans (section 3 rule 2 checks titles whole).
+KEEPER_TITLES = {"recruiting_office": "enlistment_office"}
+SHOP_KEEPERS = [
+    ("leaky_ledger", "Landlord"),
+    ("eel_mongers_shack", "Eel-Monger"),
+    ("bargees_flophouse", "Flophouse Keeper"),
+    ("knot_exactly", "Ropemaker"),
+    ("confiscated_hats", "Milliner"),
+    ("wick_and_wax", "Chandler"),
+    ("one_shoe_cobbler", "Cobbler"),
+    ("madame_fortuna", "Madame Fortuna"),
+    ("teeth_pulled", "Barber-Dentist"),
+    ("mess_hall", "Mess Cook"),
+    ("dents_in_and_out", "Armourer"),
+    ("recruiting_office", "Recruiting Sergeant"),
+    ("laundry_of_grievances", "Laundress"),
+    ("bunkhouse_7", "Retired Sergeant"),
+    ("office_of_forms", "Clerk of Forms"),
+    ("notary_of_notaries", "Head Notary"),
+    ("archive_of_lost_applications", "Archivist"),
+    ("ministry_of_queues", "Queue Warden"),
+    ("the_rubber_stamp", "Tea Lady"),
+    ("parfumerie_exquise", "Parfumier"),
+    ("smile_studio", "Portraitist"),
+    ("the_wig_bracket", "Wigmaker"),
+    ("featherstone_salon", "Lady Featherstone"),
+    ("croquet_club", "Club Secretary"),
+]
+
+
+def keeper_color(i):
+    # A different placeholder colour per keeper, evenly round the hue wheel.
+    import colorsys
+    r, g, b = colorsys.hsv_to_rgb((i * 0.381966) % 1.0, 0.45, 0.75)
+    return "Color(%.3f, %.3f, %.3f, 1)" % (r, g, b)
+
+
+# The interiors with people in them.
 INTERIOR_EXTRAS = {
     "water_gaol": [
         ("GaolCellDecor", "res://src/world/gaol_cell_decor.gd", (256, 60), []),
@@ -671,6 +716,15 @@ INTERIOR_EXTRAS = {
         ("CustomsClerk", "res://src/npcs/customs_clerk.gd", (256, 140), []),
     ],
 }
+for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
+    INTERIOR_EXTRAS[_iid] = [
+        ("ShopKeeper", "res://src/npcs/shop_keeper.gd", KEEPER_SPOT, [
+            ("npc_id", '&"%s_keeper"' % _iid),
+            ("speaker_name", '"%s"' % _speaker),
+            ("start_title", '"%s"' % KEEPER_TITLES.get(_iid, _iid)),
+            ("body_color", keeper_color(_i)),
+        ]),
+    ]
 
 
 def landing_rect(did):

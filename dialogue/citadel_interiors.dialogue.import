@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://dbgb1q4j8o1ap"
+path="res://.godot/imported/citadel_interiors.dialogue-0b956cead02ba808de6e902dcf6bb1c2.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel_interiors.dialogue"
+dest_files=["res://.godot/imported/citadel_interiors.dialogue-0b956cead02ba808de6e902dcf6bb1c2.tres"]
+
+[params]
+
+defaults=true
