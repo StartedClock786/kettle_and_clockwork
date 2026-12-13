@@ -41,7 +41,7 @@ func test_continue_keeps_everything_from_slice2() -> void:
 	assert_array(field.clusters_first_cleared).is_equal([&"1", &"4", &"8"])
 	assert_array(field.challenges_completed).is_equal([&"test_field_c4"])
 	assert_bool(field.runner_caught).is_true()
-	assert_str(String(gs.data.respawn_campfire)).is_equal("test_field")
+	assert_str(String(gs.data.respawn_campfire)).is_equal("field")
 	assert_array(gs.data.roster).is_equal(SaveData.STARTER_HEROES)
 
 

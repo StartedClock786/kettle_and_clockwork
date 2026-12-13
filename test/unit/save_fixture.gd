@@ -19,8 +19,8 @@ static func full_save() -> SaveData:
 	d.set_flag(SaveData.FLAG_GUNSMITH_RECRUITED, false)
 	d.set_flag(SaveData.FLAG_FIRST_POOP_SEEN, true)
 	d.set_flag(SaveData.FLAG_KETTLE_SPOT_SEEN, true)
-	d.discover_campfire(&"test_field")
-	d.respawn_campfire = &"test_field"
+	d.discover_campfire(&"field")
+	d.respawn_campfire = &"field"
 	var r: RegionState = d.region(&"test_field")
 	r.kill_count = 93
 	r.shards_dropped = 51

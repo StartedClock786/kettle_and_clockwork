@@ -27,13 +27,18 @@ func is_shown() -> bool:
 	return data != null and data.roster.has(VAMPIRE)
 
 
-## True while he sits here: recruited and not in player 1's party.
+## True while he sits here: recruited and in no player's party (2P: player
+## 2 may field him too).
 func is_seated() -> bool:
 	if not is_shown():
 		return false
 	var region: Region = Region.of(self)
-	var p1: Player = region.player(1) if region != null else null
-	return p1 == null or not p1.party_ids().has(VAMPIRE)
+	if region == null:
+		return true
+	for p: Player in region.players():
+		if p.party_ids().has(VAMPIRE):
+			return false
+	return true
 
 
 ## One tick (every physics tick; tests call it).

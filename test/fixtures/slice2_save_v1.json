@@ -19,9 +19,9 @@
 	},
 	"campfires_discovered": [
 		"camp",
-		"test_field"
+		"field"
 	],
-	"respawn_campfire": "test_field",
+	"respawn_campfire": "field",
 	"regions": {
 		"test_field": {
 			"kill_count": 93,

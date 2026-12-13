@@ -132,7 +132,7 @@ func test_each_missing_key_takes_its_default() -> void:
 			"campfires_discovered":
 				# The respawn Campfire is always discovered.
 				assert_array(back.campfires_discovered).contains_exactly_in_any_order(
-					[&"camp", &"test_field"])
+					[&"camp", &"field"])
 			"respawn_campfire":
 				assert_str(String(back.respawn_campfire)).is_equal("camp")
 			"regions":
