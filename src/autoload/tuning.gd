@@ -29,6 +29,18 @@ var garlic: GarlicTuning
 var tax_collector: TaxCollectorStats
 ## Slice 3: citizens (section 4.9).
 var citizens: CitizenTuning
+## Slice 4: day and night (4.1), the Flare Round (4.6), the quests' small
+## rules (4.8), the two mini-bosses (4.9).
+var day_night: DayNightTuning
+var flare: FlareTuning
+var quest_minigames: QuestMinigameTuning
+var ame1: Ame1Stats
+var brassbottom: BrassbottomStats
+## Slice 4 catalogs: hidden caches (4.2), hero spots (4.7), camp residents
+## (4.3).
+var caches: CacheCatalog
+var hero_spots: HeroSpotCatalog
+var camp_residents: CampResidentCatalog
 
 
 func _ready() -> void:
@@ -54,6 +66,14 @@ func load_all() -> void:
 	garlic = _load_copy(DATA_DIR + "garlic_tuning.tres") as GarlicTuning
 	tax_collector = _load_copy(DATA_DIR + "tax_collector_stats.tres") as TaxCollectorStats
 	citizens = _load_copy(DATA_DIR + "citizen_tuning.tres") as CitizenTuning
+	day_night = _load_copy(DATA_DIR + "day_night_tuning.tres") as DayNightTuning
+	flare = _load_copy(DATA_DIR + "flare_tuning.tres") as FlareTuning
+	quest_minigames = _load_copy(DATA_DIR + "quest_minigame_tuning.tres") as QuestMinigameTuning
+	ame1 = _load_copy(DATA_DIR + "ame1_stats.tres") as Ame1Stats
+	brassbottom = _load_copy(DATA_DIR + "brassbottom_stats.tres") as BrassbottomStats
+	caches = _load_copy(DATA_DIR + "cache_catalog.tres") as CacheCatalog
+	hero_spots = _load_copy(DATA_DIR + "hero_spot_catalog.tres") as HeroSpotCatalog
+	camp_residents = _load_copy(DATA_DIR + "camp_residents.tres") as CampResidentCatalog
 
 
 func hero(id: StringName) -> HeroStats:

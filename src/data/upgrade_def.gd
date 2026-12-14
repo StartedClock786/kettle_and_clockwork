@@ -14,6 +14,13 @@ extends Resource
 @export var cost: Dictionary = {}
 ## Upgrade id that must be owned first, or empty.
 @export var requires: StringName = &""
+## More upgrade ids that must all be owned first (Slice 4: the Flare Round
+## needs all four earlier Gunsmith upgrades).
+@export var requires_also: Array[StringName] = []
+## Key items that must all be held. Until they are, the upgrade is not on
+## the merchant's shelf at all (Slice 4: the Lamplighter's Formula puts the
+## Flare Round on Gus's shelf).
+@export var requires_items: Array[StringName] = []
 @export var optional: bool = false
 @export var effects: Array[StatModDef] = []
 
@@ -24,5 +31,7 @@ func to_spec() -> UpgradeSpec:
 		mods.append(e.to_mod())
 	var spec := UpgradeSpec.new(id, cost.duplicate(), mods, requires, optional)
 	spec.display_name = display_name
+	spec.requires_also = requires_also.duplicate()
+	spec.requires_items = requires_items.duplicate()
 	spec.effect_text = effect_text
 	return spec

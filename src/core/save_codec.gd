@@ -6,6 +6,9 @@ extends RefCounted
 ## keys take their New Game defaults, negative counts become 0, and a Shard
 ## count of 10 or more becomes Cores (a valid save always holds 0 to 9).
 ## A version 1 (Slice 2) save reads with every Slice 3 key at its default.
+## Version 3 (Slice 4 plan section 4.12) adds the phase, caches opened, poops
+## dropped, quest counters and Tobin's kill; an older save gets them at
+## their defaults and is then migrated by [SaveMigration].
 ## Flags are an open dictionary: every flag with a true/false value is kept.
 ## Only two things refuse to load: text that is not a JSON object (CORRUPT)
 ## and a version newer than [constant SaveData.VERSION] (TOO_NEW).
@@ -30,6 +33,9 @@ static func to_dict(data: SaveData) -> Dictionary:
 	var regions: Dictionary = {}
 	for id: StringName in data.regions:
 		regions[String(id)] = _region_to_dict(data.regions[id] as RegionState)
+	var counters: Dictionary = {}
+	for id: Variant in data.counters:
+		counters[String(id)] = int(data.counters[id])
 	return {
 		"version": SaveData.VERSION,
 		"wallet": {
@@ -49,6 +55,10 @@ static func to_dict(data: SaveData) -> Dictionary:
 		"stamps": _names_to_strings(data.stamps),
 		"carriage_stops_unlocked": _names_to_strings(data.carriage_stops_unlocked),
 		"districts_visited": _names_to_strings(data.districts_visited),
+		"time_phase": String(data.time_phase),
+		"caches_opened": _names_to_strings(data.caches_opened),
+		"poops_dropped": data.poops_dropped,
+		"counters": counters,
 	}
 
 
@@ -64,6 +74,8 @@ static func _region_to_dict(r: RegionState) -> Dictionary:
 		"runner_caught": r.runner_caught,
 		"clusters_first_cleared": _names_to_strings(r.clusters_first_cleared),
 		"challenges_completed": _names_to_strings(r.challenges_completed),
+		"tobin_kill": r.tobin_kill,
+		"tobin_hero": String(r.tobin_hero),
 	}
 
 
@@ -87,8 +99,16 @@ static func decode(text: String) -> SaveDecodeResult:
 	return SaveDecodeResult.ok(from_dict(root), file_version)
 
 
-## Builds a SaveData from an already parsed JSON object (no version check).
+## Builds a SaveData from an already parsed JSON object (no version check),
+## migrated to the current version from the version the object declares (a
+## missing version counts as current).
 static func from_dict(root: Dictionary) -> SaveData:
+	var data: SaveData = _read(root)
+	SaveMigration.migrate(data, _count(root.get("version"), SaveData.VERSION))
+	return data
+
+
+static func _read(root: Dictionary) -> SaveData:
 	var data := SaveData.new()
 	var wallet: Dictionary = _dict(root.get("wallet"))
 	data.wallet.cores = _count(wallet.get("cores"), 0)
@@ -124,6 +144,7 @@ static func from_dict(root: Dictionary) -> SaveData:
 		_region_from_dict(data.region(StringName(key)), regions[key])
 
 	_read_slice3(data, root)
+	_read_slice4(data, root)
 	return data
 
 
@@ -162,6 +183,23 @@ static func _read_slice3(data: SaveData, root: Dictionary) -> void:
 	data.districts_visited = _names(root.get("districts_visited"), [])
 
 
+## The version 3 keys. Missing in older saves, so all take defaults.
+static func _read_slice4(data: SaveData, root: Dictionary) -> void:
+	var phase: Variant = root.get("time_phase")
+	if (phase is String or phase is StringName) and SaveData.PHASES.has(StringName(phase)):
+		data.time_phase = StringName(phase)
+	data.caches_opened = _names(root.get("caches_opened"), [])
+	data.poops_dropped = _count(root.get("poops_dropped"), 0)
+	var counters: Dictionary = _dict(root.get("counters"))
+	for key: Variant in counters:
+		if key is String and String(key) != "" and _is_number(counters[key]):
+			data.set_counter(StringName(key), _count(counters[key], 0))
+
+
+static func _is_number(v: Variant) -> bool:
+	return v is int or (v is float and is_finite(v))
+
+
 static func _region_from_dict(r: RegionState, d: Dictionary) -> void:
 	r.kill_count = _count(d.get("kill_count"), 0)
 	r.shards_dropped = _count(d.get("shards_dropped"), 0)
@@ -169,6 +207,10 @@ static func _region_from_dict(r: RegionState, d: Dictionary) -> void:
 	r.runner_caught = _bool(d.get("runner_caught"), false)
 	r.clusters_first_cleared = _names(d.get("clusters_first_cleared"), [])
 	r.challenges_completed = _names(d.get("challenges_completed"), [])
+	r.tobin_kill = _count(d.get("tobin_kill"), 0)
+	var hero: Variant = d.get("tobin_hero")
+	if (hero is String or hero is StringName) and r.tobin_kill > 0:
+		r.tobin_hero = StringName(hero)
 
 
 static func _dict(v: Variant) -> Dictionary:

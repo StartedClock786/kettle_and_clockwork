@@ -13,6 +13,11 @@ var bark_fired: bool = false
 var runner_caught: bool = false
 var clusters_first_cleared: Array[StringName] = []
 var challenges_completed: Array[StringName] = []
+## Slice 4 (Kill #34): the kill number of the first Zealot Militia kill at or
+## past 34 in this region ("Tobin"), and the hero credited with it. 0 and
+## empty until then.
+var tobin_kill: int = 0
+var tobin_hero: StringName = &""
 
 
 func _init(p_region_id: StringName = &"") -> void:

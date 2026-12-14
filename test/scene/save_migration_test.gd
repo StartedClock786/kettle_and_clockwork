@@ -51,7 +51,7 @@ func test_the_file_stays_version_one_until_the_next_save() -> void:
 	assert_int(int(_file()["version"])).is_equal(1)
 	assert_int(gs.save()).is_equal(OK)
 	var after: Dictionary = _file()
-	assert_int(int(after["version"])).is_equal(2)
+	assert_int(int(after["version"])).is_equal(SaveData.VERSION)
 	assert_array(after["roster"]).is_equal(["brute", "gunslinger"])
 	assert_int(int(after["regions"]["test_field"]["kill_count"])).is_equal(93)
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DayNightTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/day_night_tuning.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+night_tint = Color(0.42, 0.45, 0.62, 1)
+dark_street_tint = Color(0.20, 0.22, 0.32, 1)
+dark_zone_tint = Color(0.08, 0.08, 0.12, 1)
+hero_light_radius = 220.0
+crier_call_radius = 400.0

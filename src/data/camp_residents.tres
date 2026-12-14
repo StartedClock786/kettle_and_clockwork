@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="CampResidentCatalog" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/data/camp_resident_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/data/camp_resident_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("2_def")
+resident_id = &"ivy"
+display_name = "Ivy"
+requires_quests_done = Array[StringName]([&"quest_collateral"])
+requires_flags = Array[StringName]([])
+phase = 2
+note = "By the fire with her ledger (\"Owed: nothing.\"); stamps a hero's boots now and then; turns down bread."
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("2_def")
+resident_id = &"hero_34"
+display_name = "The #34 hero"
+requires_quests_done = Array[StringName]([&"quest_kill_34"])
+requires_flags = Array[StringName]([])
+phase = 2
+note = "The hero who killed Tobin, when active near the fire: the kill number, quietly, once per camp visit."
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("2_def")
+resident_id = &"mortimer"
+display_name = "Mortimer"
+requires_quests_done = Array[StringName]([&"quest_skeleton_closet"])
+requires_flags = Array[StringName]([])
+phase = 1
+note = "Visits at dinner time: \"Finally, someone answers the bell.\""
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("2_def")
+resident_id = &"florian"
+display_name = "Florian"
+requires_quests_done = Array[StringName]([&"quest_en_garde"])
+requires_flags = Array[StringName]([])
+phase = 0
+note = "Fencing piste; corrects each hero's posture once per visit; stall closed until the Duelist arrives."
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("2_def")
+resident_id = &"ame1_intern"
+display_name = "AME-1"
+requires_quests_done = Array[StringName]([&"quest_death_and_taxes"])
+requires_flags = Array[StringName]([&"choice_death_and_taxes_intern"])
+phase = 0
+note = "Follows the Reaper's box across camp once per visit, then off-screen."
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("2_def")
+resident_id = &"horace"
+display_name = "Horace"
+requires_quests_done = Array[StringName]([&"quest_over_quota"])
+requires_flags = Array[StringName]([])
+phase = 2
+note = "In a mud wallow by the fire; a faint DING and a smile whenever a poop drops."
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("2_def")
+resident_id = &"gus_lantern"
+display_name = "Gus's lantern"
+requires_quests_done = Array[StringName]([&"quest_light_tax"])
+requires_flags = Array[StringName]([])
+phase = 1
+note = "A flare-lit lantern on the Gunsmith's stall: \"Still my pistol, though.\""
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("2_def")
+resident_id = &"bell_hammer"
+display_name = "The Engineer's bell hammer"
+requires_quests_done = Array[StringName]([&"quest_overtime"])
+requires_flags = Array[StringName]([])
+phase = 2
+note = "On the Engineer's workbench spot; taps BONG on each phase change."
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("2_def")
+resident_id = &"the_refund"
+display_name = "The Refund"
+requires_quests_done = Array[StringName]([])
+requires_flags = Array[StringName]([&"receipts_complete"])
+phase = 2
+note = "A refund clerk stamps REFUNDED and leaves a framed cheque for 0 coppers on the camp's notice post."
+
+[resource]
+script = ExtResource("1_cat")
+residents = Array[ExtResource("2_def")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8")])

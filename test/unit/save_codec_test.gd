@@ -77,7 +77,9 @@ func test_written_file_matches_the_plan_schema() -> void:
 		"campfires_discovered", "respawn_campfire", "regions",
 		# Version 2 (Slice 3 section 4.14).
 		"roster", "party", "quests", "key_items", "stamps",
-		"carriage_stops_unlocked", "districts_visited"])
+		"carriage_stops_unlocked", "districts_visited",
+		# Version 3 (Slice 4 section 4.12).
+		"time_phase", "caches_opened", "poops_dropped", "counters"])
 	assert_int(d["version"]).is_equal(SaveData.VERSION)
 	assert_array((d["wallet"] as Dictionary).keys()).contains_exactly_in_any_order(
 		["shards", "cores", "materials"])
@@ -89,7 +91,7 @@ func test_written_file_matches_the_plan_schema() -> void:
 	var region: Dictionary = SaveCodec.to_dict(SaveFixture.full_save())["regions"]["test_field"]
 	assert_array(region.keys()).contains_exactly_in_any_order([
 		"kill_count", "shards_dropped", "bark_fired", "runner_caught",
-		"clusters_first_cleared", "challenges_completed"])
+		"clusters_first_cleared", "challenges_completed", "tobin_kill", "tobin_hero"])
 
 
 func test_written_text_is_json_with_whole_numbers() -> void:

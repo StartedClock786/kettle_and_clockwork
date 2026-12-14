@@ -1,0 +1,104 @@
+{
+	"version": 2,
+	"wallet": {
+		"shards": 4,
+		"cores": 5,
+		"materials": {
+			"brass_scrap": 9,
+			"wax_seal": 1
+		}
+	},
+	"upgrades_owned": [
+		"gs_ricochet_2",
+		"gs_ricochet_3",
+		"gs_heavy_rounds"
+	],
+	"flags": {
+		"merchant_gunsmith_recruited": true,
+		"first_poop_seen": true,
+		"kettle_spot_seen": true,
+		"hero_vampire_recruited": true,
+		"mill_wheel_stopped": false,
+		"appointment_slip_issued": true,
+		"shortcut_funicular": true
+	},
+	"campfires_discovered": [
+		"camp",
+		"citadel_wharf",
+		"citadel_garrison"
+	],
+	"respawn_campfire": "citadel_garrison",
+	"regions": {
+		"test_field": {
+			"kill_count": 42,
+			"shards_dropped": 29,
+			"bark_fired": false,
+			"runner_caught": true,
+			"clusters_first_cleared": [
+				"1",
+				"2"
+			],
+			"challenges_completed": []
+		},
+		"citadel": {
+			"kill_count": 57,
+			"shards_dropped": 33,
+			"bark_fired": false,
+			"runner_caught": false,
+			"clusters_first_cleared": [
+				"wharf_c1",
+				"wharf_c2",
+				"garrison_c3"
+			],
+			"challenges_completed": [
+				"citadel_wharf_c1"
+			]
+		}
+	},
+	"roster": [
+		"brute",
+		"gunslinger",
+		"vampire"
+	],
+	"party": [
+		"vampire",
+		"gunslinger"
+	],
+	"quests": {
+		"quest_vampire_rescue": {
+			"stage": 6,
+			"done": true
+		},
+		"quest_appointment": {
+			"stage": 1,
+			"done": false
+		},
+		"quest_notary_bakers_row": {
+			"stage": 1,
+			"done": true
+		},
+		"quest_notary_gilded_heights": {
+			"stage": 1,
+			"done": true
+		}
+	},
+	"key_items": [
+		"appointment_slip"
+	],
+	"stamps": [
+		"notary_bakers_row",
+		"notary_gilded_heights"
+	],
+	"carriage_stops_unlocked": [
+		"camp",
+		"citadel_wharf",
+		"citadel_bakers_row",
+		"citadel_garrison"
+	],
+	"districts_visited": [
+		"wharf",
+		"bakers_row",
+		"garrison_steps",
+		"gilded_heights"
+	]
+}

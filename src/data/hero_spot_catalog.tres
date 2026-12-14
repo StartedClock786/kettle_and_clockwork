@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="HeroSpotCatalog" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/data/hero_spot_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/data/hero_spot_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("2_def")
+spot_id = &"duelist_bunkhouse"
+hero = &"duelist"
+move = &"parry"
+base_move = true
+district = &"garrison_steps"
+position = Vector2(1900, 4300)
+obstacle = "A clockwork fencing dummy guards Bunkhouse 7's back door; parry its thrust."
+reward = 2
+reward_text = "The sergeant's cat's commission (\"Rank: General\")."
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("2_def")
+spot_id = &"duelist_arena_gate"
+hero = &"duelist"
+move = &"parry"
+base_move = true
+district = &"gilded_heights"
+position = Vector2(8050, 2500)
+obstacle = "A clockwork fencing dummy guards the Tax Arena's champions' gate; parry its thrust."
+reward = 0
+reward_text = "A Core in the lining of a spare coin-armour."
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("2_def")
+spot_id = &"engineer_sluice"
+hero = &"engineer"
+move = &"power_coupling"
+base_move = false
+district = &"bureau_terrace"
+position = Vector2(3000, 3500)
+obstacle = "Dead sluice \"Form 7-B\" on the numbered channels; a turret in its socket powers it and the channel drains."
+reward = 0
+reward_text = "A Core on the drained channel bed."
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("2_def")
+spot_id = &"engineer_battlement_switch"
+hero = &"engineer"
+move = &"turret"
+base_move = true
+district = &"outer_ward"
+position = Vector2(3400, 760)
+obstacle = "A switch out of reach on the west battlements; a turret's shot hits it."
+reward = 1
+shortcut_flag = &"shortcut_postern"
+reward_text = "A postern gate from the Outer Ward's west wall down to Gilded Heights west."
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("2_def")
+spot_id = &"necro_mudflat_bridge"
+hero = &"necromancer"
+move = &"raise_squad"
+base_move = true
+district = &"wharf"
+position = Vector2(1600, 7900)
+obstacle = "A bone pile at the mud flats' far edge forms a bridge to a sunken barge."
+reward = 0
+reward_text = "A Core in the sunken barge."
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("2_def")
+spot_id = &"necro_guest_wing_lever"
+hero = &"necromancer"
+move = &"raise_squad"
+base_move = true
+district = &"outer_ward"
+position = Vector2(5000, 1300)
+obstacle = "A bone pile holds the lever that lifts the old dungeon grate."
+reward = 2
+reward_text = "The one-star prisoner reviews the heroes (\"Two stars. Brought no food.\")."
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("2_def")
+spot_id = &"flare_bakers_alley"
+hero = &"gunslinger"
+move = &"flare_round"
+base_move = false
+district = &"bakers_row"
+position = Vector2(8000, 5700)
+obstacle = "A dark alley east of the market canal; only a flare lights its brazier."
+reward = 0
+reward_text = "A Core at the alley's end."
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("2_def")
+spot_id = &"flare_hedge_gate"
+hero = &"gunslinger"
+move = &"flare_round"
+base_move = false
+district = &"gilded_heights"
+position = Vector2(6900, 3100)
+obstacle = "The hedge maze's Night Gate: two braziers, lit at night, open it for good."
+reward = 1
+shortcut_flag = &"shortcut_hedge_gate"
+reward_text = "A path through the maze from the Servants' Ramp top to the Tax Arena forecourt."
+
+[resource]
+script = ExtResource("1_cat")
+spots = Array[ExtResource("2_def")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7")])

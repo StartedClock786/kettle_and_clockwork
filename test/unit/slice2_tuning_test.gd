@@ -98,10 +98,11 @@ func test_catalog_is_valid() -> void:
 
 
 func test_catalog_has_the_four_gunsmith_upgrades_in_order() -> void:
+	# Slice 4 adds the Flare Round as the fifth (slice4_flare_stamp_test.gd).
 	var ids: Array[StringName] = _tuning.upgrades.ids()
 	assert_array(ids).is_equal([Fixture.RICOCHET_2, Fixture.RICOCHET_3,
-			Fixture.HEAVY_ROUNDS, Fixture.WIDE_VOLLEY])
-	assert_int(_tuning.upgrades.for_merchant(&"gunsmith").size()).is_equal(4)
+			Fixture.HEAVY_ROUNDS, Fixture.WIDE_VOLLEY, &"gs_flare_round"])
+	assert_int(_tuning.upgrades.for_merchant(&"gunsmith").size()).is_equal(5)
 	for u: UpgradeDef in _tuning.upgrades.upgrades:
 		assert_str(u.display_name).is_not_empty()
 		assert_str(u.effect_text).is_not_empty()
@@ -109,7 +110,8 @@ func test_catalog_has_the_four_gunsmith_upgrades_in_order() -> void:
 
 func test_catalog_matches_the_plan_table() -> void:
 	var expected: Array[UpgradeSpec] = Fixture.catalog()
-	var actual: Array[UpgradeSpec] = _tuning.upgrades.to_specs()
+	# The four Slice 2 upgrades come first; Slice 4's Flare Round follows.
+	var actual: Array[UpgradeSpec] = _tuning.upgrades.to_specs().slice(0, 4)
 	assert_int(actual.size()).is_equal(expected.size())
 	for i: int in expected.size():
 		var e: UpgradeSpec = expected[i]

@@ -6,6 +6,12 @@ extends Resource
 @export var quest_id: StringName = &""
 @export var display_name: String = ""
 @export var stages: Array[QuestStageDef] = []
+## What must hold before the quest can start (Slice 4 plan section 3 rule
+## 2), or null for none.
+@export var start_conditions: QuestStartConditions = null
+
+## Named kill rules a start condition may use (Slice 4: Kill #34's Tobin).
+const KILL_RULES: Array[StringName] = [&"tobin_tagged"]
 
 
 ## One line per problem; empty when the quest is valid. [param known_heroes]
@@ -19,6 +25,9 @@ func validate(known_heroes: Array[StringName] = []) -> PackedStringArray:
 		problems.append("%s: empty name" % label)
 	if stages.is_empty():
 		problems.append("%s: no stages" % label)
+	if start_conditions != null and start_conditions.kill_rule != &"" \
+			and not KILL_RULES.has(start_conditions.kill_rule):
+		problems.append("%s: unknown kill rule '%s'" % [label, start_conditions.kill_rule])
 	# Items the player can hold by the time each stage completes: given by an
 	# earlier stage or collected by a COLLECT stage up to this one.
 	var held: Array[StringName] = []
@@ -28,9 +37,14 @@ func validate(known_heroes: Array[StringName] = []) -> PackedStringArray:
 		if s == null:
 			problems.append("%s: missing" % where)
 			continue
-		if s.target_id == &"":
+		if s.objective == QuestStageDef.Objective.HAVE_ALL:
+			if s.target_items.is_empty() or s.target_items.has(&""):
+				problems.append("%s: HAVE_ALL objective without items" % where)
+		elif s.target_id == &"":
 			problems.append("%s: %s objective without a target" % [where,
 					QuestStageDef.objective_name(s.objective)])
+		if s.objective == QuestStageDef.Objective.COUNT and s.target_count < 1:
+			problems.append("%s: COUNT objective with a target count below 1" % where)
 		if s.short_text.strip_edges() == "":
 			problems.append("%s: empty Errands text" % where)
 		if s.reward_cores < 0 or s.reward_shards < 0:
@@ -40,6 +54,10 @@ func validate(known_heroes: Array[StringName] = []) -> PackedStringArray:
 			problems.append("%s: recruits unknown hero '%s'" % [where, s.recruit_hero])
 		if s.objective == QuestStageDef.Objective.COLLECT and not held.has(s.target_id):
 			held.append(s.target_id)
+		if s.objective == QuestStageDef.Objective.HAVE_ALL:
+			for item: StringName in s.target_items:
+				if item != &"" and not held.has(item):
+					held.append(item)
 		for item: StringName in s.take_items:
 			if not held.has(item):
 				problems.append("%s: takes '%s', which the quest never gives or collects" % [where, item])

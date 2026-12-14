@@ -71,10 +71,16 @@ func validate() -> PackedStringArray:
 			if e == null or e.key == &"":
 				errors.append("%s: effect without a stat key" % u.id)
 	for u: UpgradeDef in upgrades:
-		if u == null or u.requires == &"":
+		if u == null:
 			continue
-		if u.requires == u.id:
-			errors.append("%s requires itself" % u.id)
-		elif not seen.has(u.requires):
-			errors.append("%s requires unknown %s" % [u.id, u.requires])
+		var needed: Array[StringName] = u.requires_also.duplicate()
+		if u.requires != &"":
+			needed.push_front(u.requires)
+		for r: StringName in needed:
+			if r == u.id:
+				errors.append("%s requires itself" % u.id)
+			elif not seen.has(r):
+				errors.append("%s requires unknown %s" % [u.id, r])
+		if u.requires_items.has(&""):
+			errors.append("%s requires an empty item id" % u.id)
 	return errors

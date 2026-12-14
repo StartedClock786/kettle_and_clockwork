@@ -36,7 +36,7 @@ func test_the_stand_in_rescue_is_valid() -> void:
 
 func test_every_objective_type_exists() -> void:
 	assert_array(QuestStageDef.Objective.keys()).contains_exactly(
-			["TALK", "REACH", "CLEAR", "COLLECT", "DEFEAT", "FLAG"])
+			["TALK", "REACH", "CLEAR", "COLLECT", "DEFEAT", "FLAG", "HAVE_ALL", "COUNT"])
 
 
 func test_a_new_stage_pays_nothing() -> void:

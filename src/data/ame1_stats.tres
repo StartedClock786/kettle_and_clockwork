@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Ame1Stats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/ame1_stats.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+max_hp = 420.0
+move_speed = 70.0
+sweep_arc_deg = 150.0
+sweep_radius = 90.0
+sweep_telegraph = 0.7
+sweep_damage = 20.0
+refile_time = 2.0
+guard_count = 2
+guard_interval = 12.0
+file_time = 3.0
+file_damage_taken_mult = 1.5

@@ -105,9 +105,10 @@ func stamps() -> int:
 
 
 ## True once [param source_id] has stamped the Appointment Slip (a notary
-## asks this about himself).
+## asks this about himself). Slice 4: a notary and the quest that replaces
+## it count as one source ([method StampBook.canonical]).
 func stamped(source_id: String) -> bool:
-	return data.stamps.has(StringName(source_id))
+	return StampBook.new(data).has_stamp(StringName(source_id))
 
 
 func in_party(hero_id: String) -> bool:

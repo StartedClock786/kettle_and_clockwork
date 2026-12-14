@@ -2,16 +2,24 @@ class_name SaveData
 extends RefCounted
 ## Everything that must survive a quit. Slice 2 plan section 4.8, version 2
 ## from Slice 3 plan section 4.14 (roster, party, quests, key items, stamps,
-## carriage stops, districts, open flags).
+## carriage stops, districts, open flags), version 3 from Slice 4 plan
+## section 4.12 (the phase, caches opened, poops dropped, quest counters,
+## and Tobin's kill per region).
 ##
 ## Session-only data (party HP, clusters cleared since the last rest, Runner
 ## escaped, failed challenges) is never here; GameState keeps it.
 ## [SaveCodec] converts this to and from the JSON file.
 
 ## The newest save format this build can read and the one it writes.
-## Version 1 (Slice 2) saves load with the version 2 keys at their defaults
-## and are written back as version 2 on the next save.
-const VERSION: int = 2
+## Older saves load with the newer keys at their defaults (and the Slice 4
+## migration, [SaveCodec]) and are written back as this version on the next
+## save.
+const VERSION: int = 3
+
+## The two phases (Slice 4 plan section 4.1). New Game starts at day.
+const PHASE_DAY: StringName = &"day"
+const PHASE_NIGHT: StringName = &"night"
+const PHASES: Array[StringName] = [PHASE_DAY, PHASE_NIGHT]
 
 const FLAG_GUNSMITH_RECRUITED: StringName = &"merchant_gunsmith_recruited"
 const FLAG_FIRST_POOP_SEEN: StringName = &"first_poop_seen"
@@ -62,6 +70,15 @@ var stamps: Array[StringName] = []
 var carriage_stops_unlocked: Array[StringName] = [CAMP_STOP]
 ## Districts a player has entered, in the order first entered.
 var districts_visited: Array[StringName] = []
+## Version 3 (Slice 4). The phase, save-wide: changed only by a Rest.
+var time_phase: StringName = PHASE_DAY
+## Cache ids opened, in the order opened (CacheCatalog).
+var caches_opened: Array[StringName] = []
+## Poops dropped this save, every region (Over Quota's invoice).
+var poops_dropped: int = 0
+## Counter id (StringName) -> whole number, for COUNT quest objectives and
+## quest state such as Pending Deceased's ticket number.
+var counters: Dictionary = {}
 
 
 ## The region's saved state, created on first use (that is what makes a
@@ -90,6 +107,15 @@ func flag(id: StringName) -> bool:
 
 func set_flag(id: StringName, value: bool) -> void:
 	flags[id] = value
+
+
+## A quest counter's value; 0 when never set.
+func counter(id: StringName) -> int:
+	return int(counters.get(id, 0))
+
+
+func set_counter(id: StringName, value: int) -> void:
+	counters[id] = maxi(value, 0)
 
 
 ## Records a Campfire as discovered. Returns true the first time.

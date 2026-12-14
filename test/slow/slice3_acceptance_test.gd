@@ -542,14 +542,17 @@ func test_a_slice2_save_continues_into_the_citadel_with_everything_kept() -> voi
 	assert_bool(_gs.is_stop_unlocked(&"citadel_wharf")).is_true()
 	assert_array(_gs.data.stamps).is_equal([&"notary_bakers_row"] as Array[StringName])
 	assert_int(_gs.save()).is_equal(OK)
-	# The file is version 2 and every Slice 2 value is still in it.
+	# The file is the current version and every Slice 2 value is still in it.
 	var file: Dictionary = _file()
-	assert_int(int(file["version"])).is_equal(2)
+	assert_int(int(file["version"])).is_equal(SaveData.VERSION)
 	assert_object(file["wallet"]).is_equal(slice2["wallet"])
 	assert_array(file["upgrades_owned"]).is_equal(slice2["upgrades_owned"])
+	# Every Slice 2 region value is kept (Slice 4 adds keys of its own).
 	for region_id: String in slice2["regions"]:
-		assert_object(file["regions"][region_id]).override_failure_message(region_id) \
-			.is_equal(slice2["regions"][region_id])
+		for key: String in slice2["regions"][region_id]:
+			assert_that(file["regions"][region_id][key]) \
+				.override_failure_message("%s.%s" % [region_id, key]) \
+				.is_equal(slice2["regions"][region_id][key])
 	for flag: String in slice2["flags"]:
 		assert_bool(bool(file["flags"][flag])).override_failure_message(flag) \
 			.is_equal(bool(slice2["flags"][flag]))

@@ -6,10 +6,18 @@ extends Resource
 
 ## TALK npc id, REACH area id, CLEAR cluster id, COLLECT item id,
 ## DEFEAT boss id, FLAG flag name; all go in [member target_id].
-enum Objective { TALK, REACH, CLEAR, COLLECT, DEFEAT, FLAG }
+## Slice 4 (plan section 3 rule 3) adds, at the end so saved data keeps its
+## numbers: HAVE_ALL (every key item in [member target_items] held, in any
+## order) and COUNT (the counter named by [member target_id] reaches
+## [member target_count]).
+enum Objective { TALK, REACH, CLEAR, COLLECT, DEFEAT, FLAG, HAVE_ALL, COUNT }
 
 @export var objective: Objective = Objective.TALK
 @export var target_id: StringName = &""
+## HAVE_ALL only: the key items that must all be held.
+@export var target_items: Array[StringName] = []
+## COUNT only: the counter value that completes the stage.
+@export var target_count: int = 0
 ## The stage's line on the Campfire Ledger's Errands page.
 @export var short_text: String = ""
 

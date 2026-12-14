@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FlareTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/flare_tuning.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+flare_hold = 0.5
+speed = 360.0
+max_range = 320.0
+burst_radius = 120.0
+burst_damage = 6.0
+scare_time = 1.5
+cloud_burn_time = 6.0
+light_radius = 200.0
+light_time = 4.0
+ignite_radius = 120.0
+prototype_cooldown = 1.0

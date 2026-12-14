@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestMinigameTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_minigame_tuning.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+pending_time = 4.0
+pending_stand_hp = 0.5
+coffin_cart_radius = 32.0
+clip_down = PackedFloat32Array(3.0, 2.5, 3.5, 2.8)
+clip_up = 1.6
+applause_max = 100.0
+chain_min = 3
+chain_bonus = 8.0
+heavy_kill_bonus = 10.0
+no_hit_bonus = 5.0
+no_hit_period = 10.0
+kill_bonus = 4.0
+drain_delay = 3.0
+drain_rate = 4.0
+rose_threshold = 60.0
+rose_interval = 6.0
+rose_heal = 10.0
+rose_drop_radius = 200.0
+cabbage_threshold = 25.0
+follow_speed = 120.0
+follow_wait_distance = 400.0
+warden_snuff_time = 1.5
+carry_speed_mult = 0.6

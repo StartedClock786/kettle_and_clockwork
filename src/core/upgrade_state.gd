@@ -4,6 +4,9 @@ extends RefCounted
 
 var _catalog: Dictionary = {}  # StringName id -> UpgradeSpec, in catalog order
 var owned: Array[StringName] = []
+## Key items held (GameState shares the save's own list). Slice 4: an
+## upgrade with requires_items is on the shelf only while all are held.
+var held_items: Array[StringName] = []
 
 
 func _init(catalog: Array[UpgradeSpec] = []) -> void:
@@ -26,12 +29,31 @@ func is_owned(id: StringName) -> bool:
 	return owned.has(id)
 
 
-## True if [param id]'s requirement is met (or it has none).
+## True if [param id]'s requirements are met (or it has none): the upgrade
+## it requires and every one in requires_also are owned, and it is on the
+## shelf.
 func is_unlocked(id: StringName) -> bool:
 	var s: UpgradeSpec = spec(id)
 	if s == null:
 		return false
-	return s.requires == &"" or is_owned(s.requires)
+	if s.requires != &"" and not is_owned(s.requires):
+		return false
+	for other: StringName in s.requires_also:
+		if not is_owned(other):
+			return false
+	return is_on_shelf(id)
+
+
+## True if the merchant shows [param id] at all: every key item it requires
+## is held (Slice 4). An upgrade without requires_items is always shown.
+func is_on_shelf(id: StringName) -> bool:
+	var s: UpgradeSpec = spec(id)
+	if s == null:
+		return false
+	for item: StringName in s.requires_items:
+		if not held_items.has(item):
+			return false
+	return true
 
 
 ## Known, not yet owned, requirement owned, and affordable.

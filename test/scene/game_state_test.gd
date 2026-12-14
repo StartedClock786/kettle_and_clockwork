@@ -124,7 +124,8 @@ func test_continue_restores_owned_upgrades_into_the_upgrade_state() -> void:
 	assert_bool(gs.upgrades.is_owned(&"gs_ricochet_2")).is_true()
 	assert_bool(gs.upgrades.is_owned(&"gs_heavy_rounds")).is_true()
 	assert_bool(gs.upgrades.is_unlocked(&"gs_ricochet_3")).is_true()
-	assert_int(gs.upgrades.ids().size()).is_equal(4)
+	# Four Gunsmith upgrades, plus the Flare Round (Slice 4).
+	assert_int(gs.upgrades.ids().size()).is_equal(5)
 
 
 func test_unknown_upgrade_ids_are_dropped_on_load() -> void:

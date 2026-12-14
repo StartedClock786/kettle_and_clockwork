@@ -11,9 +11,13 @@ const MAX_BOUNCES: StringName = &"gunslinger.max_bounces"
 const SHOT_DAMAGE: StringName = &"gunslinger.shot_damage"
 const VOLLEY_COUNT: StringName = &"gunslinger.volley_count"
 const VOLLEY_FAN: StringName = &"gunslinger.volley_fan_deg"
+## Slice 4: the Flare Round (Fan Volley's master, hold E). A move, not a
+## number: base 0, and 1 or more once owned (plan section 4.6).
+const FLARE_ROUND: StringName = &"gunslinger.flare_round"
 
 ## Every key an upgrade effect may name.
-const KEYS: Array[StringName] = [MAX_BOUNCES, SHOT_DAMAGE, VOLLEY_COUNT, VOLLEY_FAN]
+const KEYS: Array[StringName] = [MAX_BOUNCES, SHOT_DAMAGE, VOLLEY_COUNT, VOLLEY_FAN,
+		FLARE_ROUND]
 
 
 ## The base (un-upgraded) value of [param key]: max bounces from
@@ -29,6 +33,8 @@ static func base_value(key: StringName, hero: HeroStats, globals: GlobalTuning) 
 			return float(hero.fan_count)
 		VOLLEY_FAN:
 			return hero.fan_spread_deg
+		FLARE_ROUND:
+			return 0.0
 	push_error("UpgradeStats: unknown stat key %s" % key)
 	return 0.0
 

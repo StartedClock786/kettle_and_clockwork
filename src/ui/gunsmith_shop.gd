@@ -95,7 +95,10 @@ func ids() -> Array[StringName]:
 	if catalog == null:
 		return out
 	for def: UpgradeDef in catalog.for_merchant(MERCHANT):
-		if _upgrades() != null and _upgrades().spec(def.id) != null:
+		# Slice 4: an upgrade that needs a key item is not on the shelf
+		# until the item is held (the Flare Round and the Formula).
+		if _upgrades() != null and _upgrades().spec(def.id) != null \
+				and _upgrades().is_on_shelf(def.id):
 			out.append(def.id)
 	return out
 

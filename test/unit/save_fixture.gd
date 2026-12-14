@@ -51,6 +51,14 @@ static func add_slice3(d: SaveData) -> void:
 	d.districts_visited = [&"gate_ward", &"market"]
 
 
+## [param d] as loading it from an older file leaves it (Slice 4 plan
+## section 4.12, SaveMigration): stand-in stamps swapped, notary quests
+## dropped, and, after a first poop, one poop counted and Horace due.
+static func migrated_to_v3(d: SaveData) -> SaveData:
+	SaveMigration.migrate(d, 2)
+	return d
+
+
 ## The Slice 2 part of [method full_save] only, as a Slice 2 save held it.
 static func slice2_save() -> SaveData:
 	var d: SaveData = full_save()

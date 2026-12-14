@@ -1,0 +1,52 @@
+class_name QuestMinigameTuning
+extends Resource
+## The Citadel side quests' small rules. Slice 4 plan sections 4.8 and 4.9.
+
+@export_group("Pending (Death and Taxes)")
+## An enemy at 0 HP inside the quest's zone slumps this long, then stands.
+@export var pending_time: float = 4.0
+## It stands again with this share of its max HP.
+@export var pending_stand_hp: float = 0.5
+## Knocked this close to a coffin cart, it is finished for good.
+@export var coffin_cart_radius: float = 32.0
+
+@export_group("Clipboard (Off With His Head)")
+## Crackwell looks down for these times in turn (a fixed cycle, no RNG).
+@export var clip_down: PackedFloat32Array = PackedFloat32Array([3.0, 2.5, 3.5, 2.8])
+## Then up for this long.
+@export var clip_up: float = 1.6
+
+@export_group("Applause (En Garde, En Gaol)")
+@export var applause_max: float = 100.0
+## A ricochet chain of at least chain_min bounces.
+@export var chain_min: int = 3
+@export var chain_bonus: float = 8.0
+## A kill by a charged Shockwave or a dash-strike.
+@export var heavy_kill_bonus: float = 10.0
+## Every no_hit_period seconds without taking damage.
+@export var no_hit_bonus: float = 5.0
+@export var no_hit_period: float = 10.0
+@export var kill_bonus: float = 4.0
+## After drain_delay seconds without dealing damage, drains drain_rate per s.
+@export var drain_delay: float = 3.0
+@export var drain_rate: float = 4.0
+## At or above rose_threshold, a rose falls every rose_interval seconds.
+@export var rose_threshold: float = 60.0
+@export var rose_interval: float = 6.0
+@export var rose_heal: float = 10.0
+@export var rose_drop_radius: float = 200.0
+## Below this, cabbages fall instead (harmless).
+@export var cabbage_threshold: float = 25.0
+
+@export_group("Followers (Dossie, Mortimer)")
+@export var follow_speed: float = 120.0
+## A follower waits while the nearest player is farther than this.
+@export var follow_wait_distance: float = 400.0
+
+@export_group("Light Tax")
+## A Lamp Warden snuffs a lit lamp in this long.
+@export var warden_snuff_time: float = 1.5
+
+@export_group("Skeleton in the Closet")
+## The Brute carrying the wardrobe moves at this share of his speed.
+@export var carry_speed_mult: float = 0.6

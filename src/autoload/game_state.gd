@@ -574,6 +574,8 @@ func _rebuild_upgrades() -> void:
 			known.append(id)
 	data.upgrades_owned = known
 	upgrades.owned = data.upgrades_owned
+	# Shared, not copied: an item given or taken shows on the shelf at once.
+	upgrades.held_items = data.key_items
 
 
 func _catalog() -> UpgradeCatalog:

@@ -14,9 +14,11 @@ func _v1_text() -> String:
 	return FileAccess.get_file_as_string(SaveFixture.SLICE2_V1_SAVE)
 
 
-func test_the_version_is_two() -> void:
-	assert_int(SaveData.VERSION).is_equal(2)
-	assert_int(SaveCodec.to_dict(SaveData.new())["version"]).is_equal(2)
+# Slice 4: the current version is 3 (save_v3_test.gd); every version 2 key
+# below is still read and written the same way.
+func test_the_version_is_three() -> void:
+	assert_int(SaveData.VERSION).is_equal(3)
+	assert_int(SaveCodec.to_dict(SaveData.new())["version"]).is_equal(3)
 
 
 func test_new_game_defaults_of_the_new_keys() -> void:
@@ -48,7 +50,7 @@ func test_a_slice2_save_loads_with_all_its_data() -> void:
 	var r: SaveDecodeResult = SaveCodec.decode(_v1_text())
 	assert_int(r.status).is_equal(SaveDecodeResult.Status.OK)
 	assert_int(r.file_version).is_equal(1)
-	var want: SaveData = SaveFixture.slice2_save()
+	var want: SaveData = SaveFixture.migrated_to_v3(SaveFixture.slice2_save())
 	assert_dict(SaveCodec.to_dict(r.data)).is_equal(SaveCodec.to_dict(want))
 	assert_int(r.data.wallet.cores).is_equal(3)
 	assert_int(r.data.region(&"test_field").kill_count).is_equal(93)
@@ -67,13 +69,13 @@ func test_a_slice2_save_gets_the_new_keys_at_their_defaults() -> void:
 	assert_array(d.districts_visited).is_empty()
 
 
-func test_a_slice2_save_is_written_back_as_version_two() -> void:
+func test_a_slice2_save_is_written_back_as_the_current_version() -> void:
 	var d: SaveData = _decode_ok(_v1_text())
 	var written: Dictionary = SaveCodec.to_dict(d)
-	assert_int(written["version"]).is_equal(2)
+	assert_int(written["version"]).is_equal(3)
 	assert_bool(written.has("roster")).is_true()
 	var again: SaveDecodeResult = SaveCodec.decode(SaveCodec.encode(d))
-	assert_int(again.file_version).is_equal(2)
+	assert_int(again.file_version).is_equal(3)
 	assert_dict(SaveCodec.to_dict(again.data)).is_equal(written)
 
 
@@ -82,11 +84,26 @@ func test_every_slice2_key_is_still_written() -> void:
 	var written: Dictionary = SaveCodec.to_dict(_decode_ok(_v1_text()))
 	for key: String in v1:
 		assert_bool(written.has(key)).override_failure_message(key).is_true()
-		if key != "version":
+		if key in ["flags", "regions"]:
+			# Slice 4: the migration may add a flag and regions gain keys;
+			# every Slice 2 value inside them is still written as it was.
+			_assert_kept(written[key], v1[key], key)
+		elif key != "version":
 			# Through JSON both ways, so whole numbers compare as JSON numbers.
 			var round_trip: Variant = JSON.parse_string(JSON.stringify(written[key], "", false))
 			assert_str(JSON.stringify(round_trip, "", true)).override_failure_message(key) \
 					.is_equal(JSON.stringify(v1[key], "", true))
+
+
+func _assert_kept(written: Dictionary, old: Dictionary, path: String) -> void:
+	for k: String in old:
+		assert_bool(written.has(k)).override_failure_message(path + "." + k).is_true()
+		if old[k] is Dictionary:
+			_assert_kept(written[k], old[k], path + "." + k)
+		else:
+			var round_trip: Variant = JSON.parse_string(JSON.stringify(written[k], "", false))
+			assert_str(JSON.stringify(round_trip, "", true)).override_failure_message(path + "." + k) \
+					.is_equal(JSON.stringify(old[k], "", true))
 
 
 # --- version 2 round trip ---
@@ -202,8 +219,8 @@ func test_wrong_types_of_the_new_keys_take_defaults() -> void:
 	assert_same(back, SaveData.new())
 
 
-func test_version_three_is_refused() -> void:
-	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 3}")
+func test_version_four_is_refused() -> void:
+	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 4}")
 	assert_int(r.status).is_equal(SaveDecodeResult.Status.TOO_NEW)
 
 

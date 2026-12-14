@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeCatalog" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="UpgradeCatalog" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/data/upgrade_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://src/data/upgrade_def.gd" id="2_def"]
@@ -90,6 +90,27 @@ requires = &""
 optional = true
 effects = Array[ExtResource("3_mod")]([SubResource("mod_wide_count"), SubResource("mod_wide_fan")])
 
+[sub_resource type="Resource" id="mod_flare"]
+script = ExtResource("3_mod")
+key = &"gunslinger.flare_round"
+add = 1.0
+mult = 1.0
+
+[sub_resource type="Resource" id="up_flare"]
+script = ExtResource("2_def")
+id = &"gs_flare_round"
+merchant = &"gunsmith"
+display_name = "Flare Round"
+effect_text = "Hold E: a flare that scares enemies, burns garlic clouds away and lights lamps."
+cost = {
+&"cores": 3
+}
+requires = &""
+requires_also = Array[StringName]([&"gs_ricochet_2", &"gs_ricochet_3", &"gs_heavy_rounds", &"gs_wide_volley"])
+requires_items = Array[StringName]([&"lamplighters_formula"])
+optional = true
+effects = Array[ExtResource("3_mod")]([SubResource("mod_flare")])
+
 [resource]
 script = ExtResource("1_cat")
-upgrades = Array[ExtResource("2_def")]([SubResource("up_r2"), SubResource("up_r3"), SubResource("up_heavy"), SubResource("up_wide")])
+upgrades = Array[ExtResource("2_def")]([SubResource("up_r2"), SubResource("up_r3"), SubResource("up_heavy"), SubResource("up_wide"), SubResource("up_flare")])

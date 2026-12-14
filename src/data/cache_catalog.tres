@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="CacheCatalog" load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://src/data/cache_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/data/cache_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("2_def")
+cache_id = &"behind_the_falls"
+district = &"wharf"
+phase = 0
+contents = 1
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("2_def")
+cache_id = &"under_the_stair_bridge"
+district = &"wharf"
+phase = 0
+contents = 0
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("2_def")
+cache_id = &"screen_0_10"
+district = &"wharf"
+phase = 1
+contents = 0
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("2_def")
+cache_id = &"screen_8_9"
+district = &"wharf"
+phase = 0
+contents = 0
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("2_def")
+cache_id = &"leaky_ledger"
+district = &"wharf"
+phase = 0
+contents = 0
+interior = "The Leaky Ledger"
+new_spot = true
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("2_def")
+cache_id = &"funicular_trestle"
+district = &"bakers_row"
+phase = 1
+contents = 0
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("2_def")
+cache_id = &"mill_race"
+district = &"bakers_row"
+phase = 0
+contents = 0
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("2_def")
+cache_id = &"confiscated_hats"
+district = &"bakers_row"
+phase = 0
+contents = 0
+interior = "Previously Confiscated Hats"
+new_spot = true
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("2_def")
+cache_id = &"madame_fortuna"
+district = &"bakers_row"
+phase = 1
+contents = 0
+interior = "Madame Fortuna's Futures"
+new_spot = true
+
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("2_def")
+cache_id = &"lift_a_top"
+district = &"garrison_steps"
+phase = 0
+contents = 0
+
+[sub_resource type="Resource" id="e10"]
+script = ExtResource("2_def")
+cache_id = &"scaffold_trapdoor"
+district = &"garrison_steps"
+phase = 1
+contents = 0
+
+[sub_resource type="Resource" id="e11"]
+script = ExtResource("2_def")
+cache_id = &"dents_in_and_out"
+district = &"garrison_steps"
+phase = 0
+contents = 0
+interior = "Dents In & Out"
+new_spot = true
+
+[sub_resource type="Resource" id="e12"]
+script = ExtResource("2_def")
+cache_id = &"drainage_ditch"
+district = &"garrison_steps"
+phase = 1
+contents = 0
+new_spot = true
+
+[sub_resource type="Resource" id="e13"]
+script = ExtResource("2_def")
+cache_id = &"under_the_fountain"
+district = &"bureau_terrace"
+phase = 0
+contents = 0
+
+[sub_resource type="Resource" id="e14"]
+script = ExtResource("2_def")
+cache_id = &"archive_attic"
+district = &"bureau_terrace"
+phase = 0
+contents = 0
+
+[sub_resource type="Resource" id="e15"]
+script = ExtResource("2_def")
+cache_id = &"ministry_of_queues"
+district = &"bureau_terrace"
+phase = 1
+contents = 0
+interior = "The Ministry of Queues"
+new_spot = true
+
+[sub_resource type="Resource" id="e16"]
+script = ExtResource("2_def")
+cache_id = &"lift_b_top"
+district = &"gilded_heights"
+phase = 0
+contents = 0
+
+[sub_resource type="Resource" id="e17"]
+script = ExtResource("2_def")
+cache_id = &"hedge_maze_heart"
+district = &"gilded_heights"
+phase = 1
+contents = 1
+
+[sub_resource type="Resource" id="e18"]
+script = ExtResource("2_def")
+cache_id = &"croquet_club"
+district = &"gilded_heights"
+phase = 0
+contents = 0
+interior = "The Croquet Club"
+new_spot = true
+
+[sub_resource type="Resource" id="e19"]
+script = ExtResource("2_def")
+cache_id = &"west_battlements"
+district = &"outer_ward"
+phase = 0
+contents = 0
+
+[sub_resource type="Resource" id="e20"]
+script = ExtResource("2_def")
+cache_id = &"moat_ring"
+district = &"outer_ward"
+phase = 1
+contents = 0
+
+[sub_resource type="Resource" id="e21"]
+script = ExtResource("2_def")
+cache_id = &"kitchen_sluice"
+district = &"outer_ward"
+phase = 0
+contents = 0
+new_spot = true
+
+[sub_resource type="Resource" id="e22"]
+script = ExtResource("2_def")
+cache_id = &"tally_gears"
+district = &"keep"
+phase = 0
+contents = 1
+
+[sub_resource type="Resource" id="e23"]
+script = ExtResource("2_def")
+cache_id = &"keep_cistern"
+district = &"keep"
+phase = 0
+contents = 0
+
+[resource]
+script = ExtResource("1_cat")
+caches = Array[ExtResource("2_def")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8"), SubResource("e9"), SubResource("e10"), SubResource("e11"), SubResource("e12"), SubResource("e13"), SubResource("e14"), SubResource("e15"), SubResource("e16"), SubResource("e17"), SubResource("e18"), SubResource("e19"), SubResource("e20"), SubResource("e21"), SubResource("e22"), SubResource("e23")])

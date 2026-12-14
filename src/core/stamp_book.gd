@@ -28,6 +28,19 @@ const FULL_FLAG: StringName = &"appointment_slip_full"
 const KEPT_FLAG: StringName = &"appointment_kept"
 ## The quest that gives and takes the slip.
 const QUEST: StringName = &"quest_appointment"
+## Slice 4: exactly three quests stamp the slip (plan section 2).
+const COLLATERAL: StringName = &"collateral"
+const PENDING_DECEASED: StringName = &"pending_deceased"
+const OFF_WITH_HIS_HEAD: StringName = &"off_with_his_head"
+## Slice 4: each Slice 3 stand-in notary is an alias of the stamp quest that
+## replaces it (Crumb, Quill, Gilt), so one stamp can never be earned twice
+## while the notaries are still in the game, and a Slice 3 save's stamps are
+## swapped on load (SaveMigration).
+const ALIASES: Dictionary = {
+	&"notary_bakers_row": COLLATERAL,
+	&"notary_bureau_terrace": PENDING_DECEASED,
+	&"notary_gilded_heights": OFF_WITH_HIS_HEAD,
+}
 
 var data: SaveData
 ## The flags the last [method give_stamp] set (empty when it was refused or
@@ -48,9 +61,19 @@ func is_full() -> bool:
 	return count() >= SLOTS
 
 
-## True once [param source_id] has stamped the slip.
+## The source a stamp is saved under: a notary's quest, or itself.
+static func canonical(source_id: StringName) -> StringName:
+	return ALIASES.get(source_id, source_id)
+
+
+## True once [param source_id], or a source with the same canonical source
+## (a notary and its quest), has stamped the slip.
 func has_stamp(source_id: StringName) -> bool:
-	return data.stamps.has(source_id)
+	var want: StringName = canonical(source_id)
+	for s: StringName in data.stamps:
+		if canonical(s) == want:
+			return true
+	return false
 
 
 ## The sources that stamped, in order.
@@ -68,8 +91,9 @@ func can_stamp(source_id: StringName) -> bool:
 	return source_id != &"" and not is_full() and not has_stamp(source_id)
 
 
-## Puts [param source_id]'s stamp on the slip. False (nothing changes) when
-## the slip is full or this source has stamped already.
+## Puts [param source_id]'s stamp on the slip (saved under the id given).
+## False (nothing changes) when the slip is full or this source, or its
+## alias, has stamped already.
 func give_stamp(source_id: StringName) -> bool:
 	raised = []
 	if not can_stamp(source_id):

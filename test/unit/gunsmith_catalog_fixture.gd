@@ -11,6 +11,8 @@ const MAX_BOUNCES: StringName = &"gunslinger.max_bounces"
 const SHOT_DAMAGE: StringName = &"gunslinger.shot_damage"
 const VOLLEY_COUNT: StringName = &"gunslinger.volley_count"
 const VOLLEY_FAN: StringName = &"gunslinger.volley_fan_deg"
+## Slice 4: the Flare Round's stat (0 until owned).
+const FLARE_ROUND: StringName = &"gunslinger.flare_round"
 
 
 static func catalog() -> Array[UpgradeSpec]:
@@ -33,7 +35,8 @@ static func catalog() -> Array[UpgradeSpec]:
 
 ## Slice 1 base values for the upgradeable Gunslinger stats.
 static func base_values() -> Dictionary:
-	return {MAX_BOUNCES: 1.0, SHOT_DAMAGE: 10.0, VOLLEY_COUNT: 5.0, VOLLEY_FAN: 60.0}
+	return {MAX_BOUNCES: 1.0, SHOT_DAMAGE: 10.0, VOLLEY_COUNT: 5.0, VOLLEY_FAN: 60.0,
+		FLARE_ROUND: 0.0}
 
 
 ## A wallet that can afford everything in the catalog several times over.

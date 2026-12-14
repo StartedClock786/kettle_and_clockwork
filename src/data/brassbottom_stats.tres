@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BrassbottomStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/brassbottom_stats.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+max_hp = 600.0
+move_speed = 40.0
+chop_telegraph = 1.0
+chop_length = 140.0
+chop_damage = 30.0
+stuck_time = 1.5
+stuck_damage_taken_mult = 1.5
+cleave_arc_deg = 180.0
+cleave_radius = 100.0
+cleave_telegraph = 0.8
+cleave_damage = 20.0
+stagger_time = 1.5
+salute_time = 0.6

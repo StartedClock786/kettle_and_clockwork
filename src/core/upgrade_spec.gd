@@ -10,6 +10,10 @@ var effect_text: String = ""
 var cost: Dictionary = {}
 ## Upgrade id that must be owned first, or empty.
 var requires: StringName = &""
+## More upgrade ids that must all be owned first (Slice 4).
+var requires_also: Array[StringName] = []
+## Key items that must all be held; until then it is not on the shelf.
+var requires_items: Array[StringName] = []
 var optional: bool = false
 var effects: Array[StatMod] = []
 
