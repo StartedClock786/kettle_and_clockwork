@@ -29,11 +29,21 @@ const BREAK_COLOR: Color = Color(1.0, 0.75, 0.3)
 ## Bleed tick numbers and the stack drops over the head.
 const BLEED_COLOR: Color = Color(0.85, 0.1, 0.2)
 
+## Every quest enemy (Slice 4) is in this group.
+const QUEST_ENEMY_GROUP: StringName = &"quest_enemies"
+
 @export var enemy_id: StringName = &"walker"
 ## Whether killing it counts toward its region's kill count and drops loot
 ## (Slice 2 section 3). The Loot Runner and later bosses, mini-bosses and
 ## challenge-spawned targets set it to false.
 @export var counts_for_loot: bool = true
+## Slice 4 (plan section 2): an enemy a quest spawns. It never counts toward
+## the kill count or the loot curve, drops nothing, never becomes Tobin, and
+## is gone after a rest unless its stage ([member quest_id] at
+## [member quest_stage], below 0 for any stage) still runs ([PropRules]).
+@export var quest_enemy: bool = false
+@export var quest_id: StringName = &""
+@export var quest_stage: int = -1
 ## The garlic this enemy carries (Slice 3 section 4.5): a ring (garlic
 ## chasers, Heavies), yellow bullets (garlic Shooters) or a censer cloud
 ## (Garlic-Censer Monks). Any base can carry it: [method _ready] adds a
@@ -99,6 +109,9 @@ func _ready() -> void:
 	collision_layer = CollisionLayers.ENEMIES
 	collision_mask = CollisionLayers.WORLD | CollisionLayers.ENEMIES
 	add_to_group(&"enemies")
+	if quest_enemy:
+		counts_for_loot = false
+		add_to_group(QUEST_ENEMY_GROUP)
 	stats = _load_stats()
 	health = Health.new(stats.max_hp)
 	cycle = MeleeCycle.new(stats.windup, stats.attack_active, stats.attack_interval)

@@ -242,7 +242,7 @@ func _on_node_added(node: Node) -> void:
 
 
 func _on_enemy_died(enemy: Enemy) -> void:
-	if not enemy.counts_for_loot:
+	if not PropRules.counts(enemy.quest_enemy, enemy.counts_for_loot):
 		return
 	record_kill(enemy.global_position, _killer_of(enemy))
 

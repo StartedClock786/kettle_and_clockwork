@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+
+[sub_resource type="Resource" id="Cond"]
+script = ExtResource("3_cond")
+flags = Array[StringName]([&"lab_errand_done"])
+heroes = Array[StringName]([&"duelist"])
+
+[sub_resource type="Resource" id="Stage_ask"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"lab_stance_asked"
+short_text = "Hear what the Lab Clerk needs next."
+
+[sub_resource type="Resource" id="Stage_show"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"lab_stance_shown"
+short_text = "Show the fencing dummy a proper stance (the Duelist)."
+
+[sub_resource type="Resource" id="Stage_return"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"lab_clerk"
+short_text = "Tell the Lab Clerk the dummy approved."
+set_flags = Array[StringName]([&"lab_stance_done"])
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_lab_stance"
+display_name = "A Proper Stance"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_ask"), SubResource("Stage_show"), SubResource("Stage_return")])
+start_conditions = SubResource("Cond")

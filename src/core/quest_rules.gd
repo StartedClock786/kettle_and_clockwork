@@ -18,6 +18,14 @@ extends RefCounted
 ## starts a quest that has not started (at stage 0, paying nothing), or
 ## completes the current stage of an active one, paying what that stage's
 ## data says. Pure logic (src/core).
+##
+## Slice 4 (plan section 3 rules 2 and 3): a quest starts only while its
+## start conditions hold ([member gate], a [QuestGate]), however the start
+## is asked for. HAVE_ALL completes once every listed key item is held (a
+## COLLECT of the last one, or at once when it becomes current); COUNT
+## completes once its counter ([method add_count], saved in
+## [member SaveData.counters]) reaches the target. A flavour choice is one
+## saved flag per quest ([method choice_flag]); it never changes a reward.
 
 ## A stage completed (its on-complete applied).
 signal stage_completed(quest_id: StringName, stage: int)
@@ -38,6 +46,8 @@ var data: SaveData
 var state: QuestState
 ## Quest id -> QuestDef, in catalog order.
 var defs: Dictionary = {}
+## Start conditions (Slice 4), on the same save.
+var gate: QuestGate
 
 ## Events waiting to be handled ([objective, target]); a completion can raise
 ## more while one is being handled.
@@ -48,6 +58,7 @@ var _running: bool = false
 func _init(p_data: SaveData = null, p_defs: Array[QuestDef] = []) -> void:
 	data = p_data if p_data != null else SaveData.new()
 	state = QuestState.new(data.quests)
+	gate = QuestGate.new(data)
 	for d: QuestDef in p_defs:
 		if d != null and d.quest_id != &"" and not defs.has(d.quest_id):
 			defs[d.quest_id] = d
@@ -90,6 +101,8 @@ func advance(quest_id: StringName) -> bool:
 	var d: QuestDef = def(quest_id)
 	if d == null or d.stages.is_empty() or state.is_done(quest_id):
 		return false
+	if not state.is_started(quest_id) and not gate.can_start(d):
+		return false
 	var outer: bool = _running
 	_running = true
 	if state.start(quest_id):
@@ -99,6 +112,42 @@ func advance(quest_id: StringName) -> bool:
 	if not outer:
 		_drain()
 	return true
+
+
+## True when [param quest_id] has started, or could start now (a known
+## quest whose start conditions all hold).
+func can_start(quest_id: StringName) -> bool:
+	if state.is_started(quest_id):
+		return true
+	return gate.can_start(def(quest_id))
+
+
+## Adds [param amount] to the saved counter [param counter_id] (a COUNT
+## objective's counter: lamps lit, windows stamped) and completes every
+## current COUNT stage it now meets. Returns the counter's new value.
+func add_count(counter_id: StringName, amount: int = 1) -> int:
+	if counter_id == &"":
+		return 0
+	data.set_counter(counter_id, data.counter(counter_id) + amount)
+	notify(Objective.COUNT, counter_id)
+	return data.counter(counter_id)
+
+
+## The flag a flavour choice sets: [code]choice_<quest>_<option>[/code],
+## the quest id without its "quest_" prefix ("quest_death_and_taxes",
+## "intern" -> "choice_death_and_taxes_intern").
+static func choice_flag(quest_id: StringName, option: StringName) -> StringName:
+	var q: String = String(quest_id).trim_prefix("quest_")
+	return StringName("choice_%s_%s" % [q, option])
+
+
+## The quest's saved choice: the option whose flag is set, or empty.
+## [param options] are the quest's options.
+func choice(quest_id: StringName, options: Array[StringName]) -> StringName:
+	for o: StringName in options:
+		if data.flag(choice_flag(quest_id, o)):
+			return o
+	return &""
 
 
 ## The Errands page (Campfire Ledger): one line per active quest, its name
@@ -145,11 +194,37 @@ func _handle(objective: Objective, target_id: StringName) -> int:
 		if i >= d.stages.size():
 			continue
 		var s: QuestStageDef = d.stages[i]
-		if s == null or s.objective != objective or s.target_id != target_id:
+		if s == null or not _matches(s, objective, target_id):
+			continue
+		if not state.is_started(id) and not gate.can_start(d):
 			continue
 		state.start(id)
 		count += _complete(id)
 	return count
+
+
+## True when the event ([param objective], [param target_id]) completes
+## [param s]: the same type and target; a COUNT only once its counter is at
+## the target; a HAVE_ALL on the COLLECT of one of its items once all are
+## held.
+func _matches(s: QuestStageDef, objective: Objective, target_id: StringName) -> bool:
+	if s.objective == Objective.HAVE_ALL:
+		return objective == Objective.COLLECT and s.target_items.has(target_id) \
+				and _holds_all(s)
+	if s.objective != objective or s.target_id != target_id:
+		return false
+	if s.objective == Objective.COUNT:
+		return data.counter(s.target_id) >= s.target_count
+	return true
+
+
+func _holds_all(s: QuestStageDef) -> bool:
+	if s.target_items.is_empty():
+		return false
+	for item: StringName in s.target_items:
+		if not data.key_items.has(item):
+			return false
+	return true
 
 
 ## Completes the current stage of [param quest_id] and applies its data,
@@ -170,14 +245,23 @@ func _complete(quest_id: StringName) -> int:
 	return 1 + _settle(quest_id)
 
 
-## Completes the current stage while it is a FLAG whose flag is set or a
-## COLLECT whose item is held.
+## Completes the current stage while it is a FLAG whose flag is set, a
+## COLLECT whose item is held, a HAVE_ALL whose items are all held or a
+## COUNT whose counter is at its target.
 func _settle(quest_id: StringName) -> int:
 	var s: QuestStageDef = current_stage(quest_id)
 	if s == null:
 		return 0
-	var met: bool = (s.objective == Objective.FLAG and data.flag(s.target_id)) \
-			or (s.objective == Objective.COLLECT and data.key_items.has(s.target_id))
+	var met: bool = false
+	match s.objective:
+		Objective.FLAG:
+			met = data.flag(s.target_id)
+		Objective.COLLECT:
+			met = data.key_items.has(s.target_id)
+		Objective.HAVE_ALL:
+			met = _holds_all(s)
+		Objective.COUNT:
+			met = data.counter(s.target_id) >= s.target_count
 	return _complete(quest_id) if met else 0
 
 

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://bdwafoyhsj6eu"
+path="res://.godot/imported/lab_stance.dialogue-07a3748d88fd518452c8de8cfb8444f4.tres"
+
+[deps]
+
+source_file="res://dialogue/lab_stance.dialogue"
+dest_files=["res://.godot/imported/lab_stance.dialogue-07a3748d88fd518452c8de8cfb8444f4.tres"]
+
+[params]
+
+defaults=true
