@@ -510,7 +510,7 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 | --- | --- |
 | 0 Branch, resources, save version 3 | **Done** (branch `slice4`, merged into `main`; 64 new tests; `tools/test.sh dev` 2207 green, `input` 29 green, `slow` 140 green (one red test was my own key-by-key rewrite in `slice3_acceptance_test` using the wrong assert type; fixed, and its file re-run green); 19 of 19 targeted mutations caught. No game behaviour changes yet, so the manual check in a window is short: Continue a Slice 3 save, open the Campfire Ledger's Errands page: the slip shows the same number of stamps; visit Gus at camp: still four rows, no Flare Round. Eight choices are flagged for veto in the chunk 0 notes) |
 | 1 Day and night | **Done** (40 new tests: `day_phase_test` 17, `day_night_test` 23; `tools/test.sh dev`, `input` and `slow` green. Manual check in a window: F1 *Go to Lab*, rest at the Lab Campfire, pick **Night**: the Lab darkens and blue-shifts, a soft light follows the hero, the Watchman appears in the south-west night corner and the Porter goes; the dark alley there is near-black day and night; rest again and pick **Day**. Ten choices are flagged for veto in the chunk 1 notes) |
-| 2 Caches and the Lost Receipts | Not started |
+| 2 Caches and the Lost Receipts | **Done** (branch `slice4-chunk2`, merged into `main` 14 Dec 2026; 30 new tests: `cache_rules_test` 15, `caches_test` 15; `tools/test.sh dev` 2277 green, `input` 29 green, `slow` 140 green; 6 of 6 targeted mutations caught. Manual check in a window: F1 *Go to Lab*, walk to the night corner (south-west), Interact on the box by the porter: "PRACTICE RECEIPT" and the box stays open; the box by the dark alley is shuttered with a cat on it; rest at the Lab Campfire for **Night**, Interact on it: "+1 CORE" and the wallet flashes; Campfire, Ledger, **Receipts**: "Lost Receipts: 0 / 21" and seven districts; F1 *Open all caches*: the page reads 21 / 21. Nine choices are flagged for veto in the chunk 2 notes) |
 | 3 Quest system additions and stand-ins | Not started |
 | 4 Camp and the city after the boss | Not started |
 | 5 The Flare Round and hero spots | Not started |
@@ -530,6 +530,18 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 | 19 Slice 4 acceptance | Not started |
 
 **Changes log**
+
+*Chunk 2 implementation notes (no rule changes; choices flagged for veto):*
+
+- *(a) **The Lab's caches:** the day cache (by the porter) holds a receipt and the night cache (by the dark alley) a Core, so the Lab has one of each kind. A cache the catalog does not know never counts toward the 21; its stamp reads "PRACTICE RECEIPT".*
+- *(b) **The Ledger's third page:** the Audit Ledger page's rows are Errands, Receipts, Back; the Errands and Receipts pages each have Audit Ledger, Back. `quest_test`'s row list for the Audit Ledger page gains the Receipts row (updated, not weakened).*
+- *(c) **District names** on the Receipts page are the Citadel's District nodes' names ("Floodgate Wharf", "The Outer Ward", "The Keep"), kept in `CacheCatalog.DISTRICT_NAMES`. Only districts with receipts are listed; all seven have at least one (the Keep: 1, beside its Core).*
+- *(d) **`CacheSpot` stays a `Node2D`** (the scenes keep their node type). Interact finds a child `CacheHatch` (an `Area2D` on `triggers`, radius 24 px), which is in the `interactables` group only while the cache can be opened, so a shut or opened cache never takes an Interact from an NPC beside it.*
+- *(e) **The stamps:** "LOST RECEIPT n/21" (counted after the opening) or "+1 CORE", green, 1.6 s, 48 px above the spot. An opened cache draws as an open, empty box; a closed one as a small box (greybox).*
+- *(f) **`receipts_complete`** is set through `GameState.set_flag` (a FLAG quest event) only when a receipt completes the set, and only if not set already. Pure rules: `CacheRules` (open once, in phase, what it pays) and `ReceiptSet` (counts derive from `caches_opened`, as section 4.12 says).*
+- *(g) **F1 Open all caches** opens the 24 catalogued caches whatever the phase, pays the 3 Cores as a player would, raises the flag and redraws the region's caches. The Lab's two are left alone.*
+- *(h) **F2** shows "Receipts: n/21" only once one is found (as the stamps line), so the camp overlay test stays exact.*
+- *(i) **The Refund** is `src/camp/refund_clerk.gd`, with its origin at the notice post (chunk 4 adds the post and spawns it for the resident `the_refund`). The clerk walks in at 120 px/s, reads for 2 s ("Twenty-one receipts. All in order. Remarkable."), stamps REFUNDED, which sets `refund_paid` (saved), says "Your refund: 0 coppers, less processing. Good day." for 2 s and walks off. A clerk spawned with `refund_paid` set shows only the framed cheque. Both lines are mine (the plan gives only the gist).*
 
 *Chunk 1 implementation notes (no rule changes; choices flagged for veto):*
 
