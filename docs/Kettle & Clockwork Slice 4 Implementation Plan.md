@@ -1,0 +1,551 @@
+# Kettle & Clockwork: Slice 4 Implementation Plan
+
+*Paste this document at the start of a new thread, together with the Slice 1, 2 and 3 Implementation Plans (their architecture rules, technical decisions and Changes logs still apply). The decisions behind this plan are in the Slice 4 Grilling Log (13 Dec 2026), the Hero Moves doc (13 Dec 2026), the Side Quests doc (Citadel quests 1 to 10 and the two cross-region quests) and the Citadel Area Design doc. Every number and rule below is a decision, not a suggestion. Where a value is "tunable", it is a default that lives in a data resource and can change without touching code.*
+
+*Status: **approved by the user on 14 Dec 2026, as written** (gate 2). Section 2 lists every gap this plan fills, including the five items the Grilling Log left open; the rows marked **(proposed)** were approved with it.*
+
+## 0. Prerequisite gates
+
+1. **Slice 3 signed off.** The Slice 3 chunk status table is complete (chunk 20 done, 13 Dec 2026). Before chunk 0: the user declares Slice 3 complete, and the `slice3-citadel` tag (local only so far) is pushed to the remote. *The Slice 3 playtest checklist and hand timings are waived as a gate (Grilling Log, "Scope"); Slice 4's acceptance playtest covers them.*
+2. **This plan approved.** The user vetoes or approves section 2 (especially the **(proposed)** rows) before chunk 0.
+3. **No other gates.** Every quest is already written and approved in the Side Quests doc; every move in the Hero Moves doc. The later heroes' kits are not needed: their routes and spots are greybox stand-ins (section 4.5).
+
+*Gate 1 passed 14 Dec 2026: the user declared Slice 3 complete. The `slice3-citadel` tag (lost with the earlier session's checkout) was re-made on `e125fb6`, the chunk 20 commit, and pushed. Gate 2 passed 14 Dec 2026: the user approved this plan as written. `slice4` branches from `main` at `ee2583e` (the chunk 20 commit plus a plan-only commit).*
+
+## 1. What we are building
+
+Slice 4 is **"Citadel content"**: it fills the region Slice 3 built. Every Citadel side quest, the day and night cycle, hidden caches with a collectible set, the camp's residents, the city's reaction to the boss, the Gunslinger's first master move (the Flare Round), the later heroes' spots and quests (locked, with stand-ins), a secret in every gag shop, and the first two cross-region quests. Everything stays **greybox**: final art and audio are **Slice 5** (Grilling Log, changes the Slice 3 Grilling Log).
+
+**Scope:**
+
+1. **Day and night:** two phases; time passes only when resting at a Campfire, where the player picks the phase (no timers). Night swaps some people and opens night-only caches; clusters and patrols are the same in both.
+2. **Hidden caches and the Lost Receipts:** 24 hand-placed caches (21 receipts, 3 Cores), counted on the Ledger; the full set pays a camp gag.
+3. **Camp residents and gags** from finished quests; merchants for heroes not yet in the game stay closed.
+4. **The city after the boss:** Crier Pettibone calls Day and Night, everyone gets after-boss lines; the Whipple septuplets' reveal at the bridge.
+5. **The Flare Round,** the Gunslinger's Fan Volley master (hold E), sold by Gus once *Light Tax* gives the Lamplighter's Formula.
+6. **Ten Citadel side quests:** *Collateral*, *Pending Deceased* and *Off With His Head (Allegedly)* (the three stamp quests, which replace the stand-in notaries), *Kill #34*, *Death and Taxes*, *The Glorious Heritage Tour*, *Light Tax*, and the three hero-locked quests *En Garde, En Gaol* (Duelist), *The Skeleton in the Closet* (Necromancer) and *Overtime* (Clockwork Engineer).
+7. **Two cross-region quests:** *Just One Small Favour* Part 1 (Ambrose, "An Average Pebble") and *Over Quota* (Horace).
+8. **Mini-bosses and quest enemies:** AME-1 and Sir Brassbottom (real fights); the Tithe Twins, Brother Pungent, the Clockwork Sentry, the Lamp Wardens, the Brass Shield-Guards and the Pending Militia (existing bases, one twist each).
+9. **Eight hero spots:** 6 for the later heroes (greybox stand-ins, locked) and 2 for the Flare Round.
+10. **Interiors:** one secret in each of the 24 gag shops; the story buildings filled by their quests; after-boss lines for keepers.
+11. **Save version 3** with migration from Slice 3 saves (stand-in stamps swapped, nothing lost).
+
+**The loop to prove:** New Game → into the Citadel → meet the stamp quests' givers → *Collateral*, *Pending Deceased* and *Off With His Head* give the 3 stamps → the boss → the bridge. Alongside: rest and wake at night (Nell at the barracks gate, Mortimer's Gala, night caches), buy out the Gunsmith and play *Light Tax*, buy the Flare Round and light the Baker's Row alley, find receipts, watch camp fill with the people you helped, and hear Pettibone call the hours after the boss.
+
+**Definition of done for Slice 4:**
+
+1. All chunks below are complete and the full suite (Slices 1 to 4) is green from the CLI (`tools/test.sh all`).
+2. **Main-path integration test** (chunk 19): New Game to the lowered bridge through the three stamp quests, scripted input, with and without the Vampire.
+3. **100% integration test** (chunk 19): every open quest, every cache, both Flare spots, the Flare Round bought; then, with the F1 stand-in heroes, the three hero-locked quests and the six later-hero spots.
+4. A Slice 3 end-of-slice save loads in Slice 4 and keeps everything; stand-in stamps are swapped as section 4.12 says.
+5. Quitting and continuing at any quest stage restores the identical state.
+6. The tuning panel can change every value in section 4.
+7. The playtest checklist (Slice 3's waived items plus Slice 4's) and the timing measurement in chunk 19 are filled in.
+
+**Out of scope (deliberately deferred):** final art and audio (Slice 5); the Duelist, Clockwork Engineer and Necromancer kits, their lines and their hero-only routes in final form (their slices); every other merchant level (Light Boots, Piercing Round, Bullet Spin and the rest of the Hero Moves doc); merchants for heroes not in the game (their stalls stay closed); *Just One Small Favour* parts 2 to 6 and every other region's quests; the Whispering Briar beyond the bridge stub; 2P split-screen rendering; gamepad bindings; a currency for shops (the "three coppers" in quests are scripted, not a wallet item); multiple save slots; a settings menu; the Overworld.
+
+## 2. Decisions taken in this plan (veto any before chunk 0)
+
+The Grilling Log and the Hero Moves doc hold the user's decisions. These fill the gaps they left. **(proposed)** marks a Grilling Log "Open" item or a gap this plan fills; the rest restate locked decisions where the code needs them pinned down.
+
+| Topic | Decision |
+| --- | --- |
+| Never block | **(locked)** Quests have no fail states that lose progress. Escorted and quest NPCs are never hurt (layer `npcs`). A quest item or ammo is unlimited while the quest needs it. A mini-game failure resets only that attempt ("Again, from the top."). |
+| Phase choice | **(proposed)** The Campfire *Rest* option asks **"Wake at: Day / Night"** (the current phase first, so Interact twice is a normal rest). The phase is save-wide (2P share it). New Game starts at Day. Carriages, shortcuts, wipes and scene changes never change the phase. A wipe respawns at the last rested Campfire in the current phase. |
+| Night look | **(proposed)** Night tints every outdoor `Region` to 55% brightness, blue-shifted (`night_tint`, tunable), with a 220 px soft light around each hero (`hero_light_radius`). Interiors are unchanged. Baker's Row is darker (25%, `dark_street_tint`) until *Light Tax* is done. Enemies, clusters and patrols are identical in both phases (locked). |
+| Quest enemies | **(proposed)** Enemies a quest spawns (the Pending Militia squad, the Lamp Wardens, the Clockwork Sentries, the arena bouts, the audition guards, the mini-bosses) have `counts_for_loot = false`, **do not count toward the region kill count**, drop nothing, never become Tobin, and are gone after a rest unless their stage still runs. Same rule as the boss's adds. The Citadel's 91 counted enemies are unchanged. |
+| Guarded props | **(proposed)** A quest prop guarded by a cluster (the jam, the cabbage) lies at the cluster's spot and can be picked up only while that cluster is cleared since the last rest. If it is already cleared when the stage starts, the prop is free at once. |
+| Stamp quests | **(locked)** Exactly 3 quests stamp: *Collateral* (Ivy's "PAID", stage 3), *Pending Deceased* (Pendleworth's Final Processing, stage 3), *Off With His Head* (Crackwell's "QUOTA MET", stage 3). The stand-in notaries are removed (chunk 8). |
+| Stamp aliases | **(proposed)** Until the notaries are removed, `StampBook` treats each notary source as an alias of its quest source (`notary_bakers_row` = `collateral`, `notary_bureau_terrace` = `pending_deceased`, `notary_gilded_heights` = `off_with_his_head`), so one stamp can never be earned twice. Section 4.12 does the same in the save. |
+| Hero-locked givers | **(proposed, Grilling Log open item)** The givers are **present with a "not now" line** before their hero joins, so the world foreshadows them: Florian is in the arena pit fending off militia with his ladle ("Come back with someone who knows a proper stance."); Mortimer knocks from his wardrobe on Gala nights ("Not yet, dear. I'm waiting for someone who understands bones."); Pettibone (after the boss) only croaks the hours. The Errands page does not list a locked quest. |
+| Stand-in heroes | **(proposed)** F1 gets **Recruit Duelist / Engineer / Necromancer (stand-in)**: each sets a debug flag `standin_<hero>` that `QuestGate` reads as "recruited". They never join the roster or the Party page (no kit exists). A separate F1 toggle **Pretend active: none / duelist / engineer / necromancer** makes `DialogueContext.active_hero` and every hero-only check read that hero while the body stays the real one. Both are debug-only and never saved by a normal play path (search test). |
+| Hero-only routes | **(locked)** Final forms come with each hero. Slice 4 builds them as **stand-ins**: the route's start, its end state and one Interact prompt between them (for example the Duel route's Brassbottom fight with salutes but no Duelist kit). Each stand-in carries the tag `hero_standin` so the hero's slice finds them all (search test, like Slice 3's `temporary_stand_in`). |
+| Flare Round input | **(locked, Hero Moves)** Hold E = Flare Round once owned; tap E stays Fan Volley. **(proposed)** Before the Flare Round is owned, Fan Volley fires on press (as now). Once owned, a tap fires Fan Volley **on release** if E was held less than `flare_hold` (0.5 s), and a hold past 0.5 s fires the flare on release. Fan Volley and the flare share the 7.0 s signature cooldown (like the Vampire's bite and dash-strike). |
+| Flare Round numbers | **(proposed, open item)** Section 4.6. Price **3 Upgrade Cores**, no materials. The prototype flares during *Light Tax* use the same numbers with their own 1.0 s cooldown (`prototype_cooldown`), unlimited, only on Baker's Row while stages 3 to 4 run. |
+| Flare and garlic | **(proposed, open item)** A flare burst that reaches a Garlic-Censer Monk's cloud **puts the cloud out for 6 s** (`cloud_burn_time`): no cloud drawn, no damage bonus; the Monk keeps swinging and the cloud returns. Rings and garlic bullets are not affected. Garlic still ends on death (Slice 3 rule unchanged). |
+| Hero spots | **(proposed, open item)** Section 4.7: 8 spots (2 per later hero, 2 Flare), outside the cache set, never on the main path; rewards: 4 Cores, 2 shortcuts, 2 gags. |
+| Lost Receipts | **(proposed, open item)** Name **Lost Receipts**; **21 receipts** (14 day, 7 night) plus **3 caches with a Core**, 24 caches in all (section 4.2). The full set pays **"The Refund"** at camp (section 4.3). |
+| Gag-shop secrets | **(proposed)** 24 gag shops: 6 hold a cache, 9 an interactable gag, 9 a night-only line (section 4.10). |
+| Choices | **(proposed)** A flavour choice is saved as one flag per quest (`choice_<quest>_<option>`); dialogue sets it (dialogue may set flags, Slice 3 rule 2). No choice changes a reward (Side Quests doc rule). |
+| Merchants | **(locked)** Gus's shelf gains only the Flare Round. Light Boots and the other Hero Moves levels wait for their slices (the Grilling Log: "In Slice 4 the only new Core spend is the Flare Round"). Florian's stall appears after his quest but stays shut. |
+| Main path length | With the stamp quests, the Slice 3 target of 60 to 90 minutes (first-time) applies. Chunk 19 measures it, the side quests (target 15 to 25 minutes each) and the 100% total (target 4 to 5 hours). |
+| Save | **(proposed, open item)** Version 3, section 4.12. |
+
+## 3. Architecture additions
+
+All Slice 1 to 3 rules still apply. Additions:
+
+1. **New pure classes under `src/core/`:** `DayPhase`, `CacheRules`, `ReceiptSet`, `QuestGate`, `HeroSpotRules`, `FlareRules`, `StampChain` (*Pending Deceased*), `ClipboardWatch` (*Off With His Head*), `MilitiaLog` (*Kill #34*), `PendingState` (*Death and Taxes*), `DueTag` (AME-1), `ApplauseMeter` (*En Garde*), `TourRoute` (*Heritage Tour*), `LampRow` (*Light Tax*), `PebbleShow` (Ambrose), `ResidentRules` (camp). None reference `Node`.
+2. **Quest starts are data.** `QuestDef` gains `start_conditions` (all must hold): `flags`, `heroes` (recruited or stand-in), `upgrades_owned`, `boss_defeated`, `phase`, and a `kill_rule` id (only *Kill #34*'s). `QuestGate` evaluates them; a giver whose quest cannot start plays its "not now" title.
+3. **New objective types** (`QuestStageDef.Objective`): `HAVE_ALL` (every listed key item held; for prop hunts in any order) and `COUNT` (a named counter reaches `target_count`; lamps lit, windows stamped, auditions). The six Slice 3 types are unchanged. Rewards are still paid only by `QuestRules` (Slice 3 rule 2); a search test still forbids reward calls in `.dialogue` files.
+4. **Phase-only nodes.** A `PhaseOnly` component (`day`, `night` or `both`) shows or hides an NPC, prop or cache with the phase; `DialogueContext` gains `phase()` and `boss_beaten()`. After-boss lines are dialogue conditions, not new NPCs.
+5. **Camp residents are data.** `CampResidentDef` (id, scene, condition flags, phase, line pool); camp spawns the ones whose conditions hold. No resident logic lives in quest scripts.
+6. **Mini-games are pure first.** Each quest's rule (stamp chain, clipboard timing, applause, DUE tag, pending, lamps, tour, pebbles) is a pure class with its own unit tests; the scene only wires input and visuals to it.
+7. **Hero spots** are one `HeroSpot` node type (`spot_id`, `hero`, `move`, `reward`), driven by `HeroSpotRules` (open if the hero is recruited or stand-in and owns the move, or the move is a base move). The real mechanics replace the stand-in Interact in each hero's slice.
+8. **2P-readiness:** the phase, caches, receipts, quests, hero spots and choices are save-wide; mini-game HUD (Stamp Card, Applause Meter) shows on the rig of the player inside the quest area; the prototype flares work for any player whose active hero is the Gunslinger.
+
+**New folders:** `res://src/quests/citadel/` (one script per quest), `res://src/camp/` (residents), `res://src/minibosses/` (AME-1, Sir Brassbottom), `res://dialogue/citadel/` (one `.dialogue` per quest), `res://scenes/regions/citadel/interiors/` gains the bell train room and the quest sets.
+
+**Collision:** no new layers. Flare projectiles are on `player_attacks`. Lamps, braziers and hero-spot props are on `world` with an `Area2D` on `pickups` for detection.
+
+## 4. Gameplay specification and tuning defaults
+
+### 4.1 Day and night (resource `day_night_tuning.tres`)
+
+- **Phases:** `DAY`, `NIGHT`. Saved as `time_phase`. Changed only by *Rest* (section 2) or F1 *Set Day / Set Night*.
+- **Night-only people (locked list plus proposals):** Nell at the barracks gate (*Kill #34*, "every evening"); the Pompington Gala (*Skeleton in the Closet*: wardrobe, footmen, guests); *Light Tax* stages 2 and 3 (Old Hettie, the Chandler's night counter, Gus's travelling bench); Mortimer's camp visits; Gus's night lantern. **(proposed)** 6 of the 39 citizens swap for night citizens (lamp-less wanderers, a watchman) and the day market stalls on Baker's Row close.
+- **Day-only (proposed):** Edmund at his bakery, Dossie at her post, the Reaper on the steps, Dimble at the scaffold, Ambrose in the market.
+- **Both:** every other quest giver, coachmen, shopkeepers, the Bridge-Keeper, the Tax Office clerk.
+- **Night caches:** a cache marked night shows and opens only at night; by day its spot is shut (a shuttered hatch, a sleeping cat on it).
+- **After the boss:** Pettibone calls the new phase ("DAY!" / "NIGHT!" in a bubble, any player within 400 px) when it changes; after *Overtime* the Tally's bells ring instead (a "BONG" world stamp over the Tally on every phase change).
+
+| Value | Default |
+| --- | --- |
+| `night_tint` | (0.42, 0.45, 0.62) = about 55% brightness |
+| `dark_street_tint` | (0.20, 0.22, 0.32) = about 25% |
+| `hero_light_radius` | 220 px |
+| `dark_zone_tint` | (0.08, 0.08, 0.12), for dark rooms and the Baker's Row alley, day and night |
+
+### 4.2 Hidden caches and the Lost Receipts
+
+- **`CacheSpot`** (Slice 3 node) gains `contents` (`RECEIPT` or `CORE`), `phase` (`day`, `night`, `both`) and `opened` (saved in `caches_opened`). Interact opens it: a receipt goes to the set ("LOST RECEIPT 7/21" world stamp), a Core into the wallet. Opened caches stay open.
+- **Ledger:** a new page **Receipts**: "Lost Receipts: n / 21", then one line per district ("Baker's Row 2 / 3"). No positions.
+- **Placement (proposed):** the 14 named reserved spots, 2 of the Wharf's filler spots, 6 gag-shop interiors and 2 new spots.
+
+| # | `cache_id` | District | Phase | Holds |
+| --- | --- | --- | --- | --- |
+| 1 | `behind_the_falls` | Wharf | day | **Core** |
+| 2 | `under_the_stair_bridge` | Wharf | day | receipt |
+| 3 | `screen_0_10` | Wharf | night | receipt |
+| 4 | `screen_8_9` | Wharf | day | receipt |
+| 5 | `leaky_ledger` (interior) | Wharf | day | receipt |
+| 6 | `funicular_trestle` | as placed in Slice 3 | night | receipt |
+| 7 | `mill_race` | Baker's Row | day | receipt |
+| 8 | `confiscated_hats` (interior) | Baker's Row | day | receipt |
+| 9 | `madame_fortuna` (interior) | Baker's Row | night | receipt |
+| 10 | `lift_a_top` | Garrison Steps | day | receipt |
+| 11 | `scaffold_trapdoor` | Garrison Steps | night | receipt |
+| 12 | `dents_in_and_out` (interior) | Garrison Steps | day | receipt |
+| 13 | `drainage_ditch` (new) | Garrison Steps | night | receipt |
+| 14 | `under_the_fountain` | Bureau Terrace | day | receipt |
+| 15 | `archive_attic` | Bureau Terrace | day | receipt |
+| 16 | `ministry_of_queues` (interior) | Bureau Terrace | night | receipt |
+| 17 | `lift_b_top` | Gilded Heights | day | receipt |
+| 18 | `hedge_maze_heart` | Gilded Heights | night | **Core** |
+| 19 | `croquet_club` (interior) | Gilded Heights | day | receipt |
+| 20 | `west_battlements` | Outer Ward | day | receipt |
+| 21 | `moat_ring` | Outer Ward | night | receipt |
+| 22 | `kitchen_sluice` (new) | Outer Ward | day | receipt |
+| 23 | `tally_gears` | Keep | day | **Core** |
+| 24 | `keep_cistern` | Keep | day | receipt |
+
+- The other 6 filler spots (`screen_1_10`, `screen_3_10`, `screen_5_10`, `screen_6_10`, `screen_7_9`, `screen_7_10`) stay empty `poi` markers.
+- Hero spots are **not** caches (locked), so every cache opens with the starters on the first visit. Exceptions by design: the Keep's two need `appointment_kept`, and `behind_the_falls` needs the ledge that opens beside the falls after the Vampire's rescue (Slice 3 chunk 18).
+
+### 4.3 Camp residents and gags
+
+| Resident | Condition | Phase | What it does |
+| --- | --- | --- | --- |
+| Ivy | *Collateral* done | both | by the fire with her ledger ("Owed: nothing."); now and then stamps a hero's boots or Mort's spade and laughs; turns down bread |
+| The #34 hero | *Kill #34* done | both | when that hero is active and near the fire: "...Thirty-four." (the real number), at most once per camp visit |
+| Mortimer | *The Skeleton in the Closet* done | night | visits at dinner time: "Finally, someone answers the bell." |
+| Florian | *En Garde, En Gaol* done | day | fencing piste; corrects each hero's posture once per visit; his stall shows **"Closed until the Duelist arrives"** (locked: merchants stay closed) |
+| AME-1 | *Death and Taxes* done with `choice_death_and_taxes_intern` | day | follows the Reaper's box across camp once per visit, then off-screen |
+| Horace | *Over Quota* done | both | in a mud wallow by the fire; a faint "DING" and a smile whenever a poop drops in any region |
+| Gus's lantern | *Light Tax* done | night | a flare-lit lantern on the Gunsmith's stall; "Still my pistol, though." |
+| The Engineer's bell hammer | *Overtime* done | both | on the (absent) Engineer's workbench spot; taps "BONG" on each phase change |
+| The Refund | all 21 receipts | both | **(proposed)** a Citadel refund clerk walks into camp, reads the receipts, stamps **REFUNDED**, hands over a cheque for "0 coppers, less processing" and leaves; the framed cheque hangs on the camp's notice post from then on |
+
+### 4.4 The city after the boss
+
+- **Crier Pettibone** (NPC, `Talkable`) appears once `boss_tax_collector_defeated` is set and walks the Grand Stair between the Garrison and Gilded landings (on the stair, never a patrol; citizens' rules). He calls the phase (section 4.1). After *Overtime* he sits on a bench at the Bureau Terrace landing and sleeps.
+- **After-boss lines:** every Citadel citizen gains 1 after-boss ambient line; every shopkeeper (24 gag shops) and every story NPC gains 1 after-boss line; quest givers whose quest has not started get an after-boss first line. All are `if boss_beaten()` conditions in the existing `.dialogue` files.
+- **The Whipple reveal (area doc section 3):** when the bridge lowers, all seven Whipples stand in a row by the Bridge-Keeper and wave (once, during the lowering scene); from then on each coachman admits there are seven of them.
+- **Dossie's walk:** after *Heritage Tour* with `choice_heritage_truth`, she stands at the Citadel's camp gate (5760, 8050) running the "Citadel Atrocities Walk" with three citizens around her.
+
+### 4.5 Hero-locked quests and stand-ins
+
+| Quest | Opens when | Before that |
+| --- | --- | --- |
+| *En Garde, En Gaol* | Duelist recruited | Florian in the arena pit with his "not now" line |
+| *The Skeleton in the Closet* | Necromancer recruited | the wardrobe knocks on Gala nights; "not now" line |
+| *Overtime* | Clockwork Engineer recruited **and** the boss beaten | Pettibone only croaks the hours (after the boss) |
+
+- `QuestGate` reads "recruited" as roster membership **or** the stand-in flag (section 2).
+- **Hero-only parts built as stand-ins:** the Duel route (Brassbottom salutes before every attack; no Duelist kit), the Dance route (an Interact rhythm prompt: 8 Interact presses on a beat, misses pop a bone and are applauded), the three Overtime repairs (Interact at each, with the pretend Engineer), and the six later-hero spots (section 4.7). All tagged `hero_standin`.
+
+### 4.6 The Flare Round (resource `flare_tuning.tres`)
+
+| Value | Default |
+| --- | --- |
+| Input | hold E 0.5 s (`flare_hold`), fires on release (section 2) |
+| Projectile | 360 px/s along the aim-assisted aim, range 320 px; bursts on the first enemy, a wall or at full range |
+| Burst | radius 120 px; 6 damage to every enemy inside (matchups apply) |
+| Scare | every non-boss enemy in the burst stops any wind-up and moves away from the burst point at its own speed for 1.5 s (`scare_time`); it cannot attack while scared; mini-bosses and the Tax Collector ignore it |
+| Garlic cloud | a Monk inside the burst loses its cloud for 6 s (`cloud_burn_time`), section 2 |
+| Light | the burst lights a 200 px circle for 4 s (`light_time`); every `Flammable` prop (lamp-post, brazier) within 120 px is lit |
+| Cooldown | shared 7.0 s signature cooldown with Fan Volley |
+| Price | 3 Upgrade Cores at Gus's, only while the Lamplighter's Formula is held and all 4 earlier upgrades are owned |
+| Prototype | *Light Tax* stages 3 and 4 on Baker's Row only: same numbers, unlimited, own cooldown 1.0 s, works without the upgrade |
+
+- **`Flammable`** props: `lit` state, saved where the world needs it (the Baker's Row lamps as one flag, `bakers_row_lit`; the alley brazier; the hedge gate braziers). A lit lamp can be snuffed only by a Lamp Warden.
+- **Dark zones:** `DarkZone` rects drawn at `dark_zone_tint` until their brazier is lit (saved). The Baker's Row alley stays dark day and night until lit, even after *Light Tax* (locked: "only a flare lights" it).
+- **(proposed)** The Hero Moves rule "every Gunslinger bullet carries his upgrades" does **not** cover the flare: it is a burst, not a bullet, so it never ricochets and ignores Heavier Rounds.
+
+### 4.7 Hero spots (8, proposed)
+
+| `spot_id` | Hero (move) | Where | Obstacle | Reward |
+| --- | --- | --- | --- | --- |
+| `duelist_bunkhouse` | Duelist (base parry) | Garrison Steps, Bunkhouse 7's back yard (1900, 4300) | a clockwork fencing dummy guards the back door; parry its thrust | gag: the sergeant's cat's commission ("Rank: General") |
+| `duelist_arena_gate` | Duelist (base parry) | Gilded Heights, the Tax Arena's champions' gate (8050, 2500) | a fencing dummy guards the gate | **Core** (in the lining of a spare coin-armour) |
+| `engineer_sluice` | Engineer (Power Coupling) | Bureau Terrace, dead sluice "Form 7-B" on the numbered channels (3000, 3500) | dead socket; a turret powers it and the channel drains | **Core** on the channel bed |
+| `engineer_battlement_switch` | Engineer (base turret) | Outer Ward, west battlements (3400, 760) | a switch out of reach; a turret's shot hits it | **shortcut:** a postern gate from the Outer Ward's west wall down to Gilded Heights west (3300, 1850), saved flag `shortcut_postern` |
+| `necro_mudflat_bridge` | Necromancer (base Raise Squad) | Wharf, the mud flats' far edge (1600, 7900) | a bone pile forms a bridge to a sunken barge | **Core** in the barge |
+| `necro_guest_wing_lever` | Necromancer (base Raise Squad) | Outer Ward, the Guest Wing yard (5000, 1300) | a bone pile holds a lever that lifts the old dungeon grate | gag: the one-star prisoner reviews the heroes ("Two stars. Brought no food.") |
+| `flare_bakers_alley` | Gunslinger (Flare Round) | Baker's Row, a dark alley east of the market canal (8000, 5700) | the alley's brazier; dark until lit (locked) | **Core** at the alley's end |
+| `flare_hedge_gate` | Gunslinger (Flare Round) | Gilded Heights, the hedge maze's Night Gate (6900, 3100) | two braziers, **night only**: the gate opens when both are lit at night, then stays open | **shortcut:** a path through the maze from the Servants' Ramp top to the Tax Arena forecourt, saved flag `shortcut_hedge_gate` |
+
+- The Duelist's and Necromancer's base moves and the Engineer's base turret open their spots as soon as the hero joins (Hero Moves doc). `engineer_sluice` needs Power Coupling (a later master).
+- Every spot joins `poi` and keeps the 400 px spacing from cluster members (layout test).
+
+### 4.8 The quests
+
+Each quest is one `QuestDef` (data), one `.dialogue` file with the three existing heroes' reactions (the later heroes' lines wait for their slices, locked), and the pure rule its mechanic needs. Story locations come from the Citadel Area Design doc. Only what the code needs is below; the Side Quests doc is the script.
+
+**1. *Collateral*** (stamp). Edmund at his bakery, Baker's Row (4550, 5850), day.
+- Stages: TALK Edmund (gives key item `edmunds_loaf`) → TALK the Matron in the Collateral Ward (reads the ledger) → TALK Ivy at her window (the coppers scene; **stamp** `collateral`; takes the loaf; Ivy leaves the Ward) → TALK Edmund (choice: tell / don't tell; **1 Core**).
+- World: Ivy's window empty afterwards; Ivy at camp.
+
+**2. *Pending Deceased*** (stamp). Pendleworth on the bench in the Hall of Windows, Bureau Terrace, both phases.
+- **`StampChain`:** windows 1 to 6 with the requirement table (3: none; 4: 3; 6: 3; 2: 6 + 4; 5: 4; 1: 2 + 5). Interact a window: if its needs are on the card it stamps; otherwise "REJECTED", the card is shredded, the ticket number goes up by 1 (9,812 first) and the card is blank. No limit on retries.
+- **Stamp Card HUD:** the second HUD exception (locked): six boxes in the bottom-right corner, only inside the Hall while stage 2 runs.
+- Clues: six `Talkable` or readable props (poster, leaflet, plaque, Mrs. Higgle, the note, Pendleworth's memory).
+- Stages: TALK Pendleworth → COUNT `windows_stamped` = 6 (window 1 only after 2 + 5) → TALK Pendleworth at Window 1 (the montage; **stamp** `pending_deceased`; **1 Core**). The display shows the final ticket number (saved).
+
+**3. *Off With His Head (Allegedly)*** (stamp). Dimble at the scaffold, Garrison Steps (3400, 4400), day.
+- Props (`HAVE_ALL`): the cabbage (guarded by C2 Kitchen Garden, Outer Ward), the jam (guarded by C3 Evidence Yard, Garrison Steps), the trapdoor key (in a **Clockwork Sentry**, a quest enemy on the Outer Ward's west battlements, (3300, 1050), only while stage 2 runs).
+- **`ClipboardWatch`:** Crackwell looks down for 3.0, 2.5, 3.5, 2.8 s in turn and up for 1.6 s (`clip_down`, `clip_up`; a fixed cycle, no RNG). Four actions in order at four scaffold spots (trapdoor, Fennick, cabbage, jam), one Interact each. An action while she looks up: "Again, from the top." and the show resets to action 1. **Stage gag (proposed):** once per show, the Brute or the Vampire as active hero can press E on the stage to make her next look-up skip (the crowd looks away / weeps); the Gunslinger has no gag (none in the script).
+- Stages: TALK Dimble → HAVE_ALL three props → COUNT `show_actions` = 4 (**stamp** `off_with_his_head`) → TALK Dimble (choice: Cabbage / Natural Causes / Paperwork, framed at the block; **1 Core**).
+
+**4. *Kill #34*.** Nell at the barracks gate, Garrison Steps, night.
+- **`MilitiaLog`:** "Zealot Militia" = every non-garlic Walker in Garrison Steps, Bureau Terrace, Gilded Heights and the Outer Ward (locked); they wear a scarf. The first one killed when the region kill count after the kill is **34 or more** is Tobin: the log saves that kill number and the credited hero (bleed kills credit the Vampire, Slice 3 rule). Unlock: Tobin exists. The quest's display name is "Kill #N".
+- Stages: TALK Nell → TALK the roster (Barracks) → TALK the Infirmary orderly → TALK the Lost & Found helmet (dent per hero; the killer's line if active) → TALK the Quartermaster (**1 Core**, the pay envelope) → TALK Nell (choice: truth / lie).
+- World: truth → Mara Ashe joins Garrison Steps patrol P1 Scaffold Square as one of its two Walkers, nameplate *M. ASHE* (same stats, counts like any Walker); Nell gone. Lie → Nell at the gate in both phases from then on; her pail is rusty once `bridge_citadel_lowered`.
+
+**5. *Death and Taxes*.** The Reaper on the Grand Stair at the Gilded Heights landing (5600, 2650), day.
+- **`PendingState`:** inside the quest's zone (the Impound Vault Yard and the top of the Tradesmen's Stair, rect 3200, 1200, 1400, 600) while stage 2 runs, an enemy at 0 HP slumps "Pending" for 4.0 s (`pending_time`), untargetable but knockable, then stands at 50% HP. It is finished for good if knocked within 32 px of a **coffin cart** (4 props in the yard) or across the yard's **ledge** line (the Outer Ward retaining wall, y 1800). Everywhere else, and outside stage 2, enemies die normally (locked).
+- Stage 2 spawns its own **Pending Militia** squad (4 scarfed Walkers, quest enemies) in the yard; the counted C3 cluster is not needed.
+- **AME-1** (resource `ame1_stats.tres`), arena inside the Impound Vault: section 4.9.
+- Stages: TALK Reaper → CLEAR `pending_squad` → DEFEAT `ame1` → TALK Reaper (choice: scrap / intern; **1 Core**).
+
+**6. *The Glorious Heritage Tour*.** Dossie on the Bureau Terrace landing (5900, 3700), day.
+- **`TourRoute`:** 4 stops: Founders' Fountain (Bureau Terrace), the Hall of Smiles (Gilded interior), the Guest Wing (Outer Ward interior), the Tax Lord's First Coin (**proposed:** a glass case on the Outer Ward landing). Dossie walks at 120 px/s to the next stop and waits when the nearest player is more than 400 px away. At each stop: Interact the exhibit (the truth shows), then Interact the plaque (chalk).
+- After each chalked plaque, 3 **Brass Shield-Guards** (Shielded base, quest enemies; twist: they always face Dossie's nearest player and walk only toward the plaque) come from the next street. Dossie is never hurt.
+- Stages: TALK Dossie → COUNT `plaques_chalked` = 4 → TALK Dossie (choice: truth / lies; **1 Core**).
+
+**7. *Light Tax*** (the Gunsmith's master quest). Gus at camp.
+- Unlock: all 4 Gunsmith upgrades owned (`gs_ricochet_2`, `gs_ricochet_3`, `gs_heavy_rounds`, `gs_wide_volley`).
+- Stages: TALK Gus → (night) TALK Old Hettie (flint), TALK the Chandler at Wick & Wax (casings), TALK the Customs Clerk in the Half-Sunk Customs House (the confiscated formula, for a signature on Form 9), as `HAVE_ALL` of key items `hettie_flint`, `brass_casings`, `confiscated_formula` → TALK Gus at his travelling bench on Baker's Row (night; he takes the three items and builds the prototype crate; needs the Gunslinger in the party, else "Bring the lad with my pistol.") → COUNT `lamps_lit` = 8 (**`LampRow`**: 8 lamp-posts along Baker's Row; 4 **Lamp Wardens**, Walker base, quest enemies, twist: they walk to the nearest lit lamp and snuff it in 1.5 s; one Garlic-Censer Monk; lamps stay lit once every Warden is down; choice: pay / burn the notice; gives key item `lamplighters_formula`; sets `bakers_row_lit`) → buy `gs_flare_round` from Gus (the quest ends; FLAG `upgrade_gs_flare_round`).
+- World: Baker's Row lit at night from then on; Gus's night lantern.
+
+**8. *En Garde, En Gaol*** (Duelist-locked). The Tax Arena interior, Gilded Heights.
+- Three bouts (quest enemies), from section 4.9: **The Tithe Twins**, **Brother Pungent**, **Sir Brassbottom**.
+- **`ApplauseMeter`** (0 to 100, `applause_tuning`): +8 for a ricochet chain of 3 or more, +10 for a kill by a charged Shockwave or a dash-strike, +5 for every 10 s without taking damage, +4 per kill; after 3 s without dealing damage it drains 4 per second. At 60 or more a rose falls within 200 px every 6 s (heals 10); below 25 a cabbage falls (harmless, loud splat). Full meter in any bout = the **Crowd route**: the pardon, remaining bouts skipped.
+- Routes: Fight (win 3 bouts), Crowd (fill the meter), Duel (stand-in, section 4.5). Same reward.
+- Stages: TALK Florian → (bouts or meter) FLAG `florian_pardoned` → TALK Florian (**1 Core**; Florian to camp).
+
+**9. *The Skeleton in the Closet*** (Necromancer-locked). The wardrobe at Pompington Manor's back gate (3200, 2500), night.
+- Routes: **Makeover** (`HAVE_ALL`: the wig from a footman, Interact to knock it off; the mask from the cloakroom; the cravat from the napping dowager; then walk Mortimer in), **Delivery** (Brute active: the Brute carries the wardrobe at 60% speed; footmen bounce off), **Dance** (stand-in). Mortimer follows at 120 px/s and waits like Dossie. Footmen never block for long (no fail state).
+- Stages: TALK Mortimer → (any route) FLAG `mortimer_at_gala` → TALK Mortimer (the reunion; key item `dinner_bell`, the future Necromancer upgrade, applied when his kit exists; Mortimer to camp at night).
+
+**10. *Overtime*** (Engineer-locked, after the boss). Pettibone on the Grand Stair.
+- Stages: TALK Pettibone → TALK the hatch in the Great Tally Works (opens the **bell train** room) → COUNT `bell_repairs` = 3 (Drive Wheel, Escapement, Hammer Line: stand-in Interact each; touching a gear wakes the 3 **Clockwork Sentries** in the room) → TALK Pettibone (choice: Citadel chime / Kettle tune; **1 Core**).
+- World: the bells take over the phase calls; Pettibone to his bench; the Engineer's bell hammer at camp.
+
+**11. *Just One Small Favour*, Part 1** ("An Average Pebble"). Ambrose in the Baker's Row market (7000, 5900), day.
+- **`PebbleShow`:** 4 pebbles lie in Baker's Row and the Wharf (pickups, key items `pebble_1` to `pebble_4`). Showing a pebble: he refuses the first three shown ("Far too ambitious."), then accepts the **first** one shown, whichever is held. He hands it back as a keepsake.
+- Stages: TALK Ambrose → COUNT `pebbles_shown` = 4 → TALK Ambrose (keepsake only, no Core: locked, the Core is the chain's finale). Sets `ambrose_part1_done`; he leaves the Citadel and waits for the Briar.
+
+**12. *Over Quota*** (cross-region). Horace appears at the next Campfire rest in the region where the first poop of the save dropped.
+- New saved counter `poops_dropped` (save-wide); his invoice shows it.
+- Auditions, each guarded by a short quest fight: **Woolsworth the Sheep** (3 quest Walkers, the Wharf's west warehouses); **the Clockwork Mule** (pried out of a Clockwork Sentry, Garrison Steps west yard); **(proposed)** the third candidate is **the Croquet Club's "mole"**, the Rich Digger in his top hat (Gilded Heights, its patrol P1): Horace: "Burying it? That's fraud." Clatter replaces him once Granny Marrow is at camp (later slice). All fail (script).
+- Stages: TALK Horace → COUNT `auditions` = 3 → TALK Horace (the piglets; choice of sign; **1 Core** in a paper bag). Horace to camp.
+
+### 4.9 Mini-bosses and quest enemies
+
+**AME-1** (`ame1_stats.tres`; arena: the Impound Vault interior, about 24 × 16 tiles, doors lock as in Slice 3):
+
+| Value | Default |
+| --- | --- |
+| HP | 420 |
+| Speed | 70 px/s, chases the DUE holder |
+| Scythe sweep | 150° arc, radius 90 px, telegraph 0.7 s, damage 20 |
+| DUE tag (`DueTag`) | at the start AME-1 stamps DUE on the active hero. **Quick-swap:** the tag stays on the benched hero; AME-1 stands "re-filing" for 2.0 s, then stamps the new active hero. **Dash through a guard:** the tag moves to that guard |
+| Guards | 2 Pending Militia (Walkers, quest enemies), a new one every 12 s while fewer than 2 |
+| Reap | AME-1 kills a tagged guard in one sweep, then **files paperwork**: 3.0 s still, takes ×1.5 damage |
+| Matchups | 1.00 both ways (boss rule) |
+
+**Sir Brassbottom** (`brassbottom_stats.tres`; bout 3 of the arena):
+
+| Value | Default |
+| --- | --- |
+| HP | 600 |
+| Speed | 40 px/s; immune to normal knockback (Heavy rule) |
+| Overhead chop | telegraph 1.0 s (a red line 140 px long ahead), damage 30; afterwards the blade is stuck in the sand for 1.5 s: takes ×1.5 damage |
+| Cleave | 180° arc, radius 100 px, telegraph 0.8 s, damage 20 |
+| Rhythm | chop, cleave, cleave, repeat |
+| Stagger | the Brute's charged Shockwave staggers him for 1.5 s |
+| Duel route | salutes before every attack (+0.6 s telegraph) |
+
+**One-twist enemies (quest enemies, existing bases):**
+
+| Enemy | Base | Twist |
+| --- | --- | --- |
+| Tithe Twins | 2 Shielded | chained at the waist (they stay within 48 px of each other) and always face the same way, the twin behind showing an open back |
+| Brother Pungent | Garlic-Censer Monk | on a cart pushed by 2 acolyte Walkers in a 160 px circle; his cloud moves with the cart; the cart stops when both acolytes are down |
+| Clockwork Sentry | Shielded | dormant at its station until a player touches a gear or prop within 200 px ("STATION. GUARDED."); never leashes from its station |
+| Lamp Warden | Walker | walks to the nearest lit lamp and snuffs it in 1.5 s; attacks only players within 60 px |
+| Brass Shield-Guard | Shielded | always faces the nearest player; walks toward the last chalked plaque |
+| Pending Militia | Walker (scarf) | `PendingState` inside its zone (section 4.8, quest 5) |
+
+### 4.10 Interiors
+
+- **Story buildings** are filled by their quests (the Ward, the Hall of Windows, the Barracks, the Infirmary, Lost & Found, the Quartermaster's, the Castle Kitchens, the Impound Vault, the Guest Wing, the Hall of Smiles, the Tax Arena, Pompington Manor, the Great Tally Works' bell train).
+- **One secret per gag shop (proposed):**
+
+| District | Cache | Interactable gag | Night-only line |
+| --- | --- | --- | --- |
+| Wharf | The Leaky Ledger | Eel-Monger's Shack (the eel licence form) | The Bargee's Flophouse; Knot Exactly |
+| Baker's Row | Previously Confiscated Hats; Madame Fortuna's Futures | Wick & Wax (a candle that charges a darkness tax); Teeth Pulled (the collateral tooth jar) | One Shoe Cobbler |
+| Garrison Steps | Dents In & Out | The Recruiting Office (the asterisk is a door); The Laundry of Grievances (the complaint mangle) | The Mess Hall; Bunkhouse 7 |
+| Bureau Terrace | The Ministry of Queues | The Office of Forms About Forms (the form dispenser); The Archive of Lost Applications (the PENDING drawer) | The Notary of Notaries; The Rubber Stamp |
+| Gilded Heights | The Croquet Club | Parfumerie Exquise (*Eau de Sans-Ail*, a Vampire line); Smile Studio (the paint-a-smile mirror) | Lady Featherstone's Salon; The Wig Bracket |
+
+That is 6 caches, 9 gags and 9 night lines. Every keeper also gains one after-boss line (section 4.4).
+
+### 4.11 Tuning panel additions (F1)
+
+New sliders: every value in sections 4.1, 4.6 and 4.9, `pending_time`, the clipboard cycle, the applause rates, Dossie's and Mortimer's follow speed. New buttons: **Set Day**, **Set Night**, **Recruit Duelist / Engineer / Necromancer (stand-in)**, **Pretend active** (cycles), **Give Lamplighter's Formula**, **Buy all Gunsmith upgrades**, **Open all caches**, **Beat the boss** (sets the flag and the Seal), **Start quest…** (a list of every Slice 4 quest), **Complete current stage**, **Tag Tobin now** (makes the next militia kill Tobin), **First poop**. The F2 overlay adds: the phase, receipts n/21, Tobin's kill number, the applause meter and the DUE holder while those run.
+
+### 4.12 Save version 3
+
+```json
+{
+  "version": 3,
+  "time_phase": "day",
+  "caches_opened": [],
+  "poops_dropped": 0,
+  "regions": { "citadel": { "tobin_kill": 0, "tobin_hero": "" } },
+  "flags": { "...": true }
+}
+```
+
+(Only new or changed keys are shown; every Slice 3 key stays. Choices, hero spots, lit braziers, shortcuts and world changes are flags: `choice_<quest>_<option>`, `spot_<spot_id>`, `bakers_row_lit`, `shortcut_postern`, `shortcut_hedge_gate`, `over_quota_due_<region>`, and so on. The Lost Receipts count derives from `caches_opened`.)
+
+- **`counters`** (new, `StringName` → int): `pending_ticket`, `lamps_lit`, `pebbles_shown` and every other `COUNT` objective's counter.
+- **Migration v2 → v3 (locked):** a kept appointment stays kept. On an unfinished slip, stand-in stamps are swapped for their quest's stamp (`notary_bakers_row` → `collateral`, Crumb; `notary_bureau_terrace` → `pending_deceased`, Quill; `notary_gilded_heights` → `off_with_his_head`, Gilt). The three notary quests are dropped from `quests`. **(proposed)** `time_phase` = day, no caches opened; `poops_dropped` = 1 if `first_poop_seen`, else 0; if `first_poop_seen` and *Over Quota* has not started, `over_quota_due_citadel` is set (Horace waits at the next Citadel rest). Tobin is untagged; the next militia kill at or past 34 tags him.
+- **v1 → v3** runs v1 → v2 → v3. A version 4 file is refused (existing rule).
+- A quest whose stamp source is already on the slip still runs in full and pays its Core; `StampBook` never stamps a source twice.
+
+## 5. Test strategy
+
+Same as Slices 1 to 3. Additions:
+
+- **Pure rules first:** every class in section 3 rule 1 has unit tests that walk every branch (for example every order of the six windows; every clipboard timing edge at ±1 tick; every DUE handover).
+- **Quest tests** drive each `QuestDef` through every stage and every route and choice, and assert: the reward is paid once, by `QuestRules`; a stamp quest stamps only while the slip has fewer than 3; a choice changes no reward; quit and continue at each stage restores it.
+- **The Lab** gets a night corner (a dark zone with a brazier and a lamp row), a cache of each kind, one hero spot of each kind, and stand-ins of every quest enemy (F1 spawn buttons), so system chunks (1 to 5) never depend on the Citadel layout.
+- **Layout tests** extend Slice 3's: caches and hero spots are `poi`, 400 px from every cluster member, inside their district rect; no Slice 4 prop breaks the one-reason-per-screen rule or the patrol-stair rule; the 91 counted enemies are unchanged.
+- **Search tests:** no `.dialogue` file pays a reward (Slice 3); no `temporary_stand_in` node survives chunk 8; every `hero_standin` node is listed; the stand-in flags are set only by the F1 panel; no quest script reads `standin_` flags except through `QuestGate`.
+- **Integration tests** (chunk 19): main path, 100%, persistence, migration, 2P.
+
+## 6. Implementation chunks
+
+Do them in order; do not start a chunk while the suite is red. Systems first (chunks 0 to 5, in the Lab), then one chunk per quest, the three stamp quests first (locked build order).
+
+### Chunk 0: Branch, resources, save version 3
+
+- Branch `slice4` from `main` at the `slice3-citadel` commit (gate 1). Add resource scripts and `.tres` defaults: `day_night_tuning`, `flare_tuning`, `quest_minigame_tuning` (pending time, clipboard cycle, applause rates, follow speeds), `ame1_stats`, `brassbottom_stats`, `CacheDef` + `cache_catalog` (the 24 rows of section 4.2), `HeroSpotDef` + `hero_spot_catalog` (the 8 rows of section 4.7), `CampResidentDef` + `camp_residents` (section 4.3). `QuestDef.start_conditions` and the two new objective types (data only; `QuestRules` learns them in chunk 3). `UpgradeDef` gains `requires_items`; the catalog gains `gs_flare_round` (3 Cores, requires all 4 Gunsmith upgrades and `lamplighters_formula`). `SaveData` version 3 with `time_phase`, `caches_opened`, `poops_dropped`, `counters` and the region Tobin fields; migration v2 → v3 and v1 → v3 (section 4.12). `StampBook` source aliases (section 2).
+- **Tests:** `Tuning` loads every new default; the cache catalog has 24 unique ids, 21 receipts (14 day, 7 night) and 3 Cores, and each of its 16 reserved-spot ids exists as a `CacheSpot` in `citadel.tscn` (the 8 new ones are placed in chunk 17); the hero spot catalog has 8 unique ids, 2 per hero or move as in section 4.7; `gs_flare_round` is not buyable without all 4 upgrades or without the formula, and is with both; a Slice 3 end-of-slice fixture save (v2) loads as v3 with the notary stamps swapped, the notary quests dropped, phase day, no caches, `poops_dropped` and `over_quota_due_citadel` as section 4.12 says, and everything else equal; a v2 save with `appointment_kept` keeps it; the Slice 2 fixture (v1) loads as v3; a v3 round-trip keeps every new key; a notary stamp and its quest stamp count once.
+- **Acceptance:** suite green; Slice 1 to 3 tests untouched and green, except those that assert `VERSION == 2`, which are updated to 3, not weakened.
+
+### Chunk 1: Day and night
+
+- `DayPhase` (pure), the Rest menu's "Wake at" choice, `PhaseOnly`, the night tint and hero lights, `DarkZone`, night caches shut by day, `DialogueContext.phase()`. Lab: a night corner.
+- **Tests:** Rest offers the current phase first and switches when asked; nothing else changes the phase (carriage, shortcut, wipe, scene change, quit and continue); `PhaseOnly` nodes show and hide on change without a scene reload; clusters and patrols are identical in both phases (same members, same positions); 2P share the phase.
+- **Acceptance:** suite green; manual: rest at the Lab Campfire, pick Night, see the tint and your light, rest again for Day.
+
+### Chunk 2: Caches and the Lost Receipts
+
+- `CacheRules`, `ReceiptSet`, `CacheSpot` contents and opening, the Ledger's Receipts page, the world stamp, the Refund resident (spawned only; chunk 4 wires camp).
+- **Tests:** a cache opens once and stays open across quit and continue; a night cache cannot be opened by day; a Core cache pays exactly 1 Core; the Ledger counts per district; 21 receipts set `receipts_complete` once.
+- **Acceptance:** suite green; manual: open both Lab caches, by day and by night.
+
+### Chunk 3: Quest system additions and stand-ins
+
+- `QuestGate` and `start_conditions`; `HAVE_ALL` and `COUNT`; `counters`; choice flags; "not now" titles; guarded props (section 2); quest enemies (section 2); the F1 stand-in buttons and **Pretend active**; the `hero_standin` tag.
+- **Tests:** a quest with unmet conditions does not start and its giver plays "not now"; each condition kind (flag, hero, stand-in, upgrades, boss, phase); `HAVE_ALL` in every order; `COUNT` exactly at the target; a guarded prop is locked until its cluster is cleared and free if it already is; a quest enemy adds nothing to the kill count, the loot curve or `MilitiaLog`; Pretend active changes dialogue and route checks, not the body, the party or the save.
+- **Acceptance:** suite green; manual: the Lab Clerk gets a second errand that needs a stand-in hero.
+
+### Chunk 4: Camp and the city after the boss
+
+- `ResidentRules`, camp residents (section 4.3), Pettibone and his phase calls, after-boss conditions in the existing dialogue files, the Whipple reveal, Florian's closed stall.
+- **Tests:** each resident appears exactly when its condition and phase hold; Pettibone appears only after the boss, calls each phase change once, and moves to his bench after *Overtime*'s flag; every citizen, keeper and story NPC has an after-boss line that only shows after the boss (dialogue run per hero); the reveal plays once.
+- **Acceptance:** suite green; manual: F1 *Beat the boss*, walk the stair, rest for Night, hear "NIGHT!".
+
+### Chunk 5: The Flare Round and hero spots
+
+- `FlareRules`; the hold-E split (section 2); the flare, scare, cloud burn and light; `Flammable`; Gus's shelf with the formula; `HeroSpot` and `HeroSpotRules` with stand-in openings. Lab: a lamp row, a brazier alley, a Monk, one spot per hero.
+- **Tests:** before purchase, E still fires Fan Volley on press; after purchase, a 0.49 s hold fires Fan Volley on release and a 0.5 s hold fires the flare; shared cooldown; the burst damages, scares (no attack for 1.5 s, wind-ups cancelled; bosses and mini-bosses unaffected), puts a cloud out for 6 s and lights lamps within 120 px; the Vampire inside a burnt cloud takes normal damage; a spot opens only with its hero (recruited or stand-in) and move; each reward pays once.
+- **Acceptance:** suite green; manual: F1 formula and upgrades, buy the Flare Round, light the Lab alley, burn a Monk's cloud with the Vampire as partner.
+
+### Chunk 6: *Collateral* (stamp 1)
+
+- Edmund, the Ward and its ledger, the Matron, Ivy, both endings; quest data and dialogue.
+- **Tests:** every stage; the stamp at Ivy's scene only while the slip has room; the Core at the return; both choices pay the same; Ivy at camp after; quit and continue at each stage.
+- **Acceptance:** suite green; manual: the whole quest with each starter active once.
+
+### Chunk 7: *Pending Deceased* (stamp 2)
+
+- `StampChain`, the six windows and clues, the Stamp Card HUD, the shredder, the ticket counter, the montage, the final display.
+- **Tests:** every valid order succeeds; every too-early window rejects and resets; the ticket number goes up once per rejection and is saved; the card shows only inside the Hall during stage 2; the stamp and Core once.
+- **Acceptance:** suite green; manual: one flawless run ("NOW SERVING: 9,812"), one with two rejections.
+
+### Chunk 8: *Off With His Head (Allegedly)* (stamp 3) and the notaries' removal
+
+- Dimble, the props and guarded pickups, the Clockwork Sentry, `ClipboardWatch`, the show, the stage gags, the certificate. **Remove the three stand-in notaries** and their quests; the Slice 3 main-path test now stamps through the three quests.
+- **Tests:** the props in any order; each prop's guard rule; an action while she looks up resets the show; the gag skips one look-up once per show; the stamp and Core once; the `temporary_stand_in` search test now finds none.
+- **Acceptance:** suite green (including the updated Slice 3 main path); manual: the show, caught once.
+
+### Chunk 9: *Kill #34*
+
+- `MilitiaLog`, the militia scarf, Nell at night, the three Garrison interiors' clues, the helmet per hero, the envelope, both endings and their world changes.
+- **Tests:** Tobin is the first militia kill at or past 34 (not a garlic Walker, not a quest enemy, not outside tiers 3 to 6); the title shows his number; the killer hero (bleed credit) is saved; truth puts Mara Ashe in patrol P1 and keeps 91 counted enemies; lie keeps Nell in both phases.
+- **Acceptance:** suite green; manual: F1 *Tag Tobin now*, kill a militia Walker, play it through.
+
+### Chunk 10: *Death and Taxes*
+
+- The Reaper, `PendingState` and its zone, coffin carts and the ledge, the Pending Militia, AME-1 and `DueTag`, both endings.
+- **Tests:** pending only inside the zone during stage 2 (the siege and every other fight unchanged); a pending enemy stands at 50% after 4 s; cart and ledge finish it; every DUE handover rule; a reap opens the 3 s window; AME-1's wipe resets like the boss.
+- **Acceptance:** suite green; manual: the fight, passing the tag once each way.
+
+### Chunk 11: *The Glorious Heritage Tour*
+
+- Dossie, `TourRoute`, the four stops, the Brass Shield-Guards, both endings (the Atrocities Walk at the gate).
+- **Tests:** she waits beyond 400 px and resumes; plaques need the exhibit first; one ambush per chalked plaque; she is never hurt; both endings place her correctly.
+- **Acceptance:** suite green.
+
+### Chunk 12: *Light Tax*
+
+- The unlock, the night investigation, Gus's bench, `LampRow`, the Lamp Wardens, prototype flares, the notice choice, the formula, the purchase ending the quest, Baker's Row lit.
+- **Tests:** the quest cannot start before 4 upgrades; prototype flares only on Baker's Row in stages 3 and 4, never run out, and vanish after; Wardens snuff lit lamps; lamps stay lit when every Warden is down; the quest ends only on purchase; Baker's Row's tint after; the alley spot still dark.
+- **Acceptance:** suite green; manual: the whole quest, then light the alley.
+
+### Chunk 13: *En Garde, En Gaol* (Duelist-locked)
+
+- The arena, Florian, Herald Trumpington, the three bouts and their enemies, Sir Brassbottom, `ApplauseMeter`, roses and cabbages, the three routes (Duel as stand-in), the pardon.
+- **Tests:** locked without the Duelist (stand-in opens it); every applause rule; a full meter ends the quest in any bout; the three routes pay the same; Brassbottom's numbers and salute.
+- **Acceptance:** suite green; manual: one fight route, one crowd route.
+
+### Chunk 14: *The Skeleton in the Closet* (Necromancer-locked)
+
+- The wardrobe, the Gala at night, the footmen, the Makeover and Delivery routes, the Dance stand-in, the reunion, the Dinner Bell.
+- **Tests:** locked without the Necromancer; Gala only at night; both real routes and the stand-in end the same; the Delivery route only with the Brute active.
+- **Acceptance:** suite green.
+
+### Chunk 15: *Overtime* (Engineer-locked)
+
+- The hatch, the bell train room, the stand-in repairs, the Clockwork Sentries, the chime choice, the bells taking over.
+- **Tests:** locked until the Engineer and the boss; Sentries wake only on a gear touch; the three repairs in any order; the bells replace Pettibone's calls.
+- **Acceptance:** suite green.
+
+### Chunk 16: *Just One Small Favour* Part 1 and *Over Quota*
+
+- Ambrose and `PebbleShow`; `poops_dropped`, Horace's arrival rule, the invoice, the three auditions, the piglets, the sign, the wallow.
+- **Tests:** Ambrose accepts the first pebble shown after three refusals, whichever order; he leaves after; Horace waits at the next rest in the first poop's region (also for a migrated save); the invoice number equals `poops_dropped`; each audition fight once.
+- **Acceptance:** suite green.
+
+### Chunk 17: Citadel placement pass
+
+- Place the 8 new caches, the 8 hero spots, the dark alley, the hedge gate, the coffin carts, the lamp row and every quest NPC in `citadel.tscn` at the positions above; night citizens; Pettibone's walk.
+- **Tests (layout):** section 5's layout list; every cache and spot is reachable on foot with the starters (the Keep's after `appointment_kept`) except the later-hero spots, which need their stand-in.
+- **Acceptance:** suite green; manual: one walk of the city by day and by night.
+
+### Chunk 18: Interiors and after-boss pass
+
+- The 24 secrets (section 4.10), the story buildings' quest sets, every after-boss line.
+- **Tests:** every interior loads and exits; every keeper's dialogue runs to its end for every active hero, by day and by night, before and after the boss; each secret works once.
+- **Acceptance:** suite green.
+
+### Chunk 19: Slice 4 acceptance
+
+- **Main-path integration test:** New Game → the three stamp quests → the clerk → the boss → the bridge; with the starters, and with the Vampire freed first. Scripted input.
+- **100% integration test:** every open quest, every cache, both Flare spots and the Flare Round; then the stand-in heroes, the three locked quests and the six spots; the Refund plays.
+- **Persistence test:** quit and continue at every quest stage of the main path ends in the identical state.
+- **Migration test:** the Slice 3 end-of-slice save continues into Slice 4 (stamps swapped, everything kept).
+- **2P-readiness:** two rigs share the phase, caches, quests and choices; the Stamp Card and Applause Meter show only on the rig inside the area; search tests extended to `src/quests/citadel/`, `src/camp/`, `src/minibosses/`.
+- Fill in the checklist and the measurement below; tag `slice4-citadel-content`.
+
+**Playtest checklist (yes/no plus one line of tuning changed):**
+
+1. Slice 3 items 1 to 12 (waived there, answered here).
+2. Do the three stamp quests feel like the way into the Tax Office, not a toll?
+3. Does choosing Day or Night at a Campfire feel like a choice, and is night readable?
+4. Do the receipts make you look around without feeling like a checklist?
+5. Is the Flare Round worth its 3 Cores, and does hold E feel distinct from tap E? (If taps feel late, drop `flare_hold` to 0.4 s before anything else.)
+6. Do *Kill #34* and *Collateral* land as quiet beats in a comic city?
+7. Is AME-1's DUE tag clear without being told twice? Is Brassbottom fair?
+8. Does the Applause Meter reward style rather than grinding? (If the crowd route is too fast, halve the kill bonus first.)
+9. Does camp feel like it fills with the people you helped?
+10. After the boss, does the city feel changed?
+
+**Timing measurement:** a first-time main path (target **60 to 90 minutes**), each side quest (target **15 to 25 minutes**), a fast run (target **15 to 20 minutes**), and the total to 100% (target **4 to 5 hours**).
+
+## 7. Rules for the implementing thread
+
+Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, never silently change a rule (stop, state the conflict, propose a fix, wait), keep placeholder art trivial, update the status table after each chunk. Approved changes go in the Changes log below.
+
+**Chunk status**
+
+| Chunk | Status |
+| --- | --- |
+| 0 Branch, resources, save version 3 | **Done** (branch `slice4`, merged into `main`; 64 new tests; `tools/test.sh dev` 2207 green, `input` 29 green, `slow` 140 green (one red test was my own key-by-key rewrite in `slice3_acceptance_test` using the wrong assert type; fixed, and its file re-run green); 19 of 19 targeted mutations caught. No game behaviour changes yet, so the manual check in a window is short: Continue a Slice 3 save, open the Campfire Ledger's Errands page: the slip shows the same number of stamps; visit Gus at camp: still four rows, no Flare Round. Eight choices are flagged for veto in the chunk 0 notes) |
+| 1 Day and night | Not started |
+| 2 Caches and the Lost Receipts | Not started |
+| 3 Quest system additions and stand-ins | Not started |
+| 4 Camp and the city after the boss | Not started |
+| 5 The Flare Round and hero spots | Not started |
+| 6 *Collateral* | Not started |
+| 7 *Pending Deceased* | Not started |
+| 8 *Off With His Head* and the notaries' removal | Not started |
+| 9 *Kill #34* | Not started |
+| 10 *Death and Taxes* | Not started |
+| 11 *The Glorious Heritage Tour* | Not started |
+| 12 *Light Tax* | Not started |
+| 13 *En Garde, En Gaol* | Not started |
+| 14 *The Skeleton in the Closet* | Not started |
+| 15 *Overtime* | Not started |
+| 16 *Just One Small Favour* Part 1 and *Over Quota* | Not started |
+| 17 Citadel placement pass | Not started |
+| 18 Interiors and after-boss pass | Not started |
+| 19 Slice 4 acceptance | Not started |
+
+**Changes log**
+
+*Chunk 0 implementation notes (no rule changes; choices flagged for veto):*
+
+- *(a) **Stamps are saved under the id that gave them; aliases compare.** `StampBook.canonical()` maps each notary to its quest (`notary_bakers_row` → `collateral`, `notary_bureau_terrace` → `pending_deceased`, `notary_gilded_heights` → `off_with_his_head`); `has_stamp`, `can_stamp` and `DialogueContext.stamped` compare canonical ids, so a notary and its quest stamp once between them. Live stamps keep the id given (so every Slice 3 test that expects `notary_bakers_row` on the slip is untouched); only the migration rewrites ids.*
+- *(b) **The migration always swaps notary stamps,** also on a kept slip (where they no longer matter). Section 4.12 asked only for unfinished slips; swapping both keeps the data uniform and changes nothing a player sees. Non-notary sources (`debug_N`) are kept. A file with no `version` counts as current and is not migrated (the existing reading rule).*
+- *(c) **Horace on old saves:** a version 1 or 2 save with `first_poop_seen` gets `poops_dropped = 1` and `over_quota_due_citadel`, even when the first poop fell in the Test Field (Slice 2), because the region is not on record; Horace then waits at the next Citadel rest. Not set when `quest_over_quota` has started.*
+- *(d) **The Flare Round is an upgrade with a stat:** `UpgradeCatalog` requires every upgrade to have an effect, so `gs_flare_round` raises `gunslinger.flare_round` from 0 to 1 (`UpgradeStats.FLARE_ROUND`); chunk 5's kit reads it. It is `optional = true` (not needed for the main path).*
+- *(e) **`requires_also` and `requires_items`** are new `UpgradeDef` fields (the old single `requires` stays). An upgrade whose items are not all held is **off the shelf**: `UpgradeState.is_on_shelf` is false, the Gunsmith's shop does not list it, and `is_unlocked` is false. `UpgradeState.held_items` is the save's own key item list (shared, like `owned`), so giving or taking the Formula shows at once.*
+- *(f) **`counters`** is a top-level save key (`StringName` → whole number, at least 0), written as JSON integers; bad entries are dropped on read. Tobin's hero is read only with a kill number above 0.*
+- *(g) **Catalog data:** the cache catalog marks its 8 new spots `new_spot = true` (6 gag-shop interiors, `drainage_ditch`, `kitchen_sluice`); a test checks that the 16 others exist as `CacheSpot`s in `citadel.tscn` and the 8 new ones do not yet (chunk 17 places them). `funicular_trestle` (4660, 5600) is in Baker's Row. Hero spots carry their position and reward text; camp residents carry quest ids that chunks 6 to 16 must use: `quest_collateral`, `quest_kill_34`, `quest_skeleton_closet`, `quest_en_garde`, `quest_death_and_taxes`, `quest_over_quota`, `quest_light_tax`, `quest_overtime`.*
+- *(h) **Tests updated, not weakened** (planned schema changes): the version asserts (2 → 3) in `save_v2_test`, `save_data_test`, `save_migration_test` and `slice3_acceptance_test`; `save_codec_test`'s schema lists gain the version 3 keys; `save_v2_test` and `slice3_acceptance_test` now check every Slice 2 value inside `flags` and `regions` key by key (the migration adds a flag and regions gain keys) instead of comparing the whole dictionary; `save_v2_test` compares a migrated Slice 2 save with `SaveFixture.migrated_to_v3(slice2_save())`; `quest_def_test` lists 8 objective types; `slice2_tuning_test` and `game_state_test` expect the Flare Round as the fifth catalog entry, and `slice2_tuning_test` still checks the first four against the Slice 2 table; the Gunsmith fixture's base values include the new stat.*
+- *(i) **Tooling:** Godot 4.7.2 was fetched fresh for this session. `tools/test.sh dev` ignores a path argument (it always runs `test/unit` and `test/scene`); run single files with the full command in `docs/TESTING.md`.*
+
+*Planned rule changes from earlier slices (approved in the Slice 4 Grilling Log, 13 Dec 2026):*
+
+- *Slice 3 section 2, "Stamps": "any Citadel side quest can give a stamp" narrows to exactly three (Collateral, Pending Deceased, Off With His Head). The stand-in notaries are removed in chunk 8.*
+- *Slice 3 section 1, "Out of scope": Citadel final art and audio move from Slice 4 to Slice 5.*
+- *Slice 3 chunk 20: the playtest checklist and hand timings are waived as a gate; chunk 19 here answers them.*
+- *Hero Moves doc: Gunslinger hold E becomes the Flare Round once owned; tap E stays Fan Volley (fires on release once the master is owned, section 2).*
