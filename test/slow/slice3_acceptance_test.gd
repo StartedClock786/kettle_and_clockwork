@@ -360,6 +360,7 @@ func _step_take_him_in_the_party() -> bool:
 	menu.back()
 	menu.select_item("Rest")
 	menu.choose()
+	menu.choose()  # Wake at: the current phase (Slice 4 section 2)
 	if _p().has_modal():
 		_p().modal.call(&"close")
 	assert_array(_p().party_ids()).is_equal(want)
@@ -1440,6 +1441,7 @@ func _rest_at(id: StringName) -> bool:
 		return false
 	menu.select_item("Rest")
 	menu.choose()
+	menu.choose()  # Wake at: the current phase (Slice 4 section 2)
 	if _p().has_modal():
 		_p().modal.call(&"close")
 	assert_str(String(_gs.data.respawn_campfire)).is_equal(String(id))

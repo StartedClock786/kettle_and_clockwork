@@ -79,3 +79,8 @@ static func stamps_line(book: StampBook) -> String:
 	if book.is_kept():
 		line += ", appointment kept"
 	return line
+
+
+## Slice 4 (section 4.11): the day/night phase ("Phase: Night").
+static func phase_line(phase: StringName) -> String:
+	return "Phase: %s" % DayPhase.label(phase)

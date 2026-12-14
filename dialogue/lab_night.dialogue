@@ -1,0 +1,18 @@
+~ watchman
+if phase() == "night"
+	Lab Watchman: Lamps out, lab shut. Only the kettle is awake.
+	if active_hero == "brute"
+		Brute: I am also awake.
+	elif active_hero == "gunslinger"
+		Gunslinger: Dark enough to miss. Not that I would.
+	elif active_hero == "vampire"
+		Vampire: Finally, sensible hours.
+	=> END
+Lab Watchman: I only work nights. Come back after a rest.
+=> END
+
+~ day_porter
+Lab Porter: Day shift. I carry things in daylight, like a decent porter.
+if active_hero == "vampire"
+	Vampire: Daylight. How quaint.
+=> END

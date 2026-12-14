@@ -74,7 +74,9 @@ func test_writes_go_to_the_live_resources() -> void:
 func test_slice1_and_slice2_keys_are_unchanged_and_come_first() -> void:
 	var keys: Array[String] = TuningParams.keys()
 	var earlier: int = TuningParams.slice1().size() + TuningParams.slice2().size()
-	assert_int(keys.size()).is_equal(earlier + TuningParams.slice3().size())
+	# Slice 4 values come after the Slice 3 ones (plan section 4.11).
+	assert_int(keys.size()).is_equal(earlier + TuningParams.slice3().size()
+		+ TuningParams.slice4().size())
 	assert_str(keys[earlier]).is_equal("vampire/move_speed")
 
 

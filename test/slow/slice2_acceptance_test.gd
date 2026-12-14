@@ -175,6 +175,8 @@ func _campfire(campfire_id: StringName, item: String) -> void:
 	assert_object(menu).is_not_null()
 	assert_bool(menu.select_item(item)).is_true()
 	menu.choose()
+	if item == "Rest":
+		menu.choose()  # Wake at: the current phase (Slice 4 section 2)
 
 
 ## To a Campfire the way a player gets there: in the same scene by walking

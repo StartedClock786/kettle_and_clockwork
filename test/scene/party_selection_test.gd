@@ -243,6 +243,7 @@ func test_rest_heals_and_revives_benched_heroes() -> void:
 	assert_bool(_p().down_heroes().has(&"gunslinger")).is_true()
 	assert_bool(menu.select_item("Rest")).is_true()
 	menu.choose()
+	menu.choose()  # Wake at: the current phase (Slice 4 section 2)
 	for id: StringName in [&"brute", &"gunslinger", &"vampire"]:
 		var slot: HeroSlot = _p().slot_for(id)
 		assert_float(slot.health.fraction()).is_equal(1.0)

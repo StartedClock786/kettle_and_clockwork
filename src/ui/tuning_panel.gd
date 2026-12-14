@@ -20,6 +20,8 @@ extends CanvasLayer
 ## sliders and Spawn Garlic Group; chunk 10: the shortcut ride times, Unlock
 ## all carriage stops and Unlock all shortcuts; chunk 13: the Tax Collector
 ## sliders and Give Seal).
+## Slice 4 (plan section 4.11) adds the day and night sliders and Set Day /
+## Set Night (chunk 1); later chunks add theirs.
 
 ## Emitted with the text written by [method print_values].
 signal values_printed(text: String)
@@ -65,6 +67,9 @@ var spawn_patrol_button: Button
 var unlock_stops_button: Button
 var unlock_shortcuts_button: Button
 var visit_districts_button: Button
+## Slice 4 chunk 1 (section 4.11): the phase, without a rest (saved).
+var set_day_button: Button
+var set_night_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -268,6 +273,30 @@ func visit_all_districts() -> void:
 	var gs: Node = _game_state()
 	if gs != null:
 		gs.visit_all_districts()
+
+
+## Sets the day/night phase (Slice 4 section 4.11) without a rest, through
+## this panel's region (so it shows at once), and saves. False when it was
+## already that phase.
+func set_phase(phase: StringName) -> bool:
+	var region: Region = Region.of(self)
+	var changed: bool = false
+	var gs: Node = _game_state()
+	if region != null:
+		changed = region.set_phase(phase)
+	elif gs != null:
+		changed = bool(gs.set_phase(phase))
+	if gs != null:
+		gs.save()
+	return changed
+
+
+func set_day() -> bool:
+	return set_phase(DayPhase.DAY)
+
+
+func set_night() -> bool:
+	return set_phase(DayPhase.NIGHT)
 
 
 ## Where [method spawn_shooter] and [method spawn_heavy] put the enemy, from
@@ -483,6 +512,12 @@ func _build() -> void:
 	list.add_child(unlock_shortcuts_button)
 	visit_districts_button = _button("Visit all districts", visit_all_districts)
 	list.add_child(visit_districts_button)
+	var phase_row := HBoxContainer.new()
+	set_day_button = _button("Set Day", func() -> void: set_day())
+	set_night_button = _button("Set Night", func() -> void: set_night())
+	phase_row.add_child(set_day_button)
+	phase_row.add_child(set_night_button)
+	list.add_child(phase_row)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 

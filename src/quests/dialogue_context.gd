@@ -95,6 +95,12 @@ func advance_quest(quest_id: String) -> void:
 	quest_advanced.emit(id)
 
 
+## The day/night phase, "day" or "night" (Slice 4 plan section 3 rule 4):
+## [code]if phase() == "night"[/code].
+func phase() -> String:
+	return String(data.time_phase)
+
+
 func has_item(item_id: String) -> bool:
 	return data.key_items.has(StringName(item_id))
 

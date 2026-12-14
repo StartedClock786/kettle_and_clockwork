@@ -62,6 +62,10 @@ var _districts: Array[District] = []
 var _districts_ready: bool = false
 ## Visited districts without a GameState (a region opened on its own).
 var _visited_local: Array[StringName] = []
+## The phase without a GameState (a region opened on its own).
+var _phase_local: StringName = DayPhase.DAY
+## Its night tint (outdoor regions), made in [method _ready].
+var night_look: NightLook = null
 
 @onready var ground: TileMapLayer = $Ground
 
@@ -103,6 +107,7 @@ func _ready() -> void:
 	quest_director.wire(self, game_state)
 	_districts = districts()
 	_districts_ready = true
+	_setup_day_night()
 
 
 func _physics_process(_delta: float) -> void:
@@ -435,12 +440,100 @@ func place_players(spawn_id: StringName) -> bool:
 	return true
 
 
+# --- day and night (Slice 4 plan section 4.1) ---
+
+## The phase now: the save's, save-wide.
+func phase() -> StringName:
+	if game_state != null:
+		return game_state.data.time_phase
+	return _phase_local
+
+
+## Sets the phase (a rest's wake choice, or F1). Without a GameState it is
+## this region's own. Shows the change at once. False when nothing changed.
+func set_phase(p_phase: StringName) -> bool:
+	if not DayPhase.is_valid(p_phase):
+		return false
+	if game_state != null:
+		# GameState emits phase_changed, which calls apply_phase.
+		return bool(game_state.set_phase(p_phase))
+	if _phase_local == p_phase:
+		return false
+	_phase_local = p_phase
+	apply_phase()
+	return true
+
+
+## A save flag (false without a GameState).
+func flag(id: StringName) -> bool:
+	return game_state != null and (game_state.data as SaveData).flag(id)
+
+
+## True outdoors (night tints it); false in an interior.
+func is_outdoor() -> bool:
+	return not WorldMap.is_interior(region_id)
+
+
+## The colour the whole region is multiplied by now.
+func ambient() -> Color:
+	return DayPhase.ambient(phase(), is_outdoor(), _day_night().night_tint)
+
+
+## Shows or hides every [PhaseOnly] node and shuts or opens every cache for
+## the current phase, and gives every player a [HeroLight].
+func apply_phase() -> void:
+	var p: StringName = phase()
+	var only: Array[PhaseOnly] = []
+	_collect(self, only, PhaseOnly)
+	for node: PhaseOnly in only:
+		node.apply(p)
+	var spots: Array[CacheSpot] = []
+	_collect(self, spots, CacheSpot)
+	for spot: CacheSpot in spots:
+		spot.apply_phase(p)
+	for pl: Player in players():
+		hero_light(pl)
+
+
+## The [HeroLight] of [param p] (made on first use).
+func hero_light(p: Player) -> HeroLight:
+	var light: HeroLight = p.get_node_or_null(^"HeroLight") as HeroLight
+	if light == null:
+		light = HeroLight.new()
+		light.name = "HeroLight"
+		p.add_child(light)
+	return light
+
+
+func _setup_day_night() -> void:
+	night_look = NightLook.new()
+	night_look.name = "NightLook"
+	add_child(night_look)
+	if game_state != null and game_state.has_signal(&"phase_changed"):
+		game_state.phase_changed.connect(_on_phase_changed)
+	apply_phase()
+
+
+func _on_phase_changed(_phase: StringName) -> void:
+	apply_phase()
+
+
+func _day_night() -> DayNightTuning:
+	var tuning: Node = get_node_or_null(^"/root/Tuning") if is_inside_tree() else null
+	var t: DayNightTuning = tuning.get(&"day_night") as DayNightTuning if tuning != null else null
+	return t if t != null else DayNightTuning.new()
+
+
 # --- Campfire ---
 
 ## Rest at [param fire]: heals and revives every player and resets their
 ## cooldowns, resets every cluster here, respawns the Loot Runner, and lets GameState record the
-## respawn Campfire, clear this region's session state and save.
-func rest_at(fire: Campfire) -> void:
+## respawn Campfire, clear this region's session state and save. With
+## [param wake] (the Rest menu's "Wake at" choice, Slice 4 section 2) the
+## phase becomes that first; without it (a wipe's rest) the phase stays.
+func rest_at(fire: Campfire, wake: StringName = &"") -> void:
+	if wake != &"":
+		set_phase(wake)
 	sweep_loot()
 	for p: Player in players():
 		p.rest()

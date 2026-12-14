@@ -2,7 +2,8 @@ extends Node
 ## Owns the live save and the session. Slice 2 plan section 3, rule 2.
 ##
 ## A data service, not an event bus: scenes read from it and call methods on
-## it. It emits only [signal wallet_changed] and [signal upgrades_changed].
+## it. It emits only [signal wallet_changed], [signal upgrades_changed] and
+## (Slice 4) [signal phase_changed].
 ## Saved data lives in [member data] ([SaveData]); session-only data (party
 ## HP, clusters cleared since the last rest, Runner escaped, failed
 ## challenges) lives in the session fields below and is never saved.
@@ -11,6 +12,9 @@ extends Node
 
 signal wallet_changed
 signal upgrades_changed
+## The day/night phase changed (a rest that picked the other phase, or F1).
+## Regions listen to redraw the night look and show or hide phase-only nodes.
+signal phase_changed(phase: StringName)
 
 var store: SaveStore = SaveStore.new()
 var data: SaveData = SaveData.new()
@@ -510,6 +514,24 @@ func is_runner_escaped(region_id: StringName) -> bool:
 	return bool(runner_escaped.get(region_id, false))
 
 
+# --- day and night (Slice 4 plan section 4.1) ---
+
+## The phase, save-wide (2P share it).
+func phase() -> StringName:
+	return data.time_phase
+
+
+## Sets the phase (a rest's "Wake at" choice, or F1 Set Day / Set Night).
+## Emits [signal phase_changed] when it changes. Does not save: the rest
+## saves, and the F1 buttons save. False for an unknown phase or no change.
+func set_phase(p_phase: StringName) -> bool:
+	if not DayPhase.is_valid(p_phase) or data.time_phase == p_phase:
+		return false
+	data.time_phase = p_phase
+	phase_changed.emit(p_phase)
+	return true
+
+
 # --- Campfires ---
 
 ## Records a Campfire as discovered and saves the first time. Returns true
@@ -550,6 +572,7 @@ func _challenge_region(challenge_id: StringName) -> StringName:
 
 
 func _start(p_data: SaveData) -> void:
+	var old_phase: StringName = data.time_phase
 	data = p_data
 	_rebuild_upgrades()
 	_rebuild_quests()
@@ -557,6 +580,8 @@ func _start(p_data: SaveData) -> void:
 	in_game = true
 	wallet_changed.emit()
 	upgrades_changed.emit()
+	if data.time_phase != old_phase:
+		phase_changed.emit(data.time_phase)
 
 
 ## Builds the UpgradeState from the catalog and the save. Ids the catalog no

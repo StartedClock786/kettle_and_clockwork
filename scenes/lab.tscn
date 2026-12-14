@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -21,6 +21,9 @@
 [ext_resource type="Script" path="res://src/quests/stand_in_notary.gd" id="27_notary"]
 [ext_resource type="Script" path="res://src/world/drawbridge.gd" id="28_bridge"]
 [ext_resource type="Script" path="res://src/npcs/bridge_keeper.gd" id="29_keeper"]
+[ext_resource type="Script" path="res://src/world/dark_zone.gd" id="30_dark"]
+[ext_resource type="Script" path="res://src/world/phase_only.gd" id="31_phase"]
+[ext_resource type="Script" path="res://src/world/cache_spot.gd" id="32_cache"]
 
 [node name="Lab" type="Node2D"]
 y_sort_enabled = true
@@ -317,6 +320,53 @@ position = Vector2(960, 416)
 
 [node name="South" type="Marker2D" parent="EnemySpawns"]
 position = Vector2(960, 1040)
+
+[node name="NightCorner" type="Node2D" parent="."]
+
+[node name="DarkAlley" type="Node2D" parent="NightCorner"]
+position = Vector2(448, 1088)
+script = ExtResource("30_dark")
+size = Vector2(160, 128)
+lit_flag = &"lab_alley_lit"
+
+[node name="Watchman" type="Area2D" parent="NightCorner"]
+position = Vector2(256, 1152)
+script = ExtResource("8_talk")
+npc_id = &"lab_watchman"
+speaker_name = "Lab Watchman"
+dialogue_file = "res://dialogue/lab_night.dialogue"
+start_title = "watchman"
+body_color = Color(0.3, 0.35, 0.55, 1)
+
+[node name="PhaseOnly" type="Node" parent="NightCorner/Watchman"]
+script = ExtResource("31_phase")
+when = 1
+
+[node name="Porter" type="Area2D" parent="NightCorner"]
+position = Vector2(128, 1120)
+script = ExtResource("8_talk")
+npc_id = &"lab_porter"
+speaker_name = "Lab Porter"
+dialogue_file = "res://dialogue/lab_night.dialogue"
+start_title = "day_porter"
+body_color = Color(0.75, 0.6, 0.35, 1)
+
+[node name="PhaseOnly" type="Node" parent="NightCorner/Porter"]
+script = ExtResource("31_phase")
+when = 0
+
+[node name="NightCache" type="Node2D" parent="NightCorner"]
+position = Vector2(384, 1200)
+script = ExtResource("32_cache")
+cache_id = &"lab_night_cache"
+note = "Lab night corner, by the dark alley"
+phase = 1
+
+[node name="DayCache" type="Node2D" parent="NightCorner"]
+position = Vector2(160, 1200)
+script = ExtResource("32_cache")
+cache_id = &"lab_day_cache"
+note = "Lab night corner, by the porter"
 
 [node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
 position = Vector2(480, 640)

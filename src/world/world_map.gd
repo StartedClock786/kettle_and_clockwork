@@ -222,6 +222,13 @@ static func scene_path(scene_id: StringName) -> String:
 	return String(SCENES.get(scene_id, ""))
 
 
+## True for an indoor scene (Slice 4 plan section 2: night never changes an
+## interior): every Citadel interior and the Great Tally Works. Every other
+## scene (camp, the Test Field, the Lab, the Citadel) is outdoors.
+static func is_interior(scene_id: StringName) -> bool:
+	return scene_id == GREAT_TALLY_WORKS or scene_path(scene_id).contains("/interiors/")
+
+
 static func scene_name(scene_id: StringName) -> String:
 	return String(SCENE_NAMES.get(scene_id, String(scene_id)))
 

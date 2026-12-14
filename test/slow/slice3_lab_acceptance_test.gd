@@ -148,6 +148,7 @@ func _step_2_party_with_the_vampire() -> void:
 	assert_array(menu.items()).is_equal(["Rest", "Party", "Map", "Ledger"])
 	menu.select_item("Rest")
 	menu.choose()
+	menu.choose()  # Wake at: the current phase (Slice 4 section 2)
 	if _p().has_modal():
 		_p().modal.call(&"close")
 	assert_str(String(_gs.data.respawn_campfire)).is_equal(String(WorldMap.LAB_CAMPFIRE))
@@ -411,6 +412,7 @@ func _step_9_stamps_and_the_keep() -> void:
 	var menu: CampfireMenu = _campfire_menu()
 	menu.select_item("Rest")
 	menu.choose()
+	menu.choose()  # Wake at: the current phase (Slice 4 section 2)
 	if _p().has_modal():
 		_p().modal.call(&"close")
 	assert_float(_p().slot_for(&"vampire").health.current).is_equal(_p().slot_for(&"vampire").health.max_hp)

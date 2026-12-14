@@ -335,6 +335,7 @@ func test_rest_heals_saves_and_sets_the_respawn_point() -> void:
 	var menu: CampfireMenu = _open_menu(&"field")
 	menu.select_item("Rest")
 	menu.choose()
+	menu.choose()  # Wake at: the current phase (Slice 4 section 2)
 	assert_bool(p.has_modal()).is_false()
 	assert_float(p.party.slots[0].health.fraction()).is_equal(1.0)
 	assert_float(p.party.slots[1].health.fraction()).is_equal(1.0)

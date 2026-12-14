@@ -16,6 +16,10 @@ extends PanelContainer
 ## can fight. The new party takes effect on confirm: nothing heals and the
 ## first hero is active. Each player edits their own party.
 ##
+## Rest (Slice 4 section 2) opens the "Wake at" page: the current phase
+## first, then the other, so Interact twice is a normal rest; choosing a row
+## rests and wakes in that phase. Back returns to the main page.
+##
 ## The Ledger opens on its Audit Ledger page; a row turns to the Errands page
 ## (one line per active quest and its current step, then the key items held)
 ## and back. Back returns to the main page from either.
@@ -24,7 +28,7 @@ extends PanelContainer
 ## district): it closes this menu and opens the region's [MapView], which
 ## comes back here when closed.
 
-enum Page { MAIN, LEDGER, PARTY, ERRANDS }
+enum Page { MAIN, LEDGER, PARTY, ERRANDS, WAKE }
 
 const MAIN_ITEMS: Array[String] = ["Rest", "Party", "Ledger"]
 ## The main page where the region has a map.
@@ -33,6 +37,8 @@ const MAP: String = "Map"
 const BACK: String = "Back"
 const AUDIT_PAGE: String = "Audit Ledger"
 const ERRANDS_PAGE: String = "Errands"
+## The Rest page's title (Slice 4 section 2).
+const WAKE_PAGE: String = "Wake at"
 const LEDGER_EMPTY: String = AuditLedger.EMPTY
 const PARTY_HINT: String = "Interact: in / to front / out. Dash: done."
 const PARTY_ORDER_HINT: String = "Interact: to front. Dash: done."
@@ -114,6 +120,11 @@ func items() -> Array[String]:
 			return [ERRANDS_PAGE, BACK]
 		Page.ERRANDS:
 			return [AUDIT_PAGE, BACK]
+		Page.WAKE:
+			var rows: Array[String] = []
+			for p: StringName in DayPhase.wake_options(current_phase()):
+				rows.append(DayPhase.label(p))
+			return rows
 	return MAIN_ITEMS_WITH_MAP.duplicate() if has_map() else MAIN_ITEMS.duplicate()
 
 
@@ -240,8 +251,7 @@ func choose() -> void:
 		Page.MAIN:
 			match text:
 				"Rest":
-					close()
-					campfire.rest(player)
+					_go(Page.WAKE)
 				"Party":
 					open_party_page()
 				"Map":
@@ -252,10 +262,29 @@ func choose() -> void:
 			_go(Page.ERRANDS if text == ERRANDS_PAGE else Page.MAIN)
 		Page.ERRANDS:
 			_go(Page.LEDGER if text == AUDIT_PAGE else Page.MAIN)
+		Page.WAKE:
+			rest(DayPhase.from_label(text))
 		Page.PARTY:
 			_refused = false
 			pending.press(pending.recruited[selected])
 			_render()
+
+
+## Closes the menu and rests at this Campfire, waking in [param wake].
+func rest(wake: StringName) -> void:
+	var fire: Campfire = campfire
+	var who: Player = player
+	close()
+	fire.rest(who, wake)
+
+
+## The phase now (the save's; day without a game).
+func current_phase() -> StringName:
+	var region: Region = Region.of(campfire) if campfire != null else null
+	if region != null:
+		return region.phase()
+	var gs: Node = _game_state()
+	return gs.data.time_phase if gs != null else DayPhase.DAY
 
 
 ## Dash / ui_cancel: back to the main page, or close from it. On the Party
@@ -314,6 +343,8 @@ func _render() -> void:
 			_title.text = ERRANDS_PAGE
 		Page.PARTY:
 			_title.text = "Party"
+		Page.WAKE:
+			_title.text = WAKE_PAGE
 		_:
 			_title.text = campfire.display_name() if campfire != null else "Campfire"
 	for child: Node in _lines.get_children():

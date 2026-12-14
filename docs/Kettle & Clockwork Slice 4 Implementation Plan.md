@@ -509,7 +509,7 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 | Chunk | Status |
 | --- | --- |
 | 0 Branch, resources, save version 3 | **Done** (branch `slice4`, merged into `main`; 64 new tests; `tools/test.sh dev` 2207 green, `input` 29 green, `slow` 140 green (one red test was my own key-by-key rewrite in `slice3_acceptance_test` using the wrong assert type; fixed, and its file re-run green); 19 of 19 targeted mutations caught. No game behaviour changes yet, so the manual check in a window is short: Continue a Slice 3 save, open the Campfire Ledger's Errands page: the slip shows the same number of stamps; visit Gus at camp: still four rows, no Flare Round. Eight choices are flagged for veto in the chunk 0 notes) |
-| 1 Day and night | Not started |
+| 1 Day and night | **Done** (40 new tests: `day_phase_test` 17, `day_night_test` 23; `tools/test.sh dev`, `input` and `slow` green. Manual check in a window: F1 *Go to Lab*, rest at the Lab Campfire, pick **Night**: the Lab darkens and blue-shifts, a soft light follows the hero, the Watchman appears in the south-west night corner and the Porter goes; the dark alley there is near-black day and night; rest again and pick **Day**. Ten choices are flagged for veto in the chunk 1 notes) |
 | 2 Caches and the Lost Receipts | Not started |
 | 3 Quest system additions and stand-ins | Not started |
 | 4 Camp and the city after the boss | Not started |
@@ -530,6 +530,19 @@ Slice 1 section 7 applies unchanged: chunk by chunk, tests and code together, ne
 | 19 Slice 4 acceptance | Not started |
 
 **Changes log**
+
+*Chunk 1 implementation notes (no rule changes; choices flagged for veto):*
+
+- *(a) **A day cache is shut at night,** as a night cache is by day. Section 4.1 only says night caches are shut by day; the cache catalog has a separate `both` phase and the table marks 14 caches "day", so "day" is read as day-only. Shut spots draw a shuttered hatch (a night cache by day also gets the sleeping cat). If day caches should open at night too, they become `both` in the catalog: one data change.*
+- *(b) **`GameState` gains a third signal, `phase_changed`,** beside `wallet_changed` and `upgrades_changed`. Regions listen to it; nothing else changes the phase. `GameState.set_phase` does not save (the rest saves; the F1 buttons save).*
+- *(c) **The Wake at page** has just the two rows (current phase first); Dash or `ui_cancel` goes back to the main page without resting. A wipe's rest keeps the phase. Tests that rested with one Interact now press it twice (the plan's "Interact twice is a normal rest"): `party_selection_test`, `world_test`, `slice2_acceptance_test`, `slice3_lab_acceptance_test` (2), `slice3_acceptance_test` (2). Not weakened: each still asserts the rest.*
+- *(d) **The night look:** a `NightLook` (a `CanvasModulate`) in every region, at `night_tint` outdoors at night and white otherwise; a `HeroLight` (a `PointLight2D`, soft radial, radius `hero_light_radius`) on every rig, on only outdoors at night. Both re-read the tuning every frame. The HUD and debug panels are CanvasLayers, so they keep their colours.*
+- *(e) **`DarkZone`** draws a multiply rect over everything under it (heroes included, z 50) and is not brightened by hero lights, so a dark place stays dark until its `lit_flag` is set. The multiply is target / ambient, so the place ends at `dark_zone_tint` (or, with `night_only`, `dark_street_tint` at night only) whatever the phase. Baker's Row's dark street is a `night_only` zone with `lit_flag = bakers_row_lit`, placed in chunk 12 or 17.*
+- *(f) **`PhaseOnly`** hides its parent by `visible = false` and a disabled process mode, which also takes a Talkable or Citizen out of physics (nobody can talk to it). Its `when` is `DayPhase.Show` (day, night, both).*
+- *(g) **Interiors** are `WorldMap.is_interior`: every scene under `/interiors/` and the Great Tally Works. Camp, the Test Field, the Lab and the Citadel are outdoors.*
+- *(h) **Tuning:** each tint is three sliders, one per channel (keys `day_night/night_tint:r` and so on, written with `set_indexed`); Print values writes each Color once. The two print tests now look for the property name before the `:`; `slice3_tuning_params_test` counts the Slice 4 keys after the Slice 3 ones.*
+- *(i) **F2** always shows "Phase: Day/Night"; `debug_tools_test`'s camp overlay list gains that line.*
+- *(j) **The Lab night corner** (south-west, around (128 to 608, 1088 to 1216)): the dark alley (`lab_alley_lit`, chunk 5 adds its brazier), the night-only Lab Watchman and day-only Lab Porter (`dialogue/lab_night.dialogue`, the watchman's lines use `phase()`), and two caches, `lab_day_cache` and `lab_night_cache`. `CacheSpot` reads its phase from the cache catalog, else from its own `phase` export (the Lab's caches are not in the catalog).*
 
 *Chunk 0 implementation notes (no rule changes; choices flagged for veto):*
 

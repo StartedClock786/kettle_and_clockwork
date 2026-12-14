@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://b6kai468gjuok"
+path="res://.godot/imported/lab_night.dialogue-4fb068f2a875f602ac485ecee0c27fb1.tres"
+
+[deps]
+
+source_file="res://dialogue/lab_night.dialogue"
+dest_files=["res://.godot/imported/lab_night.dialogue-4fb068f2a875f602ac485ecee0c27fb1.tres"]
+
+[params]
+
+defaults=true

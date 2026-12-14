@@ -229,7 +229,9 @@ func test_print_button_outputs_every_tuned_key() -> void:
 	assert_int(printed.size()).is_equal(1)
 	var text: String = printed[0] as String
 	for p: TuningParam in TuningParams.all():
-		var needle: String = ("\"%s\": " % p.field) if p.is_matchup() else ("%s = " % p.field)
+		# A Color channel slider ("night_tint:r", Slice 4) prints its Color once.
+		var needle: String = ("\"%s\": " % p.field) if p.is_matchup() \
+				else ("%s = " % p.field.get_slice(":", 0))
 		assert_str(text).override_failure_message("print is missing %s" % p.key).contains(needle)
 	assert_str(text).contains("bounce_range = 180.0")
 

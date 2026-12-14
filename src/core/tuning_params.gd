@@ -48,15 +48,39 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"garlic": tuning.get(&"garlic"),
 		"citizens": tuning.get(&"citizens"),
 		"tax_collector": tuning.get(&"tax_collector"),
+		"day_night": tuning.get(&"day_night"),
 	}
 
 
 ## Every panel value: the Slice 1 values ([method slice1]), then the Slice 2
-## values ([method slice2]), then the Slice 3 values ([method slice3]).
+## values ([method slice2]), then the Slice 3 values ([method slice3]), then
+## the Slice 4 values ([method slice4]).
 static func all() -> Array[TuningParam]:
 	var out: Array[TuningParam] = slice1()
 	out.append_array(slice2())
 	out.append_array(slice3())
+	out.append_array(slice4())
+	return out
+
+
+## The Slice 4 values added so far (plan section 4.11): day and night
+## (section 4.1, chunk 1: every value of day_night_tuning.tres, keys
+## "day_night/<field>"; a tint is three sliders, one per channel, keys
+## "day_night/night_tint:r" and so on). Later chunks append theirs.
+static func slice4() -> Array[TuningParam]:
+	return _slice4_day_night()
+
+
+## Chunk 1: day and night (section 4.1).
+static func _slice4_day_night() -> Array[TuningParam]:
+	var group: String = "Day and night"
+	var out: Array[TuningParam] = []
+	for tint: String in ["night_tint", "dark_street_tint", "dark_zone_tint"]:
+		for channel: String in ["r", "g", "b"]:
+			out.append(TuningParam.of("day_night", "%s:%s" % [tint, channel], 0.0, 1.0, 0.01)
+				.in_group(group))
+	out.append(TuningParam.of("day_night", "hero_light_radius", 0.0, 600.0, 5.0).in_group(group))
+	out.append(TuningParam.of("day_night", "crier_call_radius", 0.0, 1000.0, 10.0).in_group(group))
 	return out
 
 
@@ -413,7 +437,7 @@ static func read(param: TuningParam, globals: GlobalTuning, matchups: MatchupTab
 	if param.is_matchup():
 		return float(_table(matchups, param.matchup_side).get(param.field, 1.0))
 	var target: Object = _target(param, globals, heroes, extra)
-	return float(target.get(param.field)) if target != null else 0.0
+	return float(target.get_indexed(param.field)) if target != null else 0.0
 
 
 ## Writes [param value] into the live resource, clamped to the slider range
@@ -428,9 +452,10 @@ static func write(param: TuningParam, globals: GlobalTuning, matchups: MatchupTa
 	if target == null:
 		return
 	if param.is_int:
-		target.set(param.field, roundi(v))
+		target.set_indexed(param.field, roundi(v))
 	else:
-		target.set(param.field, v)
+		# A field such as "night_tint:r" is one channel of a Color.
+		target.set_indexed(param.field, v)
 
 
 ## The matchup Dictionary for [param side] ("dealt", "taken" or "bleed").
@@ -450,7 +475,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 	if param.is_hero():
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
-		"loot", "runner", "garlic", "citizens", "tax_collector":
+		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -504,6 +529,8 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 		extra.get("citizens") as Object)
 	_append_block(lines, "[tax_collector_stats.tres]", "tax_collector", "",
 		extra.get("tax_collector") as Object)
+	_append_block(lines, "[day_night_tuning.tres]", "day_night", "",
+		extra.get("day_night") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),
@@ -519,9 +546,15 @@ static func _append_block(lines: PackedStringArray, header: String, source: Stri
 	if target == null:
 		return
 	var block: PackedStringArray = []
+	var printed: Array[String] = []
 	for p: TuningParam in all():
 		if p.source == source and p.challenge_id == challenge_id and p.enemy_id == enemy_id:
-			block.append("%s = %s" % [p.field, var_to_str(target.get(p.field))])
+			# One line per property: a Color's channel sliders print it once.
+			var field: String = p.field.get_slice(":", 0)
+			if printed.has(field):
+				continue
+			printed.append(field)
+			block.append("%s = %s" % [field, var_to_str(target.get(field))])
 	if block.is_empty():
 		return
 	lines.append(header)

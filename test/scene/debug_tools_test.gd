@@ -437,7 +437,9 @@ func test_print_values_includes_every_new_key() -> void:
 	assert_int(printed.size()).is_equal(1)
 	var text: String = printed[0] as String
 	for p: TuningParam in TuningParams.all():
-		var needle: String = ("\"%s\": " % p.field) if p.is_matchup() else ("%s = " % p.field)
+		# A Color channel slider ("night_tint:r", Slice 4) prints its Color once.
+		var needle: String = ("\"%s\": " % p.field) if p.is_matchup() \
+				else ("%s = " % p.field.get_slice(":", 0))
 		assert_str(text).override_failure_message("print is missing %s" % p.key).contains(needle)
 	assert_str(text).contains("[loot_tuning.tres]")
 	assert_str(text).contains("[runner_stats.tres]")
@@ -481,6 +483,7 @@ func test_overlay_at_camp_shows_no_loot() -> void:
 		"Debug (F2)",
 		"Region: Camp (no loot)",
 		"Wallet: 0 Cores, 0/10 Shards, 0 Brass Scrap, 1 Wax Seal",
+		"Phase: Day",  # Slice 4 section 4.11
 	])
 
 

@@ -44,11 +44,12 @@ func interact(player: Player) -> void:
 	CampfireMenu.open_for(player, self)
 
 
-## Rest here. [param player] is who chose it.
-func rest(player: Player) -> void:
+## Rest here. [param player] is who chose it; [param wake] is the phase they
+## picked ("Wake at", Slice 4 section 2), empty to keep the phase.
+func rest(player: Player, wake: StringName = &"") -> void:
 	var region: Region = Region.of(self) if campfire_id != &"" else null
 	if region != null:
-		region.rest_at(self)
+		region.rest_at(self, wake)
 	else:
 		player.rest()
 	rested.emit(player)
