@@ -81,6 +81,14 @@ static func stamps_line(book: StampBook) -> String:
 	return line
 
 
+## Slice 4 (section 4.11): the Lost Receipts found ("Receipts: 7/21"), or
+## an empty line before the first one (the overlay leaves it out).
+static func receipts_line(receipts: ReceiptSet) -> String:
+	if receipts == null or receipts.found() == 0:
+		return ""
+	return "Receipts: %d/%d" % [receipts.found(), receipts.total()]
+
+
 ## Slice 4 (section 4.11): the day/night phase ("Phase: Night").
 static func phase_line(phase: StringName) -> String:
 	return "Phase: %s" % DayPhase.label(phase)

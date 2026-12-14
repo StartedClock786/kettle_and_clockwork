@@ -100,6 +100,11 @@ func lines() -> Array[String]:
 		out.append(DebugReadout.sleeping_line(asleep, total))
 	# Slice 4 (section 4.11): the phase.
 	out.append(DebugReadout.phase_line(region.phase()))
+	# Slice 4 (section 4.11): the Lost Receipts (only once one is found).
+	if gs != null and gs.has_method(&"receipts"):
+		var receipt_line: String = DebugReadout.receipts_line(gs.call(&"receipts") as ReceiptSet)
+		if receipt_line != "":
+			out.append(receipt_line)
 	# Slice 3 (section 4.15): active quest stages (only while one is active).
 	if gs != null:
 		var quest_line: String = DebugReadout.quests_line(gs.get(&"quests") as QuestRules)

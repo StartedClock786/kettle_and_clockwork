@@ -6,8 +6,24 @@ extends Resource
 ## The district ids a cache may name (Citadel Area Design doc section 2).
 const DISTRICTS: Array[StringName] = [&"wharf", &"bakers_row", &"garrison_steps",
 		&"bureau_terrace", &"gilded_heights", &"outer_ward", &"keep"]
+## What the Ledger's Receipts page calls each district: the names of the
+## Citadel's District nodes (Slice 4 chunk 2).
+const DISTRICT_NAMES: Dictionary = {
+	&"wharf": "Floodgate Wharf",
+	&"bakers_row": "Baker's Row",
+	&"garrison_steps": "Garrison Steps",
+	&"bureau_terrace": "Bureau Terrace",
+	&"gilded_heights": "Gilded Heights",
+	&"outer_ward": "The Outer Ward",
+	&"keep": "The Keep",
+}
 
 @export var caches: Array[CacheDef] = []
+
+
+## A district's display name (the id, capitalised, for one not listed).
+static func district_name(district: StringName) -> String:
+	return String(DISTRICT_NAMES.get(district, String(district).capitalize()))
 
 
 func get_def(cache_id: StringName) -> CacheDef:

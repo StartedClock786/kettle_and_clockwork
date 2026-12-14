@@ -22,13 +22,15 @@ extends PanelContainer
 ##
 ## The Ledger opens on its Audit Ledger page; a row turns to the Errands page
 ## (one line per active quest and its current step, then the key items held)
-## and back. Back returns to the main page from either.
+## and back, and another (Slice 4 chunk 2) to the Receipts page (the Lost
+## Receipts found, in all and per district; [ReceiptSet]) and back. Back
+## returns to the main page from any of them.
 ##
 ## Map (Slice 3 section 4.10) shows only where the region has a map (a
 ## district): it closes this menu and opens the region's [MapView], which
 ## comes back here when closed.
 
-enum Page { MAIN, LEDGER, PARTY, ERRANDS, WAKE }
+enum Page { MAIN, LEDGER, PARTY, ERRANDS, WAKE, RECEIPTS }
 
 const MAIN_ITEMS: Array[String] = ["Rest", "Party", "Ledger"]
 ## The main page where the region has a map.
@@ -37,6 +39,8 @@ const MAP: String = "Map"
 const BACK: String = "Back"
 const AUDIT_PAGE: String = "Audit Ledger"
 const ERRANDS_PAGE: String = "Errands"
+## The Ledger's Lost Receipts page (Slice 4 section 4.2).
+const RECEIPTS_PAGE: String = "Receipts"
 ## The Rest page's title (Slice 4 section 2).
 const WAKE_PAGE: String = "Wake at"
 const LEDGER_EMPTY: String = AuditLedger.EMPTY
@@ -117,8 +121,8 @@ func items() -> Array[String]:
 				out.append(party_row(id))
 			return out
 		Page.LEDGER:
-			return [ERRANDS_PAGE, BACK]
-		Page.ERRANDS:
+			return [ERRANDS_PAGE, RECEIPTS_PAGE, BACK]
+		Page.ERRANDS, Page.RECEIPTS:
 			return [AUDIT_PAGE, BACK]
 		Page.WAKE:
 			var rows: Array[String] = []
@@ -160,6 +164,8 @@ func info_lines() -> Array[String]:
 			return [QuestRules.NO_ERRANDS]
 		var lines: Array[String] = g.call(&"errand_lines")
 		return lines
+	if page == Page.RECEIPTS:
+		return receipt_lines()
 	if page != Page.LEDGER:
 		return []
 	var gs: Node = _game_state()
@@ -181,6 +187,15 @@ static func ledger_lines(data: SaveData) -> Array[String]:
 		if def != null and notices.has(def.region_id):
 			notices[def.region_id] = int(notices[def.region_id]) + 1
 	return AuditLedger.lines(data, Tuning.loot.apply_to(), names, notices)
+
+
+## The Receipts page: the live save's Lost Receipts ([ReceiptSet]), or an
+## empty set without a game.
+func receipt_lines() -> Array[String]:
+	var g: Node = _game_state()
+	var receipts: ReceiptSet = g.call(&"receipts") as ReceiptSet \
+			if g != null and g.has_method(&"receipts") else ReceiptSet.new(Tuning.caches)
+	return receipts.ledger_lines()
 
 
 ## One Party page row: the hero's place in the party ("1", "2" or blank),
@@ -259,8 +274,14 @@ func choose() -> void:
 				"Ledger":
 					_go(Page.LEDGER)
 		Page.LEDGER:
-			_go(Page.ERRANDS if text == ERRANDS_PAGE else Page.MAIN)
-		Page.ERRANDS:
+			match text:
+				ERRANDS_PAGE:
+					_go(Page.ERRANDS)
+				RECEIPTS_PAGE:
+					_go(Page.RECEIPTS)
+				_:
+					_go(Page.MAIN)
+		Page.ERRANDS, Page.RECEIPTS:
 			_go(Page.LEDGER if text == AUDIT_PAGE else Page.MAIN)
 		Page.WAKE:
 			rest(DayPhase.from_label(text))
@@ -341,6 +362,8 @@ func _render() -> void:
 			_title.text = AUDIT_PAGE
 		Page.ERRANDS:
 			_title.text = ERRANDS_PAGE
+		Page.RECEIPTS:
+			_title.text = ReceiptSet.SET_NAME
 		Page.PARTY:
 			_title.text = "Party"
 		Page.WAKE:

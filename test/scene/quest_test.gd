@@ -282,7 +282,8 @@ func test_the_ledger_opens_on_the_audit_ledger_and_turns_to_the_errands() -> voi
 	menu.select_item("Ledger")
 	menu.choose()
 	assert_int(menu.page).is_equal(CampfireMenu.Page.LEDGER)
-	assert_array(menu.items()).is_equal([CampfireMenu.ERRANDS_PAGE, CampfireMenu.BACK])
+	assert_array(menu.items()).is_equal([CampfireMenu.ERRANDS_PAGE, CampfireMenu.RECEIPTS_PAGE,
+		CampfireMenu.BACK])  # Slice 4 chunk 2 adds the Receipts page
 	menu.choose()
 	assert_int(menu.page).is_equal(CampfireMenu.Page.ERRANDS)
 	assert_array(menu.items()).is_equal([CampfireMenu.AUDIT_PAGE, CampfireMenu.BACK])

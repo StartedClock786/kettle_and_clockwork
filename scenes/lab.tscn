@@ -361,6 +361,7 @@ script = ExtResource("32_cache")
 cache_id = &"lab_night_cache"
 note = "Lab night corner, by the dark alley"
 phase = 1
+contents = 1
 
 [node name="DayCache" type="Node2D" parent="NightCorner"]
 position = Vector2(160, 1200)

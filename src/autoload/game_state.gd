@@ -532,6 +532,72 @@ func set_phase(p_phase: StringName) -> bool:
 	return true
 
 
+# --- hidden caches and the Lost Receipts (Slice 4 plan section 4.2) ---
+
+## The cache rules on the live save ([member SaveData.caches_opened]).
+func cache_rules() -> CacheRules:
+	return CacheRules.new(data.caches_opened)
+
+
+## The Lost Receipts on the live save.
+func receipts() -> ReceiptSet:
+	return ReceiptSet.new(_cache_catalog(), data.caches_opened)
+
+
+func is_cache_opened(cache_id: StringName) -> bool:
+	return data.caches_opened.has(cache_id)
+
+
+## A player opened cache [param cache_id] holding [param contents], whose
+## phase is [param cache_phase], in the current phase. Records it, pays a
+## Core cache's Core, raises [constant ReceiptSet.COMPLETE_FLAG] with the
+## last receipt, and saves. Returns what it held, or REFUSED (nothing
+## changes) when it is opened already or out of its phase.
+func open_cache(cache_id: StringName, contents: CacheDef.Contents,
+		cache_phase: CacheDef.Phase) -> CacheRules.Outcome:
+	var outcome: CacheRules.Outcome = cache_rules().open(cache_id, contents, cache_phase,
+		data.time_phase)
+	if outcome == CacheRules.Outcome.REFUSED:
+		return outcome
+	_after_cache_opened(outcome)
+	save()
+	return outcome
+
+
+## F1's Open all caches (section 4.11): opens every catalogued cache not yet
+## opened, whatever the phase, paying each Core cache as a player would, and
+## raises the receipts flag. Saves. Returns how many were opened.
+func open_all_caches() -> int:
+	var catalog: CacheCatalog = _cache_catalog()
+	if catalog == null:
+		return 0
+	var rules: CacheRules = cache_rules()
+	var count: int = 0
+	for def: CacheDef in catalog.caches:
+		var outcome: CacheRules.Outcome = rules.force_open(def.cache_id, def.contents)
+		if outcome != CacheRules.Outcome.REFUSED:
+			count += 1
+			_after_cache_opened(outcome)
+	save()
+	return count
+
+
+func _after_cache_opened(outcome: CacheRules.Outcome) -> void:
+	var cores: int = CacheRules.cores_paid(outcome)
+	if cores > 0:
+		add_cores(cores)
+	if outcome == CacheRules.Outcome.RECEIPT and receipts().is_complete() \
+			and not data.flag(ReceiptSet.COMPLETE_FLAG):
+		set_flag(ReceiptSet.COMPLETE_FLAG)
+
+
+func _cache_catalog() -> CacheCatalog:
+	var tuning: Node = get_node_or_null(^"/root/Tuning") if is_inside_tree() else null
+	if tuning != null:
+		return tuning.get(&"caches") as CacheCatalog
+	return load("res://src/data/cache_catalog.tres") as CacheCatalog
+
+
 # --- Campfires ---
 
 ## Records a Campfire as discovered and saves the first time. Returns true

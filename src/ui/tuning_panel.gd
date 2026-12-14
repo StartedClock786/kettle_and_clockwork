@@ -70,6 +70,8 @@ var visit_districts_button: Button
 ## Slice 4 chunk 1 (section 4.11): the phase, without a rest (saved).
 var set_day_button: Button
 var set_night_button: Button
+## Slice 4 chunk 2 (section 4.11): every hidden cache opened (saved).
+var open_caches_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -273,6 +275,20 @@ func visit_all_districts() -> void:
 	var gs: Node = _game_state()
 	if gs != null:
 		gs.visit_all_districts()
+
+
+## Opens every catalogued hidden cache, whatever the phase, paying their
+## Cores and completing the Lost Receipts (Slice 4 section 4.11), and
+## redraws this panel's region's caches. Returns how many were opened.
+func open_all_caches() -> int:
+	var gs: Node = _game_state()
+	if gs == null:
+		return 0
+	var count: int = int(gs.call(&"open_all_caches"))
+	var region: Region = Region.of(self)
+	if region != null:
+		region.apply_phase()
+	return count
 
 
 ## Sets the day/night phase (Slice 4 section 4.11) without a rest, through
@@ -518,6 +534,8 @@ func _build() -> void:
 	phase_row.add_child(set_day_button)
 	phase_row.add_child(set_night_button)
 	list.add_child(phase_row)
+	open_caches_button = _button("Open all caches", func() -> void: open_all_caches())
+	list.add_child(open_caches_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 
