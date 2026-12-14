@@ -53,6 +53,10 @@ var party_active: Dictionary = {}
 ## party is saved in [member SaveData.party]. Kept across rests; cleared by
 ## New Game and Continue.
 var parties: Dictionary = {}
+## F1 Pretend active (Slice 4 section 2): a later hero id every hero-only
+## check reads instead of the real active hero, or empty. Debug only, never
+## saved; kept across rests, scene changes, New Game and Continue.
+var pretend_hero: StringName = &""
 ## How many players the regions give rigs to. Slice 2 renders 1P only; tests
 ## set 2 for the 2P-readiness checks.
 var player_count: int = 1
@@ -371,6 +375,51 @@ func visit_all_districts() -> int:
 	return count
 
 
+# --- Slice 4 quest additions (plan section 3 rules 2 and 3, section 2) ---
+
+## The start conditions and stand-in heroes, on the live save.
+func quest_gate() -> QuestGate:
+	return quests.gate
+
+
+## True when [param quest_id] has started or can start now.
+func can_start_quest(quest_id: StringName) -> bool:
+	return quests.can_start(quest_id)
+
+
+## Adds to a COUNT objective's counter (saved) and saves. Returns its value.
+func add_count(counter_id: StringName, amount: int = 1) -> int:
+	var v: int = quests.add_count(counter_id, amount)
+	save()
+	return v
+
+
+## F1 only (search test): recruits a later hero as a stand-in, a saved flag
+## [QuestGate] reads as "recruited". The hero never joins the roster or the
+## Party page. False for a hero that is not a later hero, or already one.
+func set_standin(hero_id: StringName) -> bool:
+	if not QuestGate.STANDIN_HEROES.has(hero_id):
+		return false
+	var f: StringName = QuestGate.standin_flag(hero_id)
+	if data.flag(f):
+		return false
+	set_flag(f, true)
+	return true
+
+
+## F1 only: cycles Pretend active (none, duelist, engineer, necromancer).
+func cycle_pretend_hero() -> StringName:
+	pretend_hero = quests.gate.cycle_pretend()
+	return pretend_hero
+
+
+## The hero a hero-only check reads for [param player]: Pretend active's
+## while set, else the rig's real active hero.
+func active_hero_for(player: Player) -> StringName:
+	var real: StringName = player.active_hero_id() if player != null else &""
+	return quests.gate.active_hero(real)
+
+
 ## The Campfire Ledger's Errands page lines.
 func errand_lines() -> Array[String]:
 	return quests.errand_lines()
@@ -380,6 +429,9 @@ func errand_lines() -> Array[String]:
 ## QuestRules and a flag it sets is a FLAG event (dialogue still pays
 ## nothing itself).
 func wire_dialogue(ctx: DialogueContext) -> void:
+	ctx.quests = quests
+	if pretend_hero != &"":
+		ctx.active_hero = String(pretend_hero)
 	ctx.quest_handler = func(id: StringName) -> void: advance_quest(id)
 	ctx.flag_set.connect(func(id: StringName) -> void:
 		quest_event(QuestStageDef.Objective.FLAG, id))
@@ -692,6 +744,7 @@ func _rebuild_quests() -> void:
 		if catalog != null:
 			defs = catalog.quests
 	quests = QuestRules.new(data, defs)
+	quests.gate.pretend_hero = pretend_hero
 	quests.paid.connect(func(_c: int, _s: int) -> void: wallet_changed.emit())
 
 

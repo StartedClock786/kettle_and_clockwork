@@ -538,6 +538,7 @@ func rest_at(fire: Campfire, wake: StringName = &"") -> void:
 	for p: Player in players():
 		p.rest()
 	reset_encounters()
+	clear_quest_enemies()
 	if game_state != null:
 		game_state.rest_at(fire.campfire_id, region_id)
 	for ch: AuditChallenge in challenges():
@@ -551,6 +552,27 @@ func rest_at(fire: Campfire, wake: StringName = &"") -> void:
 func discover(fire: Campfire) -> void:
 	if game_state != null and fire.campfire_id != &"":
 		game_state.discover_campfire(fire.campfire_id)
+
+
+## Slice 4 (plan section 2): after a rest, removes every quest enemy here
+## whose stage no longer runs. Returns how many were removed.
+func clear_quest_enemies() -> int:
+	var removed: int = 0
+	if not is_inside_tree():
+		return 0
+	var qs: QuestState = null
+	if game_state != null:
+		qs = QuestState.new((game_state.get(&"data") as SaveData).quests)
+	for node: Node in get_tree().get_nodes_in_group(Enemy.QUEST_ENEMY_GROUP):
+		var e: Enemy = node as Enemy
+		if e == null or not is_ancestor_of(e) or e.is_queued_for_deletion():
+			continue
+		var active: bool = qs != null and qs.is_active(e.quest_id)
+		var stage: int = qs.stage(e.quest_id) if qs != null else -1
+		if not PropRules.stays_after_rest(active, stage, e.quest_stage):
+			e.queue_free()
+			removed += 1
+	return removed
 
 
 func reset_encounters() -> void:

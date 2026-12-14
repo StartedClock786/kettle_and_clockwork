@@ -29,6 +29,9 @@ var data: SaveData = SaveData.new()
 ## [method GameState.wire_dialogue] sets it, so stage completion and its
 ## rewards run through QuestRules.
 var quest_handler: Callable = Callable()
+## The game's QuestRules (Slice 4), set by [method GameState.wire_dialogue]:
+## [method can_start] asks its [QuestGate]. Null without a game.
+var quests: QuestRules = null
 
 
 ## A context for [param player]'s active hero and party, reading and writing
@@ -117,9 +120,46 @@ func stamped(source_id: String) -> bool:
 	return StampBook.new(data).has_stamp(StringName(source_id))
 
 
+## True when the quest has started or its start conditions hold now
+## (Slice 4 section 3 rule 2): a giver's "not now" branch is
+## [code]if not can_start("quest_x")[/code]. Without a game, only a quest
+## that has started.
+func can_start(quest_id: String) -> bool:
+	if quests != null:
+		return quests.can_start(StringName(quest_id))
+	return quest_stage(quest_id) >= 0
+
+
+## True once the region boss is beaten (Slice 4 section 3 rule 4).
+func boss_beaten() -> bool:
+	return data.flag(QuestGate.BOSS_FLAG)
+
+
+## A COUNT objective's counter, 0 when never counted.
+func counter(counter_id: String) -> int:
+	return data.counter(StringName(counter_id))
+
+
+## A flavour choice (Slice 4 section 2): sets the quest's one choice flag
+## ([method QuestRules.choice_flag]) and clears the quest's other options
+## listed in [param others], so one choice flag stays per quest. It changes
+## no reward; it is a flag set like any other (a FLAG event).
+func choose(quest_id: String, option: String, others: Array = []) -> void:
+	for o: Variant in others:
+		if String(o) != option:
+			data.set_flag(QuestRules.choice_flag(StringName(quest_id), StringName(String(o))), false)
+	set_flag(String(QuestRules.choice_flag(StringName(quest_id), StringName(option))))
+
+
+## True when [param option] is the quest's saved choice.
+func chose(quest_id: String, option: String) -> bool:
+	return data.flag(QuestRules.choice_flag(StringName(quest_id), StringName(option)))
+
+
 func in_party(hero_id: String) -> bool:
 	return party.has(hero_id)
 
 
+## In the roster, or (Slice 4) an F1 stand-in, through [QuestGate].
 func recruited(hero_id: String) -> bool:
-	return roster.has(hero_id)
+	return roster.has(hero_id) or QuestGate.new(data).is_recruited(StringName(hero_id))

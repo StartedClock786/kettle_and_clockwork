@@ -26,6 +26,11 @@ const PROMPT: String = "Talk"
 @export var speaker_name: String = ""
 @export_file("*.dialogue") var dialogue_file: String = ""
 @export var start_title: String = "start"
+## Slice 4 (plan section 3 rule 2): the quest this NPC gives. While it has
+## not started and its start conditions do not hold, Interact runs
+## [member not_now_title] instead of [member start_title]. Empty for none.
+@export var gated_quest: StringName = &""
+@export var not_now_title: String = "not_now"
 @export var prompt_radius: float = 56.0
 @export var draw_body: bool = true
 @export var body_color: Color = Color(0.55, 0.6, 0.45)
@@ -92,11 +97,20 @@ func interact(player: Player) -> DialogueBox:
 	var ctx := DialogueContext.for_player(player, data)
 	if gs != null and gs.has_method(&"wire_dialogue"):
 		gs.call(&"wire_dialogue", ctx)
-	box = DialogueBox.open_for(player, resource, start_title, ctx, self)
+	box = DialogueBox.open_for(player, resource, title_for(ctx), ctx, self)
 	box.finished.connect(_on_finished.bind(player), CONNECT_ONE_SHOT)
 	_prompt.hide()
 	talk_started.emit(player)
 	return box
+
+
+## The title a conversation starts at: [member not_now_title] while
+## [member gated_quest] cannot start (not started, conditions unmet), else
+## [member start_title].
+func title_for(ctx: DialogueContext) -> String:
+	if gated_quest != &"" and ctx != null and not ctx.can_start(String(gated_quest)):
+		return not_now_title
+	return start_title
 
 
 ## The dialogue box shows or hides the "…" over this NPC.

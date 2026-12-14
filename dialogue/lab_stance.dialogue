@@ -1,0 +1,27 @@
+# Slice 4 chunk 3: the Lab's fencing dummy, a hero_standin (plan section
+# 2): the Duelist's route is one Interact here until the Duelist's slice.
+# "active_hero" reads F1's Pretend active while it is set.
+
+~ start
+if quest_stage("quest_lab_stance") == 1
+	if active_hero == "duelist"
+		Fencing Dummy: *creak* A perfect stance. The dummy salutes. (stand-in)
+		do set_flag("lab_stance_shown")
+	else
+		Fencing Dummy: *wobble* The dummy waits for a proper stance.
+		if active_hero == "brute"
+			Brute: I stand like this. It works.
+		elif active_hero == "gunslinger"
+			Gunslinger: My stance is "behind cover".
+		elif active_hero == "vampire"
+			Vampire: I do not lunge. I glide.
+	=> END
+elif quest_stage("quest_lab_stance") >= 2
+	Fencing Dummy: *creak* The dummy looks pleased with itself.
+	=> END
+Fencing Dummy: *wobble*
+=> END
+
+~ not_now
+Fencing Dummy: The dummy stands en garde, waiting for someone who knows a proper stance.
+=> END

@@ -72,6 +72,12 @@ var set_day_button: Button
 var set_night_button: Button
 ## Slice 4 chunk 2 (section 4.11): every hidden cache opened (saved).
 var open_caches_button: Button
+## Slice 4 chunk 3 (section 2, 4.11): later heroes as stand-ins (saved
+## flags QuestGate reads as recruited; never in the roster), and Pretend
+## active (session only), which cycles none / duelist / engineer /
+## necromancer.
+var standin_buttons: Dictionary = {}
+var pretend_button: Button
 
 ## The GameState and SceneRouter the debug buttons use; null = the region's,
 ## else the autoloads. Tests inject their own.
@@ -99,6 +105,9 @@ func is_open() -> bool:
 
 func open() -> void:
 	refresh()
+	var gs: Node = _game_state()
+	if pretend_button != null and gs != null:
+		pretend_button.text = pretend_text(gs.get(&"pretend_hero"))
 	visible = true
 
 
@@ -313,6 +322,31 @@ func set_day() -> bool:
 
 func set_night() -> bool:
 	return set_phase(DayPhase.NIGHT)
+
+
+## Recruits [param hero_id] (a later hero) as a stand-in (Slice 4 section
+## 2): the only place the stand-in flags are set. Saved. False when it is
+## not a later hero or is one already.
+func recruit_standin(hero_id: StringName) -> bool:
+	var gs: Node = _game_state()
+	if gs == null:
+		return false
+	return bool(gs.set_standin(hero_id))
+
+
+## Cycles Pretend active and returns the new hero (empty for none).
+func cycle_pretend() -> StringName:
+	var gs: Node = _game_state()
+	if gs == null:
+		return &""
+	var hero: StringName = gs.cycle_pretend_hero()
+	if pretend_button != null:
+		pretend_button.text = pretend_text(hero)
+	return hero
+
+
+static func pretend_text(hero: StringName) -> String:
+	return "Pretend active: %s" % ("none" if hero == &"" else String(hero))
 
 
 ## Where [method spawn_shooter] and [method spawn_heavy] put the enemy, from
@@ -536,6 +570,13 @@ func _build() -> void:
 	list.add_child(phase_row)
 	open_caches_button = _button("Open all caches", func() -> void: open_all_caches())
 	list.add_child(open_caches_button)
+	for hero: StringName in QuestGate.STANDIN_HEROES:
+		var b: Button = _button("Recruit %s (stand-in)" % String(hero).capitalize(),
+			func() -> void: recruit_standin(hero))
+		standin_buttons[hero] = b
+		list.add_child(b)
+	pretend_button = _button(pretend_text(&""), func() -> void: cycle_pretend())
+	list.add_child(pretend_button)
 	reset_save_button = _button("Reset save", reset_save)
 	list.add_child(reset_save_button)
 
