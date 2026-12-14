@@ -10,7 +10,7 @@
 2. **This plan approved.** The user vetoes or approves section 2 (especially the **(proposed)** rows) before chunk 0.
 3. **No other gates.** Every quest is already written and approved in the Side Quests doc; every move in the Hero Moves doc. The later heroes' kits are not needed: their routes and spots are greybox stand-ins (section 4.5).
 
-*Gate 1 passed 14 Dec 2026: the user declared Slice 3 complete. The `slice3-citadel` tag (lost with the earlier session's checkout) was re-made on `e125fb6`, the chunk 20 commit, and pushed. Gate 2 passed 14 Dec 2026: the user approved this plan as written. `slice4` branches from `main` at `ee2583e` (the chunk 20 commit plus a plan-only commit).*
+*Gate 1 passed 14 Dec 2026: the user declared Slice 3 complete. The `slice3-citadel` tag (lost with the earlier session's checkout) was re-made on `e125fb6`, the chunk 20 commit, but this session cannot push tags (the push is refused); it still has to be pushed from a local checkout: `git tag -a slice3-citadel e125fb6 -m "Slice 3"` then `git push origin slice3-citadel`. Gate 2 passed 14 Dec 2026: the user approved this plan as written. `slice4` branches from `main` at `ee2583e` (the chunk 20 commit plus a plan-only commit).*
 
 ## 1. What we are building
 
