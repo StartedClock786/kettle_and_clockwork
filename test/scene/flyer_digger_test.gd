@@ -6,6 +6,9 @@ extends GdUnitTestSuite
 ##
 ## Frozen enemies (physics processing off) only move when the test steps
 ## them. Tests that need real attacks run the enemy scene with its own physics.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/flyer_digger_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const DT: float = 1.0 / 60.0
 const RIG: String = "res://scenes/player_rig.tscn"
@@ -236,14 +239,6 @@ func test_a_hit_only_on_the_sprite_above_misses() -> void:
 	assert_float(_hp(f)).is_equal(FLYER_HP)
 
 
-func test_a_real_brute_punch_at_the_shadow_hits_the_flyer() -> void:
-	var p: Player = _rig()
-	var f: Flyer = _flyer(Vector2(40, 0))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p, 20)
-	assert_float(_hp(f)).is_equal_approx(FLYER_HP - 18.0 * 0.8, 0.0001)
-
-
 func test_flyer_damage_number_is_green_for_the_gunslinger_and_grey_for_the_brute() -> void:
 	var f: Flyer = _flyer(Vector2(200, 0))
 	var got: Array = _count(f.damaged)
@@ -417,23 +412,6 @@ func test_burrowed_digger_is_not_knocked_back() -> void:
 	assert_vector(d.global_position).is_equal(at)
 
 
-func test_a_real_brute_punch_does_nothing_to_a_burrowed_digger() -> void:
-	var p: Player = _rig()
-	var d: Digger = _digger(Vector2(40, 0))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p, 20)
-	assert_float(_hp(d)).is_equal(DIGGER_HP)
-
-
-func test_surfaced_digger_takes_brute_damage_in_full() -> void:
-	var p: Player = _rig()
-	var d: Digger = _digger(Vector2(40, 0))
-	_surface(d)
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p, 20)
-	assert_float(_hp(d)).is_equal_approx(DIGGER_HP - 18.0, 0.0001)
-
-
 # --- Digger: skipped by aim-assist and ricochet ---
 
 func test_aim_assist_skips_a_burrowed_digger() -> void:
@@ -451,40 +429,6 @@ func test_aim_assist_picks_a_surfaced_digger() -> void:
 	_surface(d)
 	var aim: Vector2 = p.active_kit().assisted(Vector2.RIGHT)
 	assert_float(aim.angle_to(d.global_position - ORIGIN)).is_equal_approx(0.0, 0.0001)
-
-
-func test_a_bounce_to_a_digger_that_burrows_mid_hop_ends_the_chain() -> void:
-	var p: Player = _rig(&"gunslinger")
-	var first: Walker = _walker(Vector2(150, 0))
-	var d: Digger = _digger(Vector2(150, 50))
-	_surface(d)
-	var bullets: Array = []
-	get_tree().node_added.connect(func(n: Node) -> void:
-		if n is Projectile:
-			bullets.append(n))
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	var guard: int = 0
-	while _hp(first) == WALKER_HP and guard < 60:
-		await _drive(p, 1)
-		guard += 1
-	# The hop is under way: the Digger ducks before it lands.
-	d.burrow.reset()
-	await _settle(p, 10)
-	assert_float(_hp(d)).is_equal(DIGGER_HP)
-	assert_int(bullets.size()).is_equal(1)
-
-
-func test_player_who_moves_away_during_the_telegraph_is_not_hit() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(DIGGER)
-	var d: Digger = runner.scene() as Digger
-	d.global_position = Vector2.ZERO
-	var p: Player = _add_player(Vector2(40, 0))
-	await _physics_frames(10)
-	assert_int(d.burrow.state).is_equal(BurrowCycle.State.TELEGRAPH)
-	p.global_position = Vector2(200, 0)  # dodged
-	await _physics_frames(40)
-	assert_int(d.burrow.state).is_equal(BurrowCycle.State.SURFACED)
-	assert_float(p.party.slots[0].health.current).is_equal(BRUTE_HP)
 
 
 func test_gunslinger_takes_15_percent_more_from_a_digger() -> void:

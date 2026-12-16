@@ -89,6 +89,37 @@ func _bounces_down_a_column(p: Player) -> int:
 	(shots[0] as Projectile).bounced.connect(func(t: Node2D, _d: float) -> void: got.append(t))
 	await _drive(p, 70)
 	return got.size()
+const WALKER_HP: float = 40.0
+const R3: StringName = &"gs_ricochet_3"
+
+
+# --- helpers ---
+
+func _camp() -> Region:
+	_gs.new_game()
+	return _router.start_game()
+
+
+func _p1() -> Player:
+	return _router.current_region().player(1)
+
+
+func _stall() -> GunsmithStall:
+	return _router.current_region().gunsmith_stall()
+
+
+func _shop() -> GunsmithShop:
+	return _stall().interact(_p1())
+
+
+func _give(cores: int, brass: int, wax: int) -> void:
+	_gs.add_cores(cores)
+	_gs.add_material(Wallet.BRASS_SCRAP, brass)
+	_gs.add_material(Wallet.WAX_SEAL, wax)
+
+
+func _on_disk() -> SaveData:
+	return SaveStore.new(_dir).read().data
 
 
 @warning_ignore("unused_parameter")
@@ -156,3 +187,23 @@ func test_without_upgrades_the_slice1_values_hold() -> void:
 	assert_float((shots[0] as Projectile).damage).is_equal(10.0)
 	assert_int((shots[0] as Projectile).chain.max_bounces).is_equal(1)
 	await _drive(p, 70)
+
+
+# --- stall and shop ---
+
+func test_the_camp_hub_has_a_gunsmith_stall_and_the_field_has_none() -> void:
+	_camp()
+	assert_object(_stall()).is_not_null()
+	assert_bool(_stall().is_in_group(&"interactables")).is_true()
+	_router.go_to(&"test_field", &"field_fire")
+	assert_object(_router.current_region().gunsmith_stall()).is_null()
+
+
+func test_heavier_rounds_shot_deals_12() -> void:
+	var p: Player = _rig([HEAVY])
+	var w: Walker = _walker(Vector2(120, 0))
+	var shots: Array = _shots(p)
+	await _drive(p, 1, true)
+	assert_float((shots[0] as Projectile).damage).is_equal_approx(12.0, 0.0001)
+	await _drive(p, 40)
+	assert_float(w.health.current).is_equal_approx(WALKER_HP - 12.0, 0.0001)

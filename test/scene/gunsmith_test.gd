@@ -7,6 +7,9 @@ extends GdUnitTestSuite
 ## Shop tests run the Camp Hub through their own SceneRouter and GameState on
 ## a temporary save directory (as world_test does). Kit tests use a bare rig,
 ## as gunslinger_kit_test does, with an injected UpgradeState.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/gunsmith_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -72,16 +75,6 @@ func _give(cores: int, brass: int, wax: int) -> void:
 
 func _on_disk() -> SaveData:
 	return SaveStore.new(_dir).read().data
-
-
-# --- stall and shop ---
-
-func test_the_camp_hub_has_a_gunsmith_stall_and_the_field_has_none() -> void:
-	_camp()
-	assert_object(_stall()).is_not_null()
-	assert_bool(_stall().is_in_group(&"interactables")).is_true()
-	_router.go_to(&"test_field", &"field_fire")
-	assert_object(_router.current_region().gunsmith_stall()).is_null()
 
 
 func test_stall_stands_clear_of_the_campfire_and_kettle_interact_spots() -> void:
@@ -265,16 +258,6 @@ func _shots(p: Player) -> Array:
 	var got: Array = []
 	(p.kits[1] as GunslingerKit).shot_fired.connect(func(b: Projectile) -> void: got.append(b))
 	return got
-
-
-func test_heavier_rounds_shot_deals_12() -> void:
-	var p: Player = _rig([HEAVY])
-	var w: Walker = _walker(Vector2(120, 0))
-	var shots: Array = _shots(p)
-	await _drive(p, 1, true)
-	assert_float((shots[0] as Projectile).damage).is_equal_approx(12.0, 0.0001)
-	await _drive(p, 40)
-	assert_float(w.health.current).is_equal_approx(WALKER_HP - 12.0, 0.0001)
 
 
 func test_kit_with_no_region_reads_the_game_state_autoload() -> void:

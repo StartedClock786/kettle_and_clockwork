@@ -5,6 +5,9 @@ extends GdUnitTestSuite
 ## changes with the stamp count; with three stamps he takes the slip and the
 ## Lab Keep's gate opens for good (saved, open again after Continue); a
 ## notary stamps no fourth time; F1's +1 Stamp and the F2 stamps line.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/appointment_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -135,103 +138,11 @@ func test_the_clerk_stands_outside_the_closed_gate() -> void:
 	assert_bool(_gate().is_in_group(&"poi")).is_true()
 
 
-func test_the_closed_gate_blocks_the_only_way_into_the_lab_keep() -> void:
-	var lab: Region = _lab()
-	await get_tree().physics_frame
-	var gate: TaxOfficeGate = _gate()
-	assert_bool(_wall_at(gate.global_position)).is_true()
-	# The walls around it close the keep: the cells either side of the gap
-	# and the keep's sides are wall tiles.
-	assert_bool(lab.pillars.has(Vector2i(28, 7))).is_true()
-	assert_bool(lab.pillars.has(Vector2i(31, 7))).is_true()
-	assert_bool(lab.pillars.has(Vector2i(29, 7))).is_false()
-	assert_bool(lab.pillars.has(Vector2i(30, 7))).is_false()
-	for y: int in range(1, 7):
-		assert_bool(lab.pillars.has(Vector2i(24, y)) and lab.pillars.has(Vector2i(36, y))).is_true()
-	# The Tax Office sits inside.
-	var office: MapLandmark = lab.get_node("LabTaxOffice") as MapLandmark
-	assert_bool(Rect2(800, 32, 352, 192).has_point(office.global_position)).is_true()
-
-
-# --- the slip ---
-
-func test_the_clerks_first_talk_issues_the_slip() -> void:
-	_lab()
-	var lines: Array[String] = await _talk(_clerk())
-	assert_str(lines[0]).is_equal("Appointment only.")
-	assert_array(_gs.data.key_items).is_equal([StampBook.SLIP])
-	assert_array(_on_disk().key_items).is_equal([StampBook.SLIP])
-	assert_array(_menu_errands()).is_equal([
-		"The Appointment: Have the Appointment Slip stamped by three notaries.",
-		"Key items: Appointment Slip"])
-	assert_bool(_gate().is_open()).is_false()
-
-
-func test_each_notary_stamps_once_and_the_clerks_line_follows_the_count() -> void:
-	_lab()
-	var firsts: Array[String] = []
-	firsts.append((await _talk(_clerk()))[0])
-	for node_name: String in NOTARY_NODES:
-		var n: StandInNotary = _notary(node_name)
-		await _talk(n)
-		assert_bool(_gs.data.stamps.has(n.stamp_source)).is_true()
-		await _talk(n)  # a second talk stamps nothing
-		assert_int(_gs.data.stamps.count(n.stamp_source)).is_equal(1)
-		firsts.append((await _talk(_clerk()))[0])
-	assert_str(firsts[0]).is_equal("Appointment only.")
-	assert_str(firsts[1]).starts_with("Appointment only. One stamp.")
-	assert_str(firsts[2]).starts_with("Appointment only. Two stamps.")
-	assert_str(firsts[3]).starts_with("Three stamps.")
-
-
 func test_a_notary_met_before_the_clerk_hands_over_the_slip() -> void:
 	_lab()
 	await _talk(_notary("NotaryGildedHeights"))
 	assert_array(_gs.data.stamps).is_equal([&"notary_gilded_heights"])
 	assert_array(_gs.data.key_items).is_equal([StampBook.SLIP])
-
-
-func test_with_three_stamps_the_clerk_takes_the_slip_and_the_gate_opens() -> void:
-	_lab()
-	for node_name: String in NOTARY_NODES:
-		await _talk(_notary(node_name))
-	# A full slip is not an appointment: the gate stays shut until the clerk.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	assert_bool(_gate().is_open()).is_false()
-	assert_str(String(_gate().open_flag)).is_equal("appointment_kept")
-	var lines: Array[String] = await _talk(_clerk())
-	assert_str(lines[0]).starts_with("Three stamps.")
-	assert_bool(_gs.data.flag(StampBook.KEPT_FLAG)).is_true()
-	assert_array(_gs.data.key_items).is_empty()
-	var disk: SaveData = _on_disk()
-	assert_bool(disk.flag(StampBook.KEPT_FLAG)).is_true()
-	assert_array(disk.key_items).is_empty()
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	assert_bool(_gate().is_open()).is_true()
-	assert_bool(_gate().is_blocking()).is_false()
-	assert_bool(_wall_at(_gate().global_position)).is_false()
-	# For good: the clerk now only waves you through, and the gate stays open.
-	var after: Array[String] = await _talk(_clerk())
-	assert_str(after[0]).contains("Your appointment is kept")
-	await get_tree().physics_frame
-	assert_bool(_gate().is_open()).is_true()
-
-
-func test_the_gate_is_open_after_continue() -> void:
-	_lab()
-	for node_name: String in NOTARY_NODES:
-		await _talk(_notary(node_name))
-	await _talk(_clerk())
-	assert_bool(_gs.continue_game()).is_true()
-	_router.start_game()
-	_router.go_to(WorldMap.LAB, WorldMap.LAB_START_SPAWN)
-	var gate: TaxOfficeGate = _gate()
-	assert_bool(gate.is_open()).is_true()
-	assert_bool(gate.is_blocking()).is_false()
-	await get_tree().physics_frame
-	assert_bool(_wall_at(gate.global_position)).is_false()
 
 
 func test_a_notary_gives_no_fourth_stamp() -> void:
@@ -265,31 +176,3 @@ func test_the_slip_goes_only_to_the_save_never_to_a_rig() -> void:
 		box.press_interact()
 		await get_tree().process_frame
 	assert_array(_gs.data.stamps).is_equal([&"notary_bakers_row"])
-
-
-# --- F1 and F2 ---
-
-func test_f1_plus_one_stamp_stamps_from_debug_sources_until_full() -> void:
-	_lab()
-	var panel: TuningPanel = _region().get_node("TuningPanel") as TuningPanel
-	assert_str(panel.add_stamp_button.text).is_equal("+1 Stamp")
-	assert_str(String(panel.add_stamp())).is_equal("debug_1")
-	assert_array(_gs.data.key_items).is_equal([StampBook.SLIP])
-	assert_str(String(panel.add_stamp())).is_equal("debug_2")
-	assert_str(String(panel.add_stamp())).is_equal("debug_3")
-	assert_str(String(panel.add_stamp())).is_equal("")
-	assert_array(_on_disk().stamps).is_equal([&"debug_1", &"debug_2", &"debug_3"])
-	assert_int(_gs.quests.state.stage(StampBook.QUEST)).is_equal(2)
-	# A full slip from F1 is shown to the clerk like any other.
-	await _talk(_clerk())
-	assert_bool(_gs.data.flag(StampBook.KEPT_FLAG)).is_true()
-
-
-func test_f2_shows_the_stamps_once_there_is_one() -> void:
-	var lab: Region = _lab()
-	var overlay: Node = lab.get_node("DebugOverlay")
-	var has_line := func() -> bool:
-		return (overlay.call(&"lines") as Array).any(func(l: String) -> bool: return l.begins_with("Stamps:"))
-	assert_bool(has_line.call()).is_false()
-	await _talk(_notary("NotaryBakersRow"))
-	assert_array(overlay.call(&"lines")).contains(["Stamps: 1/3 (notary_bakers_row)"])

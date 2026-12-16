@@ -1,6 +1,9 @@
 extends GdUnitTestSuite
 ## Slice 2 plan section 4.2: curve values, expected Shards, luck smoothing,
 ## material drops and ledger phases.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/loot_curve_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const SEED: int = 20261206
 
@@ -200,30 +203,6 @@ func _region_total(rng: RandomNumberGenerator, last_kill: int) -> int:
 		if _curve.decide(k, dropped, rng) == LootCurve.Drop.SHARD:
 			dropped += 1
 	return dropped
-
-
-func test_smoothed_regions_pay_52_to_58_over_kills_1_to_100() -> void:
-	var rng := _rng()
-	var lo: int = 1000
-	var hi: int = -1
-	for region: int in 10000:
-		var total: int = _region_total(rng, 100)
-		lo = mini(lo, total)
-		hi = maxi(hi, total)
-	assert_int(lo).is_greater_equal(52)
-	assert_int(hi).is_less_equal(58)
-
-
-func test_smoothed_regions_pay_26_to_32_over_kills_1_to_42() -> void:
-	var rng := _rng(SEED + 7)
-	var lo: int = 1000
-	var hi: int = -1
-	for region: int in 10000:
-		var total: int = _region_total(rng, 42)
-		lo = mini(lo, total)
-		hi = maxi(hi, total)
-	assert_int(lo).is_greater_equal(26)
-	assert_int(hi).is_less_equal(32)
 
 
 func test_smoothing_bounds_hold_for_every_roll_sequence() -> void:

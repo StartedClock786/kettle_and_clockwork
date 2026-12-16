@@ -7,6 +7,9 @@ extends GdUnitTestSuite
 ## The player and the enemies have their own physics processing switched off,
 ## so only the ticks the test drives happen. Hitboxes and bullets still run in
 ## their own physics step, so every driven tick also waits one physics frame.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/shielded_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const DT: float = 1.0 / 60.0
 const RIG: String = "res://scenes/player_rig.tscn"
@@ -152,22 +155,6 @@ func test_absorb_applies_after_the_matchup() -> void:
 	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 10.0 * 1.2 * 0.4, 0.0001)
 
 
-func test_a_real_brute_punch_from_the_front_is_reduced() -> void:
-	var p: Player = _rig()
-	var s: Shielded = _shielded(Vector2(40, 0), Vector2.LEFT)
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p, 20)
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 18.0 * 0.4, 0.0001)
-
-
-func test_a_real_brute_punch_from_behind_is_unreduced() -> void:
-	var p: Player = _rig()
-	var s: Shielded = _shielded(Vector2(40, 0), Vector2.RIGHT)
-	await _drive(p, 1, true, false, Vector2.RIGHT)
-	await _settle(p, 20)
-	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 18.0, 0.0001)
-
-
 func test_a_broken_shield_absorbs_nothing() -> void:
 	var s: Shielded = _shielded(Vector2(200, 0), Vector2.LEFT)
 	s.shield.break_shield(6.0)
@@ -230,30 +217,6 @@ func test_circling_behind_beats_the_turn_rate() -> void:
 	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 10.0, 0.0001)
 
 
-# --- break and restore ---
-
-func test_charged_shockwave_breaks_it_for_6_s_then_it_restores() -> void:
-	var p: Player = _rig()
-	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
-	await _drive(p, 48, false, true)
-	await _drive(p, 1)
-	await _settle(p, 3)
-	assert_bool(s.shield.is_broken()).is_true()
-	assert_float(s.shield.broken_remaining).is_equal_approx(6.0, 0.0001)
-	# Chunk 9b: the breaking hit on the front arc is soaked whole by the shield.
-	assert_float(_hp(s)).is_equal(SHIELDED_HP)
-	p.global_position = ORIGIN + Vector2(-5000, 0)
-	for i: int in 359:
-		s.step(DT)
-	assert_bool(s.shield.is_broken()).is_true()
-	s.step(DT)
-	s.step(DT)
-	assert_bool(s.shield.is_broken()).is_false()
-	var before: float = _hp(s)
-	_hit(s, s.global_position + s.shield.facing * 50.0, 10.0)
-	assert_float(_hp(s)).is_equal_approx(before - 4.0, 0.0001)
-
-
 func test_tap_shockwave_does_not_break_it() -> void:
 	var p: Player = _rig()
 	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
@@ -262,16 +225,6 @@ func test_tap_shockwave_does_not_break_it() -> void:
 	await _settle(p, 3)
 	assert_bool(s.shield.is_broken()).is_false()
 	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 20.0 * 0.4, 0.0001)
-
-
-func test_shield_break_duration_follows_live_tuning() -> void:
-	var p: Player = _rig()
-	Tuning.globals.shield_break_duration = 2.0
-	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
-	await _drive(p, 48, false, true)
-	await _drive(p, 1)
-	await _settle(p, 3)
-	assert_float(s.shield.broken_remaining).is_equal_approx(2.0, 0.0001)
 
 
 # --- ricochet ---

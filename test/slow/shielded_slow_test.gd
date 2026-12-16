@@ -81,6 +81,18 @@ func _gunslinger_rig() -> Player:
 	return _rig(&"gunslinger")
 
 
+## A bare hit from a source standing at [param from].
+func _hit(target: Enemy, from: Vector2, damage: float, source_id: StringName = &"brute") -> void:
+	var src: Node2D = auto_free(Node2D.new()) as Node2D
+	add_child(src)
+	src.global_position = from
+	var hb: Hitbox = auto_free(Hitbox.new()) as Hitbox
+	hb.source = src
+	hb.source_id = source_id
+	hb.damage = damage
+	target.receive_hit(hb)
+
+
 func test_front_hit_bullet_does_not_chain() -> void:
 	var p: Player = _gunslinger_rig()
 	var s: Shielded = _shielded(Vector2(150, 0), Vector2.LEFT)
@@ -215,3 +227,53 @@ func test_gunslinger_alone_kills_a_shielded_within_30_s() -> void:
 	assert_int(ticks).is_less_equal(SOLO_LIMIT_TICKS)
 	assert_str(String(p.active_hero_id())).is_equal("gunslinger")
 	assert_bool(p.party.active_slot().is_dead()).is_false()
+
+
+func test_a_real_brute_punch_from_the_front_is_reduced() -> void:
+	var p: Player = _rig()
+	var s: Shielded = _shielded(Vector2(40, 0), Vector2.LEFT)
+	await _drive(p, 1, true, false, Vector2.RIGHT)
+	await _settle(p, 20)
+	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 18.0 * 0.4, 0.0001)
+
+
+func test_a_real_brute_punch_from_behind_is_unreduced() -> void:
+	var p: Player = _rig()
+	var s: Shielded = _shielded(Vector2(40, 0), Vector2.RIGHT)
+	await _drive(p, 1, true, false, Vector2.RIGHT)
+	await _settle(p, 20)
+	assert_float(_hp(s)).is_equal_approx(SHIELDED_HP - 18.0, 0.0001)
+
+
+# --- break and restore ---
+
+func test_charged_shockwave_breaks_it_for_6_s_then_it_restores() -> void:
+	var p: Player = _rig()
+	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
+	await _drive(p, 48, false, true)
+	await _drive(p, 1)
+	await _settle(p, 3)
+	assert_bool(s.shield.is_broken()).is_true()
+	assert_float(s.shield.broken_remaining).is_equal_approx(6.0, 0.0001)
+	# Chunk 9b: the breaking hit on the front arc is soaked whole by the shield.
+	assert_float(_hp(s)).is_equal(SHIELDED_HP)
+	p.global_position = ORIGIN + Vector2(-5000, 0)
+	for i: int in 359:
+		s.step(DT)
+	assert_bool(s.shield.is_broken()).is_true()
+	s.step(DT)
+	s.step(DT)
+	assert_bool(s.shield.is_broken()).is_false()
+	var before: float = _hp(s)
+	_hit(s, s.global_position + s.shield.facing * 50.0, 10.0)
+	assert_float(_hp(s)).is_equal_approx(before - 4.0, 0.0001)
+
+
+func test_shield_break_duration_follows_live_tuning() -> void:
+	var p: Player = _rig()
+	Tuning.globals.shield_break_duration = 2.0
+	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
+	await _drive(p, 48, false, true)
+	await _drive(p, 1)
+	await _settle(p, 3)
+	assert_float(s.shield.broken_remaining).is_equal_approx(2.0, 0.0001)

@@ -1,6 +1,9 @@
 extends GdUnitTestSuite
 ## Chunk 4: hit/hurt components, matchup damage both ways, damage numbers and
 ## the Walker.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/combat_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const DT: float = 1.0 / 60.0
 const RIG: String = "res://scenes/player_rig.tscn"
@@ -115,30 +118,6 @@ func test_inactive_hitbox_hits_nothing() -> void:
 	_hitbox(world, CollisionLayers.ENEMY_ATTACKS, CollisionLayers.PLAYERS, Vector2.ZERO)
 	await _physics_frames(6)
 	assert_int(hits[0]).is_equal(0)
-
-
-func test_one_hit_per_target_per_activation() -> void:
-	var world: Node2D = _world()
-	var target: Hurtbox = _hurtbox(world, CollisionLayers.PLAYERS, Vector2(5, 0))
-	var hits: Array = _count_hits(target)
-	var attack: Hitbox = _hitbox(world, CollisionLayers.ENEMY_ATTACKS, CollisionLayers.PLAYERS, Vector2.ZERO)
-	attack.activate()
-	await _physics_frames(20)  # overlapping for many ticks
-	assert_int(hits[0]).is_equal(1)
-
-
-func test_a_new_activation_can_hit_the_same_target_again() -> void:
-	var world: Node2D = _world()
-	var target: Hurtbox = _hurtbox(world, CollisionLayers.PLAYERS, Vector2(5, 0))
-	var hits: Array = _count_hits(target)
-	var attack: Hitbox = _hitbox(world, CollisionLayers.ENEMY_ATTACKS, CollisionLayers.PLAYERS, Vector2.ZERO)
-	attack.activate()
-	await _physics_frames(6)
-	attack.deactivate()
-	await _physics_frames(2)
-	attack.activate()
-	await _physics_frames(6)
-	assert_int(hits[0]).is_equal(2)
 
 
 func test_every_overlapped_target_is_hit_once() -> void:
@@ -304,34 +283,6 @@ func test_walker_stands_still_between_attacks_while_in_range() -> void:
 		w.step(DT)
 	assert_int(w.cycle.state).is_equal(MeleeCycle.State.CHASE)
 	assert_vector(w.global_position).is_equal(at)
-
-
-func test_walker_killed_mid_swing_does_not_hit() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(WALKER)
-	var w: Walker = runner.scene() as Walker
-	w.global_position = Vector2.ZERO
-	var p: Player = _add_player(Vector2(28, 0))
-	var guard: int = 0
-	while w.cycle.state != MeleeCycle.State.STRIKE and guard < 80:
-		await _physics_frames(1)
-		guard += 1
-	assert_int(w.cycle.state).is_equal(MeleeCycle.State.STRIKE)
-	assert_float(p.party.slots[0].health.current).is_equal(140.0)  # not hit yet
-	w.receive_hit(_hit_from(&"brute", 100.0))  # killed as the strike begins
-	await _physics_frames(12)
-	assert_float(p.party.slots[0].health.current).is_equal(140.0)
-	assert_bool(w.get_node("Hitbox").is_active()).is_false()
-
-
-func test_walker_misses_a_player_who_steps_away_during_the_windup() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(WALKER)
-	var w: Walker = runner.scene() as Walker
-	w.global_position = Vector2.ZERO
-	var p: Player = _add_player(Vector2(28, 0))
-	await _physics_frames(10)
-	p.global_position = Vector2(200, 0)  # dodged
-	await _physics_frames(40)
-	assert_float(p.party.slots[0].health.current).is_equal(140.0)
 
 
 # --- matchup damage taken by the player ---

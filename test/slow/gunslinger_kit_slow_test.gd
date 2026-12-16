@@ -422,3 +422,13 @@ func test_volley_cooldown_ticks_in_the_background() -> void:
 	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)  # to the Brute
 	await _drive(p, 417)
 	assert_bool(slot.skill_cd.is_ready()).is_true()
+
+
+# --- fire interval ---
+
+func test_tap_fires_one_shot() -> void:
+	var p: Player = _rig()
+	var shots: Array = _count(_kit(p).shot_fired)
+	await _drive(p, 1, true)
+	await _drive(p, 30)
+	assert_int(shots.size()).is_equal(1)

@@ -7,6 +7,9 @@ extends GdUnitTestSuite
 ## Clerk's second errand runs end to end; a guarded prop waits for its
 ## cluster; a quest enemy counts for nothing and is gone after a rest
 ## unless its stage still runs; dialogue's choices set one flag.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/quest_gate_play_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -101,62 +104,6 @@ func _errand_done() -> void:
 	_gs.data.set_flag(&"lab_errand_done", true)
 
 
-# --- not now ---
-
-func test_the_dummy_plays_not_now_until_its_quest_can_start() -> void:
-	_lab()
-	var ctx := DialogueContext.for_player(_p1(), _gs.data)
-	_gs.wire_dialogue(ctx)
-	assert_str(_dummy().title_for(ctx)).is_equal("not_now")
-	_errand_done()
-	assert_str(_dummy().title_for(ctx)).is_equal("not_now")
-	_panel().recruit_standin(&"duelist")
-	assert_str(_dummy().title_for(ctx)).is_equal("start")
-
-
-func test_a_talkable_without_a_gated_quest_always_starts_at_its_title() -> void:
-	_lab()
-	var ctx := DialogueContext.for_player(_p1(), _gs.data)
-	_gs.wire_dialogue(ctx)
-	assert_str(_clerk().title_for(ctx)).is_equal("start")
-
-
-func test_the_clerk_says_not_now_without_a_fencer() -> void:
-	_lab()
-	_errand_done()
-	var lines: Array[String] = await _talk(_clerk())
-	assert_bool(lines.any(func(l: String) -> bool: return l.contains("proper stance"))).is_true()
-	assert_bool(_gs.quests.state.is_started(STANCE)).is_false()
-	assert_array(_gs.errand_lines()).not_contains(["A Proper Stance: Show the fencing dummy a proper stance (the Duelist)."])
-
-
-# --- the Lab Clerk's second errand ---
-
-func test_the_second_errand_runs_with_a_stand_in_duelist() -> void:
-	_lab()
-	_errand_done()
-	var party_before: Array[StringName] = _p1().party_ids()
-	assert_bool(_panel().recruit_standin(&"duelist")).is_true()
-	await _talk(_clerk())
-	assert_int(_gs.quests.state.stage(STANCE)).is_equal(1)
-	# The real hero cannot show the stance.
-	await _talk(_dummy())
-	assert_int(_gs.quests.state.stage(STANCE)).is_equal(1)
-	# Pretend active: the Duelist.
-	assert_str(String(_panel().cycle_pretend())).is_equal("duelist")
-	await _talk(_dummy())
-	assert_int(_gs.quests.state.stage(STANCE)).is_equal(2)
-	var cores: int = _gs.wallet().cores
-	await _talk(_clerk())
-	assert_bool(_gs.quests.state.is_done(STANCE)).is_true()
-	assert_int(_gs.wallet().cores).is_equal(cores + 1)
-	# The body, the party and the roster never changed.
-	assert_array(_p1().party_ids()).is_equal(party_before)
-	assert_array(_gs.data.roster).not_contains([&"duelist"])
-	assert_bool(_on_disk().flag(&"standin_duelist")).is_true()
-	assert_bool(_on_disk().flag(&"lab_stance_done")).is_true()
-
-
 func test_the_stand_in_buttons_never_touch_the_roster_or_party() -> void:
 	_lab()
 	for hero: StringName in QuestGate.STANDIN_HEROES:
@@ -167,37 +114,6 @@ func test_the_stand_in_buttons_never_touch_the_roster_or_party() -> void:
 	assert_array(_gs.data.party).is_equal(SaveData.STARTER_HEROES)
 	assert_bool(_panel().recruit_standin(&"vampire")).is_false()
 	assert_object(_panel().standin_buttons.get(&"engineer")).is_not_null()
-
-
-func test_pretend_active_reads_in_dialogue_and_checks_not_in_the_body_or_save() -> void:
-	_lab()
-	var real: StringName = _p1().active_hero_id()
-	_gs.save()
-	var before: String = SaveCodec.encode(_on_disk())
-	_panel().cycle_pretend()
-	_panel().cycle_pretend()
-	assert_str(String(_gs.pretend_hero)).is_equal("engineer")
-	assert_str(_panel().pretend_button.text).is_equal("Pretend active: engineer")
-	var ctx := DialogueContext.for_player(_p1(), _gs.data)
-	_gs.wire_dialogue(ctx)
-	assert_str(ctx.active_hero).is_equal("engineer")
-	assert_str(String(_gs.active_hero_for(_p1()))).is_equal("engineer")
-	assert_str(String(_p1().active_hero_id())).is_equal(String(real))
-	_gs.save()
-	assert_str(SaveCodec.encode(_on_disk())).is_equal(before)
-	_panel().cycle_pretend()
-	_panel().cycle_pretend()
-	assert_str(String(_gs.active_hero_for(_p1()))).is_equal(String(real))
-	assert_str(_panel().pretend_button.text).is_equal("Pretend active: none")
-
-
-func test_pretend_active_survives_a_continue_but_is_never_saved() -> void:
-	_lab()
-	_panel().cycle_pretend()
-	_gs.save()
-	assert_bool(FileAccess.get_file_as_string(_dir.path_join(SaveStore.FILE_NAME)).contains("duelist")).is_false()
-	_gs.continue_game()
-	assert_str(String(_gs.quest_gate().pretend_hero)).is_equal("duelist")
 
 
 # --- guarded props ---
@@ -221,46 +137,6 @@ func _prop(item: StringName, guard: StringName) -> QuestProp:
 	return p
 
 
-func test_a_guarded_prop_waits_for_its_cluster_and_a_free_one_does_not() -> void:
-	_lab([_prop_quest()])
-	var jam: QuestProp = _prop(&"jam", &"c3")
-	var cabbage: QuestProp = _prop(&"cabbage", &"")
-	assert_bool(jam.is_showing()).is_false()
-	_gs.quest_event(O.TALK, &"giver")
-	jam.refresh()
-	assert_bool(jam.is_showing()).is_true()
-	assert_bool(jam.is_in_group(&"interactables")).is_true()
-	assert_int(jam.interact(_p1())).is_equal(PropRules.Pick.GUARDED)
-	assert_str(jam.last_stamp.text).is_equal(QuestProp.GUARDED_TEXT)
-	assert_bool(_gs.has_key_item(&"jam")).is_false()
-	_gs.clear_cluster(&"lab", &"c3", false)
-	assert_int(jam.interact(_p1())).is_equal(PropRules.Pick.TAKEN)
-	assert_bool(_gs.has_key_item(&"jam")).is_true()
-	assert_bool(jam.visible).is_false()
-	assert_int(cabbage.interact(_p1())).is_equal(PropRules.Pick.TAKEN)
-	assert_int(_gs.quests.state.stage(&"props")).is_equal(2)
-	assert_array(_on_disk().key_items).contains([&"jam", &"cabbage"])
-
-
-func test_a_prop_whose_guard_is_already_cleared_is_free_at_once() -> void:
-	_lab([_prop_quest()])
-	_gs.clear_cluster(&"lab", &"c3", false)
-	_gs.quest_event(O.TALK, &"giver")
-	var jam: QuestProp = _prop(&"jam", &"c3")
-	assert_bool(jam.is_free()).is_true()
-	assert_int(jam.interact(_p1())).is_equal(PropRules.Pick.TAKEN)
-
-
-func test_a_rest_puts_the_guard_back() -> void:
-	_lab([_prop_quest()])
-	_gs.quest_event(O.TALK, &"giver")
-	_gs.clear_cluster(&"lab", &"c3", false)
-	var jam: QuestProp = _prop(&"jam", &"c3")
-	assert_bool(jam.is_free()).is_true()
-	_region().rest_at(_region().campfire(WorldMap.LAB_CAMPFIRE))
-	assert_bool(jam.is_free()).is_false()
-
-
 # --- quest enemies ---
 
 func _quest_walker(quest_id: StringName, stage: int) -> Enemy:
@@ -280,84 +156,3 @@ func _field() -> Region:
 	_router.go_to(WorldMap.TEST_FIELD, WorldMap.TEST_FIELD_ENTRY_SPAWN)
 	assert_object(_region().loot_director()).is_not_null()
 	return _region()
-
-
-func test_a_quest_enemy_adds_nothing_to_the_kill_count_or_loot() -> void:
-	var r: Region = _field()
-	var e: Enemy = _quest_walker(&"q", -1)
-	assert_bool(e.counts_for_loot).is_false()
-	assert_bool(e.is_in_group(Enemy.QUEST_ENEMY_GROUP)).is_true()
-	var before: int = _gs.data.region(r.region_id).kill_count
-	var fired: Array[int] = []
-	r.loot_director().kill_recorded.connect(func(k: int, _d: Variant, _m: bool) -> void: fired.append(k))
-	e.call(&"_die")
-	assert_int(_gs.data.region(r.region_id).kill_count).is_equal(before)
-	assert_array(fired).is_empty()
-
-
-func test_a_counted_enemy_still_counts() -> void:
-	var r: Region = _field()
-	var e: Enemy = _quest_walker(&"", -1)
-	assert_bool(e.counts_for_loot).is_true()
-	var before: int = _gs.data.region(r.region_id).kill_count
-	e.call(&"_die")
-	assert_int(_gs.data.region(r.region_id).kill_count).is_equal(before + 1)
-
-
-func test_a_rest_removes_quest_enemies_whose_stage_no_longer_runs() -> void:
-	_lab([H.quest(&"q", [H.stage(O.TALK, &"giver"), H.stage(O.TALK, &"giver", "Fight."),
-		H.stage(O.TALK, &"giver", "Back.")])])
-	_gs.quest_event(O.TALK, &"giver")
-	var running: Enemy = _quest_walker(&"q", 1)
-	var any_stage: Enemy = _quest_walker(&"q", -1)
-	var stale: Enemy = _quest_walker(&"q", 0)
-	var orphan: Enemy = _quest_walker(&"other", -1)
-	_region().rest_at(_region().campfire(WorldMap.LAB_CAMPFIRE))
-	assert_bool(running.is_queued_for_deletion()).is_false()
-	assert_bool(any_stage.is_queued_for_deletion()).is_false()
-	assert_bool(stale.is_queued_for_deletion()).is_true()
-	assert_bool(orphan.is_queued_for_deletion()).is_true()
-
-
-# --- choices and counters in dialogue ---
-
-func test_a_choice_sets_one_flag_per_quest() -> void:
-	_lab()
-	var ctx := DialogueContext.for_player(_p1(), _gs.data)
-	_gs.wire_dialogue(ctx)
-	ctx.choose("quest_death_and_taxes", "scrap", ["scrap", "intern"])
-	assert_bool(ctx.chose("quest_death_and_taxes", "scrap")).is_true()
-	ctx.choose("quest_death_and_taxes", "intern", ["scrap", "intern"])
-	assert_bool(ctx.chose("quest_death_and_taxes", "scrap")).is_false()
-	assert_bool(_gs.data.flag(&"choice_death_and_taxes_intern")).is_true()
-
-
-func test_add_count_runs_a_count_stage_and_saves() -> void:
-	var s := QuestStageDef.new()
-	s.objective = O.COUNT
-	s.target_id = &"lamps_lit"
-	s.target_count = 2
-	s.short_text = "Light."
-	s.reward_cores = 1
-	_lab([H.quest(&"lamps", [H.stage(O.TALK, &"giver"), s])])
-	_gs.quest_event(O.TALK, &"giver")
-	var cores: int = _gs.wallet().cores
-	_gs.add_count(&"lamps_lit")
-	assert_int(_on_disk().counter(&"lamps_lit")).is_equal(1)
-	_gs.add_count(&"lamps_lit")
-	assert_bool(_gs.quests.state.is_done(&"lamps")).is_true()
-	assert_int(_gs.wallet().cores).is_equal(cores + 1)
-	var ctx := DialogueContext.for_player(_p1(), _gs.data)
-	assert_int(ctx.counter("lamps_lit")).is_equal(2)
-
-
-func test_the_context_reads_the_boss_and_stand_ins() -> void:
-	_lab()
-	var ctx := DialogueContext.for_player(_p1(), _gs.data)
-	_gs.wire_dialogue(ctx)
-	assert_bool(ctx.boss_beaten()).is_false()
-	assert_bool(ctx.recruited("necromancer")).is_false()
-	_gs.set_standin(&"necromancer")
-	assert_bool(ctx.recruited("necromancer")).is_true()
-	_gs.set_flag(&"boss_tax_collector_defeated")
-	assert_bool(ctx.boss_beaten()).is_true()

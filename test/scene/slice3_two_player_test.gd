@@ -7,6 +7,9 @@ extends GdUnitTestSuite
 ##   the kill count; the Vampire's camp spot counts player 2's party too.
 ## - The Slice 1 and 2 single-player source scans, extended to the Slice 3
 ##   folders src/quests, src/npcs, src/boss and src/world.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/slice3_two_player_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -102,88 +105,6 @@ func _citadel_2p() -> Region:
 	_router.start_game()
 	_router.go_to(WorldMap.CITADEL, WorldMap.CITADEL_ENTRY_SPAWN)
 	return _region()
-
-
-func test_two_rigs_pick_their_own_parties_and_open_their_own_menus_and_dialogue() -> void:
-	var r: Region = _citadel_2p()
-	assert_int(r.players().size()).is_equal(2)
-	# Player 2 at the Wharf Campfire's Party page while player 1 talks to
-	# Primus: each on its own rig, at the same time.
-	var fire: Campfire = r.campfire(&"citadel_wharf")
-	_p(2).global_position = fire.global_position + Vector2(0, 24)
-	fire.interact(_p(2))
-	var menu: CampfireMenu = _p(2).modal as CampfireMenu
-	assert_object(menu).is_not_null()
-	assert_object(menu.get_parent()).is_same(_p(2).get_node("HUD"))
-	var coachman: Coachman = r.carriage_stop(&"citadel_wharf").coachman()
-	_p(1).global_position = coachman.global_position + Vector2(0, 30)
-	var box: DialogueBox = coachman.interact(_p(1))
-	assert_object(box).is_not_null()
-	assert_object(box.get_parent()).is_same(_p(1).get_node("HUD"))
-	assert_object(_p(1).modal).is_same(box)
-	assert_object(_p(2).modal).is_same(menu)
-	# Player 2 puts the Gunslinger in front; player 1's party is untouched.
-	menu.select_item("Party")
-	menu.choose()
-	menu.select(menu.pending.recruited.find(&"gunslinger"))
-	menu.choose()
-	menu.back()
-	assert_array(_p(2).party_ids()).is_equal([&"gunslinger", &"brute"] as Array[StringName])
-	assert_array(_p(1).party_ids()).is_equal([&"brute", &"gunslinger"] as Array[StringName])
-	assert_array(_gs.party_for(2)).is_equal([&"gunslinger", &"brute"] as Array[StringName])
-	assert_array(_gs.data.party).is_equal([&"brute", &"gunslinger"] as Array[StringName])
-	menu.close()
-	# Player 2 talks to a notary while player 1's box is still open: two
-	# boxes, one on each rig.
-	var notary: Talkable = r.get_node("NotaryBakersRow") as Talkable
-	_p(2).global_position = notary.global_position + Vector2(0, 30)
-	var box2: DialogueBox = notary.interact(_p(2))
-	assert_object(box2).is_not_null()
-	assert_object(box2.get_parent()).is_same(_p(2).get_node("HUD"))
-	assert_object(_p(1).modal).is_same(box)
-	assert_object(_p(2).modal).is_same(box2)
-	await _drive(box2)
-	await _drive(box)
-	assert_bool(_p(1).has_modal()).is_false()
-	assert_array(_gs.data.stamps).is_equal([&"notary_bakers_row"] as Array[StringName])
-	# The unlock is the save's: player 2 now gets player 1's travel menu.
-	_p(2).global_position = coachman.global_position + Vector2(0, 30)
-	coachman.interact(_p(2))
-	assert_bool(_p(2).modal is CarriageMenu).is_true()
-	assert_object((_p(2).modal as Node).get_parent()).is_same(_p(2).get_node("HUD"))
-	assert_bool(_p(1).has_modal()).is_false()
-
-
-func test_two_rigs_share_the_stamps_quests_key_items_and_kill_count() -> void:
-	var r: Region = _citadel_2p()
-	# Each player gets one stamp from a different notary.
-	await _talk(r.get_node("NotaryBakersRow") as Talkable, _p(1))
-	await _talk(r.get_node("NotaryBureauTerrace") as Talkable, _p(2))
-	assert_array(_gs.data.stamps).contains_exactly_in_any_order(
-		[&"notary_bakers_row", &"notary_bureau_terrace"])
-	assert_bool(_gs.has_key_item(&"appointment_slip")).is_true()
-	assert_int(_gs.quests.state.stage(&"quest_appointment")).is_equal(1)
-	# Player 2 asks the clerk: he sees the shared slip with two stamps.
-	var lines: Array[String] = await _talk(r.get_node("GateClerk") as Talkable, _p(2))
-	assert_str(lines[0]).contains("Two stamps")
-	# Player 1 finishes the slip; player 2 hands it over.
-	await _talk(r.get_node("NotaryGildedHeights") as Talkable, _p(1))
-	lines = await _talk(r.get_node("GateClerk") as Talkable, _p(2))
-	assert_str(lines[0]).contains("Three stamps")
-	assert_bool(_gs.data.flag(&"appointment_kept")).is_true()
-	assert_bool(_gs.has_key_item(&"appointment_slip")).is_false()
-	assert_bool(_gs.quests.state.is_done(&"quest_appointment")).is_true()
-	assert_array(_gs.errand_lines()).is_equal([QuestRules.NO_ERRANDS])
-	# One kill each counts once in the region's shared kill count.
-	var members: Array[Enemy] = r.cluster(&"wharf_c3").living_members()
-	var before: int = _gs.region(WorldMap.CITADEL).kill_count
-	_kill(members[0], _p(1))
-	_kill(members[1], _p(2))
-	assert_int(_gs.region(WorldMap.CITADEL).kill_count).is_equal(before + 2)
-	var disk: SaveData = _on_disk()
-	assert_int(disk.stamps.size()).is_equal(3)
-	assert_bool(disk.flag(&"appointment_kept")).is_true()
-	assert_array(disk.key_items).is_empty()
 
 
 func test_the_vampires_camp_spot_counts_player_twos_party() -> void:
