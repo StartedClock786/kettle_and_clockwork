@@ -1,0 +1,133 @@
+# Collateral, the first stamp quest (Slice 4 plan section 4.8 quest 1; Side
+# Quests doc, Side Quest 6). Stage indices of quest_collateral: 0 Edmund
+# hands over the loaf, 1 the Matron reads the ledger, 2 Ivy at her window,
+# 3 back to Edmund. The Brute, the Gunslinger and the Vampire react (the
+# later heroes' lines come with their slices). This file only sets the
+# return's flavour choice; everything the quest gives is its data.
+
+~ edmund
+if boss_beaten()
+	Edmund: The Collector's beaten, they're saying. Bread's the same price. Bread's always the same price on this row.
+if quest_done("quest_collateral")
+	if chose("quest_collateral", "tell")
+		Edmund: *wraps a fresh loaf in cloth and sets it aside* Old habits. She knows where I am.
+	else
+		Edmund: *wraps a fresh loaf in cloth and sets it aside* For tomorrow. Somebody might come for it.
+	=> END
+if quest_stage("quest_collateral") < 0
+	Edmund: Morning. Take a heel if you're hungry. Nobody on this row pays for bread, and I don't ask.
+	Edmund: *He lifts a loaf wrapped in cloth off the flour sack.* One every morning. Twenty years now.
+	Edmund: Would you take this to the Collateral Ward? For a girl named Ivy.
+	Edmund: Well. She'd be grown now.
+	if active_hero == "brute"
+		Brute: Bread delivery. Easy.
+		Brute: *holds the loaf very carefully*
+	elif active_hero == "gunslinger"
+		Gunslinger: Twenty years of loaves for someone who never picks 'em up. That's not a gift. That's a confession.
+	elif active_hero == "vampire"
+		Vampire: A man who feeds the whole street. I wonder what it cost him to learn to.
+	Edmund: Just the loaf. Don't ask me why.
+	=> END
+if quest_stage("quest_collateral") <= 2
+	Edmund: The Ward's up the row. The door with the bars on the inside.
+	Edmund: Ask for Ivy.
+	=> END
+Edmund: You went, then.
+Edmund: *He doesn't ask. He waits.*
+- Tell him => edmund_tell
+- Don't tell him => edmund_dont_tell
+
+~ edmund_tell
+do choose("quest_collateral", "tell", ["tell", "dont_tell"])
+Edmund: *sits down among the flour sacks*
+Edmund: Three coppers. I had three coppers by spring.
+Edmund: *He doesn't ask where she went.*
+=> edmund_core
+
+~ edmund_dont_tell
+do choose("quest_collateral", "dont_tell", ["tell", "dont_tell"])
+Edmund: *He doesn't ask about the loaf. He wraps a fresh one for tomorrow and sets it aside.*
+=> edmund_core
+
+~ edmund_core
+Edmund: *He presses something into your hand.* Here. Twenty years I've been saving it. For when she came home.
+=> END
+
+~ matron
+if boss_beaten()
+	Matron: The Collector's gone, I hear. The ledger's still here. Ledgers outlive collectors.
+if quest_stage("quest_collateral") == 1
+	Matron: A loaf? For Ivy? From whom?
+	if active_hero == "brute"
+		Brute: Baker. Edmund.
+	elif active_hero == "gunslinger"
+		Gunslinger: Old baker down the row. Tallow.
+	elif active_hero == "vampire"
+		Vampire: A Mr. Tallow, of Baker's Row.
+	Matron: Tallow. *She opens the ledger and turns it round for you.*
+	Matron: Debt: 3 copper, flour, Baker's Row. Paid in collateral: 1 minor, female, age 6. Surrendered by: E. Tallow.
+	Matron: The Black Winter. His bakery was failing. He was three coppers short on flour.
+	Matron: She waited at the window every day for a year. Said her da was coming back with the coppers. Then she stopped.
+	if active_hero == "brute"
+		Brute: ...Six.
+	elif active_hero == "gunslinger"
+		Gunslinger: Three coppers. For a kid.
+	elif active_hero == "vampire"
+		Vampire: I have seen a great many prices. That is the smallest.
+	Matron: She works the intake window now. The same one.
+elif quest_stage("quest_collateral") == 2
+	Matron: The intake window. She'll be there. She's always there.
+elif quest_stage("quest_collateral") >= 3
+	Matron: Her desk's empty. Twenty years, and it's empty.
+	Matron: She left her stamp. Somebody else can do intake.
+else
+	Matron: The Collateral Ward. Intake at the window, release by the ledger.
+	Matron: Nobody's been released.
+=> END
+
+~ ivy
+if boss_beaten()
+	Ivy: The Collector's beaten, is he. The Ward still wants its intake forms filled.
+if quest_stage("quest_collateral") == 2
+	Ivy: Intake window. Name of the debtor?
+	Ivy: *She looks at the loaf. She doesn't take it.*
+	Ivy: Three coppers. That's what I cost.
+	Ivy: He knows where I am. He's always known.
+	Matron: *from behind you* She was never released, you know. Nobody settled the debt, so on paper she's still ours. We just gave her a desk.
+	if active_hero == "brute"
+		Brute: *puts three coppers on the counter* Debt of E. Tallow. Paid in full.
+	elif active_hero == "gunslinger"
+		Gunslinger: *puts three coppers on the counter* Debt of E. Tallow. Paid in full.
+	elif active_hero == "vampire"
+		Vampire: *puts three coppers on the counter* Debt of E. Tallow. Paid in full.
+	else
+		Ivy: *Three coppers on the counter. Debt of E. Tallow. Paid in full.*
+	Ivy: *She stares at the coins. Then, out of habit, she reaches for her stamp.*
+	Ivy: PAID. *THUNK.*
+	Ivy: *She looks at the word. Her hands start shaking. She cries silently at first, then she can't stop.*
+	Ivy: Three coppers. Twenty years. It was only ever three coppers.
+	if active_hero == "brute"
+		Brute: *sits down on the floor next to the window and waits with her*
+	elif active_hero == "gunslinger"
+		Gunslinger: Should've been paid a long time ago. Sorry it was us.
+	elif active_hero == "vampire"
+		Vampire: Take your time. I have centuries.
+	if stamps() < 3 and not stamped("collateral")
+		Ivy: *She wipes her eyes, takes your Appointment Slip and stamps that too. Habit.*
+	Ivy: *She takes her coat off the hook, leaves her stamp on the desk and the loaf beside it, and walks out of the Ward through the front door.*
+	=> END
+Ivy: Intake window. Name of the debtor?
+if quest_stage("quest_collateral") == 1
+	Ivy: Bread isn't a form. Speak to the Matron.
+else
+	Ivy: No debtor, no intake. Next.
+=> END
+
+~ ledger
+if quest_stage("quest_collateral") >= 1
+	Ledger: Debt: 3 copper, flour, Baker's Row. Paid in collateral: 1 minor, female, age 6. Surrendered by: E. Tallow.
+	if flag("ivy_left_ward")
+		Ledger: Across the entry, in fresh red ink: PAID.
+else
+	Ledger: Rows and rows of names, debts and dates. Under Released, every line is blank.
+=> END

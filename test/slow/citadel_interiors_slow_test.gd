@@ -98,13 +98,18 @@ func _speakers(lines: Array[String]) -> Array[String]:
 ## everything done (the Vampire recruited, the boss beaten, the bridge down).
 func _states() -> Array[SaveData]:
 	var fresh := SaveData.new()
+	# Slice 4 chunk 6: Collateral at the Matron's stage, Ivy's scene, done.
 	var mid := SaveData.new()
 	mid.quests[&"quest_vampire_rescue"] = {"stage": 2, "done": false}
+	mid.quests[Collateral.QUEST] = {"stage": Collateral.WARD_STAGE, "done": false}
 	var alarm := SaveData.new()
 	alarm.quests[&"quest_vampire_rescue"] = {"stage": 7, "done": false}
+	alarm.quests[Collateral.QUEST] = {"stage": Collateral.WINDOW_STAGE, "done": false}
 	alarm.set_flag(&"gaol_alarm_raised", true)
 	var done := SaveData.new()
 	done.quests[&"quest_vampire_rescue"] = {"stage": 9, "done": true}
+	done.quests[Collateral.QUEST] = {"stage": Collateral.STAGE_COUNT, "done": true}
+	done.set_flag(Collateral.LEFT_FLAG, true)
 	done.roster.append(&"vampire")
 	for f: StringName in [&"hero_vampire_recruited", &"falls_ledge_open",
 			&"boss_tax_collector_defeated", &"bridge_citadel_lowered", &"appointment_kept"]:
@@ -139,6 +144,11 @@ func test_every_npcs_dialogue_runs_to_its_end_for_every_active_hero() -> void:
 	var runs: int = 0
 	for id: StringName in _all_ids():
 		_router.go_to(id, _inside_spawn(id))
+		# Who may speak in this room: its people and the heroes (the Matron
+		# speaks up during Ivy's scene, chunk 6).
+		var in_room: Array[String] = []
+		for other: Talkable in _talkables(_region()):
+			in_room.append(other.speaker_name)
 		for t: Talkable in _talkables(_region()):
 			var res: DialogueResource = t.dialogue_resource
 			if res == null:
@@ -151,11 +161,12 @@ func test_every_npcs_dialogue_runs_to_its_end_for_every_active_hero() -> void:
 					assert_int(lines.size()).override_failure_message(
 						"%s / %s: no lines" % [id, t.npc_id]).is_greater(0)
 					for s: String in _speakers(lines):
-						assert_bool(s == t.speaker_name or s in HERO_NAMES) \
+						assert_bool(s == t.speaker_name or s in HERO_NAMES or s in in_room) \
 							.override_failure_message("%s, %s: %s speaks" % [id, HEROES[i], s]).is_true()
 					runs += 1
-	# 26 NPCs (24 keepers, the clerk, the Count) x 4 states x 3 heroes.
-	assert_int(runs).is_equal(26 * 4 * 3)
+	# 29 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
+	# the ledger) x 4 states x 3 heroes.
+	assert_int(runs).is_equal(29 * 4 * 3)
 
 
 

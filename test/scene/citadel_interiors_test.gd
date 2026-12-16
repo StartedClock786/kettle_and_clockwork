@@ -20,7 +20,8 @@ const TITLES: Dictionary = {&"recruiting_office": "enlistment_office"}
 ## each holds in Slice 3 (by class name).
 const STORY: Dictionary = {
 	&"water_gaol": ["CellVampire"], &"toll_house": [], &"edmunds_bakery": [],
-	&"collateral_ward": [], &"the_mill": [], &"barracks": [], &"infirmary": [],
+	# Slice 4 chunk 6: Collateral fills the Ward (Ivy, the Matron, the ledger).
+	&"collateral_ward": ["WardIvy", "WardMatron", "WardLedger"], &"the_mill": [], &"barracks": [], &"infirmary": [],
 	&"lost_and_found": [], &"quartermasters": [], &"hall_of_windows": [],
 	&"pompington_manor": [], &"tax_arena": [], &"hall_of_smiles": [],
 	&"castle_kitchens": [], &"impound_vault": [], &"guest_wing": [],

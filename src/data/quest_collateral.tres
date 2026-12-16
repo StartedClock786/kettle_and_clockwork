@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_loaf"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"edmund"
+short_text = "Edmund the baker has a loaf for someone at the Collateral Ward."
+give_items = Array[StringName]([&"edmunds_loaf"])
+
+[sub_resource type="Resource" id="Stage_ward"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"ward_matron"
+short_text = "Take Edmund's loaf to the Collateral Ward. Ask the Matron for Ivy."
+
+[sub_resource type="Resource" id="Stage_window"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"ivy"
+short_text = "Ivy works the intake window at the Ward."
+set_flags = Array[StringName]([&"ivy_left_ward"])
+take_items = Array[StringName]([&"edmunds_loaf"])
+reward_stamp = &"collateral"
+
+[sub_resource type="Resource" id="Stage_return"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"edmund"
+short_text = "Go back to Edmund's bakery."
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_collateral"
+display_name = "Collateral"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_loaf"), SubResource("Stage_ward"), SubResource("Stage_window"), SubResource("Stage_return")])

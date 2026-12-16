@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="5"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+[ext_resource type="Script" path="res://src/quests/citadel/ward_ivy.gd" id="8"]
+[ext_resource type="Script" path="res://src/quests/citadel/ward_matron.gd" id="9"]
+[ext_resource type="Script" path="res://src/quests/citadel/ward_ledger.gd" id="10"]
 
 [node name="CollateralWard" type="Node2D"]
 y_sort_enabled = true
@@ -35,6 +38,18 @@ target_scene = &"citadel"
 target_spawn = &"collateral_ward_door"
 size = Vector2(64, 32)
 label = "Out"
+
+[node name="WardIvy" type="Area2D" parent="."]
+position = Vector2(128, 150)
+script = ExtResource("8")
+
+[node name="WardMatron" type="Area2D" parent="."]
+position = Vector2(360, 150)
+script = ExtResource("9")
+
+[node name="WardLedger" type="Area2D" parent="."]
+position = Vector2(420, 210)
+script = ExtResource("10")
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(256, 200)

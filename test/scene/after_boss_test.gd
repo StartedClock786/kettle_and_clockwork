@@ -281,7 +281,7 @@ func test_every_keeper_has_an_after_boss_line_only_after_the_boss() -> void:
 		assert_int(first.size()).override_failure_message(title).is_equal(1)
 
 
-## Story NPCs (and the quest giver whose quest has not started): file,
+## Story NPCs (and the quest givers whose quest has not started): file,
 ## title, the save state their talk happens in, the speaker.
 const STORY: Array = [
 	["res://dialogue/tax_clerk.dialogue", "start", "kept", "Gate Clerk"],
@@ -292,6 +292,16 @@ const STORY: Array = [
 	["res://dialogue/vampire_rescue.dialogue", "customs_clerk", "done", "Customs Clerk"],
 	["res://dialogue/vampire_rescue.dialogue", "falls", "none", "Voice"],
 	["res://dialogue/vampire_rescue.dialogue", "cell", "cell", "Count"],
+	# Slice 4 chunk 6: Collateral's people (Edmund is a giver: his line comes
+	# first before his quest starts as well).
+	["res://dialogue/citadel/collateral.dialogue", "edmund", "none", "Edmund"],
+	["res://dialogue/citadel/collateral.dialogue", "edmund", "c_ward", "Edmund"],
+	["res://dialogue/citadel/collateral.dialogue", "edmund", "c_done", "Edmund"],
+	["res://dialogue/citadel/collateral.dialogue", "matron", "none", "Matron"],
+	["res://dialogue/citadel/collateral.dialogue", "matron", "c_ward", "Matron"],
+	["res://dialogue/citadel/collateral.dialogue", "matron", "c_done", "Matron"],
+	["res://dialogue/citadel/collateral.dialogue", "ivy", "none", "Ivy"],
+	["res://dialogue/citadel/collateral.dialogue", "ivy", "c_window", "Ivy"],
 ]
 
 
@@ -309,6 +319,14 @@ func _state(kind: String) -> SaveData:
 			data.quests[&"quest_vampire_rescue"] = {"stage": 6, "done": false}
 		"started":
 			data.quests[&"quest_vampire_rescue"] = {"stage": 1, "done": false}
+		"c_ward":
+			data.quests[Collateral.QUEST] = {"stage": Collateral.WARD_STAGE, "done": false}
+		"c_window":
+			data.quests[Collateral.QUEST] = {"stage": Collateral.WINDOW_STAGE, "done": false}
+		"c_done":
+			data.quests[Collateral.QUEST] = {"stage": Collateral.STAGE_COUNT, "done": true}
+			data.set_flag(Collateral.LEFT_FLAG, true)
+			data.set_flag(&"choice_collateral_tell", true)
 	return data
 
 
@@ -324,6 +342,14 @@ func test_every_story_npc_has_an_after_boss_line_only_after_the_boss() -> void:
 			var extra: Array[String] = _new_lines(before, after)
 			assert_array(extra).override_failure_message("%s %s %s" % [title, kind, hero]).has_size(1)
 			assert_str(extra[0]).starts_with(speaker + ": ")
+
+
+func test_edmunds_after_boss_line_comes_first_before_his_quest_starts() -> void:
+	for hero: String in HEROES:
+		var after: Array[String] = await _run("res://dialogue/citadel/collateral.dialogue", "edmund",
+			_ctx(hero, _boss(_state("none"))))
+		assert_str(after[0]).starts_with("Edmund: The Collector's beaten")
+		assert_str(after[1]).starts_with("Edmund: Morning.")
 
 
 func test_the_falls_voice_gets_an_after_boss_first_line_only_before_his_quest_starts() -> void:

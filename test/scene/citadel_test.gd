@@ -511,8 +511,12 @@ func test_the_drawbridge_and_its_keeper_are_at_the_east_edge_of_the_wharf() -> v
 
 func test_the_three_notaries_stand_at_the_docs_spots() -> void:
 	var r: Region = _citadel()
+	# Slice 4 chunk 6: Edmund (Collateral) took the Baker's Row spot the doc
+	# kept for him; Crumb stands 120 px east until chunk 8 removes him.
+	var edmund: Edmund = r.get_node("Edmund") as Edmund
+	assert_vector(edmund.global_position).is_equal(Vector2(4550, 5850))
 	var spots: Dictionary = {
-		&"notary_bakers_row": Vector2(4550, 5850),
+		&"notary_bakers_row": Vector2(4670, 5850),
 		&"notary_bureau_terrace": Vector2(4200, 3700),
 		&"notary_gilded_heights": Vector2(3200, 2500),
 	}

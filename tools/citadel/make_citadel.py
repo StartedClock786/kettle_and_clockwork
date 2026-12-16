@@ -223,10 +223,16 @@ SIGNPOSTS = [
 
 # --- notaries (doc section 9) ---
 NOTARIES = [
-    ("NotaryBakersRow", "notary_bakers_row", "Notary Crumb", "bakers_row", (4550, 5850)),
+    # Slice 4 chunk 6: Crumb steps 120 px east; Edmund (Collateral) takes the
+    # spot the area doc kept for him. Crumb goes in chunk 8.
+    ("NotaryBakersRow", "notary_bakers_row", "Notary Crumb", "bakers_row", (4670, 5850)),
     ("NotaryBureauTerrace", "notary_bureau_terrace", "Notary Quill", "bureau_terrace", (4200, 3700)),
     ("NotaryGildedHeights", "notary_gilded_heights", "Notary Gilt", "gilded_heights", (3200, 2500)),
 ]
+
+# --- Slice 4 chunk 6: Collateral (plan section 4.8 quest 1) ---
+# Edmund outside his bakery on Baker's Row, by day (plan section 4.1).
+EDMUND = (4550, 5850)
 
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
@@ -765,6 +771,13 @@ INTERIOR_EXTRAS = {
     "customs_house": [
         ("CustomsClerk", "res://src/npcs/customs_clerk.gd", (256, 140), []),
     ],
+    # Slice 4 chunk 6 (Collateral): Ivy at the intake window, the Matron,
+    # the ledger on its lectern.
+    "collateral_ward": [
+        ("WardIvy", "res://src/quests/citadel/ward_ivy.gd", (128, 150), []),
+        ("WardMatron", "res://src/quests/citadel/ward_matron.gd", (360, 150), []),
+        ("WardLedger", "res://src/quests/citadel/ward_ledger.gd", (420, 210), []),
+    ],
 }
 for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
     INTERIOR_EXTRAS[_iid] = [
@@ -890,6 +903,9 @@ def plan():
         check(p, "notary")
         assert district_at(*p) == did
         lay.add(p)
+    check(EDMUND, "edmund")
+    assert district_at(*EDMUND) == "bakers_row"
+    lay.add(EDMUND)
     for p in [CAMP_GATE, TAX_GATE, TAX_CLERK, TAX_LANDMARK, GREAT_TALLY, TALLY_DOOR,
               DRAWBRIDGE, BRIDGE_KEEPER, BRIAR_SIGN, FALLS_VOICE, MILLER]:
         lay.add(p)
@@ -1093,7 +1109,7 @@ def write_interior(iid, name, did):
             ("target_spawn", '&"%s_door"' % iid), ("size", vec((64, 32))), ("label", '"Out"')])
     for node, script, p, props in INTERIOR_EXTRAS.get(iid, []):
         extra = sc.res("Script", script)
-        sc.node(node, "Area2D" if "/npcs/" in script else "Node2D", ".",
+        sc.node(node, "Area2D" if ("/npcs/" in script or "/quests/" in script) else "Node2D", ".",
                 [("position", vec(p)), ("script", "ExtResource(%s)" % extra)] + props)
     sc.node("PlayerRig", None, ".", [("position", vec((256, 200)))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", "ExtResource(%s)" % panel)])
@@ -1235,6 +1251,12 @@ def write_citadel(lay):
         sc.node(node, "Area2D", ".", [("position", vec(p)), ("script", E(notary)),
                 ("stamp_source", '&"%s"' % source), ("speaker_name", gd_str(speaker)),
                 ("start_title", '"%s"' % did)], groups=["temporary_stand_in"])
+
+    # Slice 4 chunk 6: Edmund (Collateral), by day only.
+    sc.node("Edmund", "Area2D", ".", [("position", vec(EDMUND)),
+            ("script", E(R("Script", "res://src/quests/citadel/edmund.gd")))])
+    sc.node("PhaseOnly", "Node", "Edmund", [
+            ("script", E(R("Script", "res://src/world/phase_only.gd"))), ("when", "0")])
 
     sc.node("Doors", "Node2D", ".")
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):

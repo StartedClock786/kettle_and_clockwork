@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://bc628v54ry2cw"
+path="res://.godot/imported/collateral.dialogue-34e3f43472f96e862087b699c2e42c51.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/collateral.dialogue"
+dest_files=["res://.godot/imported/collateral.dialogue-34e3f43472f96e862087b699c2e42c51.tres"]
+
+[params]
+
+defaults=true
