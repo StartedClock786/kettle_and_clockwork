@@ -94,6 +94,10 @@ var _bleed_source: Node2D = null
 var _bleed_source_id: StringName = &""
 var _drawn_bleed: int = 0
 
+## Slice 4 (plan section 4.6): seconds left of a flare's scare; while above
+## 0 it runs from [member scare_from] and cannot attack.
+var scare_left: float = 0.0
+var scare_from: Vector2 = Vector2.ZERO
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _knockback_remaining: float = 0.0
 
@@ -152,6 +156,9 @@ func process_tick(delta: float) -> void:
 	if is_returning():
 		_step_return(delta)
 		return
+	if is_scared():
+		_step_scared(delta)
+		return
 	if dormant and patrol != null:
 		_step_patrol(delta)
 		return
@@ -207,6 +214,43 @@ func start_leash() -> void:
 	_hurtbox.set_deferred("monitorable", false)
 	DamageNumber.spawn_text(self, global_position + Vector2(0, -24), LEASH_TEXT, LEASH_COLOR)
 	leashed.emit(self)
+
+
+# --- the Flare Round's scare (Slice 4 section 4.6) ---
+
+## True while a flare's scare runs.
+func is_scared() -> bool:
+	return scare_left > 0.0
+
+
+## Bosses and mini-bosses ignore a flare's scare (they override this).
+func scare_immune() -> bool:
+	return false
+
+
+## A flare burst at [param from] scares it for [param seconds]: any wind-up
+## or strike stops, and it runs straight away at its own speed, unable to
+## attack, until the time is up. False (nothing happens) for a dead, homing
+## or immune enemy.
+func scare(from: Vector2, seconds: float) -> bool:
+	if not FlareRules.scares(alive and not is_returning(), scare_immune()) or seconds <= 0.0:
+		return false
+	scare_left = maxf(scare_left, seconds)
+	scare_from = from
+	_cancel_actions()
+	return true
+
+
+## One tick of a scare: away from the burst at its own speed (a hit's
+## knockback still pushes it).
+func _step_scared(delta: float) -> void:
+	scare_left = maxf(scare_left - delta, 0.0)
+	var dir: Vector2 = FlareRules.flee_dir(scare_from, global_position)
+	facing = dir
+	var motion: Vector2 = dir * stats.move_speed * delta + _knockback_motion(delta)
+	BodyMotion.move(self, motion)
+	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+	queue_redraw()
 
 
 ## Drops whatever attack is in progress (a leash). Subclasses with their own

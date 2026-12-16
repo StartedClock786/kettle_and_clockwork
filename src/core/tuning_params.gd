@@ -49,6 +49,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"citizens": tuning.get(&"citizens"),
 		"tax_collector": tuning.get(&"tax_collector"),
 		"day_night": tuning.get(&"day_night"),
+		"flare": tuning.get(&"flare"),
 	}
 
 
@@ -68,7 +69,26 @@ static func all() -> Array[TuningParam]:
 ## "day_night/<field>"; a tint is three sliders, one per channel, keys
 ## "day_night/night_tint:r" and so on). Later chunks append theirs.
 static func slice4() -> Array[TuningParam]:
-	return _slice4_day_night()
+	var out: Array[TuningParam] = _slice4_day_night()
+	out.append_array(_slice4_flare())
+	return out
+
+
+## Chunk 5: the Flare Round (section 4.6: every value of flare_tuning.tres,
+## keys "flare/<field>").
+static func _slice4_flare() -> Array[TuningParam]:
+	var group: String = "Flare Round"
+	var out: Array[TuningParam] = []
+	for row: Array in [
+			["flare_hold", 0.05, 2.0, 0.01], ["speed", 0.0, 1200.0, 10.0],
+			["max_range", 0.0, 1000.0, 10.0], ["burst_radius", 0.0, 400.0, 5.0],
+			["burst_damage", 0.0, 100.0, 1.0], ["scare_time", 0.0, 10.0, 0.1],
+			["cloud_burn_time", 0.0, 30.0, 0.5], ["light_radius", 0.0, 600.0, 5.0],
+			["light_time", 0.0, 20.0, 0.5], ["ignite_radius", 0.0, 400.0, 5.0],
+			["prototype_cooldown", 0.0, 10.0, 0.1]]:
+		out.append(TuningParam.of("flare", row[0] as String, row[1] as float, row[2] as float,
+			row[3] as float).in_group(group))
+	return out
 
 
 ## Chunk 1: day and night (section 4.1).
@@ -475,7 +495,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 	if param.is_hero():
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
-		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night":
+		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night", "flare":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -531,6 +551,7 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 		extra.get("tax_collector") as Object)
 	_append_block(lines, "[day_night_tuning.tres]", "day_night", "",
 		extra.get("day_night") as Object)
+	_append_block(lines, "[flare_tuning.tres]", "flare", "", extra.get("flare") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),

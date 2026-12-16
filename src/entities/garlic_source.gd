@@ -22,6 +22,10 @@ var kind: GarlicRules.Kind = GarlicRules.Kind.NONE
 var carrier: Enemy
 
 var _swing: float = 0.0
+## Slice 4 (plan section 4.6): seconds left with the cloud put out by a
+## flare. While above 0 a CENSER draws no cloud and gives no damage bonus;
+## the Monk keeps swinging and the cloud comes back.
+var burnt_left: float = 0.0
 
 
 func _init(p_kind: GarlicRules.Kind = GarlicRules.Kind.NONE) -> void:
@@ -36,6 +40,32 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	if carrier == null:
 		carrier = get_parent() as Enemy
+
+
+func _physics_process(delta: float) -> void:
+	step_burn(delta)
+
+
+## Counts the burn down (every physics tick; tests call it).
+func step_burn(delta: float) -> void:
+	if burnt_left > 0.0:
+		burnt_left = maxf(burnt_left - delta, 0.0)
+		queue_redraw()
+
+
+## A flare burst reached the carrier: a censer's cloud goes out for
+## [param seconds]. Rings and garlic bullets are not affected. False when
+## nothing burns.
+func burn(seconds: float) -> bool:
+	if kind != GarlicRules.Kind.CENSER or not is_active() or seconds <= 0.0:
+		return false
+	burnt_left = maxf(burnt_left, seconds)
+	queue_redraw()
+	return true
+
+
+func is_burnt() -> bool:
+	return burnt_left > 0.0
 
 
 func _process(delta: float) -> void:
@@ -55,7 +85,7 @@ func has_ring() -> bool:
 
 
 func has_cloud() -> bool:
-	return kind == GarlicRules.Kind.CENSER and is_active()
+	return kind == GarlicRules.Kind.CENSER and is_active() and not is_burnt()
 
 
 ## Every live ring center and cloud center in [param tree], as
@@ -84,7 +114,8 @@ func _draw() -> void:
 			_draw_floor_ellipse(garlic.ring_radius, Color(COLOR, 0.12))
 			_draw_floor_outline(garlic.ring_radius, Color(COLOR, 0.8), 2.0)
 		GarlicRules.Kind.CENSER:
-			_draw_floor_ellipse(garlic.censer_radius, Color(COLOR, 0.22))
+			if not is_burnt():
+				_draw_floor_ellipse(garlic.censer_radius, Color(COLOR, 0.22))
 			# The censer on its chain, swinging in front of the monk.
 			var hand: Vector2 = Vector2(0, -6)
 			var pot: Vector2 = hand + Vector2(sin(_swing) * 12.0, 14.0)

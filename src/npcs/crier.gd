@@ -5,7 +5,7 @@ extends Talkable
 ## walks the Grand Stair between the Garrison and Gilded landings, to and
 ## fro, pausing at each end (on the stair, never a patrol: citizens' rules,
 ## nothing can hurt him). Whenever the phase changes he calls it ("DAY!" /
-## "NIGHT!") in a bubble that any player within [member call_radius] sees.
+## "NIGHT!") in a bubble that any player within [method call_radius] sees.
 ##
 ## After *Overtime* ([method ResidentRules.crier_asleep]) he sits on his
 ## bench at the Bureau Terrace landing and sleeps, and the Tally's bells call
@@ -26,8 +26,6 @@ const SNORE: String = "Zzz..."
 @export var bench: Vector2 = Vector2(5560, 3700)
 @export var walk_speed: float = 45.0
 @export var end_pause: float = 3.0
-## Players within this see his call (px).
-@export var call_radius: float = 400.0
 ## The Great Tally the bells ring over.
 @export var tally_path: NodePath = ^""
 
@@ -115,7 +113,7 @@ func _physics_process(delta: float) -> void:
 func on_phase_changed(phase: StringName) -> void:
 	match ResidentRules.phase_caller(_data()):
 		ResidentRules.Caller.CRIER:
-			if _player_within(call_radius):
+			if _player_within(call_radius()):
 				calls += 1
 				last_call = ResidentRules.call_text(phase)
 				bubble.say(last_call, CALL_TIME)
@@ -127,6 +125,11 @@ func on_phase_changed(phase: StringName) -> void:
 					else global_position + Vector2(0, -80)
 			var s: WorldStamp = WorldStamp.create(BONG, at, 1.6, WorldStamp.COLOR_GREEN)
 			add_sibling(s)
+
+
+## Players within this see his call (px): [member DayNightTuning.crier_call_radius].
+func call_radius() -> float:
+	return Tuning.day_night.crier_call_radius
 
 
 func _player_within(radius: float) -> bool:

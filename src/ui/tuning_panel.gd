@@ -55,6 +55,9 @@ var add_stamp_button: Button
 var give_seal_button: Button
 ## Slice 4 (section 4.11): Beat the boss.
 var beat_boss_button: Button
+## Slice 4 (section 4.11): Give Lamplighter's Formula, Buy all Gunsmith upgrades.
+var give_formula_button: Button
+var buy_gunsmith_button: Button
 ## Slice 3 chunk 3: drops an awake Shooter next to player 1 (Lab testing).
 var spawn_shooter_button: Button
 ## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
@@ -265,6 +268,20 @@ func give_seal() -> bool:
 	if gs == null:
 		return false
 	return bool(gs.give_key_item(BossArena.SEAL))
+
+
+## Slice 4 (section 4.11) Give Lamplighter's Formula: the key item that
+## puts the Flare Round on Gus's shelf. False when already held.
+func give_formula() -> bool:
+	var gs: Node = _game_state()
+	return gs != null and bool(gs.give_lamplighters_formula())
+
+
+## Slice 4 (section 4.11) Buy all Gunsmith upgrades: owns the four Gunsmith
+## upgrades (no Cores spent). Returns how many were new.
+func buy_all_gunsmith() -> int:
+	var gs: Node = _game_state()
+	return int(gs.own_all_gunsmith_upgrades()) if gs != null else 0
 
 
 ## Slice 4 (section 4.11) Beat the boss: sets the Tax Collector's defeated
@@ -565,6 +582,11 @@ func _build() -> void:
 	list.add_child(give_seal_button)
 	beat_boss_button = _button("Beat the boss", func() -> void: beat_boss())
 	list.add_child(beat_boss_button)
+	give_formula_button = _button("Give Lamplighter's Formula", func() -> void: give_formula())
+	list.add_child(give_formula_button)
+	buy_gunsmith_button = _button("Buy all Gunsmith upgrades", func() -> void:
+		buy_all_gunsmith())
+	list.add_child(buy_gunsmith_button)
 	spawn_shooter_button = _button("Spawn Shooter", func() -> void: spawn_shooter())
 	list.add_child(spawn_shooter_button)
 	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())

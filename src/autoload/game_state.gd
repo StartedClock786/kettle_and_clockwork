@@ -650,6 +650,62 @@ func _cache_catalog() -> CacheCatalog:
 	return load("res://src/data/cache_catalog.tres") as CacheCatalog
 
 
+# --- hero spots (Slice 4 plan section 4.7) ---
+
+## A hero spot's reward was claimed: saves its flag
+## ([method HeroSpotRules.spot_flag], a FLAG event) and pays it once: a Core,
+## a shortcut's flag, or nothing (a gag: the spot shows it). False, paying
+## nothing, when it was claimed before.
+func claim_hero_spot(spot_id: StringName, reward: HeroSpotDef.Reward,
+		shortcut_flag: StringName = &"") -> bool:
+	var f: StringName = HeroSpotRules.spot_flag(spot_id)
+	if spot_id == &"" or data.flag(f):
+		return false
+	match reward:
+		HeroSpotDef.Reward.CORE:
+			add_cores(1)
+		HeroSpotDef.Reward.SHORTCUT:
+			if shortcut_flag != &"":
+				data.set_flag(shortcut_flag, true)
+	set_flag(f)
+	return true
+
+
+func is_hero_spot_claimed(spot_id: StringName) -> bool:
+	return data.flag(HeroSpotRules.spot_flag(spot_id))
+
+
+## F1 (section 4.11): gives the Lamplighter's Formula (a key item, saved).
+## False when it is held already.
+func give_lamplighters_formula() -> bool:
+	var had: bool = data.key_items.has(LAMPLIGHTERS_FORMULA)
+	if had:
+		return false
+	give_key_item(LAMPLIGHTERS_FORMULA)
+	upgrades_changed.emit()
+	return true
+
+
+## F1 (section 4.11): owns every Gunsmith upgrade that needs no key item, as
+## if bought, without spending. Saves. Returns how many were new.
+func own_all_gunsmith_upgrades() -> int:
+	var count: int = 0
+	var catalog: UpgradeCatalog = _catalog()
+	if catalog == null:
+		return 0
+	for def: UpgradeDef in catalog.upgrades:
+		if def.merchant == &"gunsmith" and def.requires_items.is_empty() \
+				and not data.upgrades_owned.has(def.id):
+			data.upgrades_owned.append(def.id)
+			count += 1
+	upgrades_changed.emit()
+	save()
+	return count
+
+
+const LAMPLIGHTERS_FORMULA: StringName = &"lamplighters_formula"
+
+
 # --- Campfires ---
 
 ## Records a Campfire as discovered and saves the first time. Returns true

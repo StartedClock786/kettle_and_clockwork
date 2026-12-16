@@ -15,6 +15,9 @@ const ROOTS: Array[String] = ["res://scenes", "res://src", "res://dialogue"]
 ## "scene path:node name" of every hero_standin node.
 const EXPECTED_NODES: Array[String] = [
 	"res://scenes/lab.tscn:LabStanceDummy",
+	"res://scenes/lab.tscn:DuelistSpot",
+	"res://scenes/lab.tscn:EngineerSpot",
+	"res://scenes/lab.tscn:NecromancerSpot",
 ]
 ## The only file that may spell a stand-in flag.
 const FLAG_OWNER: String = "res://src/core/quest_gate.gd"
