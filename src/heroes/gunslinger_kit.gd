@@ -15,6 +15,12 @@ extends HeroKit
 ## Slice 2 (plan section 4.6): shot damage, max bounces, volley count and
 ## volley fan are read through [method resolver] (base from Tuning plus the
 ## Gunsmith upgrades owned), never from Tuning directly.
+##
+## Slice 4 (plan sections 2 and 4.6): once the Flare Round is owned
+## ([constant UpgradeStats.FLARE_ROUND]), E is split by [FlareRules]: a tap
+## fires Fan Volley on release, a hold of [member FlareTuning.flare_hold] or
+## more fires a [FlareShot] on release. Both share the signature cooldown.
+## Before it is owned, E fires Fan Volley on the press as before.
 
 const PROJECTILE_SCENE: String = "res://scenes/projectile.tscn"
 
@@ -22,11 +28,15 @@ const PROJECTILE_SCENE: String = "res://scenes/projectile.tscn"
 signal shot_fired(projectile: Projectile)
 ## A Fan Volley was fired, centred on [param dir].
 signal volley_fired(dir: Vector2)
+## A Flare Round was fired.
+signal flare_fired(shot: FlareShot)
 
 ## Direction of the last shot (or the last volley's centre).
 var shot_dir: Vector2 = Vector2.RIGHT
 
 var trigger: AttackTrigger = AttackTrigger.new()
+## The hold-E split (Slice 4).
+var hold: FlareRules = FlareRules.new()
 ## Owned upgrades to apply. Null = the GameState of the player's region (or
 ## the GameState autoload); tests inject their own.
 var upgrades: UpgradeState = null
@@ -36,10 +46,13 @@ static var _scene: PackedScene
 
 
 func step(delta: float, aim: Vector2, attack_held: bool, skill_held: bool) -> void:
-	var skill_pressed: bool = skill_held and not _skill_was_held
 	_skill_was_held = skill_held
-	if skill_pressed and slot.skill_cd.is_ready():
-		fire_volley(aim)
+	var fire: FlareRules.Fire = hold.update(skill_held, delta, owns_flare(), _flare().flare_hold)
+	if fire != FlareRules.Fire.NONE and slot.skill_cd.is_ready():
+		if fire == FlareRules.Fire.FLARE:
+			fire_flare(aim)
+		else:
+			fire_volley(aim)
 	if trigger.update(attack_held, slot.attack_cd.remaining, Tuning.globals.attack_buffer):
 		fire_shot(aim)
 	if _flash > 0.0:
@@ -74,10 +87,40 @@ func fire_volley(aim: Vector2) -> Array[Projectile]:
 	return out
 
 
+## True once the Flare Round is owned (hold E fires it).
+func owns_flare() -> bool:
+	return resolver().int_value(UpgradeStats.FLARE_ROUND) >= 1
+
+
+## Fires the Flare Round toward [param aim] (bent by aim-assist) and starts
+## the shared signature cooldown. Does not check readiness; [method step]
+## does.
+func fire_flare(aim: Vector2) -> FlareShot:
+	var s: HeroStats = stats()
+	shot_dir = assisted(aim) if not aim.is_zero_approx() else shot_dir
+	slot.skill_cd.duration = s.skill_cooldown
+	slot.skill_cd.start()
+	var shot := FlareShot.new()
+	shot.name = "FlareShot"
+	_world().add_child(shot)
+	shot.launch(global_position, shot_dir, player, slot.hero_id(), _flare())
+	_flash = 0.06
+	queue_redraw()
+	flare_fired.emit(shot)
+	return shot
+
+
+func _flare() -> FlareTuning:
+	var t: Node = get_node_or_null(^"/root/Tuning") if is_inside_tree() else null
+	var f: FlareTuning = t.get(&"flare") as FlareTuning if t != null else null
+	return f if f != null else FlareTuning.new()
+
+
 ## Bullets already in the air keep flying; only the press edge is forgotten,
 ## so a held skill button does not fire the moment this hero is back.
 func cancel() -> void:
 	trigger.clear()
+	hold.cancel()
 	_skill_was_held = true
 	_flash = 0.0
 	queue_redraw()

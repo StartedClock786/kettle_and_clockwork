@@ -256,6 +256,11 @@ func ledger_up() -> bool:
 	return shield != null and shield.is_up()
 
 
+## The Tax Collector ignores a flare's scare (Slice 4 plan section 4.6).
+func scare_immune() -> bool:
+	return true
+
+
 func _shield_absorb() -> float:
 	return boss.shield_absorb
 

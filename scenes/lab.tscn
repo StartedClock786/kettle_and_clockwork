@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://src/world/dark_zone.gd" id="30_dark"]
 [ext_resource type="Script" path="res://src/world/phase_only.gd" id="31_phase"]
 [ext_resource type="Script" path="res://src/world/cache_spot.gd" id="32_cache"]
+[ext_resource type="Script" path="res://src/world/flammable.gd" id="33_flammable"]
+[ext_resource type="Script" path="res://src/world/hero_spot.gd" id="34_spot"]
 
 [node name="Lab" type="Node2D"]
 y_sort_enabled = true
@@ -377,6 +379,77 @@ position = Vector2(160, 1200)
 script = ExtResource("32_cache")
 cache_id = &"lab_day_cache"
 note = "Lab night corner, by the porter"
+
+[node name="AlleyBrazier" type="Node2D" parent="NightCorner"]
+position = Vector2(528, 1120)
+script = ExtResource("33_flammable")
+lit_flag = &"lab_alley_lit"
+
+[node name="FlareSpot" type="Area2D" parent="NightCorner"]
+position = Vector2(576, 1184)
+script = ExtResource("34_spot")
+spot_id = &"lab_flare_alley"
+hero = &"gunslinger"
+move = &"flare_round"
+reward = 0
+reward_text = "A Core at the end of the lit alley."
+obstacle = "The alley's brazier; dark until a flare lights it."
+flammables = Array[NodePath]([NodePath("../AlleyBrazier")])
+
+[node name="FlareCorner" type="Node2D" parent="."]
+
+[node name="Lamp1" type="Node2D" parent="FlareCorner"]
+position = Vector2(768, 1184)
+script = ExtResource("33_flammable")
+kind = 0
+
+[node name="Lamp2" type="Node2D" parent="FlareCorner"]
+position = Vector2(832, 1184)
+script = ExtResource("33_flammable")
+kind = 0
+
+[node name="Lamp3" type="Node2D" parent="FlareCorner"]
+position = Vector2(896, 1184)
+script = ExtResource("33_flammable")
+kind = 0
+
+[node name="Lamp4" type="Node2D" parent="FlareCorner"]
+position = Vector2(960, 1184)
+script = ExtResource("33_flammable")
+kind = 0
+
+[node name="DuelistSpot" type="Area2D" parent="FlareCorner" groups=["hero_standin"]]
+position = Vector2(1120, 1184)
+script = ExtResource("34_spot")
+spot_id = &"lab_duelist_dummy"
+hero = &"duelist"
+move = &"parry"
+base_move = true
+reward = 2
+reward_text = "Rank: General (the Lab cat's commission)"
+obstacle = "A fencing dummy; parry its thrust."
+
+[node name="EngineerSpot" type="Area2D" parent="FlareCorner" groups=["hero_standin"]]
+position = Vector2(1248, 1184)
+script = ExtResource("34_spot")
+spot_id = &"lab_engineer_sluice"
+hero = &"engineer"
+move = &"power_coupling"
+reward = 1
+shortcut_flag = &"shortcut_lab_sluice"
+reward_text = "The Lab sluice drains: a way through."
+obstacle = "A dead socket; a powered turret drains the sluice."
+
+[node name="NecromancerSpot" type="Area2D" parent="FlareCorner" groups=["hero_standin"]]
+position = Vector2(1376, 1184)
+script = ExtResource("34_spot")
+spot_id = &"lab_necro_bridge"
+hero = &"necromancer"
+move = &"raise_squad"
+base_move = true
+reward = 0
+reward_text = "A Core on the far side of a bone bridge."
+obstacle = "A bone pile forms a bridge."
 
 [node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
 position = Vector2(480, 640)
