@@ -133,6 +133,18 @@ func add_count(counter_id: StringName, amount: int = 1) -> int:
 	return data.counter(counter_id)
 
 
+## Sets the saved counter [param counter_id] to [param value] (at least 0)
+## and completes every current COUNT stage it now meets (a counter that can
+## go back down: the Stamp Card's boxes after a rejection). Returns the
+## counter's new value.
+func set_count(counter_id: StringName, value: int) -> int:
+	if counter_id == &"":
+		return 0
+	data.set_counter(counter_id, value)
+	notify(Objective.COUNT, counter_id)
+	return data.counter(counter_id)
+
+
 ## The flag a flavour choice sets: [code]choice_<quest>_<option>[/code],
 ## the quest id without its "quest_" prefix ("quest_death_and_taxes",
 ## "intern" -> "choice_death_and_taxes_intern").

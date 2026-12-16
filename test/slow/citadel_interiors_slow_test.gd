@@ -75,13 +75,17 @@ func _talkables(root: Node) -> Array[Talkable]:
 
 
 ## Every line of [param title] in [param res] for [param ctx], as
-## "Speaker: text"; at most 200 (a loop fails the test).
+## "Speaker: text"; at most 200 (a loop fails the test). At a choice the
+## first response is taken (chunk 7: Pendleworth asks "Any luck?").
 func _run(res: DialogueResource, title: String, ctx: DialogueContext) -> Array[String]:
 	var out: Array[String] = []
 	var line: DialogueLine = await DialogueBox.manager().get_next_dialogue_line(res, title, [ctx])
 	while line != null and out.size() < 200:
 		out.append("%s: %s" % [line.character, line.text])
-		line = await DialogueBox.manager().get_next_dialogue_line(res, line.next_id, [ctx])
+		var next: String = line.next_id
+		if not line.responses.is_empty():
+			next = (line.responses[0] as DialogueResponse).next_id
+		line = await DialogueBox.manager().get_next_dialogue_line(res, next, [ctx])
 	assert_int(out.size()).override_failure_message("%s never ends" % title).is_less(200)
 	return out
 
@@ -99,16 +103,22 @@ func _speakers(lines: Array[String]) -> Array[String]:
 func _states() -> Array[SaveData]:
 	var fresh := SaveData.new()
 	# Slice 4 chunk 6: Collateral at the Matron's stage, Ivy's scene, done.
+	# Chunk 7: Pending Deceased at the windows (after a rejection), at
+	# Window 1, done.
 	var mid := SaveData.new()
 	mid.quests[&"quest_vampire_rescue"] = {"stage": 2, "done": false}
 	mid.quests[Collateral.QUEST] = {"stage": Collateral.WARD_STAGE, "done": false}
+	mid.quests[PendingDeceased.QUEST] = {"stage": PendingDeceased.CHAIN_STAGE, "done": false}
+	mid.set_counter(PendingDeceased.TICKET, 9813)
 	var alarm := SaveData.new()
 	alarm.quests[&"quest_vampire_rescue"] = {"stage": 7, "done": false}
 	alarm.quests[Collateral.QUEST] = {"stage": Collateral.WINDOW_STAGE, "done": false}
+	alarm.quests[PendingDeceased.QUEST] = {"stage": PendingDeceased.FINAL_STAGE, "done": false}
 	alarm.set_flag(&"gaol_alarm_raised", true)
 	var done := SaveData.new()
 	done.quests[&"quest_vampire_rescue"] = {"stage": 9, "done": true}
 	done.quests[Collateral.QUEST] = {"stage": Collateral.STAGE_COUNT, "done": true}
+	done.quests[PendingDeceased.QUEST] = {"stage": PendingDeceased.STAGE_COUNT, "done": true}
 	done.set_flag(Collateral.LEFT_FLAG, true)
 	done.roster.append(&"vampire")
 	for f: StringName in [&"hero_vampire_recruited", &"falls_ledge_open",
@@ -164,9 +174,10 @@ func test_every_npcs_dialogue_runs_to_its_end_for_every_active_hero() -> void:
 						assert_bool(s == t.speaker_name or s in HERO_NAMES or s in in_room) \
 							.override_failure_message("%s, %s: %s speaks" % [id, HEROES[i], s]).is_true()
 					runs += 1
-	# 29 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
-	# the ledger) x 4 states x 3 heroes.
-	assert_int(runs).is_equal(29 * 4 * 3)
+	# 35 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
+	# the ledger; chunk 7: Pendleworth, Mrs. Higgle and four read clues)
+	# x 4 states x 3 heroes.
+	assert_int(runs).is_equal(35 * 4 * 3)
 
 
 

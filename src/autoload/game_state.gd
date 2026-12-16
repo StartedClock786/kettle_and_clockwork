@@ -394,6 +394,13 @@ func add_count(counter_id: StringName, amount: int = 1) -> int:
 	return v
 
 
+## Sets a COUNT objective's counter (saved) and saves. Returns its value.
+func set_count(counter_id: StringName, value: int) -> int:
+	var v: int = quests.set_count(counter_id, value)
+	save()
+	return v
+
+
 ## F1 only (search test): recruits a later hero as a stand-in, a saved flag
 ## [QuestGate] reads as "recruited". The hero never joins the roster or the
 ## Party page. False for a hero that is not a later hero, or already one.
