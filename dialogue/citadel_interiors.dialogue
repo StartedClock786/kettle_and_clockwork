@@ -3,10 +3,14 @@
 # exception: the enlisting office's id holds a banned word). Each is the
 # keeper's gag and an answer from the active hero only. Placeholder lines:
 # Slice 4 fills the shops in. These lines set nothing and call nothing.
+# Slice 4 chunk 4 (plan section 4.4): every keeper opens with one
+# after-boss line once the Tax Collector is beaten (boss_beaten()).
 
 # --- Floodgate Wharf ---
 
 ~ leaky_ledger
+if boss_beaten()
+	Landlord: The Collector's gone and the roof still leaks. I've invoiced the roof.
 Landlord: Mind the buckets. Every drip from the roof gets an invoice tied to it.
 Landlord: That one by your boot is yours now. You were standing under it.
 if active_hero == "brute"
@@ -20,6 +24,8 @@ elif active_hero == "vampire"
 => END
 
 ~ eel_mongers_shack
+if boss_beaten()
+	Eel-Monger: Collector's beaten, they say. Eel licence is still three coppers. Tradition.
 Eel-Monger: Eels! Three for two coppers!
 Eel-Monger: Eel licence, three coppers. Can't hold an eel without one. Can't hold one with one, either. Slippery.
 if active_hero == "brute"
@@ -33,6 +39,8 @@ elif active_hero == "vampire"
 => END
 
 ~ bargees_flophouse
+if boss_beaten()
+	Flophouse Keeper: No collector! Celebration rate: charged by the second.
 Flophouse Keeper: Beds by the hour. The hourly rate's charged by the minute.
 Flophouse Keeper: In advance. You've had two minutes of looking at the beds already.
 if active_hero == "brute"
@@ -45,6 +53,8 @@ elif active_hero == "vampire"
 => END
 
 ~ knot_exactly
+if boss_beaten()
+	Ropemaker: I've certified the Collector's downfall. It's a knot now. Tied up proper.
 Ropemaker: Every knot leaves this shop with a certificate saying it is a knot.
 Ropemaker: This one's a reef knot. Says so right here. Stamped and everything.
 if active_hero == "brute"
@@ -61,6 +71,8 @@ elif active_hero == "vampire"
 # --- Baker's Row ---
 
 ~ confiscated_hats
+if boss_beaten()
+	Milliner: Got the Collector's own hat in this morning. Exhibit 1. Barely seized.
 Milliner: Previously confiscated, lovingly resold. Every hat still has its evidence tag.
 Milliner: Exhibit 14B, there. Lovely brim. Barely seized.
 if active_hero == "brute"
@@ -74,6 +86,8 @@ elif active_hero == "vampire"
 => END
 
 ~ wick_and_wax
+if boss_beaten()
+	Chandler: No more light tax, they say. I'm keeping the darkness tax. Somebody has to.
 Chandler: Candles! Light tax included.
 Chandler: Darkness is taxed separately. Most folk on the Row can't afford the dark.
 if active_hero == "brute"
@@ -87,6 +101,8 @@ elif active_hero == "vampire"
 => END
 
 ~ one_shoe_cobbler
+if boss_beaten()
+	Cobbler: The Collector's gone. Somebody left a matching shoe on the step. Unsettling.
 Cobbler: Single shoes. Finest on the Row.
 Cobbler: The right one's two coppers. The left one is taxed as a luxury.
 if active_hero == "brute"
@@ -100,6 +116,8 @@ elif active_hero == "vampire"
 => END
 
 ~ madame_fortuna
+if boss_beaten()
+	Madame Fortuna: I foresaw the Collector's fall. I'm charging a fine for not listening.
 Madame Fortuna: Sit, sit. Cross my palm with copper and I shall read your future.
 Madame Fortuna: I see... a fine. Late filing. Ninety coppers. The spirits are never wrong.
 if active_hero == "brute"
@@ -114,6 +132,8 @@ elif active_hero == "vampire"
 => END
 
 ~ teeth_pulled
+if boss_beaten()
+	Barber-Dentist: Debts forgiven, they're saying. I'm keeping the teeth.
 Barber-Dentist: Teeth pulled, debts pulled forward! Fees due today? I'll take a tooth as collateral.
 Barber-Dentist: You get it back when you've settled. Mostly.
 if active_hero == "brute"
@@ -129,6 +149,8 @@ elif active_hero == "vampire"
 # --- Garrison Steps ---
 
 ~ mess_hall
+if boss_beaten()
+	Mess Cook: Soup of the day: Celebration. It's Regulation with a sprig.
 Mess Cook: Soup of the day: Regulation.
 Mess Cook: Same as yesterday's. Regulation is regulation.
 if active_hero == "brute"
@@ -143,6 +165,8 @@ elif active_hero == "vampire"
 => END
 
 ~ dents_in_and_out
+if boss_beaten()
+	Armourer: The Collector's armour came in. Dented. Free of charge, for once.
 Armourer: Dents knocked out, two coppers.
 Armourer: Dents knocked in, free of charge. Very popular with the regulars.
 if active_hero == "brute"
@@ -156,6 +180,8 @@ elif active_hero == "vampire"
 => END
 
 ~ enlistment_office
+if boss_beaten()
+	Recruiting Sergeant: ENLIST! Now with fewer debts! ...Any debts. Please.
 Recruiting Sergeant: ENLIST! Debts forgiven!
 Recruiting Sergeant: Don't mind the asterisk. Nobody minds the asterisk. Nobody reads it either.
 if active_hero == "brute"
@@ -169,6 +195,8 @@ elif active_hero == "vampire"
 => END
 
 ~ laundry_of_grievances
+if boss_beaten()
+	Laundress: Every grievance about the Collector, washed and folded. It's a big pile.
 Laundress: Complaints washed, pressed and returned.
 Laundress: Unread. Saves everyone the bother.
 if active_hero == "brute"
@@ -183,6 +211,8 @@ elif active_hero == "vampire"
 => END
 
 ~ bunkhouse_7
+if boss_beaten()
+	Retired Sergeant: Atten-SHUN! The cat outranks the Collector now. Always did.
 Retired Sergeant: Atten-SHUN! ...Not you. The cat.
 Retired Sergeant: She outranks me now. Colonel since Tuesday. I salute first.
 if active_hero == "brute"
@@ -199,6 +229,8 @@ elif active_hero == "vampire"
 # --- Bureau Terrace ---
 
 ~ office_of_forms
+if boss_beaten()
+	Clerk of Forms: There's no form for the Collector being beaten. I'm drafting the form for drafting it.
 Clerk of Forms: To ask for a form, fill in the form for asking for a form.
 Clerk of Forms: That form is on back order. Fill in Form 2 to ask for it.
 if active_hero == "brute"
@@ -212,6 +244,8 @@ elif active_hero == "vampire"
 => END
 
 ~ notary_of_notaries
+if boss_beaten()
+	Head Notary: I notarised the Collector's defeat. Twice. Once for my own records.
 Head Notary: I notarise the other notaries' work. Every seal in the city passes my desk.
 Head Notary: Nobody notarises mine. It keeps me up at night.
 if active_hero == "brute"
@@ -225,6 +259,8 @@ elif active_hero == "vampire"
 => END
 
 ~ archive_of_lost_applications
+if boss_beaten()
+	Archivist: Every PENDING drawer just went quiet. I don't care for it.
 Archivist: Welcome to the Archive. Every drawer is labelled PENDING.
 Archivist: Yours? Pending. Mine? Also pending. The Archive's own application to exist? Pending.
 if active_hero == "brute"
@@ -239,6 +275,8 @@ elif active_hero == "vampire"
 => END
 
 ~ ministry_of_queues
+if boss_beaten()
+	Queue Warden: The real queue's gone. Everyone's here practising for nothing.
 Queue Warden: This is the practice queue, for beginners.
 Queue Warden: The queue for the practice queue starts outside. Behind the gentleman who is also practising.
 if active_hero == "brute"
@@ -252,6 +290,8 @@ elif active_hero == "vampire"
 => END
 
 ~ the_rubber_stamp
+if boss_beaten()
+	Tea Lady: The Collector beaten! I stamped the news APPROVED, dear. And the biscuits.
 Tea Lady: Cup of tea, dear? Hold on, let me stamp it APPROVED first.
 Tea Lady: Unapproved tea is just hot water with ideas.
 if active_hero == "brute"
@@ -267,6 +307,8 @@ elif active_hero == "vampire"
 # --- Gilded Heights ---
 
 ~ parfumerie_exquise
+if boss_beaten()
+	Parfumier: Our new scent: Eau de Liberté. It smells of paperwork, burning.
 Parfumier: Bienvenue! Our bestseller: Eau de Sans-Ail.
 Parfumier: Garlic-free, for the nervous noble. Not one whiff.
 if active_hero == "brute"
@@ -280,6 +322,8 @@ elif active_hero == "vampire"
 => END
 
 ~ smile_studio
+if boss_beaten()
+	Portraitist: No need to look grim any more. People still ask for the grim ones.
 Portraitist: Portraits! Sit still, look grim. The smile is painted on afterwards.
 Portraitist: For a fee. Grimaces are free.
 if active_hero == "brute"
@@ -292,6 +336,8 @@ elif active_hero == "vampire"
 => END
 
 ~ the_wig_bracket
+if boss_beaten()
+	Wigmaker: Brackets are down! Everyone wants a shorter wig. It's a crisis.
 Wigmaker: One wig height per tax bracket. Higher wig, higher bracket.
 Wigmaker: Yours would be... a modest bracket.
 if active_hero == "brute"
@@ -305,6 +351,8 @@ elif active_hero == "vampire"
 => END
 
 ~ featherstone_salon
+if boss_beaten()
+	Lady Featherstone: Wuff! Wuff wuff.
 Lady Featherstone: Wuff.
 Lady Featherstone: Wuff wuff. Wuff.
 if active_hero == "brute"
@@ -318,6 +366,8 @@ elif active_hero == "vampire"
 => END
 
 ~ croquet_club
+if boss_beaten()
+	Club Secretary: The Collector's membership is revoked. We're thrilled. He cheated at croquet.
 Club Secretary: Members only, I'm afraid.
 Club Secretary: And if you see the mole, it's not a member either. Tell it so.
 if active_hero == "brute"

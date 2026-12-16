@@ -1,0 +1,23 @@
+# Crier Pettibone (Slice 4 plan section 4.4): in the city after the boss,
+# calling the hours on the Grand Stair. Before Overtime (chunk 15) he only
+# croaks the hours; after it he sleeps on his bench. Placeholder lines. They
+# set nothing and call nothing.
+
+~ start
+if quest_done("quest_overtime")
+	Pettibone: Zzz... bong... zzz...
+else
+	if phase() == "night"
+		Pettibone: Niiight! Night, and all's... audited.
+	else
+		Pettibone: Daaay! Day, and all's... overdue.
+	Pettibone: Forty years I've called the hours. The Tally used to do it. Bells, you know. Broke when I was a lad.
+	if active_hero == "brute"
+		Brute: Your voice sounds broken too.
+		Pettibone: That's the forty years, that is.
+	elif active_hero == "gunslinger"
+		Gunslinger: Somebody ought to fix those bells.
+		Pettibone: Somebody ought. Nobody has.
+	elif active_hero == "vampire"
+		Vampire: I remember those bells. Dreadful racket. I rather miss them.
+=> END

@@ -10,6 +10,8 @@
 
 ~ falls
 if quest_stage("quest_vampire_rescue") <= 0
+	if boss_beaten()
+		Voice: The great clock has stopped ticking. Has somebody finally audited the Tax Lord?
 	Voice: You there! Yes, you. Has my tailor sent you?
 	if active_hero == "brute"
 		Brute: ...Waterfall's talking.
@@ -54,6 +56,8 @@ else
 => END
 
 ~ miller
+if boss_beaten()
+	Miller: Collector's beaten, they say. Then who's the wheel turning for now?
 if quest_done("quest_vampire_rescue")
 	Miller: Flour. Just flour. For me. Feels like a holiday.
 	if active_hero == "vampire"
@@ -86,6 +90,8 @@ else
 => END
 
 ~ customs_clerk
+if boss_beaten()
+	Customs Clerk: The Collector's own ledger washed in this morning. I've filed it under Closed.
 if quest_done("quest_vampire_rescue")
 	Customs Clerk: Contract voided by the debtor's heirs' miller. There's no form for that. I'm writing one.
 elif quest_stage("quest_vampire_rescue") == 2
@@ -110,6 +116,8 @@ else
 => END
 
 ~ cell
+if boss_beaten()
+	Count: I gather the Collector has fallen. A pity. He owed me money too.
 Count: Two hundred years. And not one of you thought to bring tea.
 Count: Forgive me. I seem to be... somewhat famished.
 if active_hero == "brute"

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://lbdvmta1bxgi"
+path="res://.godot/imported/pettibone.dialogue-9518d1aa9ff61e18b9af720b11323514.tres"
+
+[deps]
+
+source_file="res://dialogue/pettibone.dialogue"
+dest_files=["res://.godot/imported/pettibone.dialogue-9518d1aa9ff61e18b9af720b11323514.tres"]
+
+[params]
+
+defaults=true

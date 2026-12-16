@@ -53,6 +53,8 @@ var recruit_vampire_button: Button
 var add_stamp_button: Button
 ## Slice 3 chunk 13 (section 4.15).
 var give_seal_button: Button
+## Slice 4 (section 4.11): Beat the boss.
+var beat_boss_button: Button
 ## Slice 3 chunk 3: drops an awake Shooter next to player 1 (Lab testing).
 var spawn_shooter_button: Button
 ## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
@@ -263,6 +265,20 @@ func give_seal() -> bool:
 	if gs == null:
 		return false
 	return bool(gs.give_key_item(BossArena.SEAL))
+
+
+## Slice 4 (section 4.11) Beat the boss: sets the Tax Collector's defeated
+## flag (a FLAG event, saved) and gives the Foreclosure Seal, as winning the
+## fight does; no Seal once the bridge is down (it was handed over). False
+## when the boss was already beaten.
+func beat_boss() -> bool:
+	var gs: Node = _game_state()
+	if gs == null or (gs.data as SaveData).flag(BossArena.DEFEATED_FLAG):
+		return false
+	if not (gs.data as SaveData).flag(Drawbridge.CITADEL_FLAG):
+		gs.give_key_item(BossArena.SEAL)
+	gs.set_flag(BossArena.DEFEATED_FLAG)
+	return true
 
 
 ## Unlocks every carriage stop in [WorldMap] and saves (section 4.15).
@@ -547,6 +563,8 @@ func _build() -> void:
 	list.add_child(add_stamp_button)
 	give_seal_button = _button("Give Seal", func() -> void: give_seal())
 	list.add_child(give_seal_button)
+	beat_boss_button = _button("Beat the boss", func() -> void: beat_boss())
+	list.add_child(beat_boss_button)
 	spawn_shooter_button = _button("Spawn Shooter", func() -> void: spawn_shooter())
 	list.add_child(spawn_shooter_button)
 	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())
