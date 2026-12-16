@@ -29,6 +29,9 @@ const ALARM_COLOR: Color = Color(1.0, 0.85, 0.2)
 @export var district_id: StringName = &""
 ## Its ambient lines, said in order.
 @export var lines: PackedStringArray = PackedStringArray()
+## Slice 4 (plan section 4.4): its line once the Tax Collector is beaten,
+## said before the others from then on.
+@export var after_boss_lines: PackedStringArray = PackedStringArray()
 ## Shifts its pause sequence, so neighbours do not move in step.
 @export var spread_seed: int = 0
 @export var body_color: Color = Color(0.85, 0.72, 0.55)
@@ -130,18 +133,36 @@ func _report(was_scattering: bool) -> void:
 		queue_redraw()
 
 
+## The lines it says now: after the boss, [member after_boss_lines] first,
+## then [member lines]; before it, [member lines] only.
+func current_lines() -> PackedStringArray:
+	if after_boss_lines.is_empty() or not _boss_beaten():
+		return lines
+	var out := PackedStringArray(after_boss_lines)
+	out.append_array(lines)
+	return out
+
+
+func _boss_beaten() -> bool:
+	var region: Region = Region.of(self)
+	if region == null or region.game_state == null:
+		return false
+	return ResidentRules.boss_beaten(region.game_state.get(&"data") as SaveData)
+
+
 func _try_line(player_positions: Array[Vector2]) -> void:
-	if lines.is_empty() or player_positions.is_empty():
+	var pool: PackedStringArray = current_lines()
+	if pool.is_empty() or player_positions.is_empty():
 		return
 	var nearest: float = INF
 	for p: Vector2 in player_positions:
 		nearest = minf(nearest, global_position.distance_to(p))
 	var t: CitizenTuning = Tuning.citizens
-	var index: int = brain.try_line(nearest, t.ambient_radius, lines.size())
+	var index: int = brain.try_line(nearest, t.ambient_radius, pool.size())
 	if index < 0:
 		return
-	bubble.say(lines[index], t.ambient_line_time)
-	line_said.emit(lines[index])
+	bubble.say(pool[index], t.ambient_line_time)
+	line_said.emit(pool[index])
 
 
 func _players() -> Array[Node2D]:

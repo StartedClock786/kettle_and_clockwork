@@ -294,6 +294,56 @@ CITIZEN_LINES = {
     "outer_ward": ["The gate closes for lunch.", "The Tally is watching.",
                    "Cabbages are under guard, I hear."],
 }
+# Slice 4 chunk 4 (plan section 4.4): one after-boss ambient line per
+# citizen, in order of the district's citizens.
+CITIZEN_AFTER_BOSS = {
+    "wharf": ["Collector's gone? Mud's still taxed, mind. Just less.",
+              "Heard the Tally stopped. The tide came in on time.",
+              "Nobody's audited the eels all week.",
+              "They say the bridge'll come down now.",
+              "Gone, is he? I'll believe it when the mud's free."],
+    "bakers_row": ["Flour's down a copper! First time ever.",
+                   "The wheel still turns. Nobody's charging for it, though.",
+                   "No collector. The bread tastes the same, somehow better.",
+                   "I paid my fees this morning. Out of habit.",
+                   "Who do I pay now? Anyone?",
+                   "The Row's quiet without the knocking.",
+                   "Bread's still Tuesday's. Some things don't change.",
+                   "I baked a cake. Didn't declare it.",
+                   "Heard a hero did it. Bought them a bun.",
+                   "Free bread? Don't be daft. Cheaper bread.",
+                   "The barges sailed without a toll. Nobody knew where to stop."],
+    "garrison_steps": ["Drill's cancelled. Nobody to salute.",
+                       "Halt! Oh. No one to halt for now.",
+                       "Somebody owes the jam back. Collector's not asking.",
+                       "The Collector's gone. Who signs our pay?"],
+    "bureau_terrace": ["Form B-7 is void. I don't know what to do with my hands.",
+                       "The queue moved! Nobody knows why.",
+                       "Pending? Not anymore. Nothing's pending.",
+                       "Who stamps the stamps now?",
+                       "The sluice has lost its form number. It seems happier.",
+                       "Triplicate? Single copy, now. Madness.",
+                       "I filed a complaint about the Collector. It came back APPROVED.",
+                       "There's no queue. I'm queuing anyway.",
+                       "Stamped, unstamped, it hardly matters now.",
+                       "The Bureau's closing early. First time on record.",
+                       "Is a form still a form without a collector?"],
+    "gilded_heights": ["The Collector beaten? How frightfully common of him.",
+                       "Appointments are optional now. I feel naked.",
+                       "My wig bracket's been lowered. I'm devastated.",
+                       "Garlic, I hear, was involved. Ghastly business.",
+                       "One must still dress for the fall of a tyrant."],
+    "outer_ward": ["The Tally's stopped. It's so quiet up here.",
+                   "Gate's open past lunch. Unheard of.",
+                   "They're letting the cabbages out of guard."],
+}
+# Slice 4 chunk 4 (plan section 4.4): Crier Pettibone walks the Grand Stair
+# between the Garrison and Gilded landings; his bench is on the Bureau
+# Terrace landing. The Whipples line up west of the Bridge-Keeper.
+PETTIBONE_WALK = ((5700, 4700), (5700, 2500))
+PETTIBONE_BENCH = (5560, 3700)
+WHIPPLE_ROW = (10330, 7480)
+
 CITIZEN_COLORS = [(0.85, 0.72, 0.55), (0.6, 0.75, 0.85), (0.8, 0.6, 0.75),
                   (0.7, 0.8, 0.55), (0.9, 0.85, 0.7), (0.75, 0.65, 0.5)]
 
@@ -899,7 +949,8 @@ def plan():
                 lay.add(w)
             ln = [lines[(i + k) % len(lines)] for k in range(2)]
             col = CITIZEN_COLORS[seed % len(CITIZEN_COLORS)]
-            lay.citizens.append(("citadel_citizen_%02d" % (seed + 1), did, wps, ln, seed, col))
+            ab = [CITIZEN_AFTER_BOSS[did][i]]
+            lay.citizens.append(("citadel_citizen_%02d" % (seed + 1), did, wps, ln, seed, col, ab))
             seed += 1
     # 3. Anything still empty gets a reserved cache spot (doc section 10).
     for cell in sorted(walk):
@@ -1132,6 +1183,14 @@ def write_citadel(lay):
     sc.node("Drawbridge", "StaticBody2D", ".", [("position", vec(DRAWBRIDGE)),
             ("script", E(bridge)), ("size", vec((704, 128)))])
     sc.node("BridgeKeeper", "Area2D", ".", [("position", vec(BRIDGE_KEEPER)), ("script", E(keeper))])
+    # Slice 4 chunk 4: the Whipple reveal by the bridge, and Crier Pettibone.
+    sc.node("WhippleReveal", "Node2D", ".", [("position", vec(WHIPPLE_ROW)),
+            ("script", E(R("Script", "res://src/world/whipple_reveal.gd"))),
+            ("bridge_path", 'NodePath("../Drawbridge")')])
+    sc.node("Pettibone", "Area2D", ".", [("position", vec(PETTIBONE_WALK[0])),
+            ("script", E(R("Script", "res://src/npcs/crier.gd"))),
+            ("walk_from", vec(PETTIBONE_WALK[0])), ("walk_to", vec(PETTIBONE_WALK[1])),
+            ("bench", vec(PETTIBONE_BENCH)), ("tally_path", 'NodePath("../GreatTally")')])
     sc.node("BriarSign", "Node2D", ".", [("position", vec(BRIAR_SIGN)), ("script", E(sign)),
             ("text", gd_str("WHISPERING BRIAR — Closed for audit. Reopening soon."))])
 
@@ -1192,12 +1251,13 @@ def write_citadel(lay):
                 ("cache_id", '&"%s"' % cid), ("note", gd_str(note))])
 
     sc.node("Citizens", "Node2D", ".", [("y_sort_enabled", "true")])
-    for cid, did, wps, lines, seed, c in lay.citizens:
+    for cid, did, wps, lines, seed, c, ab in lay.citizens:
         n = pascal(cid)
         sc.node(n, "CharacterBody2D", "Citizens", [
             ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % cid),
             ("district_id", '&"%s"' % did),
             ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in lines)),
+            ("after_boss_lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in ab)),
             ("spread_seed", str(seed)), ("body_color", col(tuple(c) + (1,)))])
         for k, w in enumerate(wps):
             sc.node("Waypoint%d" % (k + 1), "Marker2D", "Citizens/" + n,

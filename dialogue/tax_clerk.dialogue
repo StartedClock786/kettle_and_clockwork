@@ -1,5 +1,7 @@
 ~ start
 if flag("appointment_kept")
+	if boss_beaten()
+		Gate Clerk: The Collector is... unavailable. Permanently. I have closed his diary.
 	Gate Clerk: Your appointment is kept. The Collector will see you now. Mind the gears.
 elif stamps() == 3
 	Gate Clerk: Three stamps. Three notaries. All in order.
