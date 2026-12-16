@@ -778,7 +778,35 @@ INTERIOR_EXTRAS = {
         ("WardMatron", "res://src/quests/citadel/ward_matron.gd", (360, 150), []),
         ("WardLedger", "res://src/quests/citadel/ward_ledger.gd", (420, 210), []),
     ],
+    # Slice 4 chunk 7 (Pending Deceased): the hall (display, benches, ghosts,
+    # the Stamp Card HUD, the montage), the six windows, the clues and
+    # Pendleworth on his bench.
+    "hall_of_windows": [
+        ("PendingHall", "res://src/quests/citadel/pending_hall.gd", (0, 0), []),
+    ] + [
+        ("Window%d" % _w, "res://src/quests/citadel/hall_window.gd", (40 + 64 * _w, 56),
+         [("window", str(_w))]) for _w in range(1, 7)
+    ] + [
+        ("Poster", "res://src/quests/citadel/hall_clue.gd", (464, 200), [
+            ("npc_id", '&"hall_poster"'), ("speaker_name", '"Poster"'),
+            ("start_title", '"hall_poster"'), ("kind", "0")]),
+        ("Leaflet", "res://src/quests/citadel/hall_clue.gd", (268, 128), [
+            ("npc_id", '&"hall_leaflet"'), ("speaker_name", '"Leaflet"'),
+            ("start_title", '"hall_leaflet"'), ("kind", "1")]),
+        ("Plaque", "res://src/quests/citadel/hall_clue.gd", (396, 128), [
+            ("npc_id", '&"hall_plaque"'), ("speaker_name", '"Plaque"'),
+            ("start_title", '"hall_plaque"'), ("kind", "2")]),
+        ("Note", "res://src/quests/citadel/hall_clue.gd", (332, 128), [
+            ("npc_id", '&"hall_note"'), ("speaker_name", '"Note"'),
+            ("start_title", '"hall_note"'), ("kind", "3")]),
+        ("MrsHiggle", "res://src/quests/citadel/hall_clue.gd", (400, 184), [
+            ("npc_id", '&"mrs_higgle"'), ("speaker_name", '"Mrs. Higgle"'),
+            ("start_title", '"higgle"'), ("kind", "4")]),
+        ("Pendleworth", "res://src/quests/citadel/pendleworth.gd", (104, 184), []),
+    ],
 }
+# Extras under src/quests/ that are plain Node2Ds, not Area2Ds.
+NODE2D_EXTRAS = {"res://src/quests/citadel/pending_hall.gd"}
 for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
     INTERIOR_EXTRAS[_iid] = [
         ("ShopKeeper", "res://src/npcs/shop_keeper.gd", KEEPER_SPOT, [
@@ -1109,7 +1137,8 @@ def write_interior(iid, name, did):
             ("target_spawn", '&"%s_door"' % iid), ("size", vec((64, 32))), ("label", '"Out"')])
     for node, script, p, props in INTERIOR_EXTRAS.get(iid, []):
         extra = sc.res("Script", script)
-        sc.node(node, "Area2D" if ("/npcs/" in script or "/quests/" in script) else "Node2D", ".",
+        area = ("/npcs/" in script or "/quests/" in script) and script not in NODE2D_EXTRAS
+        sc.node(node, "Area2D" if area else "Node2D", ".",
                 [("position", vec(p)), ("script", "ExtResource(%s)" % extra)] + props)
     sc.node("PlayerRig", None, ".", [("position", vec((256, 200)))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", "ExtResource(%s)" % panel)])

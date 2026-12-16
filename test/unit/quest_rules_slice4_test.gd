@@ -173,6 +173,25 @@ func test_counting_past_the_target_pays_once() -> void:
 	assert_int(data.counter(&"lamps_lit")).is_equal(7)
 
 
+## Slice 4 chunk 7: a counter that can go back down (the Stamp Card's boxes
+## after a rejection) completes only when it is set to the target.
+func test_set_count_goes_up_and_down_and_completes_only_at_its_target() -> void:
+	var data := SaveData.new()
+	var r := QuestRules.new(data, [_count(3)])
+	r.notify(O.TALK, &"giver")
+	assert_int(r.set_count(&"lamps_lit", 2)).is_equal(2)
+	assert_int(r.set_count(&"lamps_lit", 0)).is_equal(0)
+	assert_int(r.set_count(&"lamps_lit", -4)).is_equal(0)
+	assert_int(r.state.stage(&"lamps")).is_equal(1)
+	assert_int(r.set_count(&"lamps_lit", 3)).is_equal(3)
+	assert_int(r.state.stage(&"lamps")).is_equal(2)
+	assert_int(data.wallet.cores).is_equal(2)
+	r.set_count(&"lamps_lit", 0)
+	r.set_count(&"lamps_lit", 3)
+	assert_int(data.wallet.cores).is_equal(2)
+	assert_int(r.set_count(&"", 5)).is_equal(0)
+
+
 func test_a_counter_already_at_its_target_completes_the_stage_at_once() -> void:
 	var data := SaveData.new()
 	data.set_counter(&"lamps_lit", 8)

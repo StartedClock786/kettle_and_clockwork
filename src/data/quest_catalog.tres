@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="QuestCatalog" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="QuestCatalog" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/data/quest_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="2_def"]
@@ -11,7 +11,8 @@
 [ext_resource type="Resource" path="res://src/data/quest_vampire_rescue.tres" id="9_vampire"]
 [ext_resource type="Resource" path="res://src/data/quest_lab_stance.tres" id="10_stance"]
 [ext_resource type="Resource" path="res://src/data/quest_collateral.tres" id="11_collateral"]
+[ext_resource type="Resource" path="res://src/data/quest_pending_deceased.tres" id="12_pending"]
 
 [resource]
 script = ExtResource("1_cat")
-quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("5_nbr"), ExtResource("6_nbt"), ExtResource("7_ngh"), ExtResource("8_bridge"), ExtResource("9_vampire"), ExtResource("10_stance"), ExtResource("11_collateral")])
+quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("5_nbr"), ExtResource("6_nbt"), ExtResource("7_ngh"), ExtResource("8_bridge"), ExtResource("9_vampire"), ExtResource("10_stance"), ExtResource("11_collateral"), ExtResource("12_pending")])

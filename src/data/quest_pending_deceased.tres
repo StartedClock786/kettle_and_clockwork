@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_ticket"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"pendleworth"
+short_text = "A ghost on the bench in the Hall of Windows has been waiting forty years."
+
+[sub_resource type="Resource" id="Stage_chain"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"windows_stamped"
+target_count = 6
+short_text = "Get all six windows' stamps on the Stamp Card. The hall holds the clues."
+
+[sub_resource type="Resource" id="Stage_final"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"pendleworth"
+short_text = "Window 1 is empty. Fetch Pendleworth."
+reward_cores = 1
+reward_stamp = &"pending_deceased"
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_pending_deceased"
+display_name = "Pending Deceased"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_ticket"), SubResource("Stage_chain"), SubResource("Stage_final")])

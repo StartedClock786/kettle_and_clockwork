@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://fqsoujey253y"
+path="res://.godot/imported/pending_deceased.dialogue-8e88b2cb29f9ba6b87897e4e3c1a3a0b.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/pending_deceased.dialogue"
+dest_files=["res://.godot/imported/pending_deceased.dialogue-8e88b2cb29f9ba6b87897e4e3c1a3a0b.tres"]
+
+[params]
+
+defaults=true

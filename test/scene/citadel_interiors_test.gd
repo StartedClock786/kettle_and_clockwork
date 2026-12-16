@@ -22,7 +22,10 @@ const STORY: Dictionary = {
 	&"water_gaol": ["CellVampire"], &"toll_house": [], &"edmunds_bakery": [],
 	# Slice 4 chunk 6: Collateral fills the Ward (Ivy, the Matron, the ledger).
 	&"collateral_ward": ["WardIvy", "WardMatron", "WardLedger"], &"the_mill": [], &"barracks": [], &"infirmary": [],
-	&"lost_and_found": [], &"quartermasters": [], &"hall_of_windows": [],
+	&"lost_and_found": [], &"quartermasters": [],
+	# Slice 4 chunk 7: Pending Deceased fills the Hall (the four read clues,
+	# Mrs. Higgle, Pendleworth).
+	&"hall_of_windows": ["HallClue", "HallClue", "HallClue", "HallClue", "HallClue", "Pendleworth"],
 	&"pompington_manor": [], &"tax_arena": [], &"hall_of_smiles": [],
 	&"castle_kitchens": [], &"impound_vault": [], &"guest_wing": [],
 	&"great_tally_works": [],

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -7,6 +7,10 @@
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="5"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+[ext_resource type="Script" path="res://src/quests/citadel/pending_hall.gd" id="8"]
+[ext_resource type="Script" path="res://src/quests/citadel/hall_window.gd" id="9"]
+[ext_resource type="Script" path="res://src/quests/citadel/hall_clue.gd" id="10"]
+[ext_resource type="Script" path="res://src/quests/citadel/pendleworth.gd" id="11"]
 
 [node name="HallOfWindows" type="Node2D"]
 y_sort_enabled = true
@@ -35,6 +39,84 @@ target_scene = &"citadel"
 target_spawn = &"hall_of_windows_door"
 size = Vector2(64, 32)
 label = "Out"
+
+[node name="PendingHall" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("8")
+
+[node name="Window1" type="Area2D" parent="."]
+position = Vector2(104, 56)
+script = ExtResource("9")
+window = 1
+
+[node name="Window2" type="Area2D" parent="."]
+position = Vector2(168, 56)
+script = ExtResource("9")
+window = 2
+
+[node name="Window3" type="Area2D" parent="."]
+position = Vector2(232, 56)
+script = ExtResource("9")
+window = 3
+
+[node name="Window4" type="Area2D" parent="."]
+position = Vector2(296, 56)
+script = ExtResource("9")
+window = 4
+
+[node name="Window5" type="Area2D" parent="."]
+position = Vector2(360, 56)
+script = ExtResource("9")
+window = 5
+
+[node name="Window6" type="Area2D" parent="."]
+position = Vector2(424, 56)
+script = ExtResource("9")
+window = 6
+
+[node name="Poster" type="Area2D" parent="."]
+position = Vector2(464, 200)
+script = ExtResource("10")
+npc_id = &"hall_poster"
+speaker_name = "Poster"
+start_title = "hall_poster"
+kind = 0
+
+[node name="Leaflet" type="Area2D" parent="."]
+position = Vector2(268, 128)
+script = ExtResource("10")
+npc_id = &"hall_leaflet"
+speaker_name = "Leaflet"
+start_title = "hall_leaflet"
+kind = 1
+
+[node name="Plaque" type="Area2D" parent="."]
+position = Vector2(396, 128)
+script = ExtResource("10")
+npc_id = &"hall_plaque"
+speaker_name = "Plaque"
+start_title = "hall_plaque"
+kind = 2
+
+[node name="Note" type="Area2D" parent="."]
+position = Vector2(332, 128)
+script = ExtResource("10")
+npc_id = &"hall_note"
+speaker_name = "Note"
+start_title = "hall_note"
+kind = 3
+
+[node name="MrsHiggle" type="Area2D" parent="."]
+position = Vector2(400, 184)
+script = ExtResource("10")
+npc_id = &"mrs_higgle"
+speaker_name = "Mrs. Higgle"
+start_title = "higgle"
+kind = 4
+
+[node name="Pendleworth" type="Area2D" parent="."]
+position = Vector2(104, 184)
+script = ExtResource("11")
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(256, 200)

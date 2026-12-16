@@ -1,0 +1,91 @@
+# Pending Deceased, the second stamp quest (Slice 4 plan section 4.8 quest 2;
+# Side Quests doc, Side Quest 1). Stage indices of quest_pending_deceased:
+# 0 Pendleworth on his bench (ticket and Stamp Card), 1 the six windows (the
+# stamp chain; the hall holds the clues), 2 Pendleworth at Window 1. The
+# Brute, the Gunslinger and the Vampire react (the later heroes' lines come
+# with their slices). This file sets nothing; everything the quest gives is
+# its data.
+
+~ pendleworth
+if boss_beaten() and quest_stage("quest_pending_deceased") < 0
+	Pendleworth: The Collector's beaten, they say. I'm sure somebody will process that too. Any minute now.
+if quest_done("quest_pending_deceased")
+	Pendleworth: *The bench is empty. On it lies a ticket stub: number 1.*
+	=> END
+if quest_stage("quest_pending_deceased") < 0
+	Pendleworth: Oh! Hello. Are you in line? Everyone's in line.
+	Pendleworth: *He holds up his ticket. Number 1. The display over the windows reads NOW SERVING: 1.*
+	Pendleworth: I'm next. I've been next for forty years. I'm sure it's any minute now.
+	Pendleworth: I died here, you see. Forty years ago. Nobody processed it, so I can't go anywhere. One waits.
+	if active_hero == "brute"
+		Brute: Can I punch the windows? ...Okay. Reading.
+	elif active_hero == "gunslinger"
+		Gunslinger: Forty years in line. Citadel's working as intended.
+	elif active_hero == "vampire"
+		Vampire: Even death bows to paperwork here. Remarkable.
+	Pendleworth: Take a ticket. *The machine by the wall spits out #9,812 and a Stamp Card with six empty boxes.*
+	Pendleworth: The windows won't tell you what they need. They never do. It's all written down somewhere in the hall, if you look.
+	=> END
+if quest_stage("quest_pending_deceased") == 1
+	if counter("pending_ticket") > 9812
+		Pendleworth: Rejected? Happens to everyone. Happened to me eleven thousand times.
+	Pendleworth: Any luck?
+	- What does Final Processing need? => pendleworth_memory
+	- Who works Window 1? => pendleworth_window
+	- I'll keep at it. => pendleworth_wait
+Pendleworth: *He stares at the nameplate on Window 1. Under the dust it reads: E. PENDLEWORTH, Final Processing.*
+Pendleworth: ...Oh. *Oh.* It was me. I was Final Processing.
+Pendleworth: Nobody replaced me. Nobody's been processed in forty years.
+if active_hero == "brute"
+	Brute: ...You were the window.
+elif active_hero == "gunslinger"
+	Gunslinger: Forty years waiting on yourself. The Citadel would be proud.
+elif active_hero == "vampire"
+	Vampire: The longest queue in the city, and the clerk was at the back of it.
+Pendleworth: *He looks back at the benches full of waiting ghosts. Then he takes his seat behind Window 1 and dusts off his stamp.*
+Pendleworth: Right. Next!
+if stamps() < 3 and not stamped("pending_deceased")
+	Pendleworth: *He takes your Appointment Slip as well, stamps it FINAL PROCESSING and hands it back.* Can't have you waiting.
+Pendleworth: *He slides something across the counter.* A processing fee. Refunded. I've always wanted to say that.
+Pendleworth: When everyone's through, I think I'll put in for some leave. Permanent.
+=> END
+
+~ pendleworth_memory
+Pendleworth: Final Processing requires Medical Confirmation and proof of payment. No exceptions.
+Pendleworth: *He blinks.* I used to say that a lot. I don't know why.
+=> END
+
+~ pendleworth_window
+Pendleworth: Window 1? Nobody, as long as I can remember. Which is forty years.
+Pendleworth: They'll send someone. They always send someone.
+=> END
+
+~ pendleworth_wait
+Pendleworth: Take your time. I have.
+=> END
+
+~ higgle
+if boss_beaten()
+	Mrs. Higgle: The Collector's gone, dear? Well. The queue's still here.
+if quest_done("quest_pending_deceased")
+	Mrs. Higgle: *Her seat is empty. On it lies a form, stamped PROCESSED.*
+	=> END
+Mrs. Higgle: Two hundred and twelve times I've been rejected, dear. Two hundred and twelve.
+Mrs. Higgle: The doctor won't even look at you until she knows where you live *and* where you work. I learned that one the hard way. Twice.
+=> END
+
+~ hall_poster
+Poster: EXISTENCE COMES FIRST. Citadel Motto, Est. Forever.
+=> END
+
+~ hall_leaflet
+Leaflet: Residents must first prove they exist. Non-existent residents will be fined.
+=> END
+
+~ hall_plaque
+Plaque: All staff must exist. This includes management.
+=> END
+
+~ hall_note
+Note: All fees are billed to your registered address. No address, no bill. No bill, no payment. No payment, no exceptions.
+=> END
