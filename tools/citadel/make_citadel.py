@@ -247,6 +247,13 @@ CABBAGE_PROP = (7700, 1550)
 JAM_PROP = (4200, 5100)
 SENTRY_STATION = (3300, 1050)
 
+# --- Slice 4 chunk 9: Kill #34 (plan section 4.8 quest 4) ---
+# Nell at the barracks gate on Garrison Steps, by night: 140 px west of the
+# Barracks door (8200, 4500), clear of its spawn. She is not added to the
+# layout's points (her screen is the door's), so nothing placed after her
+# moves. The MilitiaWatch tags the militia and tracks Tobin.
+NELL = (8060, 4520)
+
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
     ("water_gaol", "The Water Gaol", "wharf", (3200, 6420)),
@@ -791,6 +798,20 @@ INTERIOR_EXTRAS = {
         ("WardMatron", "res://src/quests/citadel/ward_matron.gd", (360, 150), []),
         ("WardLedger", "res://src/quests/citadel/ward_ledger.gd", (420, 210), []),
     ],
+    # Slice 4 chunk 9 (Kill #34): the roster in the Barracks, the orderly in
+    # the Infirmary, the helmet shelf at the Lost & Found, the Quartermaster.
+    "barracks": [
+        ("Roster", "res://src/quests/citadel/kill_34_clue.gd", (128, 120), [("kind", "0")]),
+    ],
+    "infirmary": [
+        ("Orderly", "res://src/quests/citadel/kill_34_clue.gd", (380, 140), [("kind", "1")]),
+    ],
+    "lost_and_found": [
+        ("HelmetShelf", "res://src/quests/citadel/kill_34_clue.gd", (130, 120), [("kind", "2")]),
+    ],
+    "quartermasters": [
+        ("Quartermaster", "res://src/quests/citadel/kill_34_clue.gd", (360, 130), [("kind", "3")]),
+    ],
     # Slice 4 chunk 7 (Pending Deceased): the hall (display, benches, ghosts,
     # the Stamp Card HUD, the montage), the six windows, the clues and
     # Pendleworth on his bench.
@@ -950,6 +971,8 @@ def plan():
     check(DIMBLE, "dimble")
     assert district_at(*DIMBLE) == "garrison_steps"
     lay.add(DIMBLE)
+    check(NELL, "nell")
+    assert district_at(*NELL) == "garrison_steps"
     for p, did, what in [(CABBAGE_PROP, "outer_ward", "cabbage"), (JAM_PROP, "garrison_steps", "jam"),
                          (SENTRY_STATION, "outer_ward", "sentry")]:
         check(p, what)
@@ -1315,6 +1338,14 @@ def write_citadel(lay):
         sc.node(node, "Area2D", ".", [("position", vec(p)), ("script", E(prop)),
                 ("item_id", '&"%s"' % item), ("quest_id", '&"quest_off_with_his_head"'),
                 ("stage", "1"), ("guard_cluster", '&"%s"' % guard), ("label", gd_str(label))])
+    # Slice 4 chunk 9: Kill #34. Nell at the barracks gate by night; the
+    # region's MilitiaWatch.
+    sc.node("Nell", "Area2D", ".", [("position", vec(NELL)),
+            ("script", E(R("Script", "res://src/quests/citadel/nell.gd")))])
+    sc.node("PhaseOnly", "Node", "Nell", [("script", E(phase_only)), ("when", "1")])
+    sc.node("MilitiaWatch", "Node", ".", [
+            ("script", E(R("Script", "res://src/quests/citadel/militia_watch.gd")))])
+
     sc.node("TrapdoorSentry", "Node2D", ".", [("position", vec(SENTRY_STATION)),
             ("script", E(R("Script", "res://src/quests/quest_enemy_spawner.gd"))),
             ("enemy_scene", '"res://scenes/clockwork_sentry.tscn"'),

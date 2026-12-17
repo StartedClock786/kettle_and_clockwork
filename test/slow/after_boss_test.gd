@@ -311,6 +311,13 @@ const STORY: Array = [
 	# Chunk 8: Off With His Head's giver (Dimble: his line comes only before
 	# his quest starts, as Pendleworth's).
 	["res://dialogue/citadel/off_with_his_head.dialogue", "dimble", "none", "Dimble"],
+	# Chunk 9: Kill #34's people (Nell is a giver: her line comes only before
+	# her quest starts, waiting or offering it; the orderly and the
+	# Quartermaster have one always).
+	["res://dialogue/citadel/kill_34.dialogue", "nell_waiting", "none", "Nell"],
+	["res://dialogue/citadel/kill_34.dialogue", "nell", "none", "Nell"],
+	["res://dialogue/citadel/kill_34.dialogue", "orderly", "none", "Orderly"],
+	["res://dialogue/citadel/kill_34.dialogue", "quartermaster", "none", "Quartermaster"],
 ]
 
 

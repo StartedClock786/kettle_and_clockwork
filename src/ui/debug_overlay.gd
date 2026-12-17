@@ -105,6 +105,11 @@ func lines() -> Array[String]:
 		var receipt_line: String = DebugReadout.receipts_line(gs.call(&"receipts") as ReceiptSet)
 		if receipt_line != "":
 			out.append(receipt_line)
+	# Slice 4 (section 4.11): Tobin's kill number (only once tagged).
+	if gs != null:
+		var tobin: String = DebugReadout.tobin_line(MilitiaLog.tobin_kill(gs.get(&"data") as SaveData))
+		if tobin != "":
+			out.append(tobin)
 	# Slice 3 (section 4.15): active quest stages (only while one is active).
 	if gs != null:
 		var quest_line: String = DebugReadout.quests_line(gs.get(&"quests") as QuestRules)

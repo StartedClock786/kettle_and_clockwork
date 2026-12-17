@@ -171,7 +171,7 @@ func errand_lines() -> Array[String]:
 		var s: QuestStageDef = current_stage(id)
 		if s == null:
 			continue
-		out.append("%s: %s" % [def(id).display_name, s.short_text])
+		out.append("%s: %s" % [title(id), s.short_text])
 	if not data.key_items.is_empty():
 		var names: PackedStringArray = []
 		for item: StringName in data.key_items:
@@ -180,6 +180,16 @@ func errand_lines() -> Array[String]:
 	if out.is_empty():
 		out.append(NO_ERRANDS)
 	return out
+
+
+## A quest's name as the player sees it: its data's
+## [member QuestDef.display_name], except *Kill #34*, which carries Tobin's
+## real kill number ("Kill #37", [method MilitiaLog.title]).
+func title(quest_id: StringName) -> String:
+	if quest_id == MilitiaLog.QUEST:
+		return MilitiaLog.title(MilitiaLog.tobin_kill(data))
+	var d: QuestDef = def(quest_id)
+	return d.display_name if d != null else String(quest_id)
 
 
 ## A key item's display name ("appointment_slip" -> "Appointment Slip").

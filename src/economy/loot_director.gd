@@ -22,6 +22,10 @@ extends Node2D
 ## Brass Scrap dropped too. [member last_killer] holds the player credited
 ## with it while this is emitted ([CapBeats] barks from that player).
 signal kill_recorded(k: int, drop: LootCurve.Drop, material: bool)
+## A counted enemy died and its kill was recorded as kill number [param k],
+## credited to [param killer] (null = nobody; Slice 4: [MilitiaWatch] reads
+## it for *Kill #34*). Emitted after [signal kill_recorded].
+signal enemy_counted(enemy: Enemy, k: int, killer: Player)
 ## A pickup was put on the ground.
 signal pickup_spawned(pickup: Pickup)
 ## A pickup was taken by [param player].
@@ -244,7 +248,10 @@ func _on_node_added(node: Node) -> void:
 func _on_enemy_died(enemy: Enemy) -> void:
 	if not PropRules.counts(enemy.quest_enemy, enemy.counts_for_loot):
 		return
-	record_kill(enemy.global_position, _killer_of(enemy))
+	var killer: Player = _killer_of(enemy)
+	var k: int = record_kill(enemy.global_position, killer)
+	if k > 0:
+		enemy_counted.emit(enemy, k, killer)
 
 
 ## The player whose attack landed last on [param enemy] (a hitbox's source

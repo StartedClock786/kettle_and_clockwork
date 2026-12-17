@@ -136,6 +136,18 @@ func boss_beaten() -> bool:
 	return data.flag(QuestGate.BOSS_FLAG)
 
 
+## *Kill #34* (Slice 4): Tobin's kill number, 0 while untagged
+## ([MilitiaLog]). A line can show it: [code]{{tobin_kill()}}[/code].
+func tobin_kill() -> int:
+	return MilitiaLog.tobin_kill(data)
+
+
+## *Kill #34*: the hero credited with Tobin ("brute", ...), empty while
+## untagged.
+func tobin_hero() -> String:
+	return String(MilitiaLog.tobin_hero(data))
+
+
 ## A COUNT objective's counter, 0 when never counted.
 func counter(counter_id: String) -> int:
 	return data.counter(StringName(counter_id))

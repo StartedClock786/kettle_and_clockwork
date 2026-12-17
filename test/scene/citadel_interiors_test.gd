@@ -21,8 +21,11 @@ const TITLES: Dictionary = {&"recruiting_office": "enlistment_office"}
 const STORY: Dictionary = {
 	&"water_gaol": ["CellVampire"], &"toll_house": [], &"edmunds_bakery": [],
 	# Slice 4 chunk 6: Collateral fills the Ward (Ivy, the Matron, the ledger).
-	&"collateral_ward": ["WardIvy", "WardMatron", "WardLedger"], &"the_mill": [], &"barracks": [], &"infirmary": [],
-	&"lost_and_found": [], &"quartermasters": [],
+	&"collateral_ward": ["WardIvy", "WardMatron", "WardLedger"], &"the_mill": [],
+	# Slice 4 chunk 9: Kill #34's paper trail (the roster, the orderly, the
+	# helmet shelf, the Quartermaster).
+	&"barracks": ["Kill34Clue"], &"infirmary": ["Kill34Clue"],
+	&"lost_and_found": ["Kill34Clue"], &"quartermasters": ["Kill34Clue"],
 	# Slice 4 chunk 7: Pending Deceased fills the Hall (the four read clues,
 	# Mrs. Higgle, Pendleworth).
 	&"hall_of_windows": ["HallClue", "HallClue", "HallClue", "HallClue", "HallClue", "Pendleworth"],
