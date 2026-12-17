@@ -76,6 +76,20 @@ static func slice4() -> Array[TuningParam]:
 	out.append_array(_slice4_clipboard())
 	out.append_array(_slice4_death_and_taxes())
 	out.append_array(_slice4_heritage_tour())
+	out.append_array(_slice4_light_tax())
+	return out
+
+
+## Chunk 12: *Light Tax* (section 4.8 quest 7 and 4.9): the Lamp Wardens'
+## snuff time and attack radius (in quest_minigame_tuning.tres, keys
+## "quest_minigames/<field>"). The prototype flares' cooldown is under
+## "Flare Round" (flare/prototype_cooldown).
+static func _slice4_light_tax() -> Array[TuningParam]:
+	var group: String = "Light Tax"
+	var out: Array[TuningParam] = []
+	for row: Array in [["warden_snuff_time", 0.0, 10.0, 0.1], ["warden_attack_radius", 0.0, 300.0, 5.0]]:
+		out.append(TuningParam.of("quest_minigames", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float).in_group(group))
 	return out
 
 

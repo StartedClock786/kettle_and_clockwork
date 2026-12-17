@@ -324,6 +324,10 @@ const STORY: Array = [
 	# Chunk 11: The Glorious Heritage Tour's giver (Dossie: her line comes
 	# only before her quest starts, as the Reaper's).
 	["res://dialogue/citadel/heritage_tour.dialogue", "dossie", "none", "Dossie"],
+	# Chunk 12: Light Tax's Old Hettie (not a giver: hers comes always).
+	["res://dialogue/citadel/light_tax.dialogue", "hettie", "none", "Old Hettie"],
+	["res://dialogue/citadel/light_tax.dialogue", "hettie", "l_pieces", "Old Hettie"],
+	["res://dialogue/citadel/light_tax.dialogue", "hettie", "l_done", "Old Hettie"],
 ]
 
 
@@ -358,6 +362,11 @@ func _state(kind: String) -> SaveData:
 		"h_done":
 			data.quests[OffWithHisHead.QUEST] = {"stage": OffWithHisHead.STAGE_COUNT, "done": true}
 			data.set_flag(&"choice_off_with_his_head_paperwork", true)
+		"l_pieces":
+			data.quests[LightTax.QUEST] = {"stage": LightTax.PIECES_STAGE, "done": false}
+		"l_done":
+			data.quests[LightTax.QUEST] = {"stage": LightTax.STAGE_COUNT, "done": true}
+			data.set_flag(LightTax.ROW_LIT, true)
 	return data
 
 

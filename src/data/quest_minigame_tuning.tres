@@ -27,4 +27,5 @@ cabbage_threshold = 25.0
 follow_speed = 120.0
 follow_wait_distance = 400.0
 warden_snuff_time = 1.5
+warden_attack_radius = 60.0
 carry_speed_mult = 0.6

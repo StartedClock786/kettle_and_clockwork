@@ -49,6 +49,8 @@ extends Resource
 @export_group("Light Tax")
 ## A Lamp Warden snuffs a lit lamp in this long.
 @export var warden_snuff_time: float = 1.5
+## A Lamp Warden attacks only players this close (plan section 4.9).
+@export var warden_attack_radius: float = 60.0
 
 @export_group("Skeleton in the Closet")
 ## The Brute carrying the wardrobe moves at this share of his speed.

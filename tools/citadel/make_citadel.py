@@ -290,6 +290,27 @@ TOUR_PROPS = [  # node, position, kind (0 exhibit, 1 plaque), stop, ambush offse
     ("FirstCoinPlaque", (6080, 1460), 1, 3, (320, -140)),
 ]
 
+# --- Slice 4 chunk 12: Light Tax (plan section 4.8 quest 7) ---
+# As in src/quests/citadel/light_tax.gd (checked here: on Baker's Row's
+# floor). The lamp row's node sits at the scene origin and builds its 8
+# lamps, its Wardens' and Monk's spawners and the notice from those points.
+# Old Hettie on her doorstep and Gus's travelling bench, both by night (not
+# layout points, like Nell, so nothing placed after them moves). Baker's
+# Row is a dark street at night until bakers_row_lit (plan section 4.1).
+# The flare alley east of the market canal (plan section 4.7; chunk 17
+# lists it, placed now so the quest's last step can be played): a DarkZone
+# day and night until its brazier is lit, the brazier, the hero spot.
+BAKERS_ROW_RECT = (640, 5400, 10240, 900)
+LAMP_SPOTS = [(1200 + 400 * _i, 5800) for _i in range(8)]
+WARDEN_SPOTS = [(1600, 5880), (2400, 5880), (3200, 5880), (4000, 5880)]
+MONK_SPOT = (2800, 5640)
+HETTIE = (1640, 5520)
+GUS_BENCH = (2600, 5960)
+NOTICE_SPOT = (4024, 5810)
+ALLEY_ZONE = (7920, 5600, 160, 160)
+ALLEY_BRAZIER = (7960, 5740)
+ALLEY_SPOT = (8000, 5700)
+
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
     ("water_gaol", "The Water Gaol", "wharf", (3200, 6420)),
@@ -826,6 +847,9 @@ INTERIOR_EXTRAS = {
     ],
     "customs_house": [
         ("CustomsClerk", "res://src/npcs/customs_clerk.gd", (256, 140), []),
+        # Slice 4 chunk 12 (Light Tax): the confiscated formula, by night.
+        ("LightTaxHandover", "res://src/quests/citadel/light_tax_handover.gd", (256, 140),
+         [("npc_id", '&"customs_clerk"')]),
     ],
     # Slice 4 chunk 6 (Collateral): Ivy at the intake window, the Matron,
     # the ledger on its lectern.
@@ -888,7 +912,8 @@ for _iid, _stop in [("hall_of_smiles", 1), ("guest_wing", 2)]:
          [("stop", str(_stop)), ("exit_at", "Vector2(256, 272)")]),
     ]
 # Extras under src/quests/ that are plain Node2Ds, not Area2Ds.
-NODE2D_EXTRAS = {"res://src/quests/citadel/pending_hall.gd"}
+NODE2D_EXTRAS = {"res://src/quests/citadel/pending_hall.gd",
+                 "res://src/quests/citadel/light_tax_handover.gd"}
 for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
     INTERIOR_EXTRAS[_iid] = [
         ("ShopKeeper", "res://src/npcs/shop_keeper.gd", KEEPER_SPOT, [
@@ -898,6 +923,10 @@ for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
             ("body_color", keeper_color(_i)),
         ]),
     ]
+# Slice 4 chunk 12 (Light Tax): the Chandler's brass casings, by night.
+INTERIOR_EXTRAS["wick_and_wax"].append(
+    ("LightTaxHandover", "res://src/quests/citadel/light_tax_handover.gd", KEEPER_SPOT,
+     [("npc_id", '&"wick_and_wax_keeper"')]))
 
 
 def landing_rect(did):
@@ -1046,6 +1075,10 @@ def plan():
         assert district_at(*p) == ("bureau_terrace" if stop == 0 else "outer_ward"), node
         if ambush is not None:
             check((p[0] + ambush[0], p[1] + ambush[1]), node + " ambush")
+    for p in LAMP_SPOTS + WARDEN_SPOTS + [MONK_SPOT, HETTIE, GUS_BENCH, NOTICE_SPOT,
+                                          ALLEY_BRAZIER, ALLEY_SPOT]:
+        check(p, "light tax")
+        assert district_at(*p) == "bakers_row", p
     for p, did, what in [(CABBAGE_PROP, "outer_ward", "cabbage"), (JAM_PROP, "garrison_steps", "jam"),
                          (SENTRY_STATION, "outer_ward", "sentry")]:
         check(p, what)
@@ -1472,6 +1505,32 @@ def write_citadel(lay):
         if ambush is not None:
             props.append(("ambush_offset", vec(ambush)))
         sc.node(node, "Area2D", ".", props)
+
+    # Slice 4 chunk 12: Light Tax. Baker's Row's dark street at night, the
+    # lamp row (lamps, Wardens, Monk, notice), Old Hettie and Gus's bench by
+    # night, and the flare alley.
+    dark = R("Script", "res://src/world/dark_zone.gd")
+    bx, by, bw, bh = BAKERS_ROW_RECT
+    sc.node("BakersRowDark", "Node2D", ".", [("position", vec((bx, by))), ("script", E(dark)),
+            ("size", vec((bw, bh))), ("lit_flag", '&"bakers_row_lit"'), ("night_only", "true")])
+    sc.node("BakersRowLamps", "Node2D", ".", [
+            ("script", E(R("Script", "res://src/quests/citadel/bakers_row_lamps.gd")))])
+    sc.node("OldHettie", "Area2D", ".", [("position", vec(HETTIE)),
+            ("script", E(R("Script", "res://src/quests/citadel/old_hettie.gd")))])
+    sc.node("PhaseOnly", "Node", "OldHettie", [("script", E(phase_only)), ("when", "1")])
+    sc.node("GusBench", "Area2D", ".", [("position", vec(GUS_BENCH)),
+            ("script", E(R("Script", "res://src/quests/citadel/gus_bench.gd")))])
+    sc.node("PhaseOnly", "Node", "GusBench", [("script", E(phase_only)), ("when", "1")])
+    ax, ay, aw, ah = ALLEY_ZONE
+    sc.node("BakersAlley", "Node2D", ".", [("position", vec((ax, ay))), ("script", E(dark)),
+            ("size", vec((aw, ah))), ("lit_flag", '&"bakers_alley_lit"')])
+    sc.node("AlleyBrazier", "Node2D", ".", [("position", vec(ALLEY_BRAZIER)),
+            ("script", E(R("Script", "res://src/world/flammable.gd"))),
+            ("lit_flag", '&"bakers_alley_lit"')])
+    sc.node("FlareBakersAlley", "Area2D", ".", [("position", vec(ALLEY_SPOT)),
+            ("script", E(R("Script", "res://src/world/hero_spot.gd"))),
+            ("spot_id", '&"flare_bakers_alley"'),
+            ("flammables", 'Array[NodePath]([NodePath("../AlleyBrazier")])')])
 
     sc.node("TrapdoorSentry", "Node2D", ".", [("position", vec(SENTRY_STATION)),
             ("script", E(R("Script", "res://src/quests/quest_enemy_spawner.gd"))),
