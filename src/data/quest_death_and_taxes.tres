@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_laid_off"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"reaper"
+short_text = "A skeleton in a cardigan sits on the Grand Stair at the Gilded Heights landing, with a box of desk things."
+
+[sub_resource type="Resource" id="Stage_pending"]
+script = ExtResource("2_stage")
+objective = 2
+target_id = &"pending_squad"
+short_text = "Nobody dies in the Impound Vault Yard (Outer Ward). Knock the Pending Militia into coffin carts or over the ledge."
+
+[sub_resource type="Resource" id="Stage_ame1"]
+script = ExtResource("2_stage")
+objective = 4
+target_id = &"ame1"
+short_text = "AME-1 waits in the Impound Vault. Pass the DUE tag: swap heroes, or dash through a guard."
+give_items = Array[StringName]([&"reapers_scythe"])
+
+[sub_resource type="Resource" id="Stage_return"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"reaper"
+short_text = "Take the scythe back to the Reaper on the Grand Stair. He sits there by day."
+take_items = Array[StringName]([&"reapers_scythe"])
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_death_and_taxes"
+display_name = "Death and Taxes"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_laid_off"), SubResource("Stage_pending"), SubResource("Stage_ame1"), SubResource("Stage_return")])

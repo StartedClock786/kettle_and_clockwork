@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="QuestCatalog" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="QuestCatalog" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/data/quest_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="2_def"]
@@ -11,7 +11,8 @@
 [ext_resource type="Resource" path="res://src/data/quest_pending_deceased.tres" id="12_pending"]
 [ext_resource type="Resource" path="res://src/data/quest_off_with_his_head.tres" id="13_head"]
 [ext_resource type="Resource" path="res://src/data/quest_kill_34.tres" id="14_kill34"]
+[ext_resource type="Resource" path="res://src/data/quest_death_and_taxes.tres" id="15_death_taxes"]
 
 [resource]
 script = ExtResource("1_cat")
-quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("8_bridge"), ExtResource("9_vampire"), ExtResource("10_stance"), ExtResource("11_collateral"), ExtResource("12_pending"), ExtResource("13_head"), ExtResource("14_kill34")])
+quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("8_bridge"), ExtResource("9_vampire"), ExtResource("10_stance"), ExtResource("11_collateral"), ExtResource("12_pending"), ExtResource("13_head"), ExtResource("14_kill34"), ExtResource("15_death_taxes")])

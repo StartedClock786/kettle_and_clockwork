@@ -9,6 +9,9 @@ extends Resource
 @export var pending_stand_hp: float = 0.5
 ## Knocked this close to a coffin cart, it is finished for good.
 @export var coffin_cart_radius: float = 32.0
+## A pending body this close short of the ledge line (the retaining wall
+## stops it about its radius short) goes over it.
+@export var ledge_margin: float = 24.0
 
 @export_group("Clipboard (Off With His Head)")
 ## Crackwell looks down for these times in turn (a fixed cycle, no RNG).

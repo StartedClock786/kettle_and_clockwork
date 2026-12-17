@@ -1,0 +1,74 @@
+# Death and Taxes (Slice 4 plan section 4.8 quest 5; Side Quests doc, Side
+# Quest 4). Stage indices of quest_death_and_taxes: 0 the Reaper on the
+# Grand Stair (laid off), 1 Nobody Dies in the Impound Vault Yard (the
+# Pending Militia squad), 2 AME-1 in the Impound Vault, 3 back to the
+# Reaper (the scythe, the backlog, scrap or intern). Deadpan workplace
+# comedy, starring Death. The Brute, the Gunslinger and the Vampire react
+# (the later heroes' lines come with their slices). This file only sets the
+# return's flavour choice; everything the quest gives is its data.
+
+~ reaper
+if boss_beaten() and quest_stage("quest_death_and_taxes") < 0
+	Reaper: The Collector's gone, I hear. Forty years in that tower and he never once filed my leave form.
+if quest_done("quest_death_and_taxes")
+	if chose("quest_death_and_taxes", "intern")
+		Reaper: The intern's carrying my box today. It stamps everything DUE. We're working on it.
+	else
+		Reaper: Back on my rounds. *He taps the scythe on the step.* Nobody pending. Nobody waiting. As it should be.
+	Reaper: *He checks his list, and looks at you a beat too long.*
+	=> END
+if quest_stage("quest_death_and_taxes") < 0
+	Reaper: *A tall skeleton in a cardigan sits on the step beside a cardboard box: a mug, a pot plant, a nameplate reading "D. REAPER".*
+	Reaper: Nine hundred years. Not one sick day. And they replaced me with a toaster that reads tickets.
+	if active_hero == "brute"
+		Brute: Sad skeleton. Want me to punch the tax?
+	elif active_hero == "gunslinger"
+		Gunslinger: Even Death gets audited. Somehow that's comforting.
+	elif active_hero == "vampire"
+		Vampire: We've met. 1612. You were very understanding.
+	Reaper: Harvest Tax. Two coppers a soul, backdated nine hundred years. They impounded my scythe.
+	Reaper: The machine's called AME-1. Automated Mortality Engine. It sits in the Impound Vault, up in the Outer Ward, with my scythe on the wall.
+	Reaper: And since it took over, nobody in that yard finishes dying. They lie there grumbling. Pending.
+	Reaper: If you go up: knock them into the coffin carts, or off the ledge. It's what I'd do. Gently.
+	=> END
+if quest_stage("quest_death_and_taxes") == 1
+	Reaper: The Impound Vault Yard. Top of the Tradesmen's Stair. Listen for "Ow. Ow. I'm pending."
+	Reaper: They get back up, mind. Half as well as before, but up. Into a cart, or over the ledge. Nothing else takes.
+	if active_hero == "brute"
+		Brute: Punch them into the box. Got it.
+	elif active_hero == "gunslinger"
+		Gunslinger: Knockback, then. My bullets push. Carts don't argue.
+	elif active_hero == "vampire"
+		Vampire: I shall return them to you, sir. Boxed.
+	=> END
+if quest_stage("quest_death_and_taxes") == 2
+	Reaper: The machine stamps DUE on one of you and hunts whoever carries it. Wide sweeps. It doesn't miss what it's owed.
+	Reaper: Swap who's carrying it and it has to re-file. Or run the debt through one of its own guards. It reaps its own without blinking.
+	Reaper: Then it files the paperwork. Every time. That's your moment.
+	=> END
+Reaper: *You hand him the scythe. He turns it over in his hands. Then he swings it, once.*
+Reaper: *Up and down the yard, the whole backlog of "Pending" souls drifts quietly up into the sky.*
+Reaper: *He checks his list. He looks at each of you a beat too long.*
+if active_hero == "brute"
+	Brute: ...Why's he looking at me.
+elif active_hero == "gunslinger"
+	Gunslinger: Not today, friend.
+elif active_hero == "vampire"
+	Vampire: We discussed this. 1612.
+Reaper: And the machine. It's sitting in the vault, waiting for a ticket. What do we do with it?
+- Scrap it => reaper_scrap
+- Take it on as an intern => reaper_intern
+
+~ reaper_scrap
+do choose("quest_death_and_taxes", "scrap", ["scrap", "intern"])
+Reaper: Scrap. Recycled into something useful. A kettle, perhaps.
+=> reaper_core
+
+~ reaper_intern
+do choose("quest_death_and_taxes", "intern", ["scrap", "intern"])
+Reaper: An intern. It can carry the box. Everyone starts somewhere.
+=> reaper_core
+
+~ reaper_core
+Reaper: Nine hundred years of back pay, they owe me. *He presses something into your hand.* Have some of it.
+=> END

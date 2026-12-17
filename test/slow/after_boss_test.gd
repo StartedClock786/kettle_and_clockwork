@@ -318,6 +318,9 @@ const STORY: Array = [
 	["res://dialogue/citadel/kill_34.dialogue", "nell", "none", "Nell"],
 	["res://dialogue/citadel/kill_34.dialogue", "orderly", "none", "Orderly"],
 	["res://dialogue/citadel/kill_34.dialogue", "quartermaster", "none", "Quartermaster"],
+	# Chunk 10: Death and Taxes' giver (the Reaper: his line comes only
+	# before his quest starts, as Dimble's).
+	["res://dialogue/citadel/death_and_taxes.dialogue", "reaper", "none", "Reaper"],
 ]
 
 

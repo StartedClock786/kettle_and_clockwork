@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://dnd4ipxu4pj3o"
+path="res://.godot/imported/death_and_taxes.dialogue-35ef81a760bb93847f37d9919408097e.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/death_and_taxes.dialogue"
+dest_files=["res://.godot/imported/death_and_taxes.dialogue-35ef81a760bb93847f37d9919408097e.tres"]
+
+[params]
+
+defaults=true

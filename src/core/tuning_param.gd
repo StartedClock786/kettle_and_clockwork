@@ -15,7 +15,7 @@ var step: float = 0.01
 var is_int: bool = false
 var hero_id: String = ""
 ## "" (a GlobalTuning field, a matchup or a hero field), "loot", "runner", "garlic",
-## "citizens", "tax_collector", "day_night", "flare", "quest_minigames" (Slice 4),
+## "citizens", "tax_collector", "day_night", "flare", "quest_minigames", "ame1" (Slice 4),
 ## "challenge" or "enemy".
 var source: String = ""
 ## The [EnemyStats] id when [member source] is "enemy" (Slice 3).

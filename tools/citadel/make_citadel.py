@@ -254,6 +254,18 @@ SENTRY_STATION = (3300, 1050)
 # moves. The MilitiaWatch tags the militia and tracks Tobin.
 NELL = (8060, 4520)
 
+# --- Slice 4 chunk 10: Death and Taxes (plan section 4.8 quest 5) ---
+# The Reaper on the Grand Stair at the Gilded Heights landing, by day (not a
+# layout point, like Nell, so nothing placed after him moves). The pending
+# zone over the Impound Vault Yard and the top of the Tradesmen's Stair
+# (rect 3200, 1200, 1400, 600; the ledge is its bottom edge, the Outer
+# Ward's retaining wall at y 1800), its four coffin carts, and the stage's
+# Pending Militia squad east of the C3 cluster.
+REAPER = (5600, 2650)
+PENDING_ZONE = (3200, 1200, 1400, 600)
+COFFIN_CARTS = [(3450, 1300), (4450, 1300), (3450, 1720), (4400, 1720)]
+PENDING_SQUAD = (4250, 1450)
+
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
     ("water_gaol", "The Water Gaol", "wharf", (3200, 6420)),
@@ -973,6 +985,13 @@ def plan():
     lay.add(DIMBLE)
     check(NELL, "nell")
     assert district_at(*NELL) == "garrison_steps"
+    check(REAPER, "reaper")
+    assert district_at(*REAPER) == "gilded_heights"
+    zx, zy, zw, zh = PENDING_ZONE
+    for p in COFFIN_CARTS + [PENDING_SQUAD]:
+        check(p, "death and taxes yard")
+        assert district_at(*p) == "outer_ward"
+        assert zx <= p[0] < zx + zw and zy <= p[1] < zy + zh
     for p, did, what in [(CABBAGE_PROP, "outer_ward", "cabbage"), (JAM_PROP, "garrison_steps", "jam"),
                          (SENTRY_STATION, "outer_ward", "sentry")]:
         check(p, what)
@@ -1158,7 +1177,17 @@ class Scene:
         return "\n".join(out) + "\n"
 
 
+# Slice 4 chunk 10 (plan section 4.9): the Impound Vault is AME-1's arena,
+# about 24 x 16 tiles, with door bars that lock like the boss fight's, the
+# arena node and four guard spawn points.
+ARENA_INTERIORS = {"impound_vault": (24, 16)}
+VAULT_GUARD_SPAWNS = [(160, 160), (608, 160), (160, 320), (608, 320)]
+
+
 def write_interior(iid, name, did):
+    cols, rows = ARENA_INTERIORS.get(iid, (16, 10))
+    cx = cols * 16
+    bottom = rows * 32
     sc = Scene()
     region = sc.res("Script", "res://src/world/region.gd")
     rig = sc.res("PackedScene", "res://scenes/player_rig.tscn")
@@ -1169,21 +1198,36 @@ def write_interior(iid, name, did):
     overlay = sc.res("Script", "res://src/ui/debug_overlay.gd")
     sc.node(pascal(iid), "Node2D", None, [
         ("y_sort_enabled", "true"), ("script", "ExtResource(%s)" % region),
-        ("region_id", '&"%s"' % iid), ("cols", "16"), ("rows", "10")])
+        ("region_id", '&"%s"' % iid), ("cols", str(cols)), ("rows", str(rows))])
     sc.node("Ground", "TileMapLayer", ".", [("z_index", "-1")])
-    sc.node("NameSign", "Node2D", ".", [("position", vec((256, 96))),
+    sc.node("NameSign", "Node2D", ".", [("position", vec((cx, 96))),
             ("script", "ExtResource(%s)" % sign), ("text", gd_str(name))])
-    sc.node("DoorSpawn", "Marker2D", ".", [("position", vec((256, 200))),
+    sc.node("DoorSpawn", "Marker2D", ".", [("position", vec((cx, bottom - 120))),
             ("script", "ExtResource(%s)" % spawn), ("spawn_id", '&"door"')])
-    sc.node("ExitGate", "Area2D", ".", [("position", vec((256, 272))),
+    sc.node("ExitGate", "Area2D", ".", [("position", vec((cx, bottom - 48))),
             ("script", "ExtResource(%s)" % gate), ("target_scene", '&"citadel"'),
             ("target_spawn", '&"%s_door"' % iid), ("size", vec((64, 32))), ("label", '"Out"')])
+    if iid in ARENA_INTERIORS:
+        bars_shape = "RectangleShape2D_bars"
+        sc.subs.append('[sub_resource type="RectangleShape2D" id="%s"]\nsize = Vector2(64, 8)' % bars_shape)
+        sc.node("DoorBars", "StaticBody2D", ".", [("position", vec((cx, bottom - 68))),
+                ("collision_mask", "0")])
+        sc.node("CollisionShape2D", "CollisionShape2D", "DoorBars",
+                [("shape", 'SubResource("%s")' % bars_shape), ("disabled", "true")])
+        arena = sc.res("Script", "res://src/minibosses/ame1_arena.gd")
+        sc.node("Ame1Arena", "Node2D", ".", [("script", "ExtResource(%s)" % arena),
+                ("boss_at", vec((cx, 160))),
+                ("fight_rect", "Rect2(32, 32, %d, %d)" % (cols * 32 - 64, bottom - 160)),
+                ("rack_at", vec((cols * 32 - 96, 64)))])
+        sc.node("GuardSpawns", "Node2D", ".")
+        for i, gp in enumerate(VAULT_GUARD_SPAWNS):
+            sc.node("Guard%d" % (i + 1), "Marker2D", "GuardSpawns", [("position", vec(gp))])
     for node, script, p, props in INTERIOR_EXTRAS.get(iid, []):
         extra = sc.res("Script", script)
         area = ("/npcs/" in script or "/quests/" in script) and script not in NODE2D_EXTRAS
         sc.node(node, "Area2D" if area else "Node2D", ".",
                 [("position", vec(p)), ("script", "ExtResource(%s)" % extra)] + props)
-    sc.node("PlayerRig", None, ".", [("position", vec((256, 200)))], instance=rig)
+    sc.node("PlayerRig", None, ".", [("position", vec((cx, bottom - 120)))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", "ExtResource(%s)" % panel)])
     sc.node("DebugOverlay", "CanvasLayer", ".", [("script", "ExtResource(%s)" % overlay)])
     path = os.path.join(ROOT, "scenes/regions/citadel/interiors/%s.tscn" % iid)
@@ -1345,6 +1389,21 @@ def write_citadel(lay):
     sc.node("PhaseOnly", "Node", "Nell", [("script", E(phase_only)), ("when", "1")])
     sc.node("MilitiaWatch", "Node", ".", [
             ("script", E(R("Script", "res://src/quests/citadel/militia_watch.gd")))])
+    # Slice 4 chunk 10: Death and Taxes. The Reaper on the stair by day; the
+    # yard's pending zone with its coffin carts; the stage's squad.
+    sc.node("Reaper", "Area2D", ".", [("position", vec(REAPER)),
+            ("script", E(R("Script", "res://src/quests/citadel/reaper.gd")))])
+    sc.node("PhaseOnly", "Node", "Reaper", [("script", E(phase_only)), ("when", "0")])
+    zx, zy, zw, zh = PENDING_ZONE
+    sc.node("PendingZone", "Node2D", ".", [("position", vec((zx, zy))),
+            ("script", E(R("Script", "res://src/quests/citadel/pending_zone.gd"))),
+            ("size", vec((zw, zh))), ("ledge_y", "%d.0" % zh)])
+    cart = R("Script", "res://src/quests/citadel/coffin_cart.gd")
+    for i, (cx, cy) in enumerate(COFFIN_CARTS):
+        sc.node("CoffinCart%d" % (i + 1), "Node2D", "PendingZone",
+                [("position", vec((cx - zx, cy - zy))), ("script", E(cart))])
+    sc.node("PendingSquad", "Node2D", ".", [("position", vec(PENDING_SQUAD)),
+            ("script", E(R("Script", "res://src/quests/citadel/pending_squad.gd")))])
 
     sc.node("TrapdoorSentry", "Node2D", ".", [("position", vec(SENTRY_STATION)),
             ("script", E(R("Script", "res://src/quests/quest_enemy_spawner.gd"))),

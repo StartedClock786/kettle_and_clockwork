@@ -95,6 +95,13 @@ static func tobin_line(kill_number: int) -> String:
 	return "" if kill_number <= 0 else "Tobin: kill #%d" % kill_number
 
 
+## Slice 4 (section 4.11): who holds AME-1's DUE tag while its fight runs
+## ("DUE: P1 brute", "DUE: a guard", "DUE: filing"), or empty when no tag
+## is given ([param tag] null, *Death and Taxes*).
+static func due_line(tag: DueTag) -> String:
+	return "" if tag == null else "DUE: %s" % tag.describe()
+
+
 ## Slice 4 (section 4.11): the day/night phase ("Phase: Night").
 static func phase_line(phase: StringName) -> String:
 	return "Phase: %s" % DayPhase.label(phase)
