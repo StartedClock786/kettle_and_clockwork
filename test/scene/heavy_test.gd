@@ -8,6 +8,9 @@ extends GdUnitTestSuite
 ## The player and the Heavy have their own physics processing switched off,
 ## so only the ticks the test drives happen. Hitboxes still poll in their own
 ## physics step, so a tick that must land a hit also waits a physics frame.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/heavy_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const DT: float = 1.0 / 60.0
 const RIG: String = "res://scenes/player_rig.tscn"
@@ -241,33 +244,6 @@ func test_normal_knockback_is_ignored() -> void:
 	assert_float(w.global_position.distance_to(w_at)).is_greater(20.0)
 
 
-# --- stagger ---
-
-func test_the_charged_shockwave_staggers_and_cancels_the_windup() -> void:
-	var p: Player = _rig()
-	var h: Heavy = _heavy(Vector2(60, 0))
-	_tick(h, 1)
-	assert_int(h.heavy.state).is_equal(HeavyCycle.State.WINDUP)
-	var interrupted: Array = []
-	h.staggered.connect(func(i: bool) -> void: interrupted.append(i))
-	var at: Vector2 = h.global_position
-	await _charged(p, Vector2.RIGHT)
-	assert_bool(h.is_staggered()).is_true()
-	assert_array(interrupted).is_equal([true])
-	# 35 at Brute x1.00; the wave's knockback does not move it.
-	assert_float(h.health.current).is_equal_approx(HP - 35.0, 0.001)
-	assert_vector(h.global_position).is_equal(at)
-	var full: float = _hp(p)
-	# The cancelled slam never lands; 1.2 s later it chases again.
-	_tick(h, 71)
-	await _frames(SETTLE)
-	assert_bool(h.is_staggered()).is_true()
-	assert_vector(h.global_position).is_equal(at)
-	assert_float(_hp(p)).is_equal(full)
-	_tick(h, 1)
-	assert_bool(h.is_staggered()).is_false()
-
-
 func test_the_tap_wave_does_not_stagger() -> void:
 	var p: Player = _rig()
 	var h: Heavy = _heavy(Vector2(60, 0))
@@ -276,16 +252,6 @@ func test_the_tap_wave_does_not_stagger() -> void:
 	assert_float(h.health.current).is_equal_approx(HP - 20.0, 0.001)
 	assert_bool(h.is_staggered()).is_false()
 	assert_int(h.heavy.state).is_equal(HeavyCycle.State.WINDUP)
-
-
-func test_a_punch_does_not_stagger() -> void:
-	var p: Player = _rig()
-	var h: Heavy = _heavy(Vector2(40, 0))
-	_tick(h, 1)
-	await _drive(p, 1, false, Vector2.RIGHT, true)
-	await _drive(p, 12, false, Vector2.RIGHT)
-	assert_float(h.health.current).is_less(HP)
-	assert_bool(h.is_staggered()).is_false()
 
 
 func test_it_stands_still_while_staggered() -> void:

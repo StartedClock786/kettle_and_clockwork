@@ -2,6 +2,9 @@ extends GdUnitTestSuite
 ## Chunk 10: the F1 tuning panel. Hidden by default, toggled with F1; every
 ## slider writes through to the live Tuning values and gameplay follows on the
 ## next use; "Print values" outputs every tuned key.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/tuning_panel_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const DT: float = 1.0 / 60.0
 const MAIN: String = "res://scenes/main.tscn"
@@ -108,19 +111,6 @@ func test_opening_does_not_write_anything() -> void:
 	assert_str(TuningParams.print_text(Tuning.globals, Tuning.matchups, Tuning.heroes, TuningParams.extra_from(Tuning))).is_equal(before)
 
 
-# --- write-through ---
-
-func test_every_slider_writes_through_to_tuning() -> void:
-	var panel: TuningPanel = _panel()
-	panel.open()
-	for p: TuningParam in TuningParams.all():
-		var current: float = TuningParams.read(p, Tuning.globals, Tuning.matchups, Tuning.heroes, TuningParams.extra_from(Tuning))
-		var target: float = _other_value(p, current)
-		assert_bool(panel.set_value(p.key, target)).is_true()
-		assert_float(TuningParams.read(p, Tuning.globals, Tuning.matchups, Tuning.heroes, TuningParams.extra_from(Tuning))).override_failure_message(
-			"%s did not write through" % p.key).is_equal_approx(target, 0.0001)
-
-
 func test_max_bounces_slider_writes_a_whole_number() -> void:
 	var panel: TuningPanel = _panel()
 	panel.set_value("max_bounces", 3.0)
@@ -171,18 +161,6 @@ func test_matchup_taken_slider_changes_damage_to_the_hero() -> void:
 	assert_float(p.party.active_slot().health.current).is_equal_approx(140.0 - 15.0, 0.0001)
 
 
-func test_swap_cooldown_slider_applies_to_the_next_swap() -> void:
-	var panel: TuningPanel = _panel()
-	var p: Player = scene_runner(RIG).scene() as Player
-	p.set_physics_process(false)
-	panel.set_value("swap_cooldown", 0.5)
-	await _drive(p, 1, false, true)
-	assert_str(String(p.active_hero_id())).is_equal("gunslinger")
-	await _drive(p, 31)  # just over 0.5 s
-	await _drive(p, 1, false, true)
-	assert_str(String(p.active_hero_id())).is_equal("brute")
-
-
 func _brute() -> Player:
 	var p: Player = scene_runner(RIG).scene() as Player
 	p.set_physics_process(false)
@@ -197,25 +175,6 @@ func _charged_wave(p: Player) -> void:
 	for i: int in 11:
 		p.step(DT, Vector2.ZERO, Vector2.ZERO, false, false, false, false)
 		await get_tree().physics_frame
-
-
-func test_charge_cone_slider_widens_the_next_charged_wave() -> void:
-	var panel: TuningPanel = _panel()
-	var p: Player = _brute()
-	var behind: Walker = _walker(Vector2(-60, 0))
-	panel.set_value("charge_cone_deg", 360.0)
-	await _charged_wave(p)
-	assert_float(behind.health.current).is_equal(WALKER_HP - 35.0)
-
-
-func test_shield_block_half_width_slider_changes_the_next_waves_cover() -> void:
-	var panel: TuningPanel = _panel()
-	var p: Player = _brute()
-	_shielded(Vector2(60, 12))  # 12 px off the line to the Walker: covered at 24
-	var behind: Walker = _walker(Vector2(120, 0))
-	panel.set_value("shield_block_half_width", 5.0)
-	await _charged_wave(p)
-	assert_float(behind.health.current).is_equal(WALKER_HP - 35.0)
 
 
 # --- print values ---

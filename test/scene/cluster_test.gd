@@ -1,6 +1,9 @@
 extends GdUnitTestSuite
 ## Chunk 9: encounter clusters, the arena layout, the training dummy and the
 ## wipe fade.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/cluster_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const DT: float = 1.0 / 60.0
 const RIG: String = "res://scenes/player_rig.tscn"
@@ -312,19 +315,6 @@ func test_every_member_stands_on_floor() -> void:
 		for e: Enemy in c.members:
 			var cell: Vector2i = arena.ground.local_to_map(arena.ground.to_local(e.global_position))
 			assert_vector(arena.ground.get_cell_atlas_coords(cell)).is_equal(PlaceholderTileset.FLOOR)
-
-
-func test_arena_is_quiet_at_the_start() -> void:
-	var arena: TestArena = _arena()
-	var before: Dictionary = {}
-	for c: EncounterCluster in arena.clusters():
-		for e: Enemy in c.members:
-			before[e] = e.global_position
-	await _physics_frames(30)
-	for c: EncounterCluster in arena.clusters():
-		assert_bool(c.is_aggroed()).is_false()
-		for e: Enemy in c.members:
-			assert_vector(e.global_position).is_equal(before[e])
 
 
 func test_walking_up_to_cluster_a_wakes_only_a() -> void:

@@ -257,3 +257,147 @@ func test_a_flawless_run() -> void:
 
 func test_a_run_with_two_rejections() -> void:
 	await _run_whole_quest([1, 4] as Array[int])
+
+
+func test_a_window_stamps_its_box_and_saves_it_at_once() -> void:
+	_start()
+	_hall()
+	assert_int(_hand_in(3)).is_equal(R.STAMPED)
+	assert_str(_window(3).last_stamp.text).is_equal("PROOF OF EXISTENCE")
+	assert_bool(_window(3).is_stamped()).is_true()
+	assert_int(_on_disk().counter(PendingDeceased.CARD)).is_equal(StampChain.bit(3))
+	assert_int(_on_disk().counter(PendingDeceased.WINDOWS_STAMPED)).is_equal(1)
+	assert_int(_hand_in(3)).is_equal(R.ALREADY)
+	assert_str(_window(3).last_stamp.text).is_equal(HallWindow.ALREADY)
+
+
+func test_a_too_early_window_rejects_shreds_the_card_and_takes_the_next_ticket() -> void:
+	_start()
+	_hall()
+	_hand_in(3)
+	_hand_in(4)
+	assert_int(_hand_in(1)).is_equal(R.REJECTED)
+	assert_str(_window(1).last_stamp.text).is_equal(HallWindow.REJECTED)
+	assert_float(_window(1).shredding).is_greater(0.0)
+	_window(1).tick(HallWindow.SHRED_TIME)
+	assert_float(_window(1).shredding).is_equal(0.0)
+	assert_str(_pendleworth().bubble.text).is_equal(Pendleworth.CHEERFUL)
+	var disk: SaveData = _on_disk()
+	assert_int(disk.counter(PendingDeceased.CARD)).is_equal(0)
+	assert_int(disk.counter(PendingDeceased.WINDOWS_STAMPED)).is_equal(0)
+	assert_int(disk.counter(PendingDeceased.TICKET)).is_equal(9813)
+	assert_bool(_window(3).is_stamped()).is_false()
+	# One rejection, one ticket.
+	assert_int(_hand_in(6)).is_equal(R.REJECTED)
+	assert_int(_on_disk().counter(PendingDeceased.TICKET)).is_equal(9814)
+
+
+# --- the Stamp Card ---
+
+func test_both_players_inside_see_the_same_card() -> void:
+	_gs.player_count = 2
+	_gs.new_game()
+	_router.start_game()
+	_start()
+	_hall()
+	assert_object(_p(2)).is_not_null()
+	_controller().tick(0.1)
+	var cards: Array[StampCard] = _controller().cards()
+	assert_array(cards).has_size(2)
+	assert_object(cards[1].get_parent()).is_same(_p(2).get_node("HUD"))
+	# Player 2 hands one in: both cards read it.
+	_window(3).interact(_p(2))
+	for c: StampCard in cards:
+		assert_array(c.chain().stamped_windows()).is_equal([3])
+
+
+# --- Window 1, the last talk and the montage ---
+
+func test_the_sixth_box_sends_pendleworth_to_window_one_and_closes_the_windows() -> void:
+	_start()
+	_hall()
+	for w: int in ORDER:
+		assert_int(_hand_in(w)).is_equal(R.STAMPED)
+	assert_str(_window(1).last_stamp.text).is_equal(HallWindow.NOBODY)
+	for w: HallWindow in _windows():
+		w.tick(0.1)
+		assert_bool(w.is_in_group(&"interactables")).is_false()
+	_pendleworth().tick(0.1)
+	assert_int(_pendleworth().state).is_equal(Pendleworth.State.WALKING)
+	assert_bool(_pendleworth().is_in_group(&"interactables")).is_false()
+	_walk_pendleworth()
+	assert_vector(_pendleworth().global_position).is_equal(_pendleworth().window_point)
+	assert_bool(_pendleworth().is_in_group(&"interactables")).is_true()
+	# He stands in front of Window 1.
+	assert_float(_pendleworth().global_position.distance_to(_window(1).global_position)).is_less(48.0)
+	# A hall loaded at this stage has him there at once.
+	_hall()
+	assert_int(_pendleworth().state).is_equal(Pendleworth.State.AT_WINDOW)
+	assert_vector(_pendleworth().global_position).is_equal(_pendleworth().window_point)
+
+
+func test_the_montage_ends_on_the_ticket_held_and_empties_the_hall() -> void:
+	_start()
+	_hall()
+	_hand_in(5)
+	_hand_in(2)
+	for w: int in ORDER:
+		_hand_in(w)
+	_walk_pendleworth()
+	assert_str(_controller().display_text()).is_equal("NOW SERVING: 1")
+	# The talk at Window 1 ends (its TALK event): stamp, Core, done.
+	_gs.quest_event(QuestStageDef.Objective.TALK, PendingDeceased.PENDLEWORTH)
+	assert_bool(_gs.quests.state.is_done(QUEST)).is_true()
+	assert_array(_gs.data.stamps).is_equal([&"pending_deceased"] as Array[StringName])
+	assert_int(_gs.data.wallet.cores).is_equal(1)
+	_controller().tick(0.05)
+	assert_bool(_controller().is_montage_running()).is_true()
+	assert_int(_controller().ghosts_left).is_equal(PendingHall.GHOSTS)
+	var seen: Array[int] = []
+	var thunks: int = 0
+	var last: WorldStamp = null
+	for i: int in 200:
+		_controller().tick(0.1)
+		_pendleworth().tick(0.1)
+		seen.append(_controller().display_number())
+		if _controller().last_stamp != last:
+			last = _controller().last_stamp
+			thunks += 1
+			assert_str(last.text).is_equal(PendingHall.THUNK)
+		if _pendleworth().is_gone():
+			break
+	assert_int(thunks).is_equal(PendingHall.GHOSTS)
+	assert_int(_controller().ghosts_left).is_equal(0)
+	assert_bool(_controller().is_montage_running()).is_false()
+	# The display flips up, never down, and stops at the ticket held.
+	for i: int in range(1, seen.size()):
+		assert_int(seen[i]).is_greater_equal(seen[i - 1])
+	assert_int(seen[-1]).is_equal(9814)
+	assert_str(_controller().display_text()).is_equal("NOW SERVING: 9,814")
+	assert_bool(_pendleworth().is_gone()).is_true()
+	assert_bool(_pendleworth().is_in_group(&"interactables")).is_false()
+	assert_object(_pendleworth().interact(_p())).is_null()
+	assert_bool(_higgle().is_gone()).is_true()
+	assert_bool(_higgle().is_in_group(&"interactables")).is_false()
+	# Reloaded: empty at once, the ticket on the display, the windows shut.
+	_hall()
+	assert_bool(_pendleworth().is_gone()).is_true()
+	assert_bool(_higgle().is_gone()).is_true()
+	assert_int(_controller().ghosts_left).is_equal(0)
+	assert_bool(_controller().is_montage_running()).is_false()
+	assert_str(_controller().display_text()).is_equal("NOW SERVING: 9,814")
+	for w: HallWindow in _windows():
+		assert_bool(w.is_in_group(&"interactables")).is_false()
+		assert_int(w.interact(_p())).is_equal(R.UNKNOWN)
+	assert_int(_gs.data.wallet.cores).is_equal(1)
+
+
+func test_a_flawless_run_reads_now_serving_9812() -> void:
+	_start()
+	_hall()
+	for w: int in ORDER:
+		_hand_in(w)
+	_walk_pendleworth()
+	_gs.quest_event(QuestStageDef.Objective.TALK, PendingDeceased.PENDLEWORTH)
+	_run_montage()
+	assert_str(_controller().display_text()).is_equal("NOW SERVING: 9,812")

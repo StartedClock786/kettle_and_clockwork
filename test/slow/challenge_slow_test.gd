@@ -168,6 +168,44 @@ func _wipe(p: Player) -> void:
 	_kill_active_hero(p)
 
 
+## Walks player 1 from [param from] to [param to] in 4 px steps. Returns
+## [first notice step, first aggro step, distance at the notice] (-1 if
+## none). Stops at the first aggro.
+func _approach(id: StringName, challenge: AuditChallenge, from: Vector2, to: Vector2) -> Array:
+	var shown: Array = _counter(challenge.notice_shown)
+	var steps: int = ceili(from.distance_to(to) / 4.0)
+	var notice_at: int = -1
+	var notice_d: float = -1.0
+	for s: int in range(0, steps + 1):
+		var at: Vector2 = from.lerp(to, float(s) / steps)
+		_stand(at)
+		if notice_at < 0 and not shown.is_empty():
+			notice_at = s
+			notice_d = _cluster(id).distance_to_nearest_member(at)
+		if _cluster(id).is_aggroed():
+			return [notice_at, s, notice_d]
+	return [notice_at, -1, notice_d]
+
+
+# --- no damage (placed on cluster 1 by the test) ---
+
+func _no_damage_on_cluster_1() -> AuditChallenge:
+	var def := ChallengeDef.new()
+	def.challenge_id = &"test_no_damage"
+	def.region_id = WorldMap.TEST_FIELD
+	def.cluster_name = &"1"
+	def.template = ChallengeDef.Template.NO_DAMAGE
+	def.notice_text = "AUDIT NOTICE: Take no damage."
+	var ch := AuditChallenge.new()
+	ch.def = def
+	ch.challenge_id = def.challenge_id
+	ch.auto_step = false
+	ch.position = Vector2(760, 400)
+	_region().add_child(ch)
+	ch.wire_players(_region().players())
+	return ch
+
+
 # --- success and payout ---
 
 func test_time_limit_won_pays_5_shards_and_a_wax_seal() -> void:
@@ -397,3 +435,407 @@ func test_scripted_one_press_per_attack_clears_cluster_4_inside_25_s() -> void:
 	assert_float(ch.rules.elapsed).is_less_equal(25.0)
 	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(1)
 	prints("cluster 4 scripted clear:", ch.rules.elapsed, "s")
+
+
+func test_posts_stand_near_their_cluster_out_of_aggro_range_of_others() -> void:
+	_field()
+	for ch: AuditChallenge in _region().challenges():
+		var own: float = ch.cluster.distance_to_nearest_member(ch.global_position)
+		assert_float(own).is_less(200.0)
+		for c: EncounterCluster in _region().clusters():
+			if c != ch.cluster:
+				assert_float(c.distance_to_nearest_member(ch.global_position)).is_greater(320.0)
+
+
+func test_no_challenge_runs_at_the_start() -> void:
+	_field()
+	for ch: AuditChallenge in _region().challenges():
+		assert_int(ch.state()).is_equal(S.IDLE)
+		assert_str(ch.post_mark()).is_equal("")
+
+
+# --- the notice ---
+
+func test_notice_shows_within_320_px_of_the_nearest_member_and_before_aggro() -> void:
+	_field()
+	var c: Vector2 = _cluster(&"4").global_position
+	# From the middle lane straight down, from the west along the cluster's
+	# long axis, and from the far (east) side along the bottom wall.
+	var routes: Array = [
+		[Vector2(c.x, 560), c],
+		[Vector2(c.x - 520, c.y + 20), c],
+		[Vector2(c.x + 520, 1200), Vector2(c.x, 1200)],
+	]
+	for route: Array in routes:
+		_field()
+		var result: Array = _approach(&"4", _ch(C4), route[0], route[1])
+		assert_int(result[0]).override_failure_message("no notice on %s" % [route]) \
+				.is_greater_equal(0)
+		assert_float(result[2]).is_less_equal(320.0)
+		assert_float(result[2]).is_greater(314.0)  # first 4 px step inside
+		assert_int(result[1]).override_failure_message("never aggroed on %s" % [route]) \
+				.is_greater(result[0])
+
+
+func test_notice_on_the_gunslinger_cluster_from_any_side_before_aggro() -> void:
+	var c6: Vector2 = Vector2(2610, 1000)
+	for from: Vector2 in [Vector2(c6.x, 520), Vector2(c6.x - 560, 1000), Vector2(c6.x + 560, 1180)]:
+		_field()
+		var result: Array = _approach(&"6", _ch(C6), from, c6)
+		assert_int(result[0]).is_greater_equal(0)
+		assert_int(result[1]).is_greater(result[0])
+
+
+func test_notice_does_not_show_at_321_px() -> void:
+	_field()
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	var m: Vector2 = _nearest_member_pos(&"4", Vector2(1870, 0))
+	_stand(m + Vector2(0, -321))
+	assert_array(shown).is_empty()
+	_stand(m + Vector2(0, -320))
+	assert_int(shown.size()).is_equal(1)
+
+
+func test_notice_measures_diggers_where_they_are_now() -> void:
+	_field()
+	var digger: Enemy = null
+	for e: Enemy in _cluster(&"4").living_members():
+		if e.enemy_id == &"digger":
+			digger = e
+	# Move a Digger 200 px toward the lane: the notice measures it there.
+	digger.global_position += Vector2(0, -200)
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	_stand(digger.global_position + Vector2(0, -320))
+	assert_int(shown.size()).is_equal(1)
+
+
+func test_notice_card_shows_the_text_for_3_s() -> void:
+	_field()
+	var p: Player = _p()
+	_stand(_nearest_member_pos(&"4", Vector2(1870, 0)) + Vector2(0, -300))
+	assert_bool(p.notice_card.is_card_showing()).is_true()
+	assert_str(p.notice_card.text).is_equal("AUDIT NOTICE: Clear within 25 s.")
+	for i: int in 179:
+		p.step(DT, Vector2.ZERO, Vector2.ZERO, false)
+	assert_bool(p.notice_card.is_card_showing()).is_true()
+	p.step(DT, Vector2.ZERO, Vector2.ZERO, false)
+	assert_bool(p.notice_card.is_card_showing()).is_false()
+
+
+func test_notice_arms_the_challenge() -> void:
+	_field()
+	_stand(_nearest_member_pos(&"4", Vector2(1870, 0)) + Vector2(0, -300))
+	assert_int(_ch(C4).state()).is_equal(S.ARMED)
+
+
+func test_notice_does_not_show_again_until_beyond_400_px() -> void:
+	_field()
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	var m: Vector2 = _nearest_member_pos(&"4", Vector2(1870, 0))
+	_stand(m + Vector2(0, -300))
+	_stand(m + Vector2(0, -400))
+	_stand(m + Vector2(0, -300))
+	assert_int(shown.size()).is_equal(1)
+	_stand(m + Vector2(0, -401))
+	_stand(m + Vector2(0, -350))
+	assert_int(shown.size()).is_equal(1)
+	_stand(m + Vector2(0, -310))
+	assert_int(shown.size()).is_equal(2)
+
+
+func test_notice_radius_follows_live_tuning() -> void:
+	_field()
+	_loot.notice_radius = 380.0
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	_stand(_nearest_member_pos(&"4", Vector2(1870, 0)) + Vector2(0, -370))
+	assert_int(shown.size()).is_equal(1)
+
+
+func test_waking_a_cluster_from_afar_still_shows_the_notice_and_starts_it() -> void:
+	_field()
+	_p().global_position = Vector2(1870, 560)
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	_cluster(&"4").aggro()
+	assert_int(shown.size()).is_equal(1)
+	assert_int(_ch(C4).state()).is_equal(S.RUNNING)
+
+
+func test_no_notice_while_running() -> void:
+	_field()
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	var m: Vector2 = _nearest_member_pos(&"4", Vector2(1870, 0))
+	_stand(m + Vector2(0, -300))
+	_cluster(&"4").aggro()
+	_stand(m + Vector2(0, -900))
+	_stand(m + Vector2(0, -300))
+	assert_int(shown.size()).is_equal(1)
+
+
+# --- the countdown ---
+
+func test_countdown_shows_while_the_time_limit_runs() -> void:
+	_field()
+	var p: Player = _p()
+	_stand(_nearest_member_pos(&"4", Vector2(1870, 0)) + Vector2(0, -300))
+	assert_bool(p.notice_card.is_countdown_showing()).is_false()
+	_cluster(&"4").aggro()
+	assert_str(p.notice_card.countdown_text()).is_equal("AUDIT: 25 s")
+	_wait(10.0)
+	assert_str(p.notice_card.countdown_text()).is_equal("AUDIT: 15 s")
+	_clear(&"4")
+	assert_bool(p.notice_card.is_countdown_showing()).is_false()
+
+
+func test_hero_only_shows_no_countdown() -> void:
+	_field()
+	_make_gunslinger_active(_p())
+	_cluster(&"6").aggro()
+	_wait(1.0)
+	assert_bool(_p().notice_card.is_countdown_showing()).is_false()
+
+
+func test_payout_leaves_shards_dropped_unchanged() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	# Count the tally just before the last kill, then make that kill drop
+	# Health so the only Shards that move are the payout's.
+	var members: Array[Enemy] = _cluster(&"4").living_members()
+	for i: int in members.size() - 1:
+		_kill(members[i])
+	_loot.shard_chance_early = 0.0
+	_loot.luck_band = 0.0
+	var dropped: int = _state().shards_dropped
+	var before: int = _gs.wallet().shards + _gs.wallet().cores * 10
+	_kill(members[-1])
+	assert_int(_state().shards_dropped).is_equal(dropped)
+	assert_int(_gs.wallet().shards + _gs.wallet().cores * 10 - before).is_equal(5)
+
+
+func test_payout_triggers_the_core_conversion() -> void:
+	_field()
+	_gs.add_shards(7)
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	assert_int(_gs.wallet().cores).is_equal(1)
+	assert_int(_gs.wallet().shards).is_equal(2)
+
+
+func test_payout_follows_challenge_shards_10() -> void:
+	_field()
+	_loot.challenge_shards = 10
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	assert_int(_gs.wallet().cores).is_equal(1)
+	assert_int(_gs.wallet().shards).is_equal(0)
+	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(1)
+
+
+func test_success_stamps_approved_and_marks_the_post() -> void:
+	_field()
+	var stamps: Array = _counter(_ch(C4).stamped)
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	assert_int(stamps.size()).is_equal(1)
+	var stamp: WorldStamp = stamps[0] as WorldStamp
+	assert_str(stamp.text).is_equal("APPROVED")
+	assert_object(stamp.color).is_equal(WorldStamp.COLOR_GREEN)
+	assert_str(_ch(C4).post_mark()).is_equal("APPROVED")
+
+
+func test_success_is_saved_with_the_payout() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	var disk: SaveData = SaveStore.new(_dir).read().data
+	assert_array(disk.region(WorldMap.TEST_FIELD).challenges_completed).contains_exactly([C4])
+	assert_int(disk.wallet.material(Wallet.WAX_SEAL)).is_equal(1)
+	assert_int(disk.wallet.shards + disk.wallet.cores * 10).is_greater_equal(5)
+
+
+func test_success_flashes_the_wallet() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	assert_bool(_p().wallet_flash.is_showing()).is_true()
+
+
+func test_kills_in_a_challenge_cluster_still_count_and_drop() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	assert_int(_state().kill_count).is_equal(4)
+	assert_int(_region().loot_director().pickups().size()).is_greater_equal(4)
+	assert_int(_gs.wallet().material(Wallet.BRASS_SCRAP)).is_equal(1)
+
+
+func test_pays_once_and_never_shows_the_notice_again_after_a_rest() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	_rest_in_field()
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	var seals: int = _gs.wallet().material(Wallet.WAX_SEAL)
+	_stand(_nearest_member_pos(&"4", Vector2(1870, 0)) + Vector2(0, -300))
+	assert_array(shown).is_empty()
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(seals)
+	assert_int(_ch(C4).state()).is_equal(S.SUCCEEDED)
+
+
+func test_completed_notice_never_shows_after_a_reload() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	_gs.continue_game()
+	_router.start_game()
+	_enter(&"field_fire")
+	assert_int(_ch(C4).state()).is_equal(S.SUCCEEDED)
+	assert_str(_ch(C4).post_mark()).is_equal("APPROVED")
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	var m: Vector2 = _nearest_member_pos(&"4", Vector2(1870, 0))
+	_stand(m + Vector2(0, -300))
+	_stand(m + Vector2(0, -900))
+	_stand(m + Vector2(0, -300))
+	assert_array(shown).is_empty()
+	# The other challenge is untouched.
+	assert_int(_ch(C6).state()).is_equal(S.IDLE)
+
+
+func test_ledger_counts_the_approved_notice() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	_clear(&"4")
+	var text: String = "\n".join(AuditLedger.lines(_gs.data, Tuning.loot.apply_to(),
+		{WorldMap.TEST_FIELD: "Test Field"}, {WorldMap.TEST_FIELD: 2}))
+	assert_str(text).contains("1 of 2")
+
+
+func test_leaving_mid_run_fails_the_challenge() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	_wait(3.0)
+	_router.go_to(WorldMap.CAMP, &"east_entry")
+	assert_bool(_gs.is_challenge_failed(C4)).is_true()
+
+
+func test_hero_only_fails_with_the_brute_at_aggro() -> void:
+	_field()
+	assert_str(String(_p().active_hero_id())).is_equal("brute")
+	var lost: Array = _counter(_ch(C6).challenge_failed)
+	_cluster(&"6").aggro()
+	assert_int(_ch(C6).state()).is_equal(S.FAILED)
+	assert_int(lost.size()).is_equal(1)
+
+
+func test_hero_only_fails_on_an_auto_tag() -> void:
+	_field()
+	_make_gunslinger_active(_p())
+	_cluster(&"6").aggro()
+	_kill_active_hero(_p())
+	assert_str(String(_p().active_hero_id())).is_equal("brute")
+	assert_int(_ch(C6).state()).is_equal(S.FAILED)
+
+
+func test_swapping_before_aggro_is_fine() -> void:
+	_field()
+	_stand(_nearest_member_pos(&"6", Vector2(2610, 0)) + Vector2(0, -300))
+	assert_int(_ch(C6).state()).is_equal(S.ARMED)
+	_make_gunslinger_active(_p())
+	_cluster(&"6").aggro()
+	_clear(&"6")
+	assert_int(_ch(C6).state()).is_equal(S.SUCCEEDED)
+
+
+# --- wipe ---
+
+func test_a_wipe_fails_a_running_challenge() -> void:
+	_field()
+	var lost: Array = _counter(_ch(C4).challenge_failed)
+	_cluster(&"4").aggro()
+	_wipe(_p())
+	assert_int(lost.size()).is_equal(1)
+	assert_int(_ch(C4).state()).is_equal(S.FAILED)
+
+
+func test_a_wipe_does_not_touch_a_challenge_that_is_not_running() -> void:
+	_field()
+	_cluster(&"4").aggro()
+	var lost: Array = _counter(_ch(C6).challenge_failed)
+	_wipe(_p())
+	assert_array(lost).is_empty()
+
+
+func test_no_damage_won_without_a_hit() -> void:
+	_field()
+	var ch: AuditChallenge = _no_damage_on_cluster_1()
+	_cluster(&"1").aggro()
+	_clear(&"1")
+	assert_int(ch.state()).is_equal(S.SUCCEEDED)
+
+
+func test_no_damage_fails_on_a_hit() -> void:
+	_field()
+	var ch: AuditChallenge = _no_damage_on_cluster_1()
+	_cluster(&"1").aggro()
+	_p().party.tick(10.0)
+	_p().take_damage(5.0)
+	assert_int(ch.state()).is_equal(S.FAILED)
+
+
+func test_no_damage_ignores_a_hit_absorbed_by_invulnerability() -> void:
+	_field()
+	var ch: AuditChallenge = _no_damage_on_cluster_1()
+	_p().party.tick(10.0)
+	_cluster(&"1").aggro()
+	_p().party.request_swap()  # 0.15 s of swap invulnerability
+	assert_bool(_p().is_invulnerable()).is_true()
+	_p().take_damage(5.0)
+	assert_int(ch.state()).is_equal(S.RUNNING)
+	_clear(&"1")
+	assert_int(ch.state()).is_equal(S.SUCCEEDED)
+
+
+func test_no_damage_ignores_a_hit_before_aggro() -> void:
+	_field()
+	var ch: AuditChallenge = _no_damage_on_cluster_1()
+	_p().party.tick(10.0)
+	_p().take_damage(5.0)
+	_cluster(&"1").aggro()
+	_clear(&"1")
+	assert_int(ch.state()).is_equal(S.SUCCEEDED)
+
+
+# --- two players ---
+
+func test_with_two_rigs_the_notice_shows_once() -> void:
+	_field(2)
+	var shown: Array = _counter(_ch(C4).notice_shown)
+	var m: Vector2 = _nearest_member_pos(&"4", Vector2(1870, 0))
+	_p(1).global_position = m + Vector2(0, -310)
+	_p(2).global_position = m + Vector2(10, -300)
+	_tick(0.0)
+	_tick(0.0)
+	assert_int(shown.size()).is_equal(1)
+	assert_object(shown[0]).is_same(_p(2))
+	assert_bool(_p(2).notice_card.is_card_showing()).is_true()
+	assert_bool(_p(1).notice_card.is_card_showing()).is_false()
+	assert_bool(_p(1).notice_card.is_marker_showing()).is_true()
+
+
+# --- GameState's own once-per-save guard ---
+
+func test_game_state_pays_a_challenge_only_once_even_if_asked_twice() -> void:
+	_field()
+	assert_bool(_gs.complete_challenge(WorldMap.TEST_FIELD, C4, 5)).is_true()
+	assert_bool(_gs.complete_challenge(WorldMap.TEST_FIELD, C4, 5)).is_false()
+	assert_int(_gs.wallet().shards).is_equal(5)
+	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(1)
+	assert_int(_state().shards_dropped).is_equal(0)
+
+
+func test_game_state_completing_clears_a_recorded_failure() -> void:
+	_field()
+	_gs.fail_challenge(C4)
+	_gs.complete_challenge(WorldMap.TEST_FIELD, C4, 5)
+	assert_bool(_gs.is_challenge_failed(C4)).is_false()

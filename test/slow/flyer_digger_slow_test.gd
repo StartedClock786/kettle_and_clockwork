@@ -94,6 +94,49 @@ func _hp(e: Enemy) -> float:
 	return e.health.current
 
 
+## A bare hit from a source standing at [param from].
+func _hit(target: Enemy, from: Vector2, damage: float, source_id: StringName = &"brute") -> void:
+	var src: Node2D = auto_free(Node2D.new()) as Node2D
+	add_child(src)
+	src.global_position = from
+	var hb: Hitbox = auto_free(Hitbox.new()) as Hitbox
+	hb.source = src
+	hb.source_id = source_id
+	hb.damage = damage
+	target.receive_hit(hb)
+
+
+func _hit_from(source: StringName, damage: float) -> Hitbox:
+	var hb: Hitbox = auto_free(Hitbox.new())
+	hb.damage = damage
+	hb.source_id = source
+	return hb
+
+
+## A real player-attack Hitbox of [param radius] at [param at], switched on.
+func _melee_hitbox(at: Vector2, radius: float, source_id: StringName = &"brute") -> Hitbox:
+	var hb := Hitbox.new()
+	hb.collision_layer = CollisionLayers.PLAYER_ATTACKS
+	hb.collision_mask = CollisionLayers.ENEMIES
+	hb.damage = 10.0
+	hb.source_id = source_id
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = radius
+	shape.shape = circle
+	hb.add_child(shape)
+	add_child(auto_free(hb))
+	hb.global_position = at
+	hb.activate()
+	return hb
+
+
+func _count(sig: Signal) -> Array:
+	var got: Array = []
+	sig.connect(func(arg: Variant) -> void: got.append(arg))
+	return got
+
+
 func test_a_gunslinger_shot_hits_the_flyer_for_more() -> void:
 	var p: Player = _rig(&"gunslinger")
 	var f: Flyer = _flyer(Vector2(150, 0))
@@ -187,3 +230,62 @@ func test_digger_strikes_again_only_after_resurfacing() -> void:
 	var p: Player = _add_player(Vector2(40, 0))
 	await _physics_frames(2 * (TO_SURFACE + SURFACED_TICKS) - 20)
 	assert_float(p.party.slots[0].health.current).is_equal(BRUTE_HP - 28.0)
+
+
+func test_a_real_brute_punch_at_the_shadow_hits_the_flyer() -> void:
+	var p: Player = _rig()
+	var f: Flyer = _flyer(Vector2(40, 0))
+	await _drive(p, 1, true, false, Vector2.RIGHT)
+	await _settle(p, 20)
+	assert_float(_hp(f)).is_equal_approx(FLYER_HP - 18.0 * 0.8, 0.0001)
+
+
+func test_a_real_brute_punch_does_nothing_to_a_burrowed_digger() -> void:
+	var p: Player = _rig()
+	var d: Digger = _digger(Vector2(40, 0))
+	await _drive(p, 1, true, false, Vector2.RIGHT)
+	await _settle(p, 20)
+	assert_float(_hp(d)).is_equal(DIGGER_HP)
+
+
+func test_surfaced_digger_takes_brute_damage_in_full() -> void:
+	var p: Player = _rig()
+	var d: Digger = _digger(Vector2(40, 0))
+	_surface(d)
+	await _drive(p, 1, true, false, Vector2.RIGHT)
+	await _settle(p, 20)
+	assert_float(_hp(d)).is_equal_approx(DIGGER_HP - 18.0, 0.0001)
+
+
+func test_a_bounce_to_a_digger_that_burrows_mid_hop_ends_the_chain() -> void:
+	var p: Player = _rig(&"gunslinger")
+	var first: Walker = _walker(Vector2(150, 0))
+	var d: Digger = _digger(Vector2(150, 50))
+	_surface(d)
+	var bullets: Array = []
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is Projectile:
+			bullets.append(n))
+	await _drive(p, 1, true, false, Vector2.RIGHT)
+	var guard: int = 0
+	while _hp(first) == WALKER_HP and guard < 60:
+		await _drive(p, 1)
+		guard += 1
+	# The hop is under way: the Digger ducks before it lands.
+	d.burrow.reset()
+	await _settle(p, 10)
+	assert_float(_hp(d)).is_equal(DIGGER_HP)
+	assert_int(bullets.size()).is_equal(1)
+
+
+func test_player_who_moves_away_during_the_telegraph_is_not_hit() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(DIGGER)
+	var d: Digger = runner.scene() as Digger
+	d.global_position = Vector2.ZERO
+	var p: Player = _add_player(Vector2(40, 0))
+	await _physics_frames(10)
+	assert_int(d.burrow.state).is_equal(BurrowCycle.State.TELEGRAPH)
+	p.global_position = Vector2(200, 0)  # dodged
+	await _physics_frames(40)
+	assert_int(d.burrow.state).is_equal(BurrowCycle.State.SURFACED)
+	assert_float(p.party.slots[0].health.current).is_equal(BRUTE_HP)

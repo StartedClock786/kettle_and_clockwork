@@ -10,6 +10,9 @@ extends GdUnitTestSuite
 ## section 1, played in the real arena with simulated input actions only
 ## (move, aim, skill, swap, attack). Everything runs on its own physics
 ## processing, so it exercises the same paths as a real playthrough.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/slice1_acceptance_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const RIG: String = "res://scenes/player_rig.tscn"
 const ARENA: String = "res://scenes/test_arena.tscn"
@@ -49,24 +52,6 @@ func _p1(runner: GdUnitSceneRunner) -> Player:
 
 func _p2(runner: GdUnitSceneRunner) -> Player:
 	return runner.scene().get_node("PlayerRig2") as Player
-
-
-# --- 2P readiness: two rigs in one scene ---
-
-func test_two_rigs_run_side_by_side_in_the_arena() -> void:
-	var runner: GdUnitSceneRunner = _two_player_arena()
-	var p1: Player = _p1(runner)
-	var p2: Player = _p2(runner)
-	await _frames(30)
-	assert_int(get_tree().get_nodes_in_group(&"players").size()).is_equal(2)
-	assert_str(p1.input_prefix()).is_equal("p1")
-	assert_str(p2.input_prefix()).is_equal("p2")
-	# Both have a full party of their own, and neither moved without input.
-	assert_object(p1.party).is_not_same(p2.party)
-	assert_str(String(p1.active_hero_id())).is_equal("brute")
-	assert_str(String(p2.active_hero_id())).is_equal("brute")
-	assert_vector(p1.global_position).is_equal(P1_START)
-	assert_vector(p2.global_position).is_equal(P2_START)
 
 
 func test_each_rig_has_its_own_kits() -> void:
@@ -147,34 +132,6 @@ func test_arena_sets_camera_limits_on_both_rigs() -> void:
 		var cam: Camera2D = p.get_node("Camera2D") as Camera2D
 		assert_int(cam.limit_right).is_equal(int(size.x))
 		assert_int(cam.limit_bottom).is_equal(int(size.y))
-
-
-func test_wipe_fades_only_the_wiping_players_screen() -> void:
-	var runner: GdUnitSceneRunner = _two_player_arena()
-	var p1: Player = _p1(runner)
-	var p2: Player = _p2(runner)
-	await _frames(2)
-	p2.take_damage(10000.0)
-	await _frames(15)  # past the tag-in invulnerability
-	p2.take_damage(10000.0)
-	assert_bool(p2.wipe_fade.is_playing()).is_true()
-	assert_bool(p1.wipe_fade.is_playing()).is_false()
-	assert_float(p1.party.active_slot().health.current).is_equal(140.0)
-
-
-func test_either_players_wipe_resets_the_clusters() -> void:
-	var runner: GdUnitSceneRunner = _two_player_arena()
-	var arena: TestArena = runner.scene() as TestArena
-	var p2: Player = _p2(runner)
-	var a: EncounterCluster = arena.cluster(&"A")
-	await _frames(2)
-	a.aggro()
-	assert_bool(a.is_aggroed()).is_true()
-	p2.take_damage(10000.0)
-	await _frames(15)
-	p2.take_damage(10000.0)
-	await _frames(2)
-	assert_bool(arena.cluster(&"A").is_aggroed()).is_false()
 
 
 # --- 2P readiness: no single-player assumptions in the source ---

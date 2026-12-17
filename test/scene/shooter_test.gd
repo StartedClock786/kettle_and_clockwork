@@ -8,6 +8,9 @@ extends GdUnitTestSuite
 ## The player and the Shooter have their own physics processing switched
 ## off, so only the ticks the test drives happen. Bullets are driven by hand
 ## too, except where a hit must land: overlaps need a physics frame.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/shooter_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const DT: float = 1.0 / 60.0
 const RIG: String = "res://scenes/player_rig.tscn"
@@ -245,27 +248,6 @@ func test_bullet_is_stopped_by_a_wall() -> void:
 		b.step(DT)
 	assert_bool(b.is_done()).is_true()
 	assert_float(b.travelled()).is_less(100.0)
-
-
-func test_bullet_hits_a_player_once_and_is_gone() -> void:
-	var p: Player = _rig(&"gunslinger", &"brute")
-	var b: EnemyBullet = _bullet(ORIGIN + Vector2(-30, 0), Vector2.RIGHT, true)
-	var gone: Array = _expiries(b)
-	await _frames(20)
-	assert_array(gone).has_size(1)
-	assert_bool(is_instance_valid(b)).is_false()
-	assert_float(_hp(p)).is_equal(_max(p) - BULLET_DAMAGE)
-
-
-func test_bullet_passes_through_enemies() -> void:
-	var w: Walker = auto_free(load(WALKER).instantiate()) as Walker
-	add_child(w)
-	w.set_physics_process(false)
-	w.global_position = ORIGIN + Vector2(30, 0)
-	var b: EnemyBullet = _bullet(ORIGIN, Vector2.RIGHT, true)
-	await _frames(20)
-	assert_bool(b.is_done()).is_false()
-	assert_float(w.health.current).is_equal(w.health.max_hp)
 
 
 # --- matchups ---

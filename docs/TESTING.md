@@ -67,7 +67,7 @@ resolve and silently become errors that still pass. Use literals or strings
 
 - `test/unit/`: pure-logic tests (`src/core/`).
 - `test/scene/`: scene-runner and integration tests that do not simulate input
-  and take under 1 s each.
+  and take under 0.2 s each.
 - `test/input/`: tests that press real actions (`simulate_action_*`,
   `simulate_key_*`, `simulate_mouse_*`, `Input.action_press`/`action_release`,
   `parse_input_event`), including the scripted-input combo in
@@ -79,6 +79,12 @@ resolve and silently become errors that still pass. Use literals or strings
   through real seconds, challenge clears). Split the same way:
   `foo_slow_test.gd` here, the rest in `test/scene/foo_test.gd`;
   `slice2_acceptance_test.gd` moved whole.
+  On 16 Dec 2026 the cut was lowered to **0.2 s**: 630 more tests moved here
+  from 44 suites. A suite whose tests were all that slow moved whole under its
+  own name (`after_boss`, `cap_legibility`, `citadel`, `collateral`, `lab`,
+  `loot`, `patrol_region`, `test_field_content`, `vampire_rescue`); the rest
+  were split into `foo_slow_test.gd`, appended to it if it already existed.
+  Each scene file names its slow half in its header.
 - Reports are written to `reports/` (git-ignored).
 
 ## Fast loop while developing
@@ -96,9 +102,14 @@ tools/test.sh all            # everything: "suite green" for chunk acceptance
 Extra arguments after the mode go to gdUnit4 (for example `-c`). While coding,
 run `dev` and the input and slow files for the system you are touching.
 Before the commit that closes a chunk, run `all`. New tests that simulate
-input go in `test/input/`; a new test that takes 1 s or more goes in
-`test/slow/` (check the times in the report under `reports/`).
+input go in `test/input/`; a new test that takes **0.2 s or more** goes in
+`test/slow/` (check the times in the report under `reports/`). A whole new
+scene suite that loads a region in `before_test` will usually land there.
 
 Measured 8 Dec 2026 on the test-split branch: `dev` 1340 tests in 2 min 24 s;
 `input` 28 tests in 19 s; `slow` 125 tests in 6 min 9 s; together 1493, the
 same as before the split (`all` was 9 min 0 s).
+
+Measured 16 Dec 2026 after the 0.2 s cut (2-core cloud machine, slower than a
+desktop): `dev` 1879 tests in **48 s** (was 2509 tests in 8 min 16 s on the
+same machine). Expect it to be quicker on a desktop.

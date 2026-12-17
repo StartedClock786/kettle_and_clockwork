@@ -61,6 +61,31 @@ func _charged(p: Player, aim: Vector2 = Vector2.ZERO) -> void:
 
 func _hp(e: Enemy) -> float:
 	return e.health.current
+const TAP: float = 20.0
+
+
+func _kit(p: Player) -> BruteKit:
+	return p.kits[0] as BruteKit
+
+
+func _at(deg: float, dist: float) -> Vector2:
+	return Vector2.from_angle(deg_to_rad(deg)) * dist
+
+
+func _tap(p: Player, aim: Vector2 = Vector2.ZERO) -> void:
+	await _drive(p, 1, true, aim)
+	await _drive(p, 1, false, aim)
+	await _drive(p, 10)
+
+
+## Floating labels currently above [param e] (damage numbers and "BREAK").
+func _labels_near(e: Enemy) -> Array[String]:
+	var out: Array[String] = []
+	for child: Node in get_children():
+		var n: DamageNumber = child as DamageNumber
+		if n != null and n.global_position.distance_to(e.global_position) < 60.0:
+			out.append(n.text)
+	return out
 
 
 func test_charged_wave_from_the_back_deals_full_damage_and_breaks() -> void:
@@ -103,3 +128,155 @@ func test_a_shield_facing_away_gives_no_cover() -> void:
 	var behind: Walker = _walker(Vector2(110, 0))
 	await _charged(p)
 	assert_float(_hp(behind)).is_equal(WALKER_HP - CHARGED)
+
+
+# --- cone shape ---
+
+func test_charged_wave_hits_at_0_and_60_degrees_within_130_px() -> void:
+	var p: Player = _rig()
+	var mid: Walker = _walker(_at(0, 130))
+	var up: Walker = _walker(_at(-60, 100))
+	var down: Walker = _walker(_at(60, 100))
+	await _charged(p)
+	assert_float(_hp(mid)).is_equal(WALKER_HP - CHARGED)
+	assert_float(_hp(up)).is_equal(WALKER_HP - CHARGED)
+	assert_float(_hp(down)).is_equal(WALKER_HP - CHARGED)
+
+
+func test_charged_wave_misses_at_61_degrees_behind_and_at_131_px() -> void:
+	var p: Player = _rig()
+	var up: Walker = _walker(_at(-61, 100))
+	var down: Walker = _walker(_at(61, 100))
+	var behind: Walker = _walker(_at(180, 60))
+	var far: Walker = _walker(_at(0, 131))
+	await _charged(p)
+	for w: Walker in [up, down, behind, far]:
+		assert_float(_hp(w)).is_equal(WALKER_HP)
+
+
+func test_charged_wave_follows_aim_assist() -> void:
+	var p: Player = _rig()
+	var assisted: Walker = _walker(_at(28, 110))
+	var outside: Walker = _walker(_at(-45, 100))  # inside an unbent cone only
+	await _charged(p, Vector2.RIGHT)
+	assert_float(rad_to_deg(_kit(p).wave_hitbox.arc_dir.angle())).is_equal_approx(28.0, 0.5)
+	assert_float(_hp(assisted)).is_equal(WALKER_HP - CHARGED)
+	assert_float(_hp(outside)).is_equal(WALKER_HP)
+
+
+func test_wave_direction_is_locked_on_release() -> void:
+	var p: Player = _rig()
+	var w: Walker = _walker(_at(0, 100))
+	await _drive(p, 48, true, Vector2.RIGHT)
+	await _drive(p, 1, false, Vector2.RIGHT)
+	await _drive(p, 10, false, Vector2.LEFT)  # turning after release changes nothing
+	assert_float(_kit(p).wave_hitbox.arc_dir.x).is_greater(0.99)
+	assert_float(_hp(w)).is_equal(WALKER_HP - CHARGED)
+
+
+func test_cone_outline_follows_the_assisted_aim_while_charging() -> void:
+	var p: Player = _rig()
+	_walker(_at(20, 120))
+	await _drive(p, 10, true, Vector2.RIGHT)
+	assert_bool(_kit(p).charge.is_charging()).is_true()
+	assert_float(rad_to_deg(_kit(p).charge_aim.angle())).is_equal_approx(20.0, 0.5)
+	await _drive(p, 10, true, Vector2.DOWN)
+	assert_float(rad_to_deg(_kit(p).charge_aim.angle())).is_equal_approx(90.0, 0.5)
+
+
+func test_charged_cone_width_follows_tuning() -> void:
+	Tuning.hero(&"brute").charge_cone_deg = 360.0
+	var p: Player = _rig()
+	var behind: Walker = _walker(_at(180, 60))
+	await _charged(p)
+	assert_float(_hp(behind)).is_equal(WALKER_HP - CHARGED)
+
+
+# --- breaking hit ---
+
+func test_breaking_wave_on_the_front_arc_deals_0_and_shows_break() -> void:
+	var p: Player = _rig()
+	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
+	var hits: Array = []
+	s.damaged.connect(func(r: DamageResult) -> void: hits.append(r))
+	await _charged(p)
+	assert_float(_hp(s)).is_equal(SHIELDED_HP)
+	assert_bool(s.shield.is_broken()).is_true()
+	assert_float(s.shield.broken_remaining).is_equal_approx(6.0, 0.0001)
+	assert_int(hits.size()).is_equal(1)
+	assert_float((hits[0] as DamageResult).final_damage).is_equal(0.0)
+	assert_float((hits[0] as DamageResult).absorbed).is_equal(CHARGED)
+	assert_array(_labels_near(s)).contains_exactly(["BREAK"])
+
+
+func test_breaking_wave_still_knocks_the_shielded_enemy_back() -> void:
+	var p: Player = _rig()
+	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
+	await _charged(p)
+	var before: Vector2 = s.global_position
+	s.dormant = true  # stand still unless pushed
+	for i: int in 6:
+		s.step(DT)
+	assert_float(s.global_position.x - before.x).is_greater(5.0)
+
+
+func test_charged_wave_from_the_side_deals_full_damage_and_breaks() -> void:
+	var p: Player = _rig()
+	var s: Shielded = _shielded(Vector2(60, 0), Vector2.UP)  # Brute is 90 degrees off
+	await _charged(p)
+	assert_float(_hp(s)).is_equal(SHIELDED_HP - CHARGED)
+	assert_bool(s.shield.is_broken()).is_true()
+	assert_array(_labels_near(s)).contains_exactly(["35"])
+
+
+# --- shield cover ---
+
+func test_breaking_wave_does_not_reach_a_walker_straight_behind_the_shield() -> void:
+	var p: Player = _rig()
+	var s: Shielded = _shielded(Vector2(60, 0), Vector2.LEFT)
+	var hidden: Walker = _walker(Vector2(110, 0))
+	await _charged(p)
+	assert_bool(s.shield.is_broken()).is_true()
+	assert_float(_hp(hidden)).is_equal(WALKER_HP)
+	assert_array(_labels_near(hidden).filter(func(t: String) -> bool: return t != "BREAK")).is_empty()
+
+
+func test_walkers_beside_the_shield_are_hit() -> void:
+	var p: Player = _rig()
+	_shielded(Vector2(60, 0), Vector2.LEFT)
+	var beside: Walker = _walker(Vector2(90, 60))   # 33 deg, line passes 30+ px from the shield
+	var other: Walker = _walker(Vector2(80, -70))
+	await _charged(p)
+	assert_float(_hp(beside)).is_equal(WALKER_HP - CHARGED)
+	assert_float(_hp(other)).is_equal(WALKER_HP - CHARGED)
+
+
+func test_any_one_of_several_shields_covering_is_enough() -> void:
+	var p: Player = _rig()
+	_shielded(Vector2(60, 0), Vector2.RIGHT)        # faces away: no cover
+	_shielded(Vector2(50, 80), Vector2.LEFT)        # off the line: no cover
+	_shielded(Vector2(80, 10), Vector2.LEFT)        # covers
+	var hidden: Walker = _walker(Vector2(120, 0))
+	await _charged(p)
+	assert_float(_hp(hidden)).is_equal(WALKER_HP)
+
+
+func test_cover_width_follows_tuning() -> void:
+	Tuning.globals.shield_block_half_width = 5.0
+	var p: Player = _rig()
+	_shielded(Vector2(60, 12), Vector2.LEFT)
+	var near_line: Walker = _walker(Vector2(120, 0))  # shield 12 px off the line
+	await _charged(p)
+	assert_float(_hp(near_line)).is_equal(WALKER_HP - CHARGED)
+
+
+func test_punches_ignore_cover() -> void:
+	var p: Player = _rig()
+	# The shield sits 3 px off the line to the Walker (inside the 24 px cover
+	# band), so the Walker is the smaller-angle pick for the one-target punch.
+	_shielded(Vector2(30, 3), Vector2.LEFT)
+	var tucked: Walker = _walker(Vector2(50, 0))
+	await _drive(p, 1, false, Vector2.RIGHT, true)
+	await _drive(p, 15)
+	assert_bool(_kit(p).punch_hitbox.shield_cover).is_false()
+	assert_float(_hp(tucked)).is_equal(WALKER_HP - 18.0)

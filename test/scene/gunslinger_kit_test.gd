@@ -5,6 +5,9 @@ extends GdUnitTestSuite
 ## The player and the Walkers have their own physics processing switched off,
 ## so only the ticks the test drives happen. Bullets fly in their own physics
 ## step (fixed 1/60 s), so every driven tick also waits one physics frame.
+##
+## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/gunslinger_kit_slow_test.gd;
+## tools/test.sh dev leaves that folder out.
 
 const DT: float = 1.0 / 60.0
 const RIG: String = "res://scenes/player_rig.tscn"
@@ -90,13 +93,3 @@ func test_bounce_lands_after_the_hop_not_at_once() -> void:
 	assert_float(_hp(second)).is_equal(WALKER_HP)  # still hopping (0.05 s)
 	await _drive(p, 3)
 	assert_float(_hp(second)).is_equal_approx(WALKER_HP - 8.0, 0.0001)
-
-
-# --- fire interval ---
-
-func test_tap_fires_one_shot() -> void:
-	var p: Player = _rig()
-	var shots: Array = _count(_kit(p).shot_fired)
-	await _drive(p, 1, true)
-	await _drive(p, 30)
-	assert_int(shots.size()).is_equal(1)
