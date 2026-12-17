@@ -29,8 +29,12 @@ const STORY: Dictionary = {
 	# Slice 4 chunk 7: Pending Deceased fills the Hall (the four read clues,
 	# Mrs. Higgle, Pendleworth).
 	&"hall_of_windows": ["HallClue", "HallClue", "HallClue", "HallClue", "HallClue", "Pendleworth"],
-	&"pompington_manor": [], &"tax_arena": [], &"hall_of_smiles": [],
-	&"castle_kitchens": [], &"impound_vault": [], &"guest_wing": [],
+	# Slice 4 chunk 11: The Glorious Heritage Tour's two interior stops
+	# (the exhibit, the plaque, Dossie's twin).
+	&"pompington_manor": [], &"tax_arena": [],
+	&"hall_of_smiles": ["TourProp", "TourProp", "Dossie"],
+	&"castle_kitchens": [], &"impound_vault": [],
+	&"guest_wing": ["TourProp", "TourProp", "Dossie"],
 	&"great_tally_works": [],
 }
 ## Doc section 7.2: the 25 shells, each with its keeper's name.

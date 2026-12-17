@@ -321,6 +321,9 @@ const STORY: Array = [
 	# Chunk 10: Death and Taxes' giver (the Reaper: his line comes only
 	# before his quest starts, as Dimble's).
 	["res://dialogue/citadel/death_and_taxes.dialogue", "reaper", "none", "Reaper"],
+	# Chunk 11: The Glorious Heritage Tour's giver (Dossie: her line comes
+	# only before her quest starts, as the Reaper's).
+	["res://dialogue/citadel/heritage_tour.dialogue", "dossie", "none", "Dossie"],
 ]
 
 

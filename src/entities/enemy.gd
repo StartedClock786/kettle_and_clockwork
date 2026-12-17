@@ -430,14 +430,23 @@ func step(delta: float) -> void:
 	cycle.tick(delta, can_attack)
 
 	var motion := Vector2.ZERO
-	if cycle.state == MeleeCycle.State.CHASE and not can_attack and not _to_target.is_zero_approx():
-		motion = _to_target.normalized() * stats.move_speed * delta
+	if cycle.state == MeleeCycle.State.CHASE:
+		motion = _walk_motion(delta, can_attack)
 	motion += _knockback_motion(delta)
 	BodyMotion.move(self, motion)
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
 
 	if int(cycle.state) != _drawn_state or cycle.is_planted():
 		queue_redraw()
+
+
+## This tick's walk while chasing (no wind-up or strike running): straight
+## at the target until in attack range. The Brass Shield-Guard walks to its
+## plaque instead.
+func _walk_motion(delta: float, can_attack: bool) -> Vector2:
+	if can_attack or _to_target.is_zero_approx():
+		return Vector2.ZERO
+	return _to_target.normalized() * stats.move_speed * delta
 
 
 ## This tick's share of a knockback push (zero when none is running).
