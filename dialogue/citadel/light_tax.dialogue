@@ -1,0 +1,132 @@
+# Light Tax (Slice 4 plan section 4.8 quest 7; Side Quests doc, the
+# Gunsmith's master quest). Stage indices of quest_light_tax: 0 Gus at camp
+# (the offer), 1 the formula's three pieces by night (Old Hettie's flint,
+# the Chandler's brass casings, the Customs Clerk's confiscated formula),
+# 2 Gus at his travelling bench on Baker's Row by night (the prototype
+# crate; only with the Gunslinger), 3 the 8 lamp-posts (counter lamps_lit),
+# 4 the Flare Round on Gus's shelf. Warm craftsman's pride in a city that
+# has taxed the dark. The Brute, the Gunslinger and the Vampire react (the
+# later heroes' lines come with their slices). This file only sets the
+# notice's flavour choice; each piece is handed over when its talk ends
+# (LightTaxHandover, OldHettie), and everything the quest gives is its data.
+
+~ gus
+if quest_stage("quest_light_tax") == 4 and not quest_done("quest_light_tax")
+	Gus: Prototypes were the easy part. The real thing's on the shelf. Same price as always: Cores.
+	Gus: *He sets the Lamplighter's Formula on the bench, under a horseshoe so it won't blow away.*
+	=> END
+Gus: Four upgrades. You've bought everything I make. ...So I'll make something new.
+Gus: The Lamplighters had a flare round, once. Lit a whole street with one shot. The Citadel confiscated the formula. "Unlicensed illumination."
+Gus: *He taps the stall's lamp. It is not lit.* They dissolved the Guild when the Light Tax came in. Baker's Row's been dark every night since.
+if active_hero == "brute"
+	Brute: Light the dark street? Good. Kids trip in the dark.
+elif active_hero == "gunslinger"
+	Gunslinger: You made my first pistol, Gus. You make this, I'll carry it.
+elif active_hero == "vampire"
+	Vampire: A round made of daylight. How thoughtful. I'll be standing behind you.
+Gus: Three folk on the Row still hold a piece of it, if you know where to look after dark. Old Hettie, the last Lamplighter. The Chandler at Wick & Wax. And whatever the Customs House sat on.
+Gus: Rest till nightfall and go and ask. I'll bring my bench.
+=> END
+
+~ hettie
+if boss_beaten()
+	Old Hettie: The Collector's gone, they say. The dark's still here. Takes more than one fight to light a street.
+if quest_done("quest_light_tax") or flag("bakers_row_lit")
+	Old Hettie: *She sits in the lamplight, hands in her lap. She has been crying, quietly, and doesn't mind who sees.*
+	Old Hettie: Forty years I lit these. Thought I'd die in the dark. Look at it.
+	=> END
+if quest_stage("quest_light_tax") == 1 and not quest_done("quest_light_tax") and not has_item("hettie_flint")
+	Old Hettie: *An old woman sits on her doorstep in the dark, a lamplighter's pole across her knees.*
+	Old Hettie: Gus sent you? Then he's finally doing it.
+	Old Hettie: Phosphor from the river reeds, and patience. The rest is in the formula. And this.
+	Old Hettie: *She presses a worn flint into your hand.* Struck every lamp on this Row for forty years.
+	if active_hero == "brute"
+		Brute: I'll keep it safe. In my fist.
+	elif active_hero == "gunslinger"
+		Gunslinger: Gus'll put it to work, ma'am. I'll put it in the dark.
+	elif active_hero == "vampire"
+		Vampire: Madam, I have spent two centuries on the other side of your lamps. I'll carry it with care.
+	=> END
+if quest_stage("quest_light_tax") >= 1 and not quest_done("quest_light_tax")
+	Old Hettie: Go on, then. Gus is waiting on his bench, and the lamps are waiting on Gus.
+	=> END
+Old Hettie: Mind your step, dearie. Lamps cost money now. Darkness is free. Well. Darkness was free.
+=> END
+
+~ chandler_light_tax
+Chandler: Brass casings? For a "flare"? I sell candles, not fireworks.
+Chandler: *He looks at the street outside, dark as a cellar, then slides a paper twist of casings across the counter.* Fine. One box. Light tax included.
+Chandler: And here's your receipt. *He stamps it.* That's a receipt tax. Pay at the counter.
+if active_hero == "brute"
+	Brute: I'll pay the tax on the tax. Once.
+elif active_hero == "gunslinger"
+	Gunslinger: You tax receipts now?
+	Chandler: Only the ones for light.
+elif active_hero == "vampire"
+	Vampire: In my day a receipt was proof you'd paid. How quaint of me.
+=> END
+
+~ clerk_light_tax
+Customs Clerk: The Lamplighters' formula? Confiscated. Filed. Hazardous.
+Customs Clerk: *He wades to a drawer marked HAZARDOUS OPTIMISM and fishes out a sodden folder.* Here. "Unlicensed illumination, one street's worth."
+Customs Clerk: Release requires a signature on Form 9.
+Customs Clerk: Form 9 is Irregular Water Level. *He points at the water round his waist.* It's always irregular. Sign here.
+if active_hero == "brute"
+	Brute: *He signs with a big X. It goes through the paper.*
+elif active_hero == "gunslinger"
+	Gunslinger: *He signs with a flourish.* Water's high today.
+elif active_hero == "vampire"
+	Vampire: *He signs in a beautiful old hand.* I am, I think, the only person here older than this form.
+Customs Clerk: Released. Try not to be optimistic in public.
+=> END
+
+~ bench
+if quest_stage("quest_light_tax") == 1 and not quest_done("quest_light_tax")
+	Gus: *Gus has unfolded a workbench from his back in the middle of the dark street.*
+	Gus: Three pieces: Hettie's flint, the Chandler's casings, and the formula the Customs House sat on. Bring 'em here.
+	=> END
+if quest_stage("quest_light_tax") == 2 and not quest_done("quest_light_tax")
+	if not in_party("gunslinger")
+		Gus: Got the pieces, good. But it's his round. Bring the lad with my pistol.
+		=> END
+	Gus: Flint. Casings. Formula. *He takes all three and bends over the bench.*
+	Gus: *Sparks, a smell of river reeds, a crate stencilled PROTOTYPE.* There. A crate of prototype flares. Untested, unlicensed, and unlimited, while they last.
+	Gus: *The Gunslinger loads one and fires it into the dark. For a few seconds Baker's Row lights up in orange.*
+	Gus: Hold your trigger and let go: that's a flare. Light the eight lamp-posts on the Row. The Wardens'll put 'em out again, so put the Wardens down too.
+	=> END
+if quest_stage("quest_light_tax") == 3 and not quest_done("quest_light_tax")
+	Gus: Hold and let go for a flare. It scares 'em back a step, and it burns a censer's garlic off.
+	Gus: The lamps stay lit once every Warden on the street is down. Go on. All eight.
+	=> END
+Gus: *He folds the bench back onto his shoulders.* Back to camp.
+=> END
+
+~ notice
+if chose("quest_light_tax", "paid")
+	Notice: *The Light Tax notice, stamped PAID in red. Three coppers are tied to it with string.*
+	=> END
+if chose("quest_light_tax", "burnt")
+	Notice: *A curl of ash where the notice was. The nail is still warm.*
+	=> END
+Notice: LIGHT TAX UNPAID. By order of the Citadel, this street shall remain unlit until all illumination dues are settled.
+Notice: *Old Hettie stands under the lamp, looking up at it.*
+- Settle it (three coppers) => notice_paid
+- Burn it with a flare => notice_burnt
+
+~ notice_paid
+do choose("quest_light_tax", "paid", ["paid", "burnt"])
+Notice: *You tie three coppers to the notice.*
+Old Hettie: Three coppers. Worth every one.
+=> END
+
+~ notice_burnt
+do choose("quest_light_tax", "burnt", ["paid", "burnt"])
+Notice: *The notice catches from the lamp and burns, edges first. The street cheers.*
+if active_hero == "brute"
+	Brute: Paid in full.
+elif active_hero == "gunslinger"
+	Gunslinger: Consider it settled.
+elif active_hero == "vampire"
+	Vampire: The first tax I have ever enjoyed.
+Old Hettie: *She laughs, which turns into a cough, which turns into a laugh.*
+=> END

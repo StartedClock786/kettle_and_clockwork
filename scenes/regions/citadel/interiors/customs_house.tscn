@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
 [ext_resource type="Script" path="res://src/npcs/customs_clerk.gd" id="8"]
+[ext_resource type="Script" path="res://src/quests/citadel/light_tax_handover.gd" id="9"]
 
 [node name="CustomsHouse" type="Node2D"]
 y_sort_enabled = true
@@ -40,6 +41,11 @@ label = "Out"
 [node name="CustomsClerk" type="Area2D" parent="."]
 position = Vector2(256, 140)
 script = ExtResource("8")
+
+[node name="LightTaxHandover" type="Node2D" parent="."]
+position = Vector2(256, 140)
+script = ExtResource("9")
+npc_id = &"customs_clerk"
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(256, 200)

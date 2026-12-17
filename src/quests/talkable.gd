@@ -38,6 +38,11 @@ const PROMPT: String = "Talk"
 ## A compiled dialogue to run instead of loading [member dialogue_file]
 ## (tests and NPCs built in code).
 var dialogue_resource: DialogueResource = null
+## Slice 4 (chunk 12): an object that may run another quest's lines for a
+## while (a [LightTaxHandover]): its [code]override_talk(ctx)[/code] returns
+## [code][dialogue_file, title][/code] to run instead, or an empty Array for
+## this NPC's own. Null for none.
+var talk_override: Object = null
 ## The box running this NPC's conversation now, or null.
 var box: DialogueBox = null
 var talk_bubble: TalkBubble
@@ -84,12 +89,6 @@ func is_prompt_showing() -> bool:
 func interact(player: Player) -> DialogueBox:
 	if is_talking() or (dialogue_file == "" and dialogue_resource == null):
 		return null
-	var resource: DialogueResource = dialogue_resource
-	if resource == null:
-		resource = load(dialogue_file) as DialogueResource
-	if resource == null:
-		push_error("Talkable %s: no dialogue at %s" % [name, dialogue_file])
-		return null
 	var data: SaveData = null
 	var gs: Node = _game_state()
 	if gs != null:
@@ -97,7 +96,19 @@ func interact(player: Player) -> DialogueBox:
 	var ctx := DialogueContext.for_player(player, data)
 	if gs != null and gs.has_method(&"wire_dialogue"):
 		gs.call(&"wire_dialogue", ctx)
-	box = DialogueBox.open_for(player, resource, title_for(ctx), ctx, self)
+	var title: String = title_for(ctx)
+	var resource: DialogueResource = dialogue_resource
+	var swapped: Array = talk_override.call(&"override_talk", ctx) as Array \
+			if talk_override != null else []
+	if swapped.size() == 2:
+		resource = load(String(swapped[0])) as DialogueResource
+		title = String(swapped[1])
+	elif resource == null:
+		resource = load(dialogue_file) as DialogueResource
+	if resource == null:
+		push_error("Talkable %s: no dialogue at %s" % [name, dialogue_file])
+		return null
+	box = DialogueBox.open_for(player, resource, title, ctx, self)
 	box.finished.connect(_on_finished.bind(player), CONNECT_ONE_SHOT)
 	_prompt.hide()
 	talk_started.emit(player)
@@ -149,7 +160,14 @@ func _on_finished(player: Player) -> void:
 	var gs: Node = _game_state()
 	if gs != null and gs.has_method(&"save"):
 		gs.call(&"save")
-	talked.emit(npc_id, player)
+	talked.emit(talk_event_id(player), player)
+
+
+## The id a finished talk with [param player] reports (a TALK event):
+## [member npc_id]. Slice 4: an NPC whose talk counts only sometimes (Gus's
+## bench needs the Gunslinger) returns empty for no event.
+func talk_event_id(_player: Player) -> StringName:
+	return npc_id
 
 
 func _game_state() -> Node:

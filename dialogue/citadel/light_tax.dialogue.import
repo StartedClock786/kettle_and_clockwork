@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://ciljtkwrrtbmv"
+path="res://.godot/imported/light_tax.dialogue-7b76e925d00001ec730f482f3c9531f6.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/light_tax.dialogue"
+dest_files=["res://.godot/imported/light_tax.dialogue-7b76e925d00001ec730f482f3c9531f6.tres"]
+
+[params]
+
+defaults=true

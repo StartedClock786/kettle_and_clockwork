@@ -21,6 +21,15 @@ extends HeroKit
 ## fires Fan Volley on release, a hold of [member FlareTuning.flare_hold] or
 ## more fires a [FlareShot] on release. Both share the signature cooldown.
 ## Before it is owned, E fires Fan Volley on the press as before.
+##
+## *Light Tax*'s prototype flares (plan sections 2 and 4.6): while a
+## prototype zone arms the Gunslinger where he stands ([BakersRowLamps]:
+## on Baker's Row while the bench or lamps stage runs), E is split as if the
+## Flare Round were owned, even when it is not; a hold fires a prototype
+## flare (the same numbers) on its own [member FlareTuning.prototype_cooldown]
+## (1.0 s, [member prototype_cd]), never the shared signature cooldown, and
+## they never run out. A tap still fires Fan Volley on its cooldown. Off the
+## row, or once the stage is over, they are gone.
 
 const PROJECTILE_SCENE: String = "res://scenes/projectile.tscn"
 
@@ -35,6 +44,8 @@ signal flare_fired(shot: FlareShot)
 var shot_dir: Vector2 = Vector2.RIGHT
 
 var trigger: AttackTrigger = AttackTrigger.new()
+## The prototype flares' own cooldown (Light Tax).
+var prototype_cd: Cooldown = Cooldown.new()
 ## The hold-E split (Slice 4).
 var hold: FlareRules = FlareRules.new()
 ## Owned upgrades to apply. Null = the GameState of the player's region (or
@@ -47,8 +58,14 @@ static var _scene: PackedScene
 
 func step(delta: float, aim: Vector2, attack_held: bool, skill_held: bool) -> void:
 	_skill_was_held = skill_held
-	var fire: FlareRules.Fire = hold.update(skill_held, delta, owns_flare(), _flare().flare_hold)
-	if fire != FlareRules.Fire.NONE and slot.skill_cd.is_ready():
+	prototype_cd.tick(delta)
+	var owned: bool = owns_flare()
+	var proto: bool = not owned and prototype_armed()
+	var fire: FlareRules.Fire = hold.update(skill_held, delta, owned or proto, _flare().flare_hold)
+	if fire == FlareRules.Fire.FLARE and proto:
+		if prototype_cd.is_ready():
+			fire_prototype(aim)
+	elif fire != FlareRules.Fire.NONE and slot.skill_cd.is_ready():
 		if fire == FlareRules.Fire.FLARE:
 			fire_flare(aim)
 		else:
@@ -97,17 +114,42 @@ func owns_flare() -> bool:
 ## does.
 func fire_flare(aim: Vector2) -> FlareShot:
 	var s: HeroStats = stats()
-	shot_dir = assisted(aim) if not aim.is_zero_approx() else shot_dir
 	slot.skill_cd.duration = s.skill_cooldown
 	slot.skill_cd.start()
+	return _launch_flare(aim, _flare())
+
+
+func _launch_flare(aim: Vector2, t: FlareTuning) -> FlareShot:
+	shot_dir = assisted(aim) if not aim.is_zero_approx() else shot_dir
 	var shot := FlareShot.new()
 	shot.name = "FlareShot"
 	_world().add_child(shot)
-	shot.launch(global_position, shot_dir, player, slot.hero_id(), _flare())
+	shot.launch(global_position, shot_dir, player, slot.hero_id(), t)
 	_flash = 0.06
 	queue_redraw()
 	flare_fired.emit(shot)
 	return shot
+
+
+## True while a prototype zone arms this Gunslinger where he stands
+## (*Light Tax*: Baker's Row, the bench or lamps stage).
+func prototype_armed() -> bool:
+	if not is_inside_tree() or player == null:
+		return false
+	for zone: Node in get_tree().get_nodes_in_group(&"prototype_flare_zones"):
+		if zone.has_method(&"arms") and bool(zone.call(&"arms", player.global_position)):
+			return true
+	return false
+
+
+## Fires a prototype flare toward [param aim]: a Flare Round with the same
+## numbers on the prototypes' own cooldown (the signature cooldown is left
+## alone). Does not check readiness; [method step] does.
+func fire_prototype(aim: Vector2) -> FlareShot:
+	var t: FlareTuning = _flare()
+	prototype_cd.duration = t.prototype_cooldown
+	prototype_cd.start()
+	return _launch_flare(aim, t)
 
 
 func _flare() -> FlareTuning:

@@ -182,11 +182,16 @@ func set_kill_count(region_id: StringName, k: int, curve: LootCurve, bark_kill: 
 
 
 ## Buys an upgrade: spends, records it and saves. False if it can't be bought.
+## Slice 4 (*Light Tax*'s last stage): buying the Flare Round raises the
+## saved flag [code]upgrade_gs_flare_round[/code] (a FLAG event), so the
+## quest ends on the purchase, or at once if it is bought before that stage.
 func buy_upgrade(id: StringName) -> bool:
 	if not upgrades.buy(id, data.wallet):
 		return false
 	wallet_changed.emit()
 	upgrades_changed.emit()
+	if id == LightTax.FLARE_UPGRADE:
+		set_flag(LightTax.BOUGHT)
 	save()
 	return true
 

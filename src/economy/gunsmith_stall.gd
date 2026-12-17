@@ -33,6 +33,12 @@ func _ready() -> void:
 	_label.position = Vector2(-60, -64)
 	_label.add_theme_font_size_override(&"font_size", 12)
 	add_child(_label)
+	# Slice 4 (Light Tax): Gus with a word for the party, beside the counter,
+	# only while he has one (GusWord). The stall stays the shop.
+	if get_node_or_null(^"GusWord") == null:
+		var word := GusWord.new()
+		word.name = "GusWord"
+		add_child(word)
 
 
 ## True while the Gunsmith is at his stall (save flag).

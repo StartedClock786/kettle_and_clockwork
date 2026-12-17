@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+
+[sub_resource type="Resource" id="Cond"]
+script = ExtResource("3_cond")
+upgrades_owned = Array[StringName]([&"gs_ricochet_2", &"gs_ricochet_3", &"gs_heavy_rounds", &"gs_wide_volley"])
+
+[sub_resource type="Resource" id="Stage_offer"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"gus"
+short_text = "Gus has made everything he knows. The Lamplighters once had a flare round; the Citadel confiscated the formula."
+
+[sub_resource type="Resource" id="Stage_pieces"]
+script = ExtResource("2_stage")
+objective = 6
+target_items = Array[StringName]([&"hettie_flint", &"brass_casings", &"confiscated_formula"])
+short_text = "After dark, find the formula's pieces: Old Hettie's flint (Baker's Row), brass casings (Wick & Wax), the confiscated formula (the Half-Sunk Customs House)."
+
+[sub_resource type="Resource" id="Stage_bench"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"gus_bench"
+short_text = "Bring the pieces to Gus's travelling bench on Baker's Row, at night. Bring the Gunslinger."
+take_items = Array[StringName]([&"hettie_flint", &"brass_casings", &"confiscated_formula"])
+
+[sub_resource type="Resource" id="Stage_lamps"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"lamps_lit"
+target_count = 8
+short_text = "Light all 8 lamp-posts of Baker's Row with the prototype flares (hold E). Lamp Wardens snuff them."
+set_flags = Array[StringName]([&"bakers_row_lit"])
+give_items = Array[StringName]([&"lamplighters_formula"])
+
+[sub_resource type="Resource" id="Stage_shelf"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"upgrade_gs_flare_round"
+short_text = "Baker's Row is lit. Gus has the formula on his bench: buy the Flare Round from him."
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_light_tax"
+display_name = "Light Tax"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_offer"), SubResource("Stage_pieces"), SubResource("Stage_bench"), SubResource("Stage_lamps"), SubResource("Stage_shelf")])
+start_conditions = SubResource("Cond")
