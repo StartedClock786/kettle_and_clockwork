@@ -104,22 +104,34 @@ func _states() -> Array[SaveData]:
 	var fresh := SaveData.new()
 	# Slice 4 chunk 6: Collateral at the Matron's stage, Ivy's scene, done.
 	# Chunk 7: Pending Deceased at the windows (after a rejection), at
-	# Window 1, done.
+	# Window 1, done. Chunk 11: The Glorious Heritage Tour inside the Hall
+	# of Smiles (its exhibit seen), inside the Guest Wing (not yet), done
+	# with the truth kept.
 	var mid := SaveData.new()
 	mid.quests[&"quest_vampire_rescue"] = {"stage": 2, "done": false}
 	mid.quests[Collateral.QUEST] = {"stage": Collateral.WARD_STAGE, "done": false}
 	mid.quests[PendingDeceased.QUEST] = {"stage": PendingDeceased.CHAIN_STAGE, "done": false}
 	mid.set_counter(PendingDeceased.TICKET, 9813)
+	mid.quests[HeritageTour.QUEST] = {"stage": HeritageTour.TOUR_STAGE, "done": false}
+	mid.set_counter(HeritageTour.PLAQUES, 1)
+	mid.set_counter(HeritageTour.EXHIBITS, 2)
 	var alarm := SaveData.new()
 	alarm.quests[&"quest_vampire_rescue"] = {"stage": 7, "done": false}
 	alarm.quests[Collateral.QUEST] = {"stage": Collateral.WINDOW_STAGE, "done": false}
 	alarm.quests[PendingDeceased.QUEST] = {"stage": PendingDeceased.FINAL_STAGE, "done": false}
 	alarm.set_flag(&"gaol_alarm_raised", true)
+	alarm.quests[HeritageTour.QUEST] = {"stage": HeritageTour.TOUR_STAGE, "done": false}
+	alarm.set_counter(HeritageTour.PLAQUES, 2)
+	alarm.set_counter(HeritageTour.EXHIBITS, 2)
 	var done := SaveData.new()
 	done.quests[&"quest_vampire_rescue"] = {"stage": 9, "done": true}
 	done.quests[Collateral.QUEST] = {"stage": Collateral.STAGE_COUNT, "done": true}
 	done.quests[PendingDeceased.QUEST] = {"stage": PendingDeceased.STAGE_COUNT, "done": true}
 	done.set_flag(Collateral.LEFT_FLAG, true)
+	done.quests[HeritageTour.QUEST] = {"stage": HeritageTour.STAGE_COUNT, "done": true}
+	done.set_counter(HeritageTour.PLAQUES, 4)
+	done.set_counter(HeritageTour.EXHIBITS, 4)
+	done.set_flag(QuestRules.choice_flag(HeritageTour.QUEST, HeritageTour.TRUTH), true)
 	done.roster.append(&"vampire")
 	for f: StringName in [&"hero_vampire_recruited", &"falls_ledge_open",
 			&"boss_tax_collector_defeated", &"bridge_citadel_lowered", &"appointment_kept"]:
@@ -174,10 +186,12 @@ func test_every_npcs_dialogue_runs_to_its_end_for_every_active_hero() -> void:
 						assert_bool(s == t.speaker_name or s in HERO_NAMES or s in in_room) \
 							.override_failure_message("%s, %s: %s speaks" % [id, HEROES[i], s]).is_true()
 					runs += 1
-	# 35 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
-	# the ledger; chunk 7: Pendleworth, Mrs. Higgle and four read clues)
+	# 45 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
+	# the ledger; chunk 7: Pendleworth, Mrs. Higgle and four read clues;
+	# chunk 9: the roster, the orderly, the helmet shelf, the Quartermaster;
+	# chunk 11: each interior stop's exhibit, plaque and Dossie's twin)
 	# x 4 states x 3 heroes.
-	assert_int(runs).is_equal(35 * 4 * 3)
+	assert_int(runs).is_equal(45 * 4 * 3)
 
 
 

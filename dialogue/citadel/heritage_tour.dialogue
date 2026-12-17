@@ -1,0 +1,222 @@
+# The Glorious Heritage Tour (Slice 4 plan section 4.8 quest 6; Side Quests
+# doc, Side Quest 5). Stage indices of quest_heritage_tour: 0 Dossie on the
+# Bureau Terrace landing (welcome), 1 the tour (four stops; at each the
+# exhibit, then the plaque in chalk; counters tour_exhibits_seen and
+# plaques_chalked), 2 the honest tour at the last stop (the freeze, keep the
+# truth or restore the lies). A cheerful propaganda tour, quietly vandalised
+# with the truth. The Brute, the Gunslinger and the Vampire react (the later
+# heroes' lines come with their slices). This file only sets the return's
+# flavour choice; the exhibits and plaques act when their talk ends
+# (TourProp), and everything the quest gives is its data.
+
+~ dossie
+if boss_beaten() and quest_stage("quest_heritage_tour") < 0
+	Dossie: The Tax Lord's Collector, beaten? The tour will need a new final stop! I shall need a bigger flag.
+if quest_done("quest_heritage_tour")
+	if chose("quest_heritage_tour", "truth")
+		Dossie: Welcome to the Citadel Atrocities Walk! Hands inside the tour, please. The Citadel fines for pointing.
+		Dossie: *Her crowd of three nods solemnly. One of them is taking notes.*
+	else
+		Dossie: Welcome, valued guests! Founders' Fountain, where grateful citizens freely gave their coins!
+		Dossie: *She winks. Slowly. At every word.*
+	=> END
+if quest_stage("quest_heritage_tour") < 0
+	Dossie: *A brass tour-guide automaton with a little flag on a stick spins round to face you, gears whirring.*
+	Dossie: Visitors! Welcome, valued guests, to the Glorious Heritage Tour of the Gilded Citadel!
+	Dossie: Please keep your hands inside the tour! Gratitude is mandatory and also free!
+	if active_hero == "brute"
+		Brute: I like her flag.
+	elif active_hero == "gunslinger"
+		Gunslinger: A Citadel history tour. Bet it's real short on the facts.
+	elif active_hero == "vampire"
+		Vampire: I lived through this history. I'll be heckling.
+	Dossie: You are my first guests in sixty years! If nobody takes the tour this year, I am to be melted down for scrap. *She beams.* So this is very exciting!
+	Dossie: Four stops! Founders' Fountain, the Hall of Smiles, the Guest Wing and the Tax Lord's First Coin. Do read every plaque. Do touch nothing.
+	Dossie: Follow the flag!
+	=> END
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour")
+	if counter("plaques_chalked") == 0
+		Dossie: Stop one! Founders' Fountain, where grateful citizens freely gave their coins to build our city!
+	elif counter("plaques_chalked") == 1
+		Dossie: Stop two! The Hall of Smiles, in Gilded Heights. Every face in it is delighted. It says so on the frames.
+	elif counter("plaques_chalked") == 2
+		Dossie: Stop three! The Guest Wing, up in the Outer Ward. Our guests enjoy complimentary chains!
+	else
+		Dossie: Our final stop! The Tax Lord's First Coin, in its glass case on the Outer Ward landing.
+	if counter("tour_exhibits_seen") > counter("plaques_chalked")
+		Dossie: Is that... chalk you're holding, valued guest? *Her head turns away with a loud tick.* I did not see that.
+	else
+		Dossie: Do inspect the exhibit! Closely! Nobody ever does.
+	=> END
+Dossie: *At the last stop she reads every corrected plaque aloud, one after another, in her bright tour voice.*
+Dossie: Mandatory gratitude. Painted smiles. A dungeon. A fine for his own mother.
+Dossie: *Her gears grind. She freezes, flag half raised.*
+Dossie: *Very quietly:* If I say this to anyone, they will melt me.
+if active_hero == "brute"
+	Brute: Nobody's melting you. I'll stand in front.
+elif active_hero == "gunslinger"
+	Gunslinger: Truth's a dangerous line of work. Pays better than you'd think, though.
+elif active_hero == "vampire"
+	Vampire: The truth has outlived worse than this city, madam. Usually.
+Dossie: Which tour shall I give, then?
+- Keep the truth => dossie_truth
+- Restore the lies => dossie_lies
+
+~ dossie_truth
+do choose("quest_heritage_tour", "truth", ["truth", "lies"])
+Dossie: The truth, then. *Somewhere a bell rings. A notice of dismissal slides out of her chest panel.* Oh. I am fired! On the spot!
+Dossie: I shall start my own tour. By the camp gate, where the visitors come in. They deserve to know.
+=> dossie_core
+
+~ dossie_lies
+do choose("quest_heritage_tour", "lies", ["truth", "lies"])
+Dossie: *Her flag goes back up. Her voice comes back bright.* Welcome, valued guests! Gratitude is mandatory and also free!
+Dossie: *She winks. It is the loudest wink you have ever heard.*
+=> dossie_core
+
+~ dossie_core
+Dossie: Sixty years of tips I was never allowed to accept. *She presses something into your hand.* Please. Take one.
+=> END
+
+~ exhibit_fountain
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour") and counter("plaques_chalked") == 0 and counter("tour_exhibits_seen") == 0
+	Exhibit: *You scrape the moss off the fountain's rim. Under it is a coin slot with a brass label: MANDATORY GRATITUDE – 2 COPPERS.*
+	if active_hero == "brute"
+		Brute: Pay to say thanks. Huh.
+	elif active_hero == "gunslinger"
+		Gunslinger: Two coppers a thank-you. Bet this fountain's the richest thing in town.
+	elif active_hero == "vampire"
+		Vampire: When I was young it was one copper. Inflation.
+	=> END
+if counter("tour_exhibits_seen") > 0 or quest_done("quest_heritage_tour")
+	Exhibit: *The scraped rim of the fountain, and its coin slot: MANDATORY GRATITUDE – 2 COPPERS.*
+	=> END
+Exhibit: *Founders' Fountain. Coins glint in the water. The rim is thick with moss.*
+=> END
+
+~ plaque_fountain
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour") and counter("plaques_chalked") == 0
+	Plaque: FOUNDERS' FOUNTAIN. Here grateful citizens freely gave their coins to build a city.
+	if counter("tour_exhibits_seen") > 0
+		Plaque: *You chalk a line through "freely gave" and write above it: were charged 2 coppers for it.*
+	else
+		Plaque: *Something about it doesn't add up. Look at the exhibit first.*
+	=> END
+if quest_done("quest_heritage_tour") and chose("quest_heritage_tour", "lies")
+	Plaque: FOUNDERS' FOUNTAIN. Here grateful citizens freely gave their coins to build a city.
+	Plaque: *Scrubbed clean. In one corner someone has drawn a very small wink.*
+	=> END
+if counter("plaques_chalked") > 0
+	Plaque: FOUNDERS' FOUNTAIN. Here grateful citizens freely gave their coins to build a city.
+	Plaque: *Chalked across it: were charged 2 coppers for it.*
+	=> END
+Plaque: FOUNDERS' FOUNTAIN. Here grateful citizens freely gave their coins to build a city.
+=> END
+
+~ exhibit_hall_of_smiles
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour") and counter("plaques_chalked") == 1 and counter("tour_exhibits_seen") <= 1
+	Exhibit: *You scrape at a portrait's smile with a thumbnail. It flakes off: painted on later. Underneath is a frown, and in the corner a small red stamp: FINED.*
+	Exhibit: *Every portrait in the hall is the same.*
+	if active_hero == "brute"
+		Brute: That one's sad under the paint. Now I'm sad.
+	elif active_hero == "gunslinger"
+		Gunslinger: Fined for frowning. That's one way to fix the mood.
+	elif active_hero == "vampire"
+		Vampire: I sat for one of these, once. They charged me extra for the teeth.
+	=> END
+if counter("tour_exhibits_seen") > 1 or quest_done("quest_heritage_tour")
+	Exhibit: *A portrait with its smile scraped off. Under the paint, a frown, stamped FINED.*
+	=> END
+Exhibit: *A portrait of a smiling citizen. The smile is very wide, and very shiny.*
+=> END
+
+~ plaque_hall_of_smiles
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour") and counter("plaques_chalked") == 1
+	Plaque: THE HALL OF SMILES. Portraits of our happy citizens, smiling of their own accord.
+	if counter("tour_exhibits_seen") > 1
+		Plaque: *You chalk a line through "of their own accord" and write: painted on later. Every frown was fined.*
+	else
+		Plaque: *Something about it doesn't add up. Look at the exhibit first.*
+	=> END
+if quest_done("quest_heritage_tour") and chose("quest_heritage_tour", "lies")
+	Plaque: THE HALL OF SMILES. Portraits of our happy citizens, smiling of their own accord.
+	Plaque: *Scrubbed clean. In one corner someone has drawn a very small wink.*
+	=> END
+if counter("plaques_chalked") > 1
+	Plaque: THE HALL OF SMILES. Portraits of our happy citizens, smiling of their own accord.
+	Plaque: *Chalked across it: painted on later. Every frown was fined.*
+	=> END
+Plaque: THE HALL OF SMILES. Portraits of our happy citizens, smiling of their own accord.
+=> END
+
+~ exhibit_guest_wing
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour") and counter("plaques_chalked") == 2 and counter("tour_exhibits_seen") <= 2
+	Exhibit: *The Guest Wing's finest suite is a cell. The complimentary chains are bolted to the wall.*
+	Exhibit: *Scratched into the stone by a dozen hands, a review: one star.*
+	if active_hero == "brute"
+		Brute: One star is generous.
+	elif active_hero == "gunslinger"
+		Gunslinger: Complimentary chains. Can't beat the price.
+	elif active_hero == "vampire"
+		Vampire: I was a guest here, once. They never brought the breakfast.
+	=> END
+if counter("tour_exhibits_seen") > 2 or quest_done("quest_heritage_tour")
+	Exhibit: *A cell with chains bolted to the wall, and a review scratched in the stone: one star.*
+	=> END
+Exhibit: *A door with a velvet rope across it. Behind it, the Guest Wing's finest suite.*
+=> END
+
+~ plaque_guest_wing
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour") and counter("plaques_chalked") == 2
+	Plaque: THE GUEST WING. Our guests enjoy complimentary chains.
+	if counter("tour_exhibits_seen") > 2
+		Plaque: *You chalk under it: It's the dungeon. The guests give it one star.*
+	else
+		Plaque: *Something about it doesn't add up. Look at the exhibit first.*
+	=> END
+if quest_done("quest_heritage_tour") and chose("quest_heritage_tour", "lies")
+	Plaque: THE GUEST WING. Our guests enjoy complimentary chains.
+	Plaque: *Scrubbed clean. In one corner someone has drawn a very small wink.*
+	=> END
+if counter("plaques_chalked") > 2
+	Plaque: THE GUEST WING. Our guests enjoy complimentary chains.
+	Plaque: *Chalked under it: It's the dungeon. The guests give it one star.*
+	=> END
+Plaque: THE GUEST WING. Our guests enjoy complimentary chains.
+=> END
+
+~ exhibit_first_coin
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour") and counter("plaques_chalked") == 3 and counter("tour_exhibits_seen") <= 3
+	Exhibit: *A small tag lies face down under the coin. You lift the glass and turn it over.*
+	Exhibit: *Fine. Issued to: his own mother. Offence: giving birth without a permit.*
+	if active_hero == "brute"
+		Brute: He fined his mum?
+	elif active_hero == "gunslinger"
+		Gunslinger: Started young, I'll give him that.
+	elif active_hero == "vampire"
+		Vampire: I knew her. She paid it in instalments.
+	=> END
+if counter("tour_exhibits_seen") > 3 or quest_done("quest_heritage_tour")
+	Exhibit: *The Tax Lord's first coin, and its tag turned face up: a fine on his own mother, for giving birth without a permit.*
+	=> END
+Exhibit: *A glass case on a stand. Inside, one small, much-polished coin.*
+=> END
+
+~ plaque_first_coin
+if quest_stage("quest_heritage_tour") == 1 and not quest_done("quest_heritage_tour") and counter("plaques_chalked") == 3
+	Plaque: THE TAX LORD'S FIRST COIN. His first honest earning, lovingly kept.
+	if counter("tour_exhibits_seen") > 3
+		Plaque: *You chalk a line through "honest earning" and write: a fine on his own mother, for giving birth without a permit.*
+	else
+		Plaque: *Something about it doesn't add up. Look at the exhibit first.*
+	=> END
+if quest_done("quest_heritage_tour") and chose("quest_heritage_tour", "lies")
+	Plaque: THE TAX LORD'S FIRST COIN. His first honest earning, lovingly kept.
+	Plaque: *Scrubbed clean. In one corner someone has drawn a very small wink.*
+	=> END
+if counter("plaques_chalked") > 3
+	Plaque: THE TAX LORD'S FIRST COIN. His first honest earning, lovingly kept.
+	Plaque: *Chalked across it: a fine on his own mother, for giving birth without a permit.*
+	=> END
+Plaque: THE TAX LORD'S FIRST COIN. His first honest earning, lovingly kept.
+=> END

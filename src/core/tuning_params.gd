@@ -75,6 +75,20 @@ static func slice4() -> Array[TuningParam]:
 	out.append_array(_slice4_flare())
 	out.append_array(_slice4_clipboard())
 	out.append_array(_slice4_death_and_taxes())
+	out.append_array(_slice4_heritage_tour())
+	return out
+
+
+## Chunk 11: *The Glorious Heritage Tour* (section 4.8 quest 6): Dossie's
+## follow speed and the distance at which she waits (in
+## quest_minigame_tuning.tres, keys "quest_minigames/<field>"; Mortimer
+## reads the same two in chunk 14).
+static func _slice4_heritage_tour() -> Array[TuningParam]:
+	var group: String = "Heritage Tour"
+	var out: Array[TuningParam] = []
+	for row: Array in [["follow_speed", 0.0, 600.0, 5.0], ["follow_wait_distance", 0.0, 1200.0, 10.0]]:
+		out.append(TuningParam.of("quest_minigames", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float).in_group(group))
 	return out
 
 

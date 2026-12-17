@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_welcome"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"dossie"
+short_text = "A brass tour-guide automaton with a little flag waits on the Bureau Terrace landing. Nobody has taken her tour in sixty years."
+
+[sub_resource type="Resource" id="Stage_tour"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"plaques_chalked"
+target_count = 4
+short_text = "Follow Dossie's tour. At each stop, inspect the exhibit, then chalk the truth on its plaque. Brass Shield-Guards object."
+
+[sub_resource type="Resource" id="Stage_honest"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"dossie"
+short_text = "Dossie has frozen by the First Coin's glass case on the Outer Ward landing. Talk to her."
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_heritage_tour"
+display_name = "The Glorious Heritage Tour"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_welcome"), SubResource("Stage_tour"), SubResource("Stage_honest")])

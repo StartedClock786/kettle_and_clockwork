@@ -266,6 +266,30 @@ PENDING_ZONE = (3200, 1200, 1400, 600)
 COFFIN_CARTS = [(3450, 1300), (4450, 1300), (3450, 1720), (4400, 1720)]
 PENDING_SQUAD = (4250, 1450)
 
+# --- Slice 4 chunk 11: The Glorious Heritage Tour (plan section 4.8 quest 6) ---
+# Dossie at her post on the Bureau Terrace landing (by day; not a layout
+# point, like the Reaper). Her walk, one leg per stop, as in
+# src/quests/citadel/heritage_tour.gd (checked here: every segment on the
+# floor). The outdoor stops' props: Founders' Fountain's coin slot and
+# plaque, the Tax Lord's First Coin in its glass case on the Outer Ward
+# landing; each plaque's ambush comes from the street to the north-east.
+# The two interior stops (the Hall of Smiles, the Guest Wing) hold their
+# exhibit, plaque and Dossie's twin (INTERIOR_EXTRAS).
+DOSSIE = (5900, 3700)
+DOSSIE_GATE_WALK = (5560, 7860)
+DOSSIE_LEGS = [
+    [(5900, 3700), (6030, 3540)],
+    [(6030, 3540), (5800, 3400), (5800, 2560), (6620, 2560), (6620, 1940)],
+    [(6620, 1940), (5800, 1940), (5800, 1500), (6720, 1500), (6720, 880)],
+    [(6720, 880), (6720, 1500), (5900, 1520)],
+]
+TOUR_PROPS = [  # node, position, kind (0 exhibit, 1 plaque), stop, ambush offset
+    ("FountainExhibit", (5840, 3450), 0, 0, None),
+    ("FountainPlaque", (5920, 3420), 1, 0, (340, -120)),
+    ("FirstCoinExhibit", (6000, 1440), 0, 3, None),
+    ("FirstCoinPlaque", (6080, 1460), 1, 3, (320, -140)),
+]
+
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
     ("water_gaol", "The Water Gaol", "wharf", (3200, 6420)),
@@ -851,6 +875,18 @@ INTERIOR_EXTRAS = {
         ("Pendleworth", "res://src/quests/citadel/pendleworth.gd", (104, 184), []),
     ],
 }
+# Slice 4 chunk 11 (The Glorious Heritage Tour): stops 2 and 3, each with
+# its exhibit, its plaque (the ambush comes in at the door) and Dossie's
+# twin, who walks out of the door once the plaque is chalked.
+for _iid, _stop in [("hall_of_smiles", 1), ("guest_wing", 2)]:
+    INTERIOR_EXTRAS[_iid] = [
+        ("TourExhibit", "res://src/quests/citadel/tour_prop.gd", (160, 120),
+         [("kind", "0"), ("stop", str(_stop))]),
+        ("TourPlaque", "res://src/quests/citadel/tour_prop.gd", (240, 130),
+         [("kind", "1"), ("stop", str(_stop)), ("ambush_offset", "Vector2(16, 110)")]),
+        ("Dossie", "res://src/quests/citadel/dossie.gd", (400, 150),
+         [("stop", str(_stop)), ("exit_at", "Vector2(256, 272)")]),
+    ]
 # Extras under src/quests/ that are plain Node2Ds, not Area2Ds.
 NODE2D_EXTRAS = {"res://src/quests/citadel/pending_hall.gd"}
 for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
@@ -992,6 +1028,24 @@ def plan():
         check(p, "death and taxes yard")
         assert district_at(*p) == "outer_ward"
         assert zx <= p[0] < zx + zw and zy <= p[1] < zy + zh
+    check(DOSSIE, "dossie")
+    assert district_at(*DOSSIE) == "bureau_terrace"
+    check(DOSSIE_GATE_WALK, "dossie's walk")
+    assert district_at(*DOSSIE_GATE_WALK) == "wharf"
+    assert DOSSIE_LEGS[0][0] == DOSSIE
+    for i, leg in enumerate(DOSSIE_LEGS):
+        if i > 0:
+            assert leg[0] == DOSSIE_LEGS[i - 1][-1], "leg %d starts where %d ended" % (i, i - 1)
+        for a, b in zip(leg, leg[1:]):
+            n = int(math.dist(a, b) // 8) + 1
+            for k in range(n + 1):
+                t = k / n
+                check((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), "dossie's leg %d" % i)
+    for node, p, kind, stop, ambush in TOUR_PROPS:
+        check(p, node)
+        assert district_at(*p) == ("bureau_terrace" if stop == 0 else "outer_ward"), node
+        if ambush is not None:
+            check((p[0] + ambush[0], p[1] + ambush[1]), node + " ambush")
     for p, did, what in [(CABBAGE_PROP, "outer_ward", "cabbage"), (JAM_PROP, "garrison_steps", "jam"),
                          (SENTRY_STATION, "outer_ward", "sentry")]:
         check(p, what)
@@ -1404,6 +1458,20 @@ def write_citadel(lay):
                 [("position", vec((cx - zx, cy - zy))), ("script", E(cart))])
     sc.node("PendingSquad", "Node2D", ".", [("position", vec(PENDING_SQUAD)),
             ("script", E(R("Script", "res://src/quests/citadel/pending_squad.gd")))])
+
+    # Slice 4 chunk 11: The Glorious Heritage Tour. Dossie (by day at her
+    # post; she keeps both phases while the tour runs) and the outdoor
+    # stops' exhibits and plaques.
+    sc.node("Dossie", "Area2D", ".", [("position", vec(DOSSIE)),
+            ("script", E(R("Script", "res://src/quests/citadel/dossie.gd")))])
+    sc.node("PhaseOnly", "Node", "Dossie", [("script", E(phase_only)), ("when", "0")])
+    tour_prop = R("Script", "res://src/quests/citadel/tour_prop.gd")
+    for node, p, kind, stop, ambush in TOUR_PROPS:
+        props = [("position", vec(p)), ("script", E(tour_prop)), ("kind", str(kind)),
+                 ("stop", str(stop))]
+        if ambush is not None:
+            props.append(("ambush_offset", vec(ambush)))
+        sc.node(node, "Area2D", ".", props)
 
     sc.node("TrapdoorSentry", "Node2D", ".", [("position", vec(SENTRY_STATION)),
             ("script", E(R("Script", "res://src/quests/quest_enemy_spawner.gd"))),

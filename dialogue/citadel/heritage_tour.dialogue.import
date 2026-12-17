@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://cp5cv0khnm31q"
+path="res://.godot/imported/heritage_tour.dialogue-aedb120ac49fbd06f424d51d515d0885.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/heritage_tour.dialogue"
+dest_files=["res://.godot/imported/heritage_tour.dialogue-aedb120ac49fbd06f424d51d515d0885.tres"]
+
+[params]
+
+defaults=true

@@ -50,7 +50,9 @@ func _exit_tree() -> void:
 ## Tags every enemy of the region and puts Mara's nameplate on (safe to call
 ## any time).
 func refresh() -> void:
-	if region == null or not is_instance_valid(region):
+	# The deferred first call can come after the scene has already been left
+	# (a door taken in the frame the city loaded).
+	if region == null or not is_instance_valid(region) or not is_inside_tree():
 		return
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var e: Enemy = node as Enemy

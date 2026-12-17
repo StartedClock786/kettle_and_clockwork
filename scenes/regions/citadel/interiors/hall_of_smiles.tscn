@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="5"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+[ext_resource type="Script" path="res://src/quests/citadel/tour_prop.gd" id="8"]
+[ext_resource type="Script" path="res://src/quests/citadel/dossie.gd" id="9"]
 
 [node name="HallOfSmiles" type="Node2D"]
 y_sort_enabled = true
@@ -35,6 +37,25 @@ target_scene = &"citadel"
 target_spawn = &"hall_of_smiles_door"
 size = Vector2(64, 32)
 label = "Out"
+
+[node name="TourExhibit" type="Area2D" parent="."]
+position = Vector2(160, 120)
+script = ExtResource("8")
+kind = 0
+stop = 1
+
+[node name="TourPlaque" type="Area2D" parent="."]
+position = Vector2(240, 130)
+script = ExtResource("8")
+kind = 1
+stop = 1
+ambush_offset = Vector2(16, 110)
+
+[node name="Dossie" type="Area2D" parent="."]
+position = Vector2(400, 150)
+script = ExtResource("9")
+stop = 1
+exit_at = Vector2(256, 272)
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(256, 200)
