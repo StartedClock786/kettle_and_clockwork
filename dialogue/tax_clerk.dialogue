@@ -4,7 +4,7 @@ if flag("appointment_kept")
 		Gate Clerk: The Collector is... unavailable. Permanently. I have closed his diary.
 	Gate Clerk: Your appointment is kept. The Collector will see you now. Mind the gears.
 elif stamps() == 3
-	Gate Clerk: Three stamps. Three notaries. All in order.
+	Gate Clerk: Three stamps. Three offices. All in order.
 	Gate Clerk: I will keep the slip. The Collector will see you now.
 	if active_hero == "brute"
 		Brute: Finally. My knuckles were getting bored.
@@ -14,21 +14,22 @@ elif stamps() == 3
 		Vampire: An appointment. How civilised. I shall be punctual.
 	Gate Clerk: The gate is open. Do not be late.
 elif stamps() == 2
-	Gate Clerk: Appointment only. Two stamps. One more notary and the Collector will see you.
+	Gate Clerk: Appointment only. Two stamps. One more stamp and the Collector will see you.
 elif stamps() == 1
 	Gate Clerk: Appointment only. One stamp. The Collector requires three.
 elif has_item("appointment_slip")
-	Gate Clerk: Appointment only. Your slip is blank. Three notaries, three stamps.
+	Gate Clerk: Appointment only. Your slip is blank. Three offices, three stamps.
 else
 	Gate Clerk: Appointment only.
 	Gate Clerk: No appointment? Then you need a slip. Here.
 	do set_flag("appointment_slip_issued")
-	Gate Clerk: Have it stamped by three notaries in the city, then come back to me.
+	Gate Clerk: Have it stamped by three offices in the city, then come back to me.
+	Gate Clerk: Any office will do. Ours all stamp something.
 	if active_hero == "brute"
 		Brute: I could just knock.
 		Gate Clerk: Knocking is by appointment too.
 	elif active_hero == "gunslinger"
-		Gunslinger: Three notaries. Of course.
+		Gunslinger: Three offices. Of course.
 	elif active_hero == "vampire"
 		Vampire: I have waited centuries. I can wait for three stamps.
 => END

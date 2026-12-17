@@ -193,8 +193,9 @@ func test_a_full_slip_gets_no_stamp_and_the_quest_still_pays_its_core() -> void:
 
 
 func test_quartus_stamp_counts_as_pendleworths_so_it_never_stamps_twice() -> void:
-	_rules.notify(O.TALK, &"notary_bureau_terrace")
-	assert_array(_data.stamps).is_equal([&"notary_bureau_terrace"] as Array[StringName])
+	# Chunk 8 removed Quill; a version 3 save made while he stood (chunks 0
+	# to 7) can still hold his stamp under his own id.
+	_data.stamps.append(&"notary_bureau_terrace")
 	_stamped.clear()
 	_start()
 	_flawless()

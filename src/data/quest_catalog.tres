@@ -1,18 +1,16 @@
-[gd_resource type="Resource" script_class="QuestCatalog" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="QuestCatalog" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/data/quest_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="2_def"]
 [ext_resource type="Resource" path="res://src/data/quest_lab_errand.tres" id="3_lab"]
 [ext_resource type="Resource" path="res://src/data/quest_appointment.tres" id="4_appt"]
-[ext_resource type="Resource" path="res://src/data/quest_notary_bakers_row.tres" id="5_nbr"]
-[ext_resource type="Resource" path="res://src/data/quest_notary_bureau_terrace.tres" id="6_nbt"]
-[ext_resource type="Resource" path="res://src/data/quest_notary_gilded_heights.tres" id="7_ngh"]
 [ext_resource type="Resource" path="res://src/data/quest_bridge_seal.tres" id="8_bridge"]
 [ext_resource type="Resource" path="res://src/data/quest_vampire_rescue.tres" id="9_vampire"]
 [ext_resource type="Resource" path="res://src/data/quest_lab_stance.tres" id="10_stance"]
 [ext_resource type="Resource" path="res://src/data/quest_collateral.tres" id="11_collateral"]
 [ext_resource type="Resource" path="res://src/data/quest_pending_deceased.tres" id="12_pending"]
+[ext_resource type="Resource" path="res://src/data/quest_off_with_his_head.tres" id="13_head"]
 
 [resource]
 script = ExtResource("1_cat")
-quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("5_nbr"), ExtResource("6_nbt"), ExtResource("7_ngh"), ExtResource("8_bridge"), ExtResource("9_vampire"), ExtResource("10_stance"), ExtResource("11_collateral"), ExtResource("12_pending")])
+quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("8_bridge"), ExtResource("9_vampire"), ExtResource("10_stance"), ExtResource("11_collateral"), ExtResource("12_pending"), ExtResource("13_head")])

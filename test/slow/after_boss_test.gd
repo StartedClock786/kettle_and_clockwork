@@ -308,6 +308,9 @@ const STORY: Array = [
 	["res://dialogue/citadel/pending_deceased.dialogue", "higgle", "none", "Mrs. Higgle"],
 	["res://dialogue/citadel/pending_deceased.dialogue", "higgle", "p_chain", "Mrs. Higgle"],
 	["res://dialogue/citadel/pending_deceased.dialogue", "higgle", "p_done", "Mrs. Higgle"],
+	# Chunk 8: Off With His Head's giver (Dimble: his line comes only before
+	# his quest starts, as Pendleworth's).
+	["res://dialogue/citadel/off_with_his_head.dialogue", "dimble", "none", "Dimble"],
 ]
 
 
@@ -337,6 +340,11 @@ func _state(kind: String) -> SaveData:
 			data.quests[PendingDeceased.QUEST] = {"stage": PendingDeceased.CHAIN_STAGE, "done": false}
 		"p_done":
 			data.quests[PendingDeceased.QUEST] = {"stage": PendingDeceased.STAGE_COUNT, "done": true}
+		"h_props":
+			data.quests[OffWithHisHead.QUEST] = {"stage": OffWithHisHead.PROPS_STAGE, "done": false}
+		"h_done":
+			data.quests[OffWithHisHead.QUEST] = {"stage": OffWithHisHead.STAGE_COUNT, "done": true}
+			data.set_flag(&"choice_off_with_his_head_paperwork", true)
 	return data
 
 
@@ -370,6 +378,19 @@ func test_pendleworths_after_boss_line_comes_first_only_before_his_quest_starts(
 		var later: Array[String] = await _run("res://dialogue/citadel/pending_deceased.dialogue",
 			"pendleworth", _ctx(hero, _boss(_state("p_chain"))))
 		assert_bool(later.any(func(l: String) -> bool: return l.contains("Collector's beaten"))).is_false()
+
+
+func test_dimbles_after_boss_line_comes_first_only_before_his_quest_starts() -> void:
+	for hero: String in HEROES:
+		var after: Array[String] = await _run("res://dialogue/citadel/off_with_his_head.dialogue",
+			"dimble", _ctx(hero, _boss(_state("none"))))
+		assert_str(after[0]).starts_with("Dimble: The Collector's beaten")
+		assert_str(after[1]).starts_with("Dimble: *A huge man")
+		for kind: String in ["h_props", "h_done"]:
+			var later: Array[String] = await _run("res://dialogue/citadel/off_with_his_head.dialogue",
+				"dimble", _ctx(hero, _boss(_state(kind))))
+			assert_bool(later.any(func(l: String) -> bool: return l.contains("Collector's beaten"))) \
+				.override_failure_message(kind).is_false()
 
 
 func test_the_falls_voice_gets_an_after_boss_first_line_only_before_his_quest_starts() -> void:

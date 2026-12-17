@@ -9,7 +9,8 @@ extends RefCounted
 ## gives one. A stamp also raises the slip's flags (set on the save and
 ## listed in [member raised], so QuestRules can turn them into FLAG events):
 ## - [constant ISSUED_FLAG] with the first stamp ever, if the clerk has not
-##   issued the slip already (a notary met before the clerk hands one over);
+##   issued the slip already (a stamp quest done before the clerk hands one
+##   over);
 ## - [constant FULL_FLAG] with the third stamp.
 ## The slip itself (the key item [constant SLIP]) is given and taken by the
 ## quest [constant QUEST] (data, section 3 rule 2), never here.
@@ -33,9 +34,11 @@ const COLLATERAL: StringName = &"collateral"
 const PENDING_DECEASED: StringName = &"pending_deceased"
 const OFF_WITH_HIS_HEAD: StringName = &"off_with_his_head"
 ## Slice 4: each Slice 3 stand-in notary is an alias of the stamp quest that
-## replaces it (Crumb, Quill, Gilt), so one stamp can never be earned twice
-## while the notaries are still in the game, and a Slice 3 save's stamps are
-## swapped on load (SaveMigration).
+## replaces it (Crumb, Quill, Gilt). The notaries are gone (chunk 8) and a
+## Slice 3 save's stamps are swapped on load (SaveMigration), but a version 3
+## save made while they still stood (chunks 0 to 7) can hold a notary's
+## stamp under his own id: the alias keeps that one stamp from being earned
+## twice.
 const ALIASES: Dictionary = {
 	&"notary_bakers_row": COLLATERAL,
 	&"notary_bureau_terrace": PENDING_DECEASED,
@@ -61,7 +64,7 @@ func is_full() -> bool:
 	return count() >= SLOTS
 
 
-## The source a stamp is saved under: a notary's quest, or itself.
+## The source a stamp counts as: a (Slice 3) notary's quest, or itself.
 static func canonical(source_id: StringName) -> StringName:
 	return ALIASES.get(source_id, source_id)
 

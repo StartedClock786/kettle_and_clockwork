@@ -22,6 +22,9 @@ signal opportunity_cue_changed(active: bool)
 ## The party took [param amount] damage (only damage actually applied: hits
 ## absorbed by invulnerability never emit). The NoDamage challenge listens.
 signal hurt(amount: float)
+## Slice 4 (plan section 4.8 quest 3): the skill button (E) went down this
+## tick, whatever the kit then does with it. The scaffold's stage gag listens.
+signal skill_pressed
 
 const HERO_COLORS: Dictionary = {
 	&"brute": Color(0.90, 0.45, 0.25),
@@ -58,6 +61,8 @@ var hud_view: PlayerHud
 var wallet_flash: WalletFlash
 ## The world-space bubble for this player's barks and quips (section 4.4).
 var speech_bubble: SpeechBubble
+## The skill button's level on the last tick (for [signal skill_pressed]).
+var _skill_was_held: bool = false
 ## The Audit Notice card, marker and countdown at the top centre of this
 ## player's screen (section 4.5; null without a HUD).
 var notice_card: AuditNoticeCard
@@ -498,6 +503,9 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	aim_state.update(move_input, aim_input)
 	if swap_pressed:
 		party.request_swap()
+	if skill_held and not _skill_was_held:
+		skill_pressed.emit()
+	_skill_was_held = skill_held
 
 	var slot: HeroSlot = party.active_slot()
 	var speed_mult: float = 1.0

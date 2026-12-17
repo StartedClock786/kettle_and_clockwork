@@ -20,9 +20,10 @@ extends GdUnitTestSuite
 ##  7. The lift: used from the top (unlocked, ridden down), then ridden up.
 ##  8. The map at a carriage post: every district named, both stops, the
 ##     lift, the Campfire and the Tax Office.
-##  9. Three stamps from the three stand-in notaries, the Gate Clerk takes the
-##     slip, the Lab Keep gate opens, and the party walks through it to the
-##     Great Tally Works door.
+##  9. Three stamps (Slice 4 chunk 8: from F1's +1 Stamp, through the
+##     quests; the Lab's stand-in notaries are gone), the Gate Clerk takes
+##     the slip, the Lab Keep gate opens, and the party walks through it to
+##     the Great Tally Works door.
 ## 10. Rest, then the Clockwork Tax Collector beaten by the Vampire + Brute
 ##     party (scripted play, one press per attack, his adds, coins, suction
 ##     and patches on real physics): the Seal, the Core, the flag; out on
@@ -395,8 +396,9 @@ func _step_8_map() -> void:
 func _step_9_stamps_and_the_keep() -> void:
 	var gate: TaxOfficeGate = _region().get_node("LabKeepGate") as TaxOfficeGate
 	assert_bool(gate.is_open()).is_false()
-	for node_name: String in ["NotaryBakersRow", "NotaryBureauTerrace", "NotaryGildedHeights"]:
-		await _talk(_region().get_node(node_name) as Talkable)
+	var panel: TuningPanel = _region().get_node("TuningPanel") as TuningPanel
+	for i: int in 3:
+		panel.add_stamp()
 	assert_int(_gs.data.stamps.size()).is_equal(3)
 	assert_array(_gs.data.key_items).contains([&"appointment_slip"])
 	var lines: Array[String] = await _talk(_region().get_node("LabGateClerk") as Talkable)
@@ -503,8 +505,7 @@ func _step_12_errands_and_continue() -> void:
 	menu.choose()
 	assert_array(menu.info_lines()).is_equal([QuestRules.NO_ERRANDS])
 	menu.close()
-	for q: StringName in [&"quest_lab_errand", &"quest_appointment", &"quest_bridge_seal",
-			&"quest_notary_bakers_row", &"quest_notary_bureau_terrace", &"quest_notary_gilded_heights"]:
+	for q: StringName in [&"quest_lab_errand", &"quest_appointment", &"quest_bridge_seal"]:
 		assert_bool(_gs.quests.state.is_done(q)).override_failure_message(String(q)).is_true()
 	# Quit, then Continue.
 	_gs.notification(NOTIFICATION_WM_CLOSE_REQUEST)

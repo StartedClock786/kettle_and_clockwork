@@ -14,7 +14,7 @@ give_items = Array[StringName]([&"appointment_slip"])
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"appointment_slip_full"
-short_text = "Have the Appointment Slip stamped by three notaries."
+short_text = "Have the Appointment Slip stamped by three offices in the city."
 
 [sub_resource type="Resource" id="Stage_show"]
 script = ExtResource("2_stage")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -18,7 +18,6 @@
 [ext_resource type="Script" path="res://src/world/map_landmark.gd" id="24_landmark"]
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="25_sign"]
 [ext_resource type="Script" path="res://src/world/tax_office_gate.gd" id="26_gate"]
-[ext_resource type="Script" path="res://src/quests/stand_in_notary.gd" id="27_notary"]
 [ext_resource type="Script" path="res://src/world/drawbridge.gd" id="28_bridge"]
 [ext_resource type="Script" path="res://src/npcs/bridge_keeper.gd" id="29_keeper"]
 [ext_resource type="Script" path="res://src/world/dark_zone.gd" id="30_dark"]
@@ -139,27 +138,6 @@ npc_id = &"tax_clerk"
 speaker_name = "Gate Clerk"
 dialogue_file = "res://dialogue/tax_clerk.dialogue"
 body_color = Color(0.55, 0.45, 0.3, 1)
-
-[node name="NotaryBakersRow" type="Area2D" parent="." groups=["temporary_stand_in"]]
-position = Vector2(160, 448)
-script = ExtResource("27_notary")
-stamp_source = &"notary_bakers_row"
-speaker_name = "Notary Crumb"
-start_title = "bakers_row"
-
-[node name="NotaryBureauTerrace" type="Area2D" parent="." groups=["temporary_stand_in"]]
-position = Vector2(1248, 896)
-script = ExtResource("27_notary")
-stamp_source = &"notary_bureau_terrace"
-speaker_name = "Notary Quill"
-start_title = "bureau_terrace"
-
-[node name="NotaryGildedHeights" type="Area2D" parent="." groups=["temporary_stand_in"]]
-position = Vector2(1440, 288)
-script = ExtResource("27_notary")
-stamp_source = &"notary_gilded_heights"
-speaker_name = "Notary Gilt"
-start_title = "gilded_heights"
 
 [node name="StreetSign" type="Node2D" parent="."]
 position = Vector2(608, 736)

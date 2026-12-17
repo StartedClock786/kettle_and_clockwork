@@ -64,7 +64,7 @@ static func quests_line(rules: QuestRules) -> String:
 	return "Quests: " + ", ".join(parts)
 
 
-## Slice 3 (section 4.15): "Stamps: 2/3 (notary_bakers_row, debug_1)", or
+## Slice 3 (section 4.15): "Stamps: 2/3 (collateral, debug_1)", or
 ## "Stamps: 3/3, appointment kept"; empty while the slip has no stamp and
 ## the appointment is not kept.
 static func stamps_line(book: StampBook) -> String:

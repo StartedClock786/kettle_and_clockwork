@@ -9,8 +9,15 @@ extends GdUnitTestSuite
 ##  1. New Game in camp, on foot through camp's east gate into the Citadel.
 ##  2. Primus Whipple's carriage stop at the Wharf landing unlocked; a rest at
 ##     the Wharf Campfire.
-##  3. Up the Grand Stair; the three stand-in notaries stamp the slip
-##     (Baker's Row, Bureau Terrace, Gilded Heights), resting on the way.
+##  3. Slice 4 chunk 8: the three stamp quests stamp the slip, resting on
+##     the way: *Collateral* (Edmund on Baker's Row, the Matron and Ivy in
+##     the Collateral Ward, Edmund again), *Pending Deceased* (Pendleworth
+##     and the six windows in the Hall of Windows, Bureau Terrace) and *Off
+##     With His Head* (Dimble at the scaffold; the jam from the Evidence
+##     Yard and the cabbage from the Kitchen Garden, each cluster fought
+##     first; the trapdoor key from the Clockwork Sentry on the west
+##     battlements; the show at the scaffold, each action while Crackwell
+##     reads her clipboard; Dimble's certificate).
 ##  4. A rest at the Outer Ward Campfire, Sextus's stop unlocked, then up the
 ##     stair into the gatehouse siege: every wave fought; the Gate Clerk
 ##     takes the slip and the Tax Office gate opens.
@@ -55,11 +62,14 @@ const FIGHT_RADIUS: float = 520.0
 const AVOID_RADIUS: float = 250.0
 
 const VAMPIRE_QUEST: StringName = &"quest_vampire_rescue"
-const NOTARIES: Array[String] = ["NotaryBakersRow", "NotaryBureauTerrace", "NotaryGildedHeights"]
 const MAIN_QUESTS: Array[StringName] = [
-	&"quest_notary_bakers_row", &"quest_notary_bureau_terrace", &"quest_notary_gilded_heights",
+	&"quest_collateral", &"quest_pending_deceased", &"quest_off_with_his_head",
 	&"quest_appointment", &"quest_bridge_seal",
 ]
+## The Hall of Windows in an order its stamp chain takes.
+const WINDOW_ORDER: Array[int] = [3, 4, 6, 2, 5, 1]
+## Crackwell's clipboard: act only with at least this long left of a look down.
+const SHOW_MARGIN: float = 0.6
 
 enum Go { ARRIVED, SCENE_CHANGED, WIPED, TIMEOUT }
 
@@ -184,7 +194,7 @@ func _main_path(with_vampire: bool) -> void:
 	if with_vampire:
 		steps.append_array([_step_free_the_vampire, _step_take_him_in_the_party])
 	steps.append_array([
-		_step_stamp.bind(0), _step_stamp.bind(1), _step_stamp.bind(2),
+		_step_collateral, _step_pending_deceased, _step_off_with_his_head,
 		_step_the_clerk, _step_the_tax_collector, _step_the_bridge,
 	])
 	_fast(true)
@@ -371,23 +381,182 @@ func _step_take_him_in_the_party() -> bool:
 	return true
 
 
-## One notary's stamp, resting at the Campfire on his tier's landing first.
-func _step_stamp(index: int) -> bool:
+## *Collateral* (Slice 4 chunk 6): Edmund outside his bakery, the Matron
+## and Ivy in the Collateral Ward, Edmund again (the first choice).
+func _step_collateral() -> bool:
 	if not await _to_citadel():
 		return false
-	var notary: Talkable = _region().get_node(NOTARIES[index]) as Talkable
-	var source: StringName = (notary as StandInNotary).stamp_source
-	if _gs.data.stamps.has(source):
+	var q: StringName = Collateral.QUEST
+	if _gs.quests.state.is_done(q):
 		return true
-	var fire: StringName = [&"citadel_wharf", &"citadel_bureau", &"citadel_gilded"][index]
-	if index > 0 and not await _rest_at(fire):
+	if _quest_stage(q) < Collateral.WARD_STAGE:
+		if not await _talk_on_foot(_region().get_node("Edmund") as Talkable):
+			return false
+		assert_bool(_gs.has_key_item(Collateral.LOAF)).is_true()
+	if _quest_stage(q) < Collateral.RETURN_STAGE:
+		var door: RegionGate = _region().get_node("Doors/CollateralWardDoor") as RegionGate
+		if await _go(door.global_position, 60 * 60) != Go.SCENE_CHANGED:
+			return false
+		await _physics(2)
+		assert_str(String(_router.current_scene_id)).is_equal(String(Collateral.WARD))
+		if _quest_stage(q) < Collateral.WINDOW_STAGE:
+			if not await _talk_on_foot(_region().get_node("WardMatron") as Talkable):
+				return false
+		if not await _talk_on_foot(_region().get_node("WardIvy") as Talkable):
+			return false
+		assert_bool(_gs.data.stamps.has(StampBook.COLLATERAL)).is_true()
+		if not await _leave_interior():
+			return false
+	if not await _talk_on_foot(_region().get_node("Edmund") as Talkable):
 		return false
-	var before: int = _gs.data.stamps.size()
-	if not await _talk_on_foot(notary):
-		return false
-	assert_int(_gs.data.stamps.size()).is_equal(before + 1)
-	assert_bool(_on_disk().stamps.has(source)).is_true()
+	assert_bool(_gs.quests.state.is_done(q)).is_true()
+	assert_bool(_on_disk().stamps.has(StampBook.COLLATERAL)).is_true()
 	assert_array(_gs.data.key_items).contains([&"appointment_slip"])
+	return true
+
+
+## *Pending Deceased* (chunk 7), after a rest at the Bureau Campfire:
+## Pendleworth, the six windows in order, Pendleworth at Window 1.
+func _step_pending_deceased() -> bool:
+	if not await _to_citadel():
+		return false
+	var q: StringName = PendingDeceased.QUEST
+	if _gs.quests.state.is_done(q):
+		return true
+	if not await _rest_at(&"citadel_bureau"):
+		return false
+	var door: RegionGate = _region().get_node("Doors/HallOfWindowsDoor") as RegionGate
+	if await _go(door.global_position, 60 * 60) != Go.SCENE_CHANGED:
+		return false
+	await _physics(2)
+	assert_str(String(_router.current_scene_id)).is_equal(String(PendingDeceased.HALL))
+	var pendleworth: Pendleworth = _region().get_node("Pendleworth") as Pendleworth
+	if _quest_stage(q) < PendingDeceased.CHAIN_STAGE:
+		if not await _talk_on_foot(pendleworth):
+			return false
+	for w: int in WINDOW_ORDER:
+		if not PendingDeceased.card_runs(_gs.data):
+			break
+		if PendingDeceased.chain(_gs.data).has(w):
+			continue
+		var window: HallWindow = _region().get_node("Window%d" % w) as HallWindow
+		if await _go(_beside(window.global_position), 60 * 20) != Go.ARRIVED:
+			return false
+		await _physics(3)
+		if not _p().try_interact():
+			_note("no interact at window %d" % w)
+			return false
+		assert_bool(PendingDeceased.chain(_gs.data).has(w) or not PendingDeceased.card_runs(_gs.data)) \
+			.override_failure_message("window %d did not stamp" % w).is_true()
+	assert_bool(PendingDeceased.at_window_one(_gs.data)).is_true()
+	# He walks to Window 1; talk to him there.
+	var arrived: bool = await _until(
+		func() -> bool: return pendleworth.state == Pendleworth.State.AT_WINDOW, 60 * 10)
+	assert_bool(arrived).override_failure_message("Pendleworth never reached Window 1").is_true()
+	if not await _talk_on_foot(pendleworth):
+		return false
+	assert_bool(_gs.quests.state.is_done(q)).is_true()
+	assert_bool(_on_disk().stamps.has(StampBook.PENDING_DECEASED)).is_true()
+	return await _leave_interior()
+
+
+## *Off With His Head* (chunk 8): Dimble; the jam (the Evidence Yard
+## fought first); a rest at the Outer Ward Campfire; the cabbage (the
+## Kitchen Garden fought first) and the trapdoor key (the Clockwork
+## Sentry); a rest; down to the scaffold for the show; Dimble's
+## certificate.
+func _step_off_with_his_head() -> bool:
+	if not await _to_citadel():
+		return false
+	var q: StringName = OffWithHisHead.QUEST
+	if _gs.quests.state.is_done(q):
+		return true
+	if not await _rest_at(&"citadel_garrison"):
+		return false
+	if _quest_stage(q) < OffWithHisHead.PROPS_STAGE:
+		if not await _talk_on_foot(_region().get_node("Dimble") as Talkable):
+			return false
+	if OffWithHisHead.props_wanted(_gs.data):
+		if not _gs.has_key_item(OffWithHisHead.JAM):
+			if not await _take_guarded_prop("JamProp", OffWithHisHead.JAM_GUARD):
+				return false
+		if not (_gs.has_key_item(OffWithHisHead.CABBAGE) and _gs.has_key_item(OffWithHisHead.KEY)):
+			if not await _rest_at(&"citadel_outer_ward"):
+				return false
+		if not _gs.has_key_item(OffWithHisHead.CABBAGE):
+			if not await _take_guarded_prop("CabbageProp", OffWithHisHead.CABBAGE_GUARD):
+				return false
+		if not _gs.has_key_item(OffWithHisHead.KEY):
+			var station: Vector2 = (_region().get_node("TrapdoorSentry") as Node2D).global_position
+			var woke: Go = await _go(station + Vector2(0, 150), 60 * 240)
+			if woke == Go.WIPED:
+				return false
+			if not await _fight_until(func() -> bool: return _gs.has_key_item(OffWithHisHead.KEY),
+					60 * 120):
+				return false
+			_note("trapdoor key taken")
+	assert_bool(OffWithHisHead.show_runs(_gs.data) or OffWithHisHead.show_over(_gs.data)).is_true()
+	if OffWithHisHead.show_runs(_gs.data):
+		if not await _rest_at(&"citadel_garrison"):
+			return false
+		if not await _the_show():
+			return false
+	assert_bool(_on_disk().stamps.has(StampBook.OFF_WITH_HIS_HEAD)).is_true()
+	if not await _talk_on_foot(_region().get_node("Dimble") as Talkable):
+		return false
+	assert_bool(_gs.quests.state.is_done(q)).is_true()
+	assert_array(_gs.data.key_items).is_equal([&"appointment_slip"] as Array[StringName])
+	return true
+
+
+## Walks to the cluster guarding [param prop_node], fights it until it is
+## cleared, then picks the prop up through the sensor.
+func _take_guarded_prop(prop_node: String, cluster_id: StringName) -> bool:
+	var prop: QuestProp = _region().get_node(prop_node) as QuestProp
+	if not _cluster_cleared(cluster_id):
+		var walked: Go = await _go(prop.global_position + Vector2(0, 150), 60 * 240)
+		if walked == Go.WIPED:
+			return false
+		if not await _fight_until(func() -> bool: return _cluster_cleared(cluster_id), 60 * 180,
+				cluster_id):
+			return false
+		_note("%s cleared" % cluster_id)
+	if await _go(_beside(prop.global_position), 60 * 60) != Go.ARRIVED:
+		return false
+	await _physics(3)
+	if not _p().try_interact():
+		_note("no interact at %s" % prop_node)
+		return false
+	assert_bool(_gs.has_key_item(prop.item_id)).override_failure_message(prop_node).is_true()
+	return true
+
+
+## The show at the scaffold: each of the four spots in turn, Interact only
+## while Crackwell has her eyes on her clipboard (with [constant
+## SHOW_MARGIN] left of the look down), as a player watching her would.
+func _the_show() -> bool:
+	var show: ScaffoldShow = _region().get_node("ScaffoldShow") as ScaffoldShow
+	for attempt: int in 12:
+		if not OffWithHisHead.show_runs(_gs.data):
+			break
+		var action: StringName = OffWithHisHead.watch(_gs.data).next_action()
+		var spot: ScaffoldSpot = show.spot(action)
+		if await _go(_beside(spot.global_position), 60 * 60) != Go.ARRIVED:
+			return false
+		var eyes_down := func() -> bool:
+			return show.watch != null and not show.looking_up() \
+				and show.watch.time_left() > SHOW_MARGIN
+		var safe: bool = await _until(eyes_down, 60 * 10)
+		if not safe:
+			return false
+		if not _p().try_interact():
+			_note("no interact at the %s spot" % action)
+			return false
+		await _physics(1)
+	if not OffWithHisHead.show_over(_gs.data):
+		_note("the show never finished")
+		return false
+	_note("the show: QUOTA MET")
 	return true
 
 
@@ -539,9 +708,9 @@ func test_a_slice2_save_continues_into_the_citadel_with_everything_kept() -> voi
 	await _physics(2)
 	# Slice 3 progress on top of it: a carriage stop and a stamp.
 	await _talk_placed(_region().carriage_stop(&"citadel_wharf").coachman())
-	await _talk_placed(_region().get_node("NotaryBakersRow") as Talkable)
+	(_region().get_node("TuningPanel") as TuningPanel).add_stamp()
 	assert_bool(_gs.is_stop_unlocked(&"citadel_wharf")).is_true()
-	assert_array(_gs.data.stamps).is_equal([&"notary_bakers_row"] as Array[StringName])
+	assert_array(_gs.data.stamps).is_equal([&"debug_1"] as Array[StringName])
 	assert_int(_gs.save()).is_equal(OK)
 	# The file is the current version and every Slice 2 value is still in it.
 	var file: Dictionary = _file()
@@ -613,7 +782,7 @@ func _assert_end_state(with_vampire: bool) -> void:
 		assert_bool(d.flag(f)).override_failure_message(String(f)).is_true()
 	assert_array(d.key_items).is_empty()
 	assert_array(d.stamps).contains_exactly_in_any_order(
-		[&"notary_bakers_row", &"notary_bureau_terrace", &"notary_gilded_heights"])
+		[StampBook.COLLATERAL, StampBook.PENDING_DECEASED, StampBook.OFF_WITH_HIS_HEAD])
 	for stop: StringName in [&"camp", &"citadel_wharf", &"citadel_outer_ward", &"citadel_keep"]:
 		assert_bool(d.carriage_stops_unlocked.has(stop)).override_failure_message(String(stop)).is_true()
 	assert_bool(d.roster.has(&"vampire")).is_equal(with_vampire)
@@ -1393,7 +1562,10 @@ func _talk_lines(npc: Talkable) -> Array[String]:
 		return lines
 	await _physics(3)
 	if not _p().try_interact():
-		_note("no interact at %s" % npc.npc_id)
+		var near: Array = (_p().get_node("InteractSensor") as Area2D).get_overlapping_areas() \
+			.map(func(a: Area2D) -> String: return String(a.name))
+		_note("no interact at %s (player at %s, it at %s, overlapping %s)" % [npc.npc_id,
+			_p().global_position.round(), npc.global_position.round(), near])
 		return lines
 	var box: DialogueBox = _p().modal as DialogueBox
 	if box == null:

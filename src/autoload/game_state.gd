@@ -299,7 +299,7 @@ const DEBUG_STAMP_PREFIX: String = "debug_"
 
 ## F1's +1 Stamp (section 4.15): stamps the slip from the first debug source
 ## that has not stamped yet, through QuestRules (so the slip's flags move the
-## Appointment quest as a notary's stamp would), and saves. Returns the
+## Appointment quest as a stamp quest's stamp would), and saves. Returns the
 ## source used, or an empty id when the slip is full.
 func add_debug_stamp() -> StringName:
 	if stamp_book().is_full():

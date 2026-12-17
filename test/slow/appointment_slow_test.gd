@@ -3,15 +3,14 @@ extends GdUnitTestSuite
 ## in the 16 Dec 2026 timing. tools/test.sh dev leaves this folder out.
 ##
 ## Slice 3 chunk 12 (plan section 4.10): the Appointment Slip in play, in the
-## Lab with a real GameState. Three stand-in notaries (one per Lab district,
-## tagged) each stamp once; the gate clerk issues the slip and his line
+## Lab with a real GameState. The gate clerk issues the slip and his line
 ## changes with the stamp count; with three stamps he takes the slip and the
-## Lab Keep's gate opens for good (saved, open again after Continue); a
-## notary stamps no fourth time; F1's +1 Stamp and the F2 stamps line.
+## Lab Keep's gate opens for good (saved, open again after Continue); F1's
+## +1 Stamp and the F2 stamps line. Slice 4 chunk 8: the Lab's stand-in
+## notaries are gone; its stamps come from F1's +1 Stamp, through the quests.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
-const NOTARY_NODES: Array[String] = ["NotaryBakersRow", "NotaryBureauTerrace", "NotaryGildedHeights"]
 
 var _dir: String
 var _gs: Node
@@ -62,8 +61,11 @@ func _clerk() -> Talkable:
 	return _region().get_node("LabGateClerk") as Talkable
 
 
-func _notary(node_name: String) -> StandInNotary:
-	return _region().get_node(node_name) as StandInNotary
+## Three stamps from F1's +1 Stamp (debug sources, through the quests).
+func _three_stamps() -> void:
+	var panel: TuningPanel = _region().get_node("TuningPanel") as TuningPanel
+	for i: int in 3:
+		panel.add_stamp()
 
 
 ## Talks to [param npc] as player 1 to the end. Returns the lines shown.
@@ -137,21 +139,18 @@ func test_the_clerks_first_talk_issues_the_slip() -> void:
 	assert_array(_gs.data.key_items).is_equal([StampBook.SLIP])
 	assert_array(_on_disk().key_items).is_equal([StampBook.SLIP])
 	assert_array(_menu_errands()).is_equal([
-		"The Appointment: Have the Appointment Slip stamped by three notaries.",
+		"The Appointment: Have the Appointment Slip stamped by three offices in the city.",
 		"Key items: Appointment Slip"])
 	assert_bool(_gate().is_open()).is_false()
 
 
-func test_each_notary_stamps_once_and_the_clerks_line_follows_the_count() -> void:
+func test_the_clerks_line_follows_the_count() -> void:
 	_lab()
+	var panel: TuningPanel = _region().get_node("TuningPanel") as TuningPanel
 	var firsts: Array[String] = []
 	firsts.append((await _talk(_clerk()))[0])
-	for node_name: String in NOTARY_NODES:
-		var n: StandInNotary = _notary(node_name)
-		await _talk(n)
-		assert_bool(_gs.data.stamps.has(n.stamp_source)).is_true()
-		await _talk(n)  # a second talk stamps nothing
-		assert_int(_gs.data.stamps.count(n.stamp_source)).is_equal(1)
+	for i: int in 3:
+		panel.add_stamp()
 		firsts.append((await _talk(_clerk()))[0])
 	assert_str(firsts[0]).is_equal("Appointment only.")
 	assert_str(firsts[1]).starts_with("Appointment only. One stamp.")
@@ -161,8 +160,7 @@ func test_each_notary_stamps_once_and_the_clerks_line_follows_the_count() -> voi
 
 func test_with_three_stamps_the_clerk_takes_the_slip_and_the_gate_opens() -> void:
 	_lab()
-	for node_name: String in NOTARY_NODES:
-		await _talk(_notary(node_name))
+	_three_stamps()
 	# A full slip is not an appointment: the gate stays shut until the clerk.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -189,8 +187,7 @@ func test_with_three_stamps_the_clerk_takes_the_slip_and_the_gate_opens() -> voi
 
 func test_the_gate_is_open_after_continue() -> void:
 	_lab()
-	for node_name: String in NOTARY_NODES:
-		await _talk(_notary(node_name))
+	_three_stamps()
 	await _talk(_clerk())
 	assert_bool(_gs.continue_game()).is_true()
 	_router.start_game()
@@ -226,5 +223,5 @@ func test_f2_shows_the_stamps_once_there_is_one() -> void:
 	var has_line := func() -> bool:
 		return (overlay.call(&"lines") as Array).any(func(l: String) -> bool: return l.begins_with("Stamps:"))
 	assert_bool(has_line.call()).is_false()
-	await _talk(_notary("NotaryBakersRow"))
-	assert_array(overlay.call(&"lines")).contains(["Stamps: 1/3 (notary_bakers_row)"])
+	(lab.get_node("TuningPanel") as TuningPanel).add_stamp()
+	assert_array(overlay.call(&"lines")).contains(["Stamps: 1/3 (debug_1)"])
