@@ -89,6 +89,12 @@ static func receipts_line(receipts: ReceiptSet) -> String:
 	return "Receipts: %d/%d" % [receipts.found(), receipts.total()]
 
 
+## Slice 4 (section 4.11): Tobin's kill number ("Tobin: kill #37"), or
+## empty while untagged (*Kill #34*).
+static func tobin_line(kill_number: int) -> String:
+	return "" if kill_number <= 0 else "Tobin: kill #%d" % kill_number
+
+
 ## Slice 4 (section 4.11): the day/night phase ("Phase: Night").
 static func phase_line(phase: StringName) -> String:
 	return "Phase: %s" % DayPhase.label(phase)

@@ -26,6 +26,8 @@ const LEASH_COLOR: Color = Color(0.75, 0.75, 0.75)
 ## shield on its front arc (the shield soaks the whole hit).
 const BREAK_TEXT: String = "BREAK"
 const BREAK_COLOR: Color = Color(1.0, 0.75, 0.3)
+## The Zealot Militia's scarf (Slice 4, *Kill #34*).
+const MILITIA_SCARF: Color = Color(0.7, 0.12, 0.12)
 ## Bleed tick numbers and the stack drops over the head.
 const BLEED_COLOR: Color = Color(0.85, 0.1, 0.2)
 
@@ -70,6 +72,20 @@ var dormant: bool = false
 ## hero attacks), so a kill can be credited to its player (Slice 2 rule 8:
 ## the kill-90 bark comes from the triggering player). Null if never hit.
 var last_hit_source: Node2D = null
+## The hero id behind that last hit ([member Hitbox.source_id] for an
+## attack, the bleeding hero for a bleed tick), so a kill can be credited to
+## a hero (Slice 4, *Kill #34*: Tobin's killer). Empty if never hit by one.
+var last_hit_hero: StringName = &""
+## Slice 4 (*Kill #34*): Zealot Militia ([MilitiaLog]), set by the region's
+## [MilitiaWatch]; drawn with a scarf. Not exported, so a respawn starts
+## untagged and is tagged again.
+var militia: bool = false
+## Where its [EncounterCluster] placed it (global; the same after every
+## respawn), so one member can be told from another (Slice 4: Mara Ashe).
+## [constant Vector2.INF] outside a cluster.
+var placed_at: Vector2 = Vector2.INF
+## A name drawn over the head (Mara Ashe's "M. ASHE"), or empty.
+var nameplate: String = ""
 ## The Vampire's bleed on this enemy (Slice 3 section 4.2), or null until
 ## the first stack. Ticks in [method tick_bleed], bypasses shields, and is
 ## credited to the hero that applied it.
@@ -360,6 +376,7 @@ func tick_bleed(delta: float) -> void:
 	var result: DamageResult = DamageCalc.resolve(raw, mult)
 	if is_instance_valid(_bleed_source):
 		last_hit_source = _bleed_source
+		last_hit_hero = _bleed_source_id
 	health.damage(result.final_damage)
 	DamageNumber.spawn(self, global_position + Vector2(0, -24), result.final_damage, BLEED_COLOR)
 	damaged.emit(result)
@@ -450,6 +467,7 @@ func receive_hit(hitbox: Hitbox) -> void:
 		return
 	if hitbox.source != null:
 		last_hit_source = hitbox.source
+		last_hit_hero = hitbox.source_id
 	var hit_dir: Vector2 = hitbox.incoming_dir(global_position)
 	var front_hit: bool = shield != null and shield.absorbs(hit_dir)
 	var breaking: bool = hitbox.breaks_shield and shield != null
@@ -609,7 +627,19 @@ func _draw() -> void:
 	var lift: Vector2 = _body_offset()
 	draw_circle(lift, 10.0, color)
 	draw_line(lift, lift + facing * 14.0, Color.WHITE, 2.0)
+	if militia:
+		_draw_scarf(lift)
+	if nameplate != "":
+		draw_string(ThemeDB.fallback_font, lift + Vector2(-30, -22), nameplate,
+			HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color(0.95, 0.9, 0.8))
 	_draw_bleed(lift)
+
+
+## The Zealot Militia's scarf (placeholder): a red band round the neck with
+## a tail.
+func _draw_scarf(lift: Vector2) -> void:
+	draw_line(lift + Vector2(-8, 4), lift + Vector2(8, 4), MILITIA_SCARF, 3.0)
+	draw_line(lift + Vector2(6, 4), lift + Vector2(9, 11), MILITIA_SCARF, 2.5)
 
 
 ## One red drop per bleed stack over the head (placeholder).

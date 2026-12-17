@@ -1,0 +1,120 @@
+# Kill #34 (Slice 4 plan section 4.8 quest 4; Side Quests doc, Side Quest
+# 2). Stage indices of quest_kill_34: 0 Nell and her lunch pail, 1 the
+# Barracks roster, 2 the Infirmary orderly, 3 the Lost & Found helmet, 4 the
+# Quartermaster's envelope, 5 back to Nell. Quiet and sour: no jokes in
+# this one. The Brute, the Gunslinger and the Vampire react (the later
+# heroes' lines come with their slices). This file only sets the return's
+# flavour choice; everything the quest gives is its data. Tobin's kill
+# number and his killer come from tobin_kill() and tobin_hero().
+
+~ nell_waiting
+if boss_beaten()
+	Nell: The bells keep saying the Collector's gone. Da will be home now.
+Nell: My da's on patrol. He'll be back for supper.
+Nell: *She holds the lunch pail in both hands.*
+=> END
+
+~ nell
+if boss_beaten() and quest_stage("quest_kill_34") < 0
+	Nell: They say the Collector's gone. So the debt's gone too. Isn't it?
+if quest_done("quest_kill_34")
+	if chose("quest_kill_34", "lie")
+		Nell: He said one more season.
+		Nell: *She holds the lunch pail in both hands and watches the road.*
+	else
+		Nell: *She isn't here.*
+	=> END
+if quest_stage("quest_kill_34") < 0
+	Nell: He said one more season and the debt's paid. He's late. He's never late. I brought his lunch.
+	if active_hero == "brute"
+		Brute: We'll find your dad.
+		Brute: *He means it.*
+	elif active_hero == "gunslinger"
+		Gunslinger: Militia, huh. ...Which patrol?
+	elif active_hero == "vampire"
+		Vampire: Soldiers seldom come home, child. ...Forgive me. We will look.
+	Nell: Tobin Ashe. They keep the names in the Barracks.
+	=> END
+if quest_stage("quest_kill_34") < 5
+	Nell: Did they know where he is?
+	Nell: *She doesn't wait for an answer. She goes back to watching the road.*
+	=> END
+Nell: *She sees the helmet before you say anything.*
+Nell: Did you find him? Did he say anything?
+- Tell the truth => nell_truth
+- Lie ("We didn't find him.") => nell_lie
+
+~ nell_truth
+do choose("quest_kill_34", "truth", ["truth", "lie"])
+Nell: *She is silent for a long time.*
+Nell: *Then she takes the helmet.* Thank you for telling me.
+Nell: *She walks home with the helmet and the lunch pail.*
+=> END
+
+~ nell_lie
+do choose("quest_kill_34", "lie", ["truth", "lie"])
+Nell: *She nods.* Then I'll wait.
+=> END
+
+~ roster
+if quest_stage("quest_kill_34") >= 1
+	Roster: ASHE, T. Walker, City Patrol. Enlisted against family debt. Status: pending.
+else
+	Roster: Names in columns, a debt beside every one. Under Status, the same word all the way down: pending.
+=> END
+
+~ orderly
+if boss_beaten()
+	Orderly: The Collector's beaten, they say. The beds are still empty.
+if quest_stage("quest_kill_34") == 2
+	Orderly: Ashe? On patrol?
+	Orderly: *He shrugs.* Nobody comes back from patrol wounded anymore. Not since you lot came through.
+	if active_hero == "brute"
+		Brute: ...
+	elif active_hero == "gunslinger"
+		Gunslinger: Not wounded. Right.
+	elif active_hero == "vampire"
+		Vampire: No. I suppose they would not.
+	Orderly: Try the Lost & Found. That's where the helmets go.
+	=> END
+Orderly: Twenty beds. All made. Nobody in them.
+=> END
+
+~ helmet
+if quest_stage("quest_kill_34") < 3
+	Shelf: A shelf of dented militia helmets, each with a paper tag.
+	=> END
+Shelf: A shelf of dented militia helmets, each with a paper tag.
+Shelf: One tag reads: "Recovered, city patrol. Region count: {{tobin_kill()}}."
+Shelf: It's the same number as the kill counter.
+if tobin_hero() == "brute"
+	Shelf: The dent is the shape of a gauntlet.
+elif tobin_hero() == "gunslinger"
+	Shelf: A neat hole, where a ricochet went in.
+elif tobin_hero() == "vampire"
+	Shelf: Claw marks, four of them.
+elif tobin_hero() == "necromancer"
+	Shelf: Scratches the shape of bones.
+elif tobin_hero() == "engineer"
+	Shelf: Turret shrapnel, still in the brass.
+elif tobin_hero() == "duelist"
+	Shelf: A single clean thrust.
+Shelf: Folded inside the helmet is a child's drawing of two stick figures holding hands. It says HOME SOON.
+if active_hero == tobin_hero() and active_hero == "brute"
+	Brute: *holds his gauntlet next to the dent* ...That's my hand.
+elif active_hero == tobin_hero() and active_hero == "gunslinger"
+	Gunslinger: ...That's my round.
+elif active_hero == tobin_hero() and active_hero == "vampire"
+	Vampire: I remember his taste. I did not remember his face.
+=> END
+
+~ quartermaster
+if boss_beaten()
+	Quartermaster: Collector's beaten. Regulations stay.
+if quest_stage("quest_kill_34") == 4
+	Quartermaster: *He looks at the helmet and opens a drawer without being asked.*
+	Quartermaster: Back pay for T. Ashe. Nobody's claimed it. Finder's fee goes to whoever brings the helmet in. Regulation.
+	Quartermaster: *He hands over a small pay envelope.*
+	=> END
+Quartermaster: Boots, scarves, helmets. Sign for what you take. Return what's left.
+=> END

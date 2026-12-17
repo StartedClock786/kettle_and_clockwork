@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+
+[sub_resource type="Resource" id="Cond"]
+script = ExtResource("3_cond")
+phase = 2
+kill_rule = &"tobin_tagged"
+
+[sub_resource type="Resource" id="Stage_pail"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"nell"
+short_text = "A girl with a lunch pail waits at the barracks gate every evening."
+
+[sub_resource type="Resource" id="Stage_roster"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"barracks_roster"
+short_text = "Nell's father, Tobin Ashe, hasn't come home. Check the roster in the Barracks."
+
+[sub_resource type="Resource" id="Stage_orderly"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"infirmary_orderly"
+short_text = "The roster says \"Status: pending\". Ask at the Infirmary."
+
+[sub_resource type="Resource" id="Stage_helmet"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"lost_found_helmet"
+short_text = "Nobody at the Infirmary. Try the Lost & Found."
+
+[sub_resource type="Resource" id="Stage_envelope"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"quartermaster"
+short_text = "Take the helmet to the Quartermaster's."
+reward_cores = 1
+
+[sub_resource type="Resource" id="Stage_return"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"nell"
+short_text = "Go back to Nell at the barracks gate. She waits in the evening."
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_kill_34"
+display_name = "Kill #34"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_pail"), SubResource("Stage_roster"), SubResource("Stage_orderly"), SubResource("Stage_helmet"), SubResource("Stage_envelope"), SubResource("Stage_return")])
+start_conditions = SubResource("Cond")

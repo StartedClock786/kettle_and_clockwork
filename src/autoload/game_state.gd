@@ -57,6 +57,9 @@ var parties: Dictionary = {}
 ## check reads instead of the real active hero, or empty. Debug only, never
 ## saved; kept across rests, scene changes, New Game and Continue.
 var pretend_hero: StringName = &""
+## F1 *Tag Tobin now* (Slice 4 section 4.11): the next militia kill is Tobin,
+## whatever its number. Debug only, never saved; cleared once he is tagged.
+var tag_tobin_next: bool = false
 ## How many players the regions give rigs to. Slice 2 renders 1P only; tests
 ## set 2 for the 2P-readiness checks.
 var player_count: int = 1
@@ -655,6 +658,29 @@ func _cache_catalog() -> CacheCatalog:
 	if tuning != null:
 		return tuning.get(&"caches") as CacheCatalog
 	return load("res://src/data/cache_catalog.tres") as CacheCatalog
+
+
+# --- Kill #34 (Slice 4 plan section 4.8 quest 4) ---
+
+## A Zealot Militia kill was counted in [param region_id] as kill number
+## [param k], credited to [param hero]: tags Tobin through [MilitiaLog]
+## (the first at or past 34, or the next one after F1 *Tag Tobin now*) and
+## saves. Returns true when this kill tagged him.
+func record_militia_kill(region_id: StringName, k: int, hero: StringName) -> bool:
+	if not MilitiaLog.record(region(region_id), k, hero, tag_tobin_next):
+		return false
+	tag_tobin_next = false
+	save()
+	return true
+
+
+## F1 *Tag Tobin now*: the next militia kill tags Tobin. False when he is
+## tagged already (nothing to do).
+func tag_tobin_now() -> bool:
+	if MilitiaLog.tobin_kill(data) > 0:
+		return false
+	tag_tobin_next = true
+	return true
 
 
 # --- hero spots (Slice 4 plan section 4.7) ---

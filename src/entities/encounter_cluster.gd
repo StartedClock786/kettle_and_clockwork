@@ -325,6 +325,7 @@ func _free_members() -> void:
 
 func _adopt(enemy: Enemy) -> void:
 	enemy.dormant = true
+	enemy.placed_at = enemy.global_position
 	enemy.set_home(enemy.global_position, patrol)
 	members.append(enemy)
 	if withheld:

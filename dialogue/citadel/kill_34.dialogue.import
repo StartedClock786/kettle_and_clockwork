@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://caged2vyt6v2h"
+path="res://.godot/imported/kill_34.dialogue-afe8056c2793eec3e258dc52fc091604.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/kill_34.dialogue"
+dest_files=["res://.godot/imported/kill_34.dialogue-afe8056c2793eec3e258dc52fc091604.tres"]
+
+[params]
+
+defaults=true
