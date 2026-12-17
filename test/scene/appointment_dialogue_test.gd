@@ -1,14 +1,13 @@
 extends GdUnitTestSuite
-## Slice 3 chunk 12 (plan section 4.10): the Tax Office clerk's and the
-## stand-in notaries' dialogue, run headless through DialogueContext. The
-## clerk says "Appointment only." and a different line for every stamp
-## count, and his own line once the appointment is kept; he issues the slip
-## only by setting its flag (the quest gives it). Each notary stamps,
-## refuses a second stamp, and refuses a full slip. Neither pays anything
-## (section 3 rule 2; the search test covers the files).
+## Slice 3 chunk 12 (plan section 4.10): the Tax Office clerk's dialogue,
+## run headless through DialogueContext. The clerk says "Appointment only."
+## and a different line for every stamp count, and his own line once the
+## appointment is kept; he issues the slip only by setting its flag (the
+## quest gives it). He pays nothing (section 3 rule 2; the search test
+## covers the files). Slice 4 chunk 8: the stand-in notaries and their
+## dialogue are gone, and no clerk line sends the heroes to a notary.
 
 const CLERK: String = "res://dialogue/tax_clerk.dialogue"
-const NOTARIES: String = "res://dialogue/stand_in_notaries.dialogue"
 const HEROES: Array[String] = ["brute", "gunslinger", "vampire"]
 
 
@@ -95,41 +94,16 @@ func test_once_kept_the_clerk_waves_you_through() -> void:
 	assert_str(lines[0]).contains("Your appointment is kept")
 
 
-# --- the notaries ---
+# --- Slice 4 chunk 8: no notaries ---
 
-func test_each_notary_stamps_a_fresh_slip() -> void:
-	for spot: String in ["bakers_row", "bureau_terrace", "gilded_heights"]:
-		var lines: Array[String] = await _run(NOTARIES, spot, DialogueContext.make("brute", _data(0)))
-		assert_str(lines[lines.size() - 1]).override_failure_message(spot).contains("KA-CHUNK")
-
-
-func test_a_notary_without_a_slip_hands_one_over() -> void:
-	var lines: Array[String] = await _run(NOTARIES, "bakers_row", DialogueContext.make("brute", _data(0, false)))
-	assert_bool(lines.any(func(l: String) -> bool: return l.contains("No slip?"))).is_true()
-	var with_slip: Array[String] = await _run(NOTARIES, "bakers_row", DialogueContext.make("brute", _data(1)))
-	assert_bool(with_slip.any(func(l: String) -> bool: return l.contains("No slip?"))).is_false()
+func test_no_clerk_line_names_a_notary() -> void:
+	for hero: String in HEROES:
+		for data: SaveData in [_data(0, false), _data(0), _data(1), _data(2), _data(3),
+				_data(3, false, true)]:
+			var lines: Array[String] = await _run(CLERK, "start", DialogueContext.make(hero, data))
+			for l: String in lines:
+				assert_bool(l.to_lower().contains("notar")).override_failure_message(l).is_false()
 
 
-func test_a_notary_who_stamped_says_so() -> void:
-	var data := _data(1)
-	data.stamps.append(&"notary_bureau_terrace")
-	var lines: Array[String] = await _run(NOTARIES, "bureau_terrace", DialogueContext.make("brute", data))
-	assert_array(lines).has_size(1)
-	assert_str(lines[0]).contains("Already stamped")
-
-
-func test_a_notary_refuses_a_full_slip() -> void:
-	var lines: Array[String] = await _run(NOTARIES, "gilded_heights", DialogueContext.make("brute", _data(3)))
-	assert_array(lines).has_size(1)
-	assert_str(lines[0]).contains("Three stamps")
-	assert_bool(lines[0].contains("KA-CHUNK")).is_false()
-
-
-func test_the_notary_lines_set_nothing() -> void:
-	for spot: String in ["bakers_row", "bureau_terrace", "gilded_heights"]:
-		var ctx := DialogueContext.make("gunslinger", _data(0, false))
-		var raised: Array[StringName] = []
-		ctx.flag_set.connect(func(id: StringName) -> void: raised.append(id))
-		await _run(NOTARIES, spot, ctx)
-		assert_array(raised).is_empty()
-		assert_array(ctx.data.stamps).is_empty()
+func test_the_notaries_dialogue_is_gone() -> void:
+	assert_bool(FileAccess.file_exists("res://dialogue/stand_in_notaries.dialogue")).is_false()

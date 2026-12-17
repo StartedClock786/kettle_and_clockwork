@@ -50,6 +50,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"tax_collector": tuning.get(&"tax_collector"),
 		"day_night": tuning.get(&"day_night"),
 		"flare": tuning.get(&"flare"),
+		"quest_minigames": tuning.get(&"quest_minigames"),
 	}
 
 
@@ -71,6 +72,20 @@ static func all() -> Array[TuningParam]:
 static func slice4() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice4_day_night()
 	out.append_array(_slice4_flare())
+	out.append_array(_slice4_clipboard())
+	return out
+
+
+## Chunk 8: Crackwell's clipboard cycle (section 4.8 quest 3, in
+## quest_minigame_tuning.tres): each look down is one slider, keys
+## "quest_minigames/clip_down:0" to ":3", and the look up.
+static func _slice4_clipboard() -> Array[TuningParam]:
+	var group: String = "Off With His Head"
+	var out: Array[TuningParam] = []
+	for i: int in 4:
+		out.append(TuningParam.of("quest_minigames", "clip_down:%d" % i, 0.1, 10.0, 0.1)
+			.in_group(group))
+	out.append(TuningParam.of("quest_minigames", "clip_up", 0.1, 10.0, 0.1).in_group(group))
 	return out
 
 
@@ -457,7 +472,13 @@ static func read(param: TuningParam, globals: GlobalTuning, matchups: MatchupTab
 	if param.is_matchup():
 		return float(_table(matchups, param.matchup_side).get(param.field, 1.0))
 	var target: Object = _target(param, globals, heroes, extra)
-	return float(target.get_indexed(param.field)) if target != null else 0.0
+	if target == null:
+		return 0.0
+	var item: Array = _array_item(target, param.field)
+	if not item.is_empty():
+		var values: PackedFloat32Array = target.get(item[0])
+		return float(values[item[1]]) if item[1] < values.size() else 0.0
+	return float(target.get_indexed(param.field))
 
 
 ## Writes [param value] into the live resource, clamped to the slider range
@@ -471,11 +492,31 @@ static func write(param: TuningParam, globals: GlobalTuning, matchups: MatchupTa
 	var target: Object = _target(param, globals, heroes, extra)
 	if target == null:
 		return
+	var item: Array = _array_item(target, param.field)
+	if not item.is_empty():
+		# A field such as "clip_down:1" is one entry of a float array.
+		var values: PackedFloat32Array = target.get(item[0])
+		if item[1] < values.size():
+			values[item[1]] = v
+			target.set(item[0], values)
+		return
 	if param.is_int:
 		target.set_indexed(param.field, roundi(v))
 	else:
 		# A field such as "night_tint:r" is one channel of a Color.
 		target.set_indexed(param.field, v)
+
+
+## For a field "name:index" whose property is a float array, [name, index];
+## else empty ("night_tint:r" is a Color channel, read with get_indexed).
+static func _array_item(target: Object, field: String) -> Array:
+	if not field.contains(":"):
+		return []
+	var name: String = field.get_slice(":", 0)
+	var index: String = field.get_slice(":", 1)
+	if not index.is_valid_int() or not (target.get(name) is PackedFloat32Array):
+		return []
+	return [name, index.to_int()]
 
 
 ## The matchup Dictionary for [param side] ("dealt", "taken" or "bleed").
@@ -495,7 +536,8 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 	if param.is_hero():
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
-		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night", "flare":
+		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night", "flare", \
+				"quest_minigames":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -552,6 +594,8 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 	_append_block(lines, "[day_night_tuning.tres]", "day_night", "",
 		extra.get("day_night") as Object)
 	_append_block(lines, "[flare_tuning.tres]", "flare", "", extra.get("flare") as Object)
+	_append_block(lines, "[quest_minigame_tuning.tres]", "quest_minigames", "",
+		extra.get("quest_minigames") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),

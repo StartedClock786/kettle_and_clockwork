@@ -1,25 +1,15 @@
 extends GdUnitTestSuite
-## Slice 3 chunk 12 (plan section 4.10): the stand-in notaries are Slice 3
+## Slice 3 chunk 12 (plan section 4.10): the stand-in notaries were Slice 3
 ## only. This search lists every node tagged [code]temporary_stand_in[/code]
-## (or running the StandInNotary script) in every scene, so none survives
-## Slice 4 by accident: Slice 4 empties [constant EXPECTED_NODES] and
-## [constant STAND_IN_FILES] and deletes those files.
+## (or running the old StandInNotary script) in every scene. Slice 4 chunk 8
+## (plan section 5, "Search tests") removed them, their dialogue and their
+## quests: the search now finds none, and the files are gone.
 
 const TAG: String = "temporary_stand_in"
 const NOTARY_SCRIPT: String = "res://src/quests/stand_in_notary.gd"
 const ROOTS: Array[String] = ["res://scenes", "res://src", "res://test/fixtures"]
 
-## "scene path:node name" of every stand-in: the Lab's three and (chunk 16)
-## the Citadel's three, at the area doc's notary spots.
-const EXPECTED_NODES: Array[String] = [
-	"res://scenes/regions/citadel/citadel.tscn:NotaryBakersRow",
-	"res://scenes/regions/citadel/citadel.tscn:NotaryBureauTerrace",
-	"res://scenes/regions/citadel/citadel.tscn:NotaryGildedHeights",
-	"res://scenes/lab.tscn:NotaryBakersRow",
-	"res://scenes/lab.tscn:NotaryBureauTerrace",
-	"res://scenes/lab.tscn:NotaryGildedHeights",
-]
-## Everything that exists only for the stand-ins.
+## Everything that existed only for the stand-ins (removed in Slice 4 chunk 8).
 const STAND_IN_FILES: Array[String] = [
 	"res://src/quests/stand_in_notary.gd",
 	"res://dialogue/stand_in_notaries.dialogue",
@@ -73,43 +63,32 @@ func _found() -> Array:
 	return out
 
 
-func test_the_search_lists_exactly_the_expected_stand_ins() -> void:
+func test_no_stand_in_survives_chunk_8() -> void:
 	var names: Array[String] = []
 	for entry: Array in _found():
 		names.append(String(entry[0]))
-	names.sort()
-	var expected: Array[String] = EXPECTED_NODES.duplicate()
-	expected.sort()
-	assert_array(names).is_equal(expected)
+	assert_array(names).is_empty()
 
 
-func test_every_stand_in_is_tagged_in_its_scene_and_runs_the_notary_script() -> void:
-	for entry: Array in _found():
-		assert_bool(entry[1]).override_failure_message("%s is not tagged" % entry[0]).is_true()
-		assert_bool(entry[2]).override_failure_message("%s is not a notary" % entry[0]).is_true()
+func test_the_lab_loads_with_no_tagged_node() -> void:
+	# (The Citadel is searched as text above; it is too big to load here.)
+	for path: String in ["res://scenes/lab.tscn"]:
+		var scene: Node = auto_free((load(path) as PackedScene).instantiate())
+		var tagged: Array[String] = []
+		for child: Node in scene.get_children():
+			if child.is_in_group(StringName(TAG)):
+				tagged.append(String(child.name))
+		assert_array(tagged).override_failure_message(path).is_empty()
 
 
-func test_the_notary_script_tags_itself_too() -> void:
-	var n := StandInNotary.new()
-	add_child(n)
-	assert_bool(n.is_in_group(StringName(TAG))).is_true()
-	n.queue_free()
-	assert_str(String(StandInNotary.TAG)).is_equal(TAG)
-
-
-func test_the_lab_loads_with_three_tagged_notaries() -> void:
-	var lab: Node = auto_free((load("res://scenes/lab.tscn") as PackedScene).instantiate())
-	var tagged: Array[String] = []
-	for child: Node in lab.get_children():
-		if child.is_in_group(StringName(TAG)):
-			tagged.append(String(child.name))
-	tagged.sort()
-	assert_array(tagged).is_equal(["NotaryBakersRow", "NotaryBureauTerrace", "NotaryGildedHeights"])
-
-
-func test_the_stand_in_files_are_listed_and_exist() -> void:
+func test_the_stand_in_files_are_gone() -> void:
 	for path: String in STAND_IN_FILES:
-		assert_bool(FileAccess.file_exists(path)).override_failure_message(path).is_true()
+		assert_bool(FileAccess.file_exists(path)).override_failure_message(path).is_false()
+		assert_bool(ResourceLoader.exists(path)).override_failure_message(path).is_false()
+	for name: String in ["NotaryBakersRow", "NotaryBureauTerrace", "NotaryGildedHeights"]:
+		for path: String in ["res://scenes/lab.tscn", "res://scenes/regions/citadel/citadel.tscn"]:
+			assert_bool(FileAccess.get_file_as_string(path).contains("name=\"%s\"" % name)) \
+				.override_failure_message("%s in %s" % [name, path]).is_false()
 
 
 func test_the_search_finds_a_planted_stand_in() -> void:

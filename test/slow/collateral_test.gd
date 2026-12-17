@@ -124,11 +124,11 @@ func test_edmund_stands_outside_his_bakery_by_day_only() -> void:
 		if (d as District).rect.has_point(e.global_position):
 			district = d as District
 	assert_str(String(district.district_id)).is_equal("bakers_row")
-	# His bakery's door is just behind him; Crumb has stepped aside.
+	# His bakery's door is just behind him; Crumb (who stepped aside in
+	# chunk 6) is gone since chunk 8.
 	var door: Node2D = _region().get_node("Doors/EdmundsBakeryDoor") as Node2D
 	assert_float(door.global_position.distance_to(e.global_position)).is_less(200.0)
-	var crumb: Node2D = _region().get_node("NotaryBakersRow") as Node2D
-	assert_float(crumb.global_position.distance_to(e.global_position)).is_greater_equal(100.0)
+	assert_object(_region().get_node_or_null("NotaryBakersRow")).is_null()
 	# Day: there. Night: gone, without a reload. Day again: back.
 	var po: PhaseOnly = PhaseOnly.of(e)
 	assert_object(po).is_not_null()

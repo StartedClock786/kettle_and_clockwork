@@ -259,6 +259,32 @@ func test_a_run_with_two_rejections() -> void:
 	await _run_whole_quest([1, 4] as Array[int])
 
 
+## Slice 4 chunk 8 (found by the Slice 3 main path's bot): a player who
+## stays beside Window 1, where the card went in last, can talk to
+## Pendleworth through the sensor once he arrives there.
+func test_a_player_waiting_at_window_one_can_talk_to_him_when_he_arrives() -> void:
+	_hall()
+	_start()
+	for w: int in ORDER:
+		assert_int(_hand_in(w)).is_equal(R.STAMPED)
+	assert_int(_stage()).is_equal(PendingDeceased.FINAL_STAGE)
+	# Waiting where the card went in, below Window 1 (his spot).
+	_p().global_position = _window(1).global_position + Vector2(0, 72)
+	var pw: Pendleworth = _pendleworth()
+	pw.auto_step = true
+	for i: int in 240:
+		await get_tree().physics_frame
+		if pw.state == Pendleworth.State.AT_WINDOW:
+			break
+	assert_int(pw.state).is_equal(Pendleworth.State.AT_WINDOW)
+	for i: int in 3:
+		await get_tree().physics_frame
+		await get_tree().process_frame
+	assert_bool(_p().try_interact()).is_true()
+	assert_object(_p().modal).is_not_null()
+	assert_object((_p().modal as DialogueBox).talkable).is_same(pw)
+
+
 func test_a_window_stamps_its_box_and_saves_it_at_once() -> void:
 	_start()
 	_hall()

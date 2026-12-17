@@ -153,20 +153,22 @@ func test_a_full_slip_gets_no_stamp_and_the_quest_goes_on() -> void:
 
 
 func test_crumbs_stamp_counts_as_collaterals_so_it_never_stamps_twice() -> void:
-	_rules.notify(O.TALK, &"notary_bakers_row")
-	assert_array(_data.stamps).is_equal([&"notary_bakers_row"] as Array[StringName])
+	# Chunk 8 removed Crumb; a version 3 save made while he stood (chunks 0
+	# to 7) can still hold his stamp under his own id.
+	_data.stamps.append(&"notary_bakers_row")
 	_stamped.clear()
 	_run_to(2)
 	_rules.notify(O.TALK, Collateral.IVY)
 	assert_array(_data.stamps).is_equal([&"notary_bakers_row"] as Array[StringName])
 	assert_array(_stamped).is_empty()
 	assert_int(_stage()).is_equal(3)
-	# And Crumb after Ivy gives nothing either.
+	# And his id after Ivy's stamp is refused.
 	var fresh := SaveData.new()
 	_rules = _make(fresh)
 	_data = fresh
 	_run_to(3)
-	_rules.notify(O.TALK, &"notary_bakers_row")
+	assert_bool(_rules.give_stamp(&"notary_bakers_row")).is_false()
+	assert_int(_rules.notify(O.TALK, &"notary_bakers_row")).is_equal(0)
 	assert_array(fresh.stamps).is_equal([&"collateral"] as Array[StringName])
 
 

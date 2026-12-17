@@ -113,9 +113,10 @@ func stamps() -> int:
 	return data.stamps.size()
 
 
-## True once [param source_id] has stamped the Appointment Slip (a notary
-## asks this about himself). Slice 4: a notary and the quest that replaces
-## it count as one source ([method StampBook.canonical]).
+## True once [param source_id] has stamped the Appointment Slip (a stamp
+## quest's giver asks this about his quest). Slice 4: a Slice 3 notary and
+## the quest that replaced him count as one source
+## ([method StampBook.canonical]).
 func stamped(source_id: String) -> bool:
 	return StampBook.new(data).has_stamp(StringName(source_id))
 

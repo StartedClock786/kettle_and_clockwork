@@ -1,17 +1,19 @@
 extends GdUnitTestSuite
 ## Slice 3 chunk 12 (plan section 4.10): the Appointment Slip in play, in the
-## Lab with a real GameState. Three stand-in notaries (one per Lab district,
-## tagged) each stamp once; the gate clerk issues the slip and his line
+## Lab with a real GameState. The gate clerk issues the slip and his line
 ## changes with the stamp count; with three stamps he takes the slip and the
-## Lab Keep's gate opens for good (saved, open again after Continue); a
-## notary stamps no fourth time; F1's +1 Stamp and the F2 stamps line.
+## Lab Keep's gate opens for good (saved, open again after Continue); no
+## fourth stamp; F1's +1 Stamp and the F2 stamps line.
+##
+## Slice 4 chunk 8: the Lab's three stand-in notaries are gone (the Citadel's
+## stamp quests stamp the slip; plan section 2); the Lab's stamps come from
+## F1's +1 Stamp, through the quests.
 ##
 ## Tests of 0.2 s or more (16 Dec 2026 timing) are in test/slow/appointment_slow_test.gd;
 ## tools/test.sh dev leaves that folder out.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
-const NOTARY_NODES: Array[String] = ["NotaryBakersRow", "NotaryBureauTerrace", "NotaryGildedHeights"]
 
 var _dir: String
 var _gs: Node
@@ -62,8 +64,8 @@ func _clerk() -> Talkable:
 	return _region().get_node("LabGateClerk") as Talkable
 
 
-func _notary(node_name: String) -> StandInNotary:
-	return _region().get_node(node_name) as StandInNotary
+func _panel() -> TuningPanel:
+	return _region().get_node("TuningPanel") as TuningPanel
 
 
 ## Talks to [param npc] as player 1 to the end. Returns the lines shown.
@@ -112,20 +114,11 @@ func _menu_errands() -> Array[String]:
 
 # --- the Lab's pieces ---
 
-func test_the_lab_has_three_notaries_in_three_different_districts() -> void:
+func test_the_lab_has_no_notary_any_more() -> void:
 	var lab: Region = _lab()
-	var districts: Dictionary = {}
-	for node_name: String in NOTARY_NODES:
-		var n: StandInNotary = _notary(node_name)
-		assert_object(n).override_failure_message(node_name).is_not_null()
-		assert_bool(n.is_in_group(StandInNotary.TAG)).is_true()
-		assert_bool(n.is_in_group(&"poi")).is_true()
-		assert_str(String(n.npc_id)).is_equal(String(n.stamp_source))
-		for d: District in lab.districts():
-			if d.rect.has_point(n.global_position):
-				districts[d.district_id] = true
-				break
-	assert_int(districts.size()).is_equal(3)
+	for node_name: String in ["NotaryBakersRow", "NotaryBureauTerrace", "NotaryGildedHeights"]:
+		assert_object(lab.get_node_or_null(node_name)).override_failure_message(node_name).is_null()
+	assert_array(get_tree().get_nodes_in_group(&"temporary_stand_in")).is_empty()
 
 
 func test_the_clerk_stands_outside_the_closed_gate() -> void:
@@ -138,32 +131,34 @@ func test_the_clerk_stands_outside_the_closed_gate() -> void:
 	assert_bool(_gate().is_in_group(&"poi")).is_true()
 
 
-func test_a_notary_met_before_the_clerk_hands_over_the_slip() -> void:
+func test_a_stamp_before_the_clerk_hands_over_the_slip() -> void:
 	_lab()
-	await _talk(_notary("NotaryGildedHeights"))
-	assert_array(_gs.data.stamps).is_equal([&"notary_gilded_heights"])
+	assert_str(String(_panel().add_stamp())).is_equal("debug_1")
+	assert_array(_gs.data.stamps).is_equal([&"debug_1"])
 	assert_array(_gs.data.key_items).is_equal([StampBook.SLIP])
 
 
-func test_a_notary_gives_no_fourth_stamp() -> void:
+func test_there_is_no_fourth_stamp() -> void:
 	_lab()
-	var panel: TuningPanel = _region().get_node("TuningPanel") as TuningPanel
+	var panel: TuningPanel = _panel()
 	panel.add_stamp()
 	panel.add_stamp()
 	panel.add_stamp()
-	var lines: Array[String] = await _talk(_notary("NotaryBakersRow"))
-	assert_str(lines[0]).contains("Three stamps already")
+	assert_str(String(panel.add_stamp())).is_equal("")
 	assert_array(_gs.data.stamps).is_equal([&"debug_1", &"debug_2", &"debug_3"])
+	var lines: Array[String] = await _talk(_clerk())
+	assert_str(lines[0]).contains("Three stamps")
 
 
 func test_the_slip_goes_only_to_the_save_never_to_a_rig() -> void:
-	# 2P-readiness: the slip and its stamps are shared (one save).
+	# 2P-readiness: the slip and its stamps are shared (one save). Player 2
+	# asks the clerk for it.
 	_gs.player_count = 2
 	_lab()
 	var p2: Player = _region().player(2)
 	assert_object(p2).is_not_null()
-	_p1().global_position = _notary("NotaryBakersRow").global_position
-	var box: DialogueBox = _notary("NotaryBakersRow").interact(p2)
+	_p1().global_position = _clerk().global_position
+	var box: DialogueBox = _clerk().interact(p2)
 	assert_object(box.player).is_same(p2)
 	assert_bool(_p1().has_modal()).is_false()
 	box.auto_step = false
@@ -175,4 +170,8 @@ func test_the_slip_goes_only_to_the_save_never_to_a_rig() -> void:
 		box.press_dash()
 		box.press_interact()
 		await get_tree().process_frame
-	assert_array(_gs.data.stamps).is_equal([&"notary_bakers_row"])
+	assert_array(ended).has_size(1)
+	assert_array(_gs.data.key_items).is_equal([StampBook.SLIP])
+	assert_bool(_gs.data.flag(StampBook.ISSUED_FLAG)).is_true()
+	_panel().add_stamp()
+	assert_array(_gs.data.stamps).is_equal([&"debug_1"])

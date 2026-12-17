@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_problem"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"dimble"
+short_text = "Headsman Dimble at the scaffold has a problem with an inspector."
+
+[sub_resource type="Resource" id="Stage_props"]
+script = ExtResource("2_stage")
+objective = 6
+target_items = Array[StringName]([&"cabbage", &"raspberry_jam", &"trapdoor_key"])
+short_text = "Find a head-sized cabbage (Outer Ward kitchens), raspberry jam (the Evidence Yard) and the trapdoor key (a Clockwork Sentry, Outer Ward battlements)."
+
+[sub_resource type="Resource" id="Stage_show"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"show_actions"
+target_count = 4
+short_text = "Stage the execution at the scaffold. Only while Crackwell reads her clipboard."
+take_items = Array[StringName]([&"cabbage", &"raspberry_jam", &"trapdoor_key"])
+reward_stamp = &"off_with_his_head"
+
+[sub_resource type="Resource" id="Stage_certificate"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"dimble"
+short_text = "Dimble fainted. Bring him round and fill in the certificate."
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_off_with_his_head"
+display_name = "Off With His Head (Allegedly)"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_problem"), SubResource("Stage_props"), SubResource("Stage_show"), SubResource("Stage_certificate")])

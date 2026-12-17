@@ -252,7 +252,7 @@ func recruit_vampire() -> void:
 
 
 ## Stamps the Appointment Slip once from a debug source (section 4.15),
-## through the quests like a notary's stamp, and saves. Returns the source
+## through the quests like a stamp quest's stamp, and saves. Returns the source
 ## used ("debug_1", ...), or an empty id when the slip is full.
 func add_stamp() -> StringName:
 	var gs: Node = _game_state()

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://pddccpl2lq54"
+path="res://.godot/imported/off_with_his_head.dialogue-1eac168ec732f625b54e4aeacacb82ad.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/off_with_his_head.dialogue"
+dest_files=["res://.godot/imported/off_with_his_head.dialogue-1eac168ec732f625b54e4aeacacb82ad.tres"]
+
+[params]
+
+defaults=true

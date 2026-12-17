@@ -1,0 +1,101 @@
+# Off With His Head (Allegedly), the third stamp quest (Slice 4 plan section
+# 4.8 quest 3; Side Quests doc, Side Quest 3). Stage indices of
+# quest_off_with_his_head: 0 Dimble at the scaffold, 1 the three props (any
+# order), 2 the show (four actions while Crackwell reads her clipboard), 3
+# Dimble comes round and the certificate is filled in. The Brute, the
+# Gunslinger and the Vampire react (the later heroes' lines come with their
+# slices). This file only sets the certificate's flavour choice; everything
+# the quest gives is its data.
+
+~ dimble
+if boss_beaten() and quest_stage("quest_off_with_his_head") < 0
+	Dimble: The Collector's beaten, they say. Nobody's told the Quota Office. Nobody ever tells the Quota Office anything.
+if quest_done("quest_off_with_his_head")
+	if chose("quest_off_with_his_head", "cabbage")
+		Dimble: *He nods at the frame above his block.* "Cabbage." Twenty-two years, and that's the first honest report I've filed.
+	elif chose("quest_off_with_his_head", "natural_causes")
+		Dimble: *He nods at the frame above his block.* "Natural Causes." It's natural to drop through a trapdoor. Gravity's natural.
+	else
+		Dimble: *He nods at the frame above his block.* "Paperwork." Nobody's ever argued with that one.
+	Dimble: Fennick sends a postcard. The food's worse out there, he says. He's never been happier.
+	=> END
+if quest_stage("quest_off_with_his_head") <= 0
+	Dimble: *A huge man in a black hood is knitting a second pompom on the scaffold steps. He stops when he sees you.*
+	Dimble: Headsman Dimble. Twenty-two years on this scaffold.
+	Dimble: Twenty-two years. I've reported four hundred executions. Mostly cabbages. Nobody checks the basket.
+	Dimble: I faint at the sight of blood. I faint at the sight of jam, mostly. It looks like blood.
+	Dimble: Today Quota Inspector Crackwell is coming to watch one in person. And that's Fennick up there.
+	Dimble: Fennick Tumbly. Excessive Sighing in a Public Queue. Eleven years on death row, and he says the food's honestly very good.
+	if active_hero == "brute"
+		Brute: I can do it for you.
+		Dimble: THAT'S NOT HELPING.
+	elif active_hero == "gunslinger"
+		Gunslinger: Man's a headsman who can't head. Citadel hires on merit, I see.
+	elif active_hero == "vampire"
+		Vampire: I have attended many executions. Usually as the guest of honour.
+	Dimble: Here's the plan. She watches from that balcony. We give her a show: trapdoor open, Fennick down it, a cabbage in the basket, a splash of jam on the block.
+	Dimble: I need a head-sized cabbage, a pot of raspberry jam and the key to my own trapdoor.
+	Dimble: The kitchens up in the Outer Ward grow the cabbages, and the Monks guard them like relatives. The militia took the city's jam into the Evidence Yard, down this street.
+	Dimble: And the trapdoor key... they wound it into the back of a Clockwork Sentry. West battlements, Outer Ward. Don't ask me why. I asked. It was a form.
+	=> END
+if quest_stage("quest_off_with_his_head") == 1
+	Dimble: Cabbage, jam, trapdoor key. In any order. I'll keep Fennick company.
+	if has_item("cabbage")
+		Dimble: That's a head-sized cabbage if ever I saw one. Better than some heads I've reported.
+	else
+		Dimble: Cabbage: the Kitchen Garden in the Outer Ward. Mind the Monks.
+	if has_item("raspberry_jam")
+		Dimble: *He looks away from the jam pot very quickly.* Lovely. Keep the lid on.
+	else
+		Dimble: Jam: the Evidence Yard, just down the street. The militia call it evidence. Of what, nobody says.
+	if has_item("trapdoor_key")
+		Dimble: My key! It's still warm from the Sentry.
+	else
+		Dimble: Key: a Clockwork Sentry on the Outer Ward's west battlements. It's asleep. It sleeps very lightly.
+	=> END
+if quest_stage("quest_off_with_his_head") == 2
+	Dimble: She's up there. Crackwell. Opera glass and a clipboard.
+	Dimble: When her eyes go down to the clipboard, we move. Trapdoor, Fennick, cabbage, jam. In that order. When she looks up, we're a perfectly ordinary execution.
+	Dimble: If she catches us, she makes us start again. She always says the same thing.
+	if active_hero == "brute"
+		Brute: Crowd likes muscles. I could flex.
+		Dimble: ...Please do. Up on the stage, where they can see you.
+	elif active_hero == "vampire"
+		Vampire: I could give him a last rites. A very moving one. Up on the stage.
+		Dimble: Nobody will look at anything else. Nobody ever does, with you.
+	elif active_hero == "gunslinger"
+		Gunslinger: Quick hands, quiet feet. Say when.
+	=> END
+Dimble: *flat on the boards, staring at the sky* ...Is it over? Did she see?
+Dimble: *He sits up. The jam is on the block. He goes grey under the hood and grips the rail.*
+if active_hero == "brute"
+	Brute: It's jam. You said.
+	Dimble: I know. I KNOW.
+elif active_hero == "gunslinger"
+	Gunslinger: Quota met. Nobody died. Best execution this city's had.
+elif active_hero == "vampire"
+	Vampire: The cabbage gave a wonderful performance. Fennick too. You, less so.
+Dimble: Right. The certificate. *He pulls a form from his apron.* Cause of death. What do I write?
+- Cabbage => dimble_cabbage
+- Natural Causes => dimble_natural_causes
+- Paperwork => dimble_paperwork
+
+~ dimble_cabbage
+do choose("quest_off_with_his_head", "cabbage", ["cabbage", "natural_causes", "paperwork"])
+Dimble: "Cabbage." *He writes it in very large letters.* Honest. I like it.
+=> dimble_core
+
+~ dimble_natural_causes
+do choose("quest_off_with_his_head", "natural_causes", ["cabbage", "natural_causes", "paperwork"])
+Dimble: "Natural Causes." *He writes it carefully.* Well. He did fall.
+=> dimble_core
+
+~ dimble_paperwork
+do choose("quest_off_with_his_head", "paperwork", ["cabbage", "natural_causes", "paperwork"])
+Dimble: "Paperwork." *He writes it, and nods, slowly.* That's what gets everyone in the end.
+=> dimble_core
+
+~ dimble_core
+Dimble: I'll frame it. Over the block. *He presses something into your hand.* Twenty-two years of execution fees. Have one back.
+Dimble: Next week, twelve. *He looks at the jam, and has to sit down again.*
+=> END

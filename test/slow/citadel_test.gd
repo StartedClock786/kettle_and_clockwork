@@ -509,23 +509,18 @@ func test_the_drawbridge_and_its_keeper_are_at_the_east_edge_of_the_wharf() -> v
 
 # --- people, signs, landmarks, caches ---
 
-func test_the_three_notaries_stand_at_the_docs_spots() -> void:
+func test_the_stamp_quest_givers_stand_at_their_spots_and_no_notary_is_left() -> void:
 	var r: Region = _citadel()
-	# Slice 4 chunk 6: Edmund (Collateral) took the Baker's Row spot the doc
-	# kept for him; Crumb stands 120 px east until chunk 8 removes him.
+	# Slice 4: Edmund (Collateral) took the Baker's Row spot the doc kept for
+	# him (chunk 6); Dimble (Off With His Head) stands by the scaffold
+	# (chunk 8). The three stand-in notaries are gone (chunk 8).
 	var edmund: Edmund = r.get_node("Edmund") as Edmund
 	assert_vector(edmund.global_position).is_equal(Vector2(4550, 5850))
-	var spots: Dictionary = {
-		&"notary_bakers_row": Vector2(4670, 5850),
-		&"notary_bureau_terrace": Vector2(4200, 3700),
-		&"notary_gilded_heights": Vector2(3200, 2500),
-	}
-	var found: int = 0
-	for n: StandInNotary in _of_type(StandInNotary):
-		assert_bool(n.is_in_group(StandInNotary.TAG)).is_true()
-		assert_vector(n.global_position).is_equal(spots[n.stamp_source] as Vector2)
-		found += 1
-	assert_int(found).is_equal(3)
+	var dimble: Dimble = r.get_node("Dimble") as Dimble
+	assert_vector(dimble.global_position).is_equal(Vector2(3250, 4440))
+	for n: String in ["NotaryBakersRow", "NotaryBureauTerrace", "NotaryGildedHeights"]:
+		assert_object(r.get_node_or_null(n)).override_failure_message(n).is_null()
+	assert_array(get_tree().get_nodes_in_group(&"temporary_stand_in")).is_empty()
 
 
 func test_the_citizens_live_in_their_districts_clear_of_the_clusters() -> void:

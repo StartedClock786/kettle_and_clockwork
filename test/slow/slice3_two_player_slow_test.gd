@@ -136,11 +136,11 @@ func test_two_rigs_pick_their_own_parties_and_open_their_own_menus_and_dialogue(
 	assert_array(_gs.party_for(2)).is_equal([&"gunslinger", &"brute"] as Array[StringName])
 	assert_array(_gs.data.party).is_equal([&"brute", &"gunslinger"] as Array[StringName])
 	menu.close()
-	# Player 2 talks to a notary while player 1's box is still open: two
-	# boxes, one on each rig.
-	var notary: Talkable = r.get_node("NotaryBakersRow") as Talkable
-	_p(2).global_position = notary.global_position + Vector2(0, 30)
-	var box2: DialogueBox = notary.interact(_p(2))
+	# Player 2 talks to Edmund (Slice 4: the notaries are gone) while player
+	# 1's box is still open: two boxes, one on each rig.
+	var edmund: Talkable = r.get_node("Edmund") as Talkable
+	_p(2).global_position = edmund.global_position + Vector2(0, 30)
+	var box2: DialogueBox = edmund.interact(_p(2))
 	assert_object(box2).is_not_null()
 	assert_object(box2.get_parent()).is_same(_p(2).get_node("HUD"))
 	assert_object(_p(1).modal).is_same(box)
@@ -148,7 +148,8 @@ func test_two_rigs_pick_their_own_parties_and_open_their_own_menus_and_dialogue(
 	await _drive(box2)
 	await _drive(box)
 	assert_bool(_p(1).has_modal()).is_false()
-	assert_array(_gs.data.stamps).is_equal([&"notary_bakers_row"] as Array[StringName])
+	assert_int(_gs.quests.state.stage(Collateral.QUEST)).is_equal(Collateral.WARD_STAGE)
+	assert_bool(_gs.has_key_item(Collateral.LOAF)).is_true()
 	# The unlock is the save's: player 2 now gets player 1's travel menu.
 	_p(2).global_position = coachman.global_position + Vector2(0, 30)
 	coachman.interact(_p(2))
@@ -159,18 +160,31 @@ func test_two_rigs_pick_their_own_parties_and_open_their_own_menus_and_dialogue(
 
 func test_two_rigs_share_the_stamps_quests_key_items_and_kill_count() -> void:
 	var r: Region = _citadel_2p()
-	# Each player gets one stamp from a different notary.
-	await _talk(r.get_node("NotaryBakersRow") as Talkable, _p(1))
-	await _talk(r.get_node("NotaryBureauTerrace") as Talkable, _p(2))
+	# Each player gets one stamp a different way (Slice 4: the notaries are
+	# gone): player 1 starts Off With His Head, player 2 stages the show;
+	# player 1 takes F1's +1 Stamp.
+	await _talk(r.get_node("Dimble") as Talkable, _p(1))
+	for item: StringName in OffWithHisHead.PROPS:
+		_gs.give_key_item(item)
+	var show: ScaffoldShow = r.get_node("ScaffoldShow") as ScaffoldShow
+	for action: StringName in ClipboardWatch.ACTIONS:
+		var spot: ScaffoldSpot = show.spot(action)
+		_p(2).global_position = spot.global_position + Vector2(0, 12)
+		assert_int(spot.interact(_p(2))).is_equal(ClipboardWatch.Result.DONE)
+	var panel: TuningPanel = r.get_node("TuningPanel") as TuningPanel
+	panel.add_stamp()
 	assert_array(_gs.data.stamps).contains_exactly_in_any_order(
-		[&"notary_bakers_row", &"notary_bureau_terrace"])
+		[&"off_with_his_head", &"debug_1"])
 	assert_bool(_gs.has_key_item(&"appointment_slip")).is_true()
 	assert_int(_gs.quests.state.stage(&"quest_appointment")).is_equal(1)
+	# Player 1 fills in Dimble's certificate.
+	await _talk(r.get_node("Dimble") as Talkable, _p(1))
+	assert_bool(_gs.quests.state.is_done(OffWithHisHead.QUEST)).is_true()
 	# Player 2 asks the clerk: he sees the shared slip with two stamps.
 	var lines: Array[String] = await _talk(r.get_node("GateClerk") as Talkable, _p(2))
 	assert_str(lines[0]).contains("Two stamps")
 	# Player 1 finishes the slip; player 2 hands it over.
-	await _talk(r.get_node("NotaryGildedHeights") as Talkable, _p(1))
+	panel.add_stamp()
 	lines = await _talk(r.get_node("GateClerk") as Talkable, _p(2))
 	assert_str(lines[0]).contains("Three stamps")
 	assert_bool(_gs.data.flag(&"appointment_kept")).is_true()

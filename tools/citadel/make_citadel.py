@@ -222,17 +222,30 @@ SIGNPOSTS = [
 ]
 
 # --- notaries (doc section 9) ---
-NOTARIES = [
-    # Slice 4 chunk 6: Crumb steps 120 px east; Edmund (Collateral) takes the
-    # spot the area doc kept for him. Crumb goes in chunk 8.
-    ("NotaryBakersRow", "notary_bakers_row", "Notary Crumb", "bakers_row", (4670, 5850)),
-    ("NotaryBureauTerrace", "notary_bureau_terrace", "Notary Quill", "bureau_terrace", (4200, 3700)),
-    ("NotaryGildedHeights", "notary_gilded_heights", "Notary Gilt", "gilded_heights", (3200, 2500)),
+# Slice 4 chunk 8: the three stand-in notaries are gone; the three stamp
+# quests stamp the slip. Their spots stay in the layout plan (no node):
+# they covered their screens before the shell doors and citizens were
+# placed, so dropping them would move those.
+FORMER_NOTARY_SPOTS = [
+    ("bakers_row", (4670, 5850)),
+    ("bureau_terrace", (4200, 3700)),
+    ("gilded_heights", (3200, 2500)),
 ]
 
 # --- Slice 4 chunk 6: Collateral (plan section 4.8 quest 1) ---
 # Edmund outside his bakery on Baker's Row, by day (plan section 4.1).
 EDMUND = (4550, 5850)
+
+# --- Slice 4 chunk 8: Off With His Head (plan section 4.8 quest 3) ---
+# Dimble beside the scaffold on Garrison Steps, by day; the show sits on the
+# Scaffold landmark (its spots, Crackwell's balcony, the crowd); the cabbage
+# and the jam lie at their guards' cluster spots; the Clockwork Sentry with
+# the trapdoor key stands on the Outer Ward's west battlements.
+DIMBLE = (3250, 4440)
+SCAFFOLD_SHOW = (3400, 4400)
+CABBAGE_PROP = (7700, 1550)
+JAM_PROP = (4200, 5100)
+SENTRY_STATION = (3300, 1050)
 
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
@@ -927,13 +940,20 @@ def plan():
     for name, p, _ in SIGNPOSTS:
         check(p, name)
         lay.add(p)
-    for _, _, _, did, p in NOTARIES:
-        check(p, "notary")
+    for did, p in FORMER_NOTARY_SPOTS:
+        check(p, "former notary spot")
         assert district_at(*p) == did
         lay.add(p)
     check(EDMUND, "edmund")
     assert district_at(*EDMUND) == "bakers_row"
     lay.add(EDMUND)
+    check(DIMBLE, "dimble")
+    assert district_at(*DIMBLE) == "garrison_steps"
+    lay.add(DIMBLE)
+    for p, did, what in [(CABBAGE_PROP, "outer_ward", "cabbage"), (JAM_PROP, "garrison_steps", "jam"),
+                         (SENTRY_STATION, "outer_ward", "sentry")]:
+        check(p, what)
+        assert district_at(*p) == did, what
     for p in [CAMP_GATE, TAX_GATE, TAX_CLERK, TAX_LANDMARK, GREAT_TALLY, TALLY_DOOR,
               DRAWBRIDGE, BRIDGE_KEEPER, BRIAR_SIGN, FALLS_VOICE, MILLER]:
         lay.add(p)
@@ -1174,7 +1194,6 @@ def write_citadel(lay):
     tally = R("Script", "res://src/world/great_tally.gd")
     sign = R("Script", "res://src/world/signpost.gd")
     taxgate = R("Script", "res://src/world/tax_office_gate.gd")
-    notary = R("Script", "res://src/quests/stand_in_notary.gd")
     bridge = R("Script", "res://src/world/drawbridge.gd")
     keeper = R("Script", "res://src/npcs/bridge_keeper.gd")
     cache = R("Script", "res://src/world/cache_spot.gd")
@@ -1276,16 +1295,32 @@ def write_citadel(lay):
         sc.node(node, "Node2D", "Signposts", [("position", vec(p)), ("script", E(sign)),
                 ("text", gd_str(text))])
 
-    for node, source, speaker, did, p in NOTARIES:
-        sc.node(node, "Area2D", ".", [("position", vec(p)), ("script", E(notary)),
-                ("stamp_source", '&"%s"' % source), ("speaker_name", gd_str(speaker)),
-                ("start_title", '"%s"' % did)], groups=["temporary_stand_in"])
-
     # Slice 4 chunk 6: Edmund (Collateral), by day only.
+    phase_only = R("Script", "res://src/world/phase_only.gd")
     sc.node("Edmund", "Area2D", ".", [("position", vec(EDMUND)),
             ("script", E(R("Script", "res://src/quests/citadel/edmund.gd")))])
-    sc.node("PhaseOnly", "Node", "Edmund", [
-            ("script", E(R("Script", "res://src/world/phase_only.gd"))), ("when", "0")])
+    sc.node("PhaseOnly", "Node", "Edmund", [("script", E(phase_only)), ("when", "0")])
+
+    # Slice 4 chunk 8: Off With His Head. Dimble and the show by day only.
+    sc.node("Dimble", "Area2D", ".", [("position", vec(DIMBLE)),
+            ("script", E(R("Script", "res://src/quests/citadel/dimble.gd")))])
+    sc.node("PhaseOnly", "Node", "Dimble", [("script", E(phase_only)), ("when", "0")])
+    sc.node("ScaffoldShow", "Node2D", ".", [("position", vec(SCAFFOLD_SHOW)),
+            ("script", E(R("Script", "res://src/quests/citadel/scaffold_show.gd")))])
+    sc.node("PhaseOnly", "Node", "ScaffoldShow", [("script", E(phase_only)), ("when", "0")])
+    prop = R("Script", "res://src/quests/quest_prop.gd")
+    for node, p, item, guard, label in [
+            ("CabbageProp", CABBAGE_PROP, "cabbage", "outer_ward_c2", "Cabbage"),
+            ("JamProp", JAM_PROP, "raspberry_jam", "garrison_c3", "Jam")]:
+        sc.node(node, "Area2D", ".", [("position", vec(p)), ("script", E(prop)),
+                ("item_id", '&"%s"' % item), ("quest_id", '&"quest_off_with_his_head"'),
+                ("stage", "1"), ("guard_cluster", '&"%s"' % guard), ("label", gd_str(label))])
+    sc.node("TrapdoorSentry", "Node2D", ".", [("position", vec(SENTRY_STATION)),
+            ("script", E(R("Script", "res://src/quests/quest_enemy_spawner.gd"))),
+            ("enemy_scene", '"res://scenes/clockwork_sentry.tscn"'),
+            ("quest_id", '&"quest_off_with_his_head"'), ("stage", "1"),
+            ("unless_item", '&"trapdoor_key"'), ("loot_item", '&"trapdoor_key"'),
+            ("loot_label", '"TRAPDOOR KEY"')])
 
     sc.node("Doors", "Node2D", ".")
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):

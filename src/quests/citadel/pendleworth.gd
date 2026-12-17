@@ -122,15 +122,18 @@ func _physics_process(delta: float) -> void:
 		tick(delta)
 
 
+## In or out of the interactables (Interact only picks a member). Slice 4
+## chunk 8: the walk no longer switches [member monitorable] off and on: a
+## player waiting beside Window 1 (where the card went in last) already
+## overlapped him when it came back on, the overlap was never noticed again,
+## and Interact found nobody until the player stepped away.
 func _set_talkable(on: bool) -> void:
 	if on:
 		if not is_in_group(&"interactables"):
 			add_to_group(&"interactables")
-		monitorable = true
 	else:
 		if is_in_group(&"interactables"):
 			remove_from_group(&"interactables")
-		monitorable = false
 		if _prompt != null:
 			_prompt.visible = false
 
@@ -138,6 +141,7 @@ func _set_talkable(on: bool) -> void:
 ## Out of the interactables for good.
 func _leave() -> void:
 	_set_talkable(false)
+	monitorable = false
 	remove_from_group(&"talkables")
 	remove_from_group(&"poi")
 
