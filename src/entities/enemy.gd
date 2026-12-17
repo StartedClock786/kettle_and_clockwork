@@ -16,6 +16,12 @@ signal damaged(result: DamageResult)
 signal leashed(enemy: Enemy)
 ## Emitted when a leashed walk ends at home (healed, dormant again).
 signal returned_home(enemy: Enemy)
+## Slice 4 (*Death and Taxes*): it reached 0 HP inside a [PendingZone] and
+## slumped "Pending" instead of dying.
+signal went_pending(enemy: Enemy)
+## A pending slump ended and it stood up again ([member
+## QuestMinigameTuning.pending_stand_hp] of its HP).
+signal stood_up(enemy: Enemy)
 
 ## The grumble puff over a leashed enemy (placeholder).
 const LEASH_TEXT: String = "Hmph."
@@ -30,6 +36,13 @@ const BREAK_COLOR: Color = Color(1.0, 0.75, 0.3)
 const MILITIA_SCARF: Color = Color(0.7, 0.12, 0.12)
 ## Bleed tick numbers and the stack drops over the head.
 const BLEED_COLOR: Color = Color(0.85, 0.1, 0.2)
+## A pending enemy's grumble and its slumped body (Slice 4, *Death and
+## Taxes*).
+const PENDING_TEXT: String = "PENDING"
+## The militia's complaint (Side Quests doc, Side Quest 4, stage 2).
+const MILITIA_PENDING_TEXT: String = "Ow. Ow. I'm pending."
+const STAND_TEXT: String = "Ow."
+const PENDING_COLOR: Color = Color(0.62, 0.62, 0.66)
 
 ## Every quest enemy (Slice 4) is in this group.
 const QUEST_ENEMY_GROUP: StringName = &"quest_enemies"
@@ -86,6 +99,14 @@ var militia: bool = false
 var placed_at: Vector2 = Vector2.INF
 ## A name drawn over the head (Mara Ashe's "M. ASHE"), or empty.
 var nameplate: String = ""
+## Slice 4 (*Death and Taxes*): drawn with the militia's scarf whatever
+## [member militia] says (the Pending Militia are quest enemies, so never
+## militia for [MilitiaLog]).
+var scarf: bool = false
+## Slice 4 (*Death and Taxes*, [PendingState]): its slump while pending,
+## or null; and the [PendingZone] that caught it.
+var pending: PendingState = null
+var pending_zone: PendingZone = null
 ## The Vampire's bleed on this enemy (Slice 3 section 4.2), or null until
 ## the first stack. Ticks in [method tick_bleed], bypasses shields, and is
 ## credited to the hero that applied it.
@@ -169,6 +190,9 @@ func process_tick(delta: float) -> void:
 	tick_bleed(delta)
 	if not alive:
 		return
+	if is_pending():
+		_step_pending(delta)
+		return
 	if is_returning():
 		_step_return(delta)
 		return
@@ -249,7 +273,8 @@ func scare_immune() -> bool:
 ## attack, until the time is up. False (nothing happens) for a dead, homing
 ## or immune enemy.
 func scare(from: Vector2, seconds: float) -> bool:
-	if not FlareRules.scares(alive and not is_returning(), scare_immune()) or seconds <= 0.0:
+	if not FlareRules.scares(alive and not is_returning() and not is_pending(), scare_immune()) \
+			or seconds <= 0.0:
 		return false
 	scare_left = maxf(scare_left, seconds)
 	scare_from = from
@@ -381,7 +406,7 @@ func tick_bleed(delta: float) -> void:
 	DamageNumber.spawn(self, global_position + Vector2(0, -24), result.final_damage, BLEED_COLOR)
 	damaged.emit(result)
 	if health.is_dead():
-		_die()
+		_reach_zero()
 
 
 func _sync_bleed() -> void:
@@ -428,7 +453,7 @@ func _knockback_motion(delta: float) -> Vector2:
 ## after a leash. The Digger overrides this: it is targetable only while
 ## surfaced.
 func is_targetable() -> bool:
-	return alive and not is_returning()
+	return alive and not is_returning() and not is_pending()
 
 
 ## True when a bullet that hit this enemy ends here instead of ricocheting
@@ -468,6 +493,9 @@ func receive_hit(hitbox: Hitbox) -> void:
 	if hitbox.source != null:
 		last_hit_source = hitbox.source
 		last_hit_hero = hitbox.source_id
+	if is_pending():
+		_knock_pending(hitbox)
+		return
 	var hit_dir: Vector2 = hitbox.incoming_dir(global_position)
 	var front_hit: bool = shield != null and shield.absorbs(hit_dir)
 	var breaking: bool = hitbox.breaks_shield and shield != null
@@ -493,7 +521,7 @@ func receive_hit(hitbox: Hitbox) -> void:
 	damaged.emit(result)
 	_alert_citizens()
 	if health.is_dead():
-		_die()
+		_reach_zero()
 		return
 	if hitbox.bleed_stacks > 0:
 		add_bleed(hitbox.bleed_stacks, hitbox.bleed_stats, hitbox.source, hitbox.source_id)
@@ -532,7 +560,95 @@ func stagger() -> void:
 	pass
 
 
+# --- pending (Slice 4, *Death and Taxes*, [PendingState]) ---
+
+## True while it lies slumped "Pending" (untargetable, knockable).
+func is_pending() -> bool:
+	return pending != null and pending.is_pending()
+
+
+## Bosses and mini-bosses never go pending (they override nothing: the
+## [code]bosses[/code] group is the rule).
+func pending_exempt() -> bool:
+	return is_in_group(&"bosses")
+
+
+## Its HP reached 0: it goes pending when a [PendingZone] catches it, else
+## it dies.
+func _reach_zero() -> void:
+	var zone: PendingZone = PendingZone.catching(self)
+	if zone != null:
+		go_pending(zone)
+	else:
+		_die()
+
+
+## Slumps "Pending" for [member QuestMinigameTuning.pending_time] seconds
+## at 0 HP: every attack dropped, the bleed and a scare cleared.
+func go_pending(zone: PendingZone) -> void:
+	if not alive:
+		return
+	if pending == null:
+		pending = PendingState.new()
+	pending.start(Tuning.quest_minigames.pending_time)
+	pending_zone = zone
+	if bleed != null:
+		bleed.clear()
+	scare_left = 0.0
+	target = null
+	_cancel_actions()
+	DamageNumber.spawn_text(self, global_position + Vector2(0, -24),
+		MILITIA_PENDING_TEXT if (militia or scarf) else PENDING_TEXT, PENDING_COLOR)
+	queue_redraw()
+	went_pending.emit(self)
+
+
+## A hit on a pending enemy does no damage, but it is knockable: any hit
+## with knockback pushes it away from the attacker, even a Heavy that
+## normally shrugs knockback off (a slumped body has no footing).
+func _knock_pending(hitbox: Hitbox) -> void:
+	if hitbox.knockback > 0.0 and hitbox.source != null:
+		var away: Vector2 = global_position - hitbox.source.global_position
+		if not away.is_zero_approx():
+			_knockback_velocity = away.normalized() * hitbox.knockback
+			_knockback_remaining = Tuning.globals.knockback_duration
+
+
+## One tick of a slump: only a knockback moves it. Into a cart or over the
+## ledge it is finished for good; when the zone's rule stops (the stage is
+## over) it is finished too; when the time is up it stands with
+## [member QuestMinigameTuning.pending_stand_hp] of its HP.
+func _step_pending(delta: float) -> void:
+	var motion: Vector2 = _knockback_motion(delta)
+	if not motion.is_zero_approx():
+		BodyMotion.move(self, motion)
+	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+	queue_redraw()
+	var zone: PendingZone = pending_zone
+	if zone == null or not is_instance_valid(zone) or not zone.is_active() \
+			or zone.finishes(global_position):
+		pending.cancel()
+		_die()
+		return
+	if pending.tick(delta):
+		stand_up()
+
+
+## Up again from a slump: [member QuestMinigameTuning.pending_stand_hp] of
+## its max HP, awake.
+func stand_up() -> void:
+	if pending != null:
+		pending.cancel()
+	health.current = PendingState.stand_hp(health.max_hp, Tuning.quest_minigames.pending_stand_hp)
+	dormant = false
+	DamageNumber.spawn_text(self, global_position + Vector2(0, -24), STAND_TEXT, PENDING_COLOR)
+	queue_redraw()
+	stood_up.emit(self)
+
+
 func _die() -> void:
+	if pending != null:
+		pending.cancel()
 	if bleed != null:
 		bleed.clear()
 	alive = false
@@ -625,9 +741,12 @@ func _draw() -> void:
 		MeleeCycle.State.STRIKE:
 			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
 	var lift: Vector2 = _body_offset()
+	if is_pending():
+		_draw_pending(lift)
+		return
 	draw_circle(lift, 10.0, color)
 	draw_line(lift, lift + facing * 14.0, Color.WHITE, 2.0)
-	if militia:
+	if militia or scarf:
 		_draw_scarf(lift)
 	if nameplate != "":
 		draw_string(ThemeDB.fallback_font, lift + Vector2(-30, -22), nameplate,
@@ -640,6 +759,27 @@ func _draw() -> void:
 func _draw_scarf(lift: Vector2) -> void:
 	draw_line(lift + Vector2(-8, 4), lift + Vector2(8, 4), MILITIA_SCARF, 3.0)
 	draw_line(lift + Vector2(6, 4), lift + Vector2(9, 11), MILITIA_SCARF, 2.5)
+
+
+## Slumped "Pending" (placeholder): a grey body flat on the ground, its
+## scarf, the word and how long until it stands.
+func _draw_pending(lift: Vector2) -> void:
+	draw_colored_polygon(_flat_body(lift + Vector2(0, 4)), PENDING_COLOR)
+	if militia or scarf:
+		draw_line(lift + Vector2(-2, 0), lift + Vector2(4, 8), MILITIA_SCARF, 3.0)
+	draw_string(ThemeDB.fallback_font, lift + Vector2(-30, -14), "Pending",
+		HORIZONTAL_ALIGNMENT_CENTER, 60, 9, Color(0.9, 0.9, 0.95))
+	var total: float = maxf(Tuning.quest_minigames.pending_time, 0.01)
+	var left: float = clampf(pending.time_left / total, 0.0, 1.0)
+	draw_rect(Rect2(lift + Vector2(-12, -8), Vector2(24.0 * left, 2)), Color(0.9, 0.9, 0.95, 0.8))
+
+
+static func _flat_body(at: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i: int in 16:
+		var a: float = TAU * float(i) / 16.0
+		out.append(at + Vector2(cos(a) * 13.0, sin(a) * 5.0))
+	return out
 
 
 ## One red drop per bleed stack over the head (placeholder).

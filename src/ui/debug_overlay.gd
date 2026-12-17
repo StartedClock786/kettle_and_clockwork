@@ -110,6 +110,12 @@ func lines() -> Array[String]:
 		var tobin: String = DebugReadout.tobin_line(MilitiaLog.tobin_kill(gs.get(&"data") as SaveData))
 		if tobin != "":
 			out.append(tobin)
+	# Slice 4 (section 4.11): AME-1's DUE holder (only while its fight runs).
+	for node: Node in get_tree().get_nodes_in_group(&"ame1"):
+		var ame: Ame1 = node as Ame1
+		if ame != null and ame.alive and not ame.dormant and region.is_ancestor_of(ame):
+			out.append(DebugReadout.due_line(ame.due))
+			break
 	# Slice 3 (section 4.15): active quest stages (only while one is active).
 	if gs != null:
 		var quest_line: String = DebugReadout.quests_line(gs.get(&"quests") as QuestRules)

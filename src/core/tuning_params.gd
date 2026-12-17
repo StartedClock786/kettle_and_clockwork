@@ -51,6 +51,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"day_night": tuning.get(&"day_night"),
 		"flare": tuning.get(&"flare"),
 		"quest_minigames": tuning.get(&"quest_minigames"),
+		"ame1": tuning.get(&"ame1"),
 	}
 
 
@@ -73,6 +74,30 @@ static func slice4() -> Array[TuningParam]:
 	var out: Array[TuningParam] = _slice4_day_night()
 	out.append_array(_slice4_flare())
 	out.append_array(_slice4_clipboard())
+	out.append_array(_slice4_death_and_taxes())
+	return out
+
+
+## Chunk 10: *Death and Taxes* (section 4.8 quest 5 and 4.9): the pending
+## rule (in quest_minigame_tuning.tres, keys "quest_minigames/<field>") and
+## every value of ame1_stats.tres (keys "ame1/<field>").
+static func _slice4_death_and_taxes() -> Array[TuningParam]:
+	var group: String = "Death and Taxes"
+	var out: Array[TuningParam] = []
+	for row: Array in [
+			["pending_time", 0.0, 20.0, 0.1], ["pending_stand_hp", 0.0, 1.0, 0.05],
+			["coffin_cart_radius", 0.0, 200.0, 2.0], ["ledge_margin", 0.0, 100.0, 1.0]]:
+		out.append(TuningParam.of("quest_minigames", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float).in_group(group))
+	for row: Array in [
+			["max_hp", 10.0, 3000.0, 10.0], ["move_speed", 0.0, 300.0, 5.0],
+			["sweep_arc_deg", 10.0, 360.0, 5.0], ["sweep_radius", 10.0, 300.0, 5.0],
+			["sweep_telegraph", 0.0, 5.0, 0.05], ["sweep_damage", 0.0, 100.0, 1.0],
+			["refile_time", 0.0, 10.0, 0.1], ["guard_interval", 0.0, 60.0, 0.5],
+			["file_time", 0.0, 10.0, 0.1], ["file_damage_taken_mult", 1.0, 5.0, 0.05]]:
+		out.append(TuningParam.of("ame1", row[0] as String, row[1] as float, row[2] as float,
+			row[3] as float).in_group(group))
+	out.append(TuningParam.of("ame1", "guard_count", 0.0, 8.0, 1.0, true).in_group(group))
 	return out
 
 
@@ -537,7 +562,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
 		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night", "flare", \
-				"quest_minigames":
+				"quest_minigames", "ame1":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -596,6 +621,7 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 	_append_block(lines, "[flare_tuning.tres]", "flare", "", extra.get("flare") as Object)
 	_append_block(lines, "[quest_minigame_tuning.tres]", "quest_minigames", "",
 		extra.get("quest_minigames") as Object)
+	_append_block(lines, "[ame1_stats.tres]", "ame1", "", extra.get("ame1") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),

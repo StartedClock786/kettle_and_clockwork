@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -7,37 +7,69 @@
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="5"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+[ext_resource type="Script" path="res://src/minibosses/ame1_arena.gd" id="8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bars"]
+size = Vector2(64, 8)
 
 [node name="ImpoundVault" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1")
 region_id = &"impound_vault"
-cols = 16
-rows = 10
+cols = 24
+rows = 16
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -1
 
 [node name="NameSign" type="Node2D" parent="."]
-position = Vector2(256, 96)
+position = Vector2(384, 96)
 script = ExtResource("5")
 text = "The Impound Vault"
 
 [node name="DoorSpawn" type="Marker2D" parent="."]
-position = Vector2(256, 200)
+position = Vector2(384, 392)
 script = ExtResource("3")
 spawn_id = &"door"
 
 [node name="ExitGate" type="Area2D" parent="."]
-position = Vector2(256, 272)
+position = Vector2(384, 464)
 script = ExtResource("4")
 target_scene = &"citadel"
 target_spawn = &"impound_vault_door"
 size = Vector2(64, 32)
 label = "Out"
 
+[node name="DoorBars" type="StaticBody2D" parent="."]
+position = Vector2(384, 444)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DoorBars"]
+shape = SubResource("RectangleShape2D_bars")
+disabled = true
+
+[node name="Ame1Arena" type="Node2D" parent="."]
+script = ExtResource("8")
+boss_at = Vector2(384, 160)
+fight_rect = Rect2(32, 32, 704, 352)
+rack_at = Vector2(672, 64)
+
+[node name="GuardSpawns" type="Node2D" parent="."]
+
+[node name="Guard1" type="Marker2D" parent="GuardSpawns"]
+position = Vector2(160, 160)
+
+[node name="Guard2" type="Marker2D" parent="GuardSpawns"]
+position = Vector2(608, 160)
+
+[node name="Guard3" type="Marker2D" parent="GuardSpawns"]
+position = Vector2(160, 320)
+
+[node name="Guard4" type="Marker2D" parent="GuardSpawns"]
+position = Vector2(608, 320)
+
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
-position = Vector2(256, 200)
+position = Vector2(384, 392)
 
 [node name="TuningPanel" type="CanvasLayer" parent="."]
 script = ExtResource("6")
