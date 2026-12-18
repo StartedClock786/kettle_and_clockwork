@@ -102,6 +102,15 @@ static func due_line(tag: DueTag) -> String:
 	return "" if tag == null else "DUE: %s" % tag.describe()
 
 
+## Slice 4 (section 4.11): the Applause Meter while a bout runs in the Tax
+## Arena ("Applause: 42/100"), or empty when no meter is given ([param
+## meter] null, *En Garde, En Gaol*).
+static func applause_line(meter: ApplauseMeter) -> String:
+	if meter == null:
+		return ""
+	return "Applause: %d/%d" % [roundi(meter.value), roundi(meter.max_value)]
+
+
 ## Slice 4 (section 4.11): the day/night phase ("Phase: Night").
 static func phase_line(phase: StringName) -> String:
 	return "Phase: %s" % DayPhase.label(phase)

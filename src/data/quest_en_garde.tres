@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+
+[sub_resource type="Resource" id="Cond"]
+script = ExtResource("3_cond")
+heroes = Array[StringName]([&"duelist"])
+
+[sub_resource type="Resource" id="Stage_offer"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"florian"
+short_text = "An old fencing master holds off the militia with a soup ladle in the Tax Arena pit (Gilded Heights)."
+
+[sub_resource type="Resource" id="Stage_bouts"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"florian_pardoned"
+short_text = "Buy out Florian's contract: win three bouts, or win the crowd. Herald Trumpington calls each bout."
+
+[sub_resource type="Resource" id="Stage_pardon"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"florian"
+short_text = "Florian is pardoned. Hear the pardon out with him in the Tax Arena."
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_en_garde"
+display_name = "En Garde, En Gaol"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_offer"), SubResource("Stage_bouts"), SubResource("Stage_pardon")])
+start_conditions = SubResource("Cond")

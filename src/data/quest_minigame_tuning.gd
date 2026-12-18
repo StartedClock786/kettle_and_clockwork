@@ -21,6 +21,9 @@ extends Resource
 
 @export_group("Applause (En Garde, En Gaol)")
 @export var applause_max: float = 100.0
+## Where the meter starts at the first bout of a visit (just out of the
+## cabbages; Slice 4 chunk 13).
+@export var applause_start: float = 25.0
 ## A ricochet chain of at least chain_min bounces.
 @export var chain_min: int = 3
 @export var chain_bonus: float = 8.0

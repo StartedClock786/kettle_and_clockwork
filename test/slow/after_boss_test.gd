@@ -328,6 +328,14 @@ const STORY: Array = [
 	["res://dialogue/citadel/light_tax.dialogue", "hettie", "none", "Old Hettie"],
 	["res://dialogue/citadel/light_tax.dialogue", "hettie", "l_pieces", "Old Hettie"],
 	["res://dialogue/citadel/light_tax.dialogue", "hettie", "l_done", "Old Hettie"],
+	# Chunk 13: En Garde, En Gaol's giver (Florian: his line comes only
+	# before his quest starts, in his offer and in his "not now") and Herald
+	# Trumpington (always).
+	["res://dialogue/citadel/en_garde.dialogue", "florian_waiting", "none", "Florian"],
+	["res://dialogue/citadel/en_garde.dialogue", "florian", "none", "Florian"],
+	["res://dialogue/citadel/en_garde.dialogue", "herald", "none", "Herald"],
+	["res://dialogue/citadel/en_garde.dialogue", "herald", "e_bouts", "Herald"],
+	["res://dialogue/citadel/en_garde.dialogue", "herald", "e_done", "Herald"],
 ]
 
 
@@ -367,6 +375,12 @@ func _state(kind: String) -> SaveData:
 		"l_done":
 			data.quests[LightTax.QUEST] = {"stage": LightTax.STAGE_COUNT, "done": true}
 			data.set_flag(LightTax.ROW_LIT, true)
+		"e_bouts":
+			data.quests[EnGarde.QUEST] = {"stage": EnGarde.BOUTS_STAGE, "done": false}
+			data.set_counter(EnGarde.BOUTS, 2)
+		"e_done":
+			data.quests[EnGarde.QUEST] = {"stage": EnGarde.STAGE_COUNT, "done": true}
+			data.set_flag(EnGarde.route_flag(EnGarde.CROWD), true)
 	return data
 
 

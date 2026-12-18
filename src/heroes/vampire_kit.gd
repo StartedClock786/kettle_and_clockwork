@@ -209,6 +209,7 @@ func start_strike(aim: Vector2) -> void:
 	strike_hitbox.damage = s.strike_damage
 	strike_hitbox.bleed_stacks = s.strike_bleed_stacks
 	strike_hitbox.bleed_stats = s
+	strike_hitbox.finisher = true
 	HeroKit.set_hitbox_radius(strike_hitbox, STRIKE_HIT_RADIUS)
 	strike_hitbox.activate()
 	strike_started.emit(strike_dir)

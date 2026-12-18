@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -7,37 +7,73 @@
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="5"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+[ext_resource type="Script" path="res://src/quests/citadel/en_garde_arena.gd" id="8"]
+[ext_resource type="Script" path="res://src/quests/citadel/florian.gd" id="9"]
+[ext_resource type="Script" path="res://src/quests/citadel/herald_trumpington.gd" id="10"]
+[ext_resource type="Script" path="res://src/quests/citadel/challenge_rulebook.gd" id="11"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bars"]
+size = Vector2(64, 8)
 
 [node name="TaxArena" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1")
 region_id = &"tax_arena"
-cols = 16
-rows = 10
+cols = 24
+rows = 16
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -1
 
 [node name="NameSign" type="Node2D" parent="."]
-position = Vector2(256, 96)
+position = Vector2(384, 96)
 script = ExtResource("5")
 text = "The Tax Arena"
 
 [node name="DoorSpawn" type="Marker2D" parent="."]
-position = Vector2(256, 200)
+position = Vector2(384, 392)
 script = ExtResource("3")
 spawn_id = &"door"
 
 [node name="ExitGate" type="Area2D" parent="."]
-position = Vector2(256, 272)
+position = Vector2(384, 464)
 script = ExtResource("4")
 target_scene = &"citadel"
 target_spawn = &"tax_arena_door"
 size = Vector2(64, 32)
 label = "Out"
 
+[node name="DoorBars" type="StaticBody2D" parent="."]
+position = Vector2(384, 444)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DoorBars"]
+shape = SubResource("RectangleShape2D_bars")
+disabled = true
+
+[node name="EnGardeArena" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("8")
+pit_centre = Vector2(384, 220)
+throw_rect = Rect2(64, 112, 640, 256)
+
+[node name="Florian" type="Area2D" parent="."]
+position = Vector2(384, 240)
+script = ExtResource("9")
+pit_at = Vector2(384, 240)
+side_at = Vector2(110, 220)
+exit_at = Vector2(384, 464)
+
+[node name="Herald" type="Area2D" parent="."]
+position = Vector2(640, 120)
+script = ExtResource("10")
+
+[node name="ChallengeRulebook" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(200, 120)
+script = ExtResource("11")
+
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
-position = Vector2(256, 200)
+position = Vector2(384, 392)
 
 [node name="TuningPanel" type="CanvasLayer" parent="."]
 script = ExtResource("6")

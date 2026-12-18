@@ -11,6 +11,7 @@ ledge_margin = 24.0
 clip_down = PackedFloat32Array(3.0, 2.5, 3.5, 2.8)
 clip_up = 1.6
 applause_max = 100.0
+applause_start = 25.0
 chain_min = 3
 chain_bonus = 8.0
 heavy_kill_bonus = 10.0

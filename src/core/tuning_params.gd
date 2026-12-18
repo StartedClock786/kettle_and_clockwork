@@ -52,6 +52,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"flare": tuning.get(&"flare"),
 		"quest_minigames": tuning.get(&"quest_minigames"),
 		"ame1": tuning.get(&"ame1"),
+		"brassbottom": tuning.get(&"brassbottom"),
 	}
 
 
@@ -77,6 +78,38 @@ static func slice4() -> Array[TuningParam]:
 	out.append_array(_slice4_death_and_taxes())
 	out.append_array(_slice4_heritage_tour())
 	out.append_array(_slice4_light_tax())
+	out.append_array(_slice4_en_garde())
+	return out
+
+
+## Chunk 13: *En Garde, En Gaol* (section 4.8 quest 8 and 4.9): the
+## applause rates (in quest_minigame_tuning.tres, keys
+## "quest_minigames/<field>", chain_min a whole number) and every value of
+## brassbottom_stats.tres (keys "brassbottom/<field>").
+static func _slice4_en_garde() -> Array[TuningParam]:
+	var group: String = "En Garde"
+	var out: Array[TuningParam] = []
+	for row: Array in [
+			["applause_max", 10.0, 500.0, 5.0], ["applause_start", 0.0, 500.0, 1.0],
+			["chain_bonus", 0.0, 100.0, 1.0], ["heavy_kill_bonus", 0.0, 100.0, 1.0],
+			["no_hit_bonus", 0.0, 100.0, 1.0], ["no_hit_period", 0.0, 60.0, 0.5],
+			["kill_bonus", 0.0, 100.0, 1.0], ["drain_delay", 0.0, 30.0, 0.1],
+			["drain_rate", 0.0, 50.0, 0.5], ["rose_threshold", 0.0, 500.0, 1.0],
+			["rose_interval", 0.0, 60.0, 0.5], ["rose_heal", 0.0, 200.0, 1.0],
+			["rose_drop_radius", 0.0, 600.0, 5.0], ["cabbage_threshold", 0.0, 500.0, 1.0]]:
+		out.append(TuningParam.of("quest_minigames", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float).in_group(group))
+	out.append(TuningParam.of("quest_minigames", "chain_min", 1.0, 10.0, 1.0, true).in_group(group))
+	for row: Array in [
+			["max_hp", 10.0, 3000.0, 10.0], ["move_speed", 0.0, 300.0, 5.0],
+			["chop_telegraph", 0.0, 5.0, 0.05], ["chop_length", 10.0, 400.0, 5.0],
+			["chop_damage", 0.0, 100.0, 1.0], ["stuck_time", 0.0, 10.0, 0.1],
+			["stuck_damage_taken_mult", 1.0, 5.0, 0.05], ["cleave_arc_deg", 10.0, 360.0, 5.0],
+			["cleave_radius", 10.0, 300.0, 5.0], ["cleave_telegraph", 0.0, 5.0, 0.05],
+			["cleave_damage", 0.0, 100.0, 1.0], ["stagger_time", 0.0, 10.0, 0.1],
+			["salute_time", 0.0, 5.0, 0.05]]:
+		out.append(TuningParam.of("brassbottom", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float).in_group(group))
 	return out
 
 
@@ -590,7 +623,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
 		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night", "flare", \
-				"quest_minigames", "ame1":
+				"quest_minigames", "ame1", "brassbottom":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -650,6 +683,8 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 	_append_block(lines, "[quest_minigame_tuning.tres]", "quest_minigames", "",
 		extra.get("quest_minigames") as Object)
 	_append_block(lines, "[ame1_stats.tres]", "ame1", "", extra.get("ame1") as Object)
+	_append_block(lines, "[brassbottom_stats.tres]", "brassbottom", "",
+		extra.get("brassbottom") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),

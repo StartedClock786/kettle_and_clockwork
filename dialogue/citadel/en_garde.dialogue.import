@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://ej06legho851"
+path="res://.godot/imported/en_garde.dialogue-1dcf1db574106119c0ed05f0dced9855.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/en_garde.dialogue"
+dest_files=["res://.godot/imported/en_garde.dialogue-1dcf1db574106119c0ed05f0dced9855.tres"]
+
+[params]
+
+defaults=true

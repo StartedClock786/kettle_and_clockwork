@@ -26,6 +26,10 @@ var shield_break_duration: float = 0.0
 ## Shockwave). An enemy that can be staggered (the Heavy) is staggered when
 ## this hit lands and it survives; every other enemy ignores it.
 var staggers: bool = false
+## Slice 4 chunk 13 (the Tax Arena's Applause Meter): true for a stylish
+## finishing blow, the Brute's charged Shockwave and the Vampire's
+## dash-strike. A kill by such a hit is worth more to the crowd.
+var finisher: bool = false
 
 ## Optional arc filter: a hurtbox is hit only when its center lies inside this
 ## arc (see ArcUtil.contains), measured from the hitbox position. The defaults
