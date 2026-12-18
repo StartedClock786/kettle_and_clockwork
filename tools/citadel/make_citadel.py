@@ -911,9 +911,24 @@ for _iid, _stop in [("hall_of_smiles", 1), ("guest_wing", 2)]:
         ("Dossie", "res://src/quests/citadel/dossie.gd", (400, 150),
          [("stop", str(_stop)), ("exit_at", "Vector2(256, 272)")]),
     ]
+# Slice 4 chunk 13 (En Garde, En Gaol): the Tax Arena's bouts (the arena
+# node), Florian in the pit, Herald Trumpington at the rail of the box and
+# the Arena Statutes on their lectern (the Duel route's stand-in, tagged
+# hero_standin). An entry's fifth item is its node's groups.
+INTERIOR_EXTRAS["tax_arena"] = [
+    ("EnGardeArena", "res://src/quests/citadel/en_garde_arena.gd", (0, 0),
+     [("pit_centre", "Vector2(384, 220)"), ("throw_rect", "Rect2(64, 112, 640, 256)")]),
+    ("Florian", "res://src/quests/citadel/florian.gd", (384, 240),
+     [("pit_at", "Vector2(384, 240)"), ("side_at", "Vector2(110, 220)"),
+      ("exit_at", "Vector2(384, 464)")]),
+    ("Herald", "res://src/quests/citadel/herald_trumpington.gd", (640, 120), []),
+    ("ChallengeRulebook", "res://src/quests/citadel/challenge_rulebook.gd", (200, 120), [],
+     ["hero_standin"]),
+]
 # Extras under src/quests/ that are plain Node2Ds, not Area2Ds.
 NODE2D_EXTRAS = {"res://src/quests/citadel/pending_hall.gd",
-                 "res://src/quests/citadel/light_tax_handover.gd"}
+                 "res://src/quests/citadel/light_tax_handover.gd",
+                 "res://src/quests/citadel/en_garde_arena.gd"}
 for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
     INTERIOR_EXTRAS[_iid] = [
         ("ShopKeeper", "res://src/npcs/shop_keeper.gd", KEEPER_SPOT, [
@@ -1266,8 +1281,10 @@ class Scene:
 
 # Slice 4 chunk 10 (plan section 4.9): the Impound Vault is AME-1's arena,
 # about 24 x 16 tiles, with door bars that lock like the boss fight's, the
-# arena node and four guard spawn points.
-ARENA_INTERIORS = {"impound_vault": (24, 16)}
+# arena node and four guard spawn points. Slice 4 chunk 13: the Tax Arena is
+# En Garde, En Gaol's, the same size with the same door bars (its arena node
+# and people are INTERIOR_EXTRAS).
+ARENA_INTERIORS = {"impound_vault": (24, 16), "tax_arena": (24, 16)}
 VAULT_GUARD_SPAWNS = [(160, 160), (608, 160), (160, 320), (608, 320)]
 
 
@@ -1301,6 +1318,7 @@ def write_interior(iid, name, did):
                 ("collision_mask", "0")])
         sc.node("CollisionShape2D", "CollisionShape2D", "DoorBars",
                 [("shape", 'SubResource("%s")' % bars_shape), ("disabled", "true")])
+    if iid == "impound_vault":
         arena = sc.res("Script", "res://src/minibosses/ame1_arena.gd")
         sc.node("Ame1Arena", "Node2D", ".", [("script", "ExtResource(%s)" % arena),
                 ("boss_at", vec((cx, 160))),
@@ -1309,11 +1327,14 @@ def write_interior(iid, name, did):
         sc.node("GuardSpawns", "Node2D", ".")
         for i, gp in enumerate(VAULT_GUARD_SPAWNS):
             sc.node("Guard%d" % (i + 1), "Marker2D", "GuardSpawns", [("position", vec(gp))])
-    for node, script, p, props in INTERIOR_EXTRAS.get(iid, []):
+    for entry in INTERIOR_EXTRAS.get(iid, []):
+        node, script, p, props = entry[:4]
+        groups = entry[4] if len(entry) > 4 else None
         extra = sc.res("Script", script)
         area = ("/npcs/" in script or "/quests/" in script) and script not in NODE2D_EXTRAS
         sc.node(node, "Area2D" if area else "Node2D", ".",
-                [("position", vec(p)), ("script", "ExtResource(%s)" % extra)] + props)
+                [("position", vec(p)), ("script", "ExtResource(%s)" % extra)] + props,
+                groups=groups)
     sc.node("PlayerRig", None, ".", [("position", vec((cx, bottom - 120)))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", "ExtResource(%s)" % panel)])
     sc.node("DebugOverlay", "CanvasLayer", ".", [("script", "ExtResource(%s)" % overlay)])

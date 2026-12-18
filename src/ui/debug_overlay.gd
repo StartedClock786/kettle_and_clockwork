@@ -116,6 +116,12 @@ func lines() -> Array[String]:
 		if ame != null and ame.alive and not ame.dormant and region.is_ancestor_of(ame):
 			out.append(DebugReadout.due_line(ame.due))
 			break
+	# Slice 4 (section 4.11): the Applause Meter (only while a bout runs).
+	for node: Node in get_tree().get_nodes_in_group(&"en_garde_arenas"):
+		var arena: EnGardeArena = node as EnGardeArena
+		if arena != null and arena.is_fighting() and region.is_ancestor_of(arena):
+			out.append(DebugReadout.applause_line(arena.meter))
+			break
 	# Slice 3 (section 4.15): active quest stages (only while one is active).
 	if gs != null:
 		var quest_line: String = DebugReadout.quests_line(gs.get(&"quests") as QuestRules)

@@ -123,6 +123,7 @@ func fire_shockwave(charged: bool, aim: Vector2) -> void:
 	wave_hitbox.arc_dir = wave_direction(aim)
 	wave_hitbox.breaks_shield = charged
 	wave_hitbox.staggers = charged
+	wave_hitbox.finisher = charged
 	wave_hitbox.shield_break_duration = Tuning.globals.shield_break_duration
 	wave_hitbox.knockback = s.charge_knockback if charged else 0.0
 	wave_hitbox.shield_cover = true

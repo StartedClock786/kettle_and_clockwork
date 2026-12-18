@@ -89,6 +89,13 @@ var last_hit_source: Node2D = null
 ## attack, the bleeding hero for a bleed tick), so a kill can be credited to
 ## a hero (Slice 4, *Kill #34*: Tobin's killer). Empty if never hit by one.
 var last_hit_hero: StringName = &""
+## Slice 4 chunk 13 (the Applause Meter): the last hit was a finisher
+## ([member Hitbox.finisher]); a bleed tick clears it.
+var last_hit_finisher: bool = false
+## Slice 4 chunk 13: enemies the last hit's ricochet chain has hit so far
+## (1 for a bullet's first hit; 0 for anything but a bullet, or a bleed
+## tick).
+var last_hit_chain: int = 0
 ## Slice 4 (*Kill #34*): Zealot Militia ([MilitiaLog]), set by the region's
 ## [MilitiaWatch]; drawn with a scarf. Not exported, so a respawn starts
 ## untagged and is tagged again.
@@ -402,6 +409,8 @@ func tick_bleed(delta: float) -> void:
 	if is_instance_valid(_bleed_source):
 		last_hit_source = _bleed_source
 		last_hit_hero = _bleed_source_id
+	last_hit_finisher = false
+	last_hit_chain = 0
 	health.damage(result.final_damage)
 	DamageNumber.spawn(self, global_position + Vector2(0, -24), result.final_damage, BLEED_COLOR)
 	damaged.emit(result)
@@ -502,6 +511,9 @@ func receive_hit(hitbox: Hitbox) -> void:
 	if hitbox.source != null:
 		last_hit_source = hitbox.source
 		last_hit_hero = hitbox.source_id
+	last_hit_finisher = hitbox.finisher
+	var shot: Projectile = hitbox as Projectile
+	last_hit_chain = shot.chain.hit_ids.size() if shot != null and shot.chain != null else 0
 	if is_pending():
 		_knock_pending(hitbox)
 		return

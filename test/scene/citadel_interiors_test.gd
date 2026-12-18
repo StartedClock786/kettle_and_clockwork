@@ -30,8 +30,9 @@ const STORY: Dictionary = {
 	# Mrs. Higgle, Pendleworth).
 	&"hall_of_windows": ["HallClue", "HallClue", "HallClue", "HallClue", "HallClue", "Pendleworth"],
 	# Slice 4 chunk 11: The Glorious Heritage Tour's two interior stops
-	# (the exhibit, the plaque, Dossie's twin).
-	&"pompington_manor": [], &"tax_arena": [],
+	# (the exhibit, the plaque, Dossie's twin). Chunk 13: En Garde, En
+	# Gaol's Florian and Herald Trumpington in the Tax Arena.
+	&"pompington_manor": [], &"tax_arena": ["Florian", "HeraldTrumpington"],
 	&"hall_of_smiles": ["TourProp", "TourProp", "Dossie"],
 	&"castle_kitchens": [], &"impound_vault": [],
 	&"guest_wing": ["TourProp", "TourProp", "Dossie"],

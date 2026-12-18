@@ -1,0 +1,105 @@
+# En Garde, En Gaol (Slice 4 plan section 4.8 quest 8; Side Quests doc, Side
+# Quest 7). Duelist-locked. Stage indices of quest_en_garde: 0 Florian in
+# the Tax Arena pit (Herald Trumpington explains how challengers may fight
+# in his place), 1 the bouts (the Herald calls them; win three, win the
+# crowd, or the Duelist's Right of Challenge), 2 Florian pardoned (the
+# pardon read out, the ending by route).
+# Swashbuckling showboating and crowd comedy. The Brute, the Gunslinger and
+# the Vampire react (the later heroes' lines come with their slices). This
+# file sets nothing: the pardon and its route are the arena's, everything
+# the quest gives is its data.
+
+~ florian_waiting
+if boss_beaten()
+	Florian: The Collector has fallen, they tell me! And still the nobles want their show. Some taxes outlive the taxman.
+Florian: *An elderly fencing master with a mustache waxed into perfect spirals holds off three militiamen with a soup ladle. He is, sort of, winning.*
+Florian: Parry. Riposte. Soup.
+Florian: Thank you, thank you, no. With respect, not one of you is standing properly.
+if active_hero == "brute"
+	Brute: I'm standing fine.
+	Florian: You are standing like a wardrobe someone dropped.
+elif active_hero == "gunslinger"
+	Gunslinger: I stand behind the pistol. Works for me.
+	Florian: It works for the pistol.
+elif active_hero == "vampire"
+	Vampire: Maestro. It has been some time.
+	Florian: Not long enough. Still operatic, I see.
+Florian: Come back with someone who knows a proper stance.
+=> END
+
+~ florian
+if boss_beaten() and quest_stage("quest_en_garde") < 0
+	Florian: The Collector is gone, and still they keep me here for the nobles. Habit, I suppose.
+if quest_done("quest_en_garde")
+	Florian: *He tests the rapier's point on his thumb and smiles.* Camp, you said? I shall need a piste.
+	=> END
+if quest_stage("quest_en_garde") < 0
+	Florian: *An elderly fencing master in a faded purple doublet fends off three militiamen with a soup ladle, and sort of wins.*
+	Florian: You there! With the weapons! Do you have a moment? I am being executed slowly and in very poor taste.
+	if active_hero == "brute"
+		Brute: Arena. Crowd. Hitting. Finally a quest I understand.
+	elif active_hero == "gunslinger"
+		Gunslinger: They charge admission to watch an old man fight with a ladle. New low, even for them.
+	elif active_hero == "vampire"
+		Vampire: Florian Pointe. He once told me my fencing stance was "operatic." I have not forgiven him.
+	Florian: I saluted a tax collector. With my rapier. An unlicensed flourish, they called it, and they gave me this. *He waves the ladle.* A licensed training implement.
+	Herald: *A herald in a coin-gold tabard leans over the rail of the box.* By the Arena Statutes, a prisoner's contract may be bought out by challengers who fight in his place!
+	Herald: Three bouts! Or the favour of the crowd, which is not for sale. Mostly.
+	Florian: There. Step into the pit, my friends, and stand up straight. Tell the Herald when you are ready.
+	=> END
+if quest_stage("quest_en_garde") == 1
+	if counter("en_garde_bouts") == 0
+		Florian: The Herald calls the bouts. The crowd wants style, not sweat! Bounce your bullets. Finish with a flourish.
+		Florian: Bore them and they throw cabbages. Please them and they throw roses. Pick those up, they are the only free thing in this city.
+	elif counter("en_garde_bouts") == 1
+		Florian: One down! The monk is next. Hold your breath. He has been at the garlic since Tuesday.
+	else
+		Florian: Sir Brassbottom. Slow, heavy, very shiny. When the blade sticks in the sand, that is your moment.
+	if active_hero == "brute"
+		Brute: Hit the shiny man when he's stuck. Got it.
+	elif active_hero == "gunslinger"
+		Gunslinger: Style. Right. I'll try to miss with more flair.
+	elif active_hero == "vampire"
+		Vampire: I shall be magnificent. I am always magnificent.
+	=> END
+Herald: *Through gritted teeth:* By order of the Arena Board, the prisoner Florian Pointe is... pardoned. Of the flourish.
+Herald: *A clerk scurries out with Florian's rapier and a receipt for the ladle.*
+Florian: *He raises the rapier and salutes the crowd with an enormous flourish. The very same unlicensed flourish. The crowd goes wild.*
+Herald: *The clerk starts writing him a new fine. Florian pins it to the wall with one flick of his blade, without looking.*
+if flag("en_garde_route_crowd")
+	Florian: *The nobles throw roses. He catches one in his teeth.*
+elif flag("en_garde_route_duel")
+	Florian: *He bows to the Duelist.* Your teacher's posture was terrible. Yours is not.
+else
+	Florian: *Sir Brassbottom clanks over, helmet under his arm, and asks for lessons.* No.
+if active_hero == "brute"
+	Brute: Good show. Loud crowd. Do it again sometime.
+elif active_hero == "gunslinger"
+	Gunslinger: Free man with a sword. Try not to salute anybody.
+elif active_hero == "vampire"
+	Vampire: Still operatic, Maestro?
+	Florian: Magnificently.
+Florian: Your share of the gate money. *He presses something into your hand.* I took it from the Herald's purse. With a flourish.
+Florian: Camp, you said? I shall set up a piste. Everyone there is standing wrong, I can feel it.
+=> END
+
+~ herald
+if boss_beaten()
+	Herald: The Collector, fallen? The Arena Board assures me the box seats are unaffected.
+if quest_done("quest_en_garde")
+	Herald: The prisoner has been... released. The Board is drafting a statute against flourishes. Retroactively.
+	=> END
+if quest_stage("quest_en_garde") == 2
+	Herald: The pardon is being drafted. Slowly. With feeling. Speak to the prisoner.
+	=> END
+if quest_stage("quest_en_garde") == 1
+	if counter("en_garde_bouts") == 0
+		Herald: Bout one! From the Tithe Office, chained together for tax purposes: the Tithe Twins!
+	elif counter("en_garde_bouts") == 1
+		Herald: Bout two! On wheels, by popular demand: Brother Pungent and his acolytes! Nobles may wish to hold a handkerchief.
+	else
+		Herald: Bout three! In armour of three thousand melted coins: the Champion of the Arena, Sir Brassbottom!
+	=> END
+Herald: Gladiatorial Revenue Collection! Admission two coppers! The prisoner is fighting with a ladle, as licensed.
+Herald: Nobles in the box, kindly keep your grapes until the cabbage interval.
+=> END
