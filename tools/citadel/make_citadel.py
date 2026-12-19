@@ -27,6 +27,13 @@ in 3 linked sub-groups), 10 patrols, the 4 Audit Notice posts and the Loot
 Runner's 3 spawn points, and checks the doc's rules before writing (spacing,
 patrols clear of the stair, garlic share, kill total, Runner spawns).
 
+Slice 4 chunk 17 (the placement pass) adds the catalogued caches still
+unplaced (two outdoors, one in each of six gag shops), the hero spots, the
+hedge maze's Night Gate braziers, the two shortcuts the spots open (the
+postern and the hedge maze path), six night citizens who swap with six day
+citizens, and the Baker's Row market stalls; and checks every Slice 4 cache
+and spot keeps 400 px from every cluster member.
+
 Run from the project root:  python3 tools/citadel/make_citadel.py
 then re-import (godot --headless --path . --import). The output is
 deterministic: running it twice gives the same files.
@@ -350,6 +357,65 @@ AUDITION_PENS = [  # node, position, kind, district
     ("MoleLawn", (3600, 2925), 2, "gilded_heights"),
 ]
 
+# --- Slice 4 chunk 17: the placement pass (plan sections 4.1, 4.2, 4.7) ---
+# The hero spots, as in src/data/hero_spot_catalog.tres (checked here: on
+# the floor, in their districts, 400 px from every cluster member, off the
+# Grand Stair and its landings). flare_bakers_alley was placed with Light
+# Tax (chunk 12). Two moved inside their screens to stand on solid floor:
+# engineer_battlement_switch 40 px south (the plan's y 760 is the wall's
+# edge) and necro_mudflat_bridge 40 px north (the plan's y 7900 is on the
+# sea wall). The six later-hero spots are stand-ins (tagged hero_standin).
+# Not layout points, like Nell, so nothing placed after them moves.
+HERO_SPOTS = [  # spot id, district, position, stand-in
+    ("duelist_bunkhouse", "garrison_steps", (1900, 4300), True),
+    ("duelist_arena_gate", "gilded_heights", (8050, 2500), True),
+    ("engineer_sluice", "bureau_terrace", (3000, 3500), True),
+    ("engineer_battlement_switch", "outer_ward", (3400, 800), True),
+    ("necro_mudflat_bridge", "wharf", (1600, 7860), True),
+    ("necro_guest_wing_lever", "outer_ward", (5000, 1300), True),
+    ("flare_bakers_alley", "bakers_row", ALLEY_SPOT, False),
+    ("flare_hedge_gate", "gilded_heights", (6900, 3100), False),
+]
+# The hedge maze's Night Gate: two braziers that take a flare only at night,
+# each saved lit (the gate then stays open).
+HEDGE_BRAZIERS = [("HedgeBrazierWest", (6840, 3070), "hedge_gate_west_lit"),
+                  ("HedgeBrazierEast", (6960, 3070), "hedge_gate_east_lit")]
+# The two shortcuts the hero spots open (their flags are the spots'
+# rewards); unlike the funicular and the lifts they do not open from the
+# top: both ends read the sign until the flag is set. Paths top -> bottom.
+SPOT_SHORTCUTS = [  # node, flag, label, sign, path
+    ("PosternGate", "shortcut_postern", "Postern Gate", "Barred from the battlements.",
+     [(3240, 900), (3240, 1880)]),
+    ("HedgeMazePath", "shortcut_hedge_gate", "Hedge Maze Path",
+     "The hedge is far too thick. A gate stands dark beyond it.",
+     [(7760, 2560), (8100, 3000), (8480, 3190)]),
+]
+# Night citizens (section 4.1): six of the 39 swap at night for lamp-less
+# wanderers and a watchman, who walk the same waypoints. The day citizen
+# keeps the day only; the night one the night only.
+NIGHT_SWAPS = [  # day citizen id, night id, lines, after-boss line
+    ("citadel_citizen_02", "citadel_night_01",
+     ["Is this the quay or the mud? Can't tell in the dark.", "Lamp oil's taxed. So I walk blind."],
+     "Collector's gone and still no lamps. Some things take time."),
+    ("citadel_citizen_07", "citadel_night_02",
+     ["Market's shut. I came for the bread smell.", "Mind the canal. I didn't."],
+     "Night market, they're saying. Once someone finds the lamps."),
+    ("citadel_citizen_12", "citadel_night_03",
+     ["Can't see a thing. Is this the Row?", "Candles cost a copper. Dark's free."],
+     "Darker than ever, and nobody to charge for it."),
+    ("citadel_citizen_18", "citadel_night_04",
+     ["Ten o'clock and all's audited.", "Halt! Who goes there? Oh, carry on."],
+     "Ten o'clock and nobody's audited. Feels wrong to say it."),
+    ("citadel_citizen_23", "citadel_night_05",
+     ["Night shift at the Bureau. Same queue, fewer lamps.", "Is the office open? I can't see the sign."],
+     "No night shift tonight. No shift at all, I think."),
+    ("citadel_citizen_33", "citadel_night_06",
+     ["One doesn't carry a lamp. One has people for that.", "Has anyone seen my people?"],
+     "My people have left with the Collector. I'm walking myself home."),
+]
+# The day market's stalls on Baker's Row, round Ambrose (shut at night).
+MARKET_STALLS = [(6600, 5880), (6800, 5880), (7200, 5880), (7400, 5880)]
+
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
     ("water_gaol", "The Water Gaol", "wharf", (3200, 6420)),
@@ -482,7 +548,7 @@ CLUSTER_CLEARANCE = 450
 
 # --- hidden caches (doc section 10): reserved spots, two or more per district ---
 CACHES = [
-    ("behind_the_falls", "wharf", (3200, 6360), "behind the great falls (once dry)"),
+    ("behind_the_falls", "wharf", (3200, 6340), "behind the great falls (once dry)"),
     ("under_the_stair_bridge", "wharf", (5960, 6780), "under the Stair Bridge"),
     ("funicular_trestle", "bakers_row", (4660, 5600), "on the funicular's trestles"),
     ("mill_race", "bakers_row", (2760, 6200), "in the mill-race, by the falls"),
@@ -491,12 +557,39 @@ CACHES = [
     ("under_the_fountain", "bureau_terrace", (5760, 3520), "under Founders' Fountain"),
     ("archive_attic", "bureau_terrace", (9150, 3420), "behind the Archive, by Lift B"),
     ("lift_b_top", "gilded_heights", (8760, 3100), "at the top of the Staff Only lift"),
-    ("hedge_maze_heart", "gilded_heights", (7300, 3150), "in the hedge maze's heart"),
+    ("hedge_maze_heart", "gilded_heights", (7060, 3190), "in the hedge maze's heart"),
     ("west_battlements", "outer_ward", (3360, 1000), "on the west battlements"),
     ("moat_ring", "outer_ward", (7700, 800), "in the moat ring"),
     ("tally_gears", "keep", (5980, 300), "inside the Tally's gears"),
     ("keep_cistern", "keep", (4700, 200), "in the Tally's cistern"),
 ]
+
+# Slice 4 chunk 17 (plan sections 4.2 and 5): every catalogued cache keeps
+# 400 px from every cluster member. Two reserved spots moved inside their
+# screens for it: behind_the_falls 20 px north (still behind the falls),
+# hedge_maze_heart from (7300, 3150) to the maze's west end, just inside the
+# Night Gate (the Tax Arena's signature cluster stands at (7400, 2900)).
+# The catalog's two new outdoor spots (not layout points, like Nell, so
+# nothing placed after them moves) and the six gag-shop caches (one per
+# shop, by the west wall, away from the keeper and the door).
+NEW_CACHES = [
+    ("drainage_ditch", "garrison_steps", (2600, 4500), "in the drainage ditch"),
+    ("kitchen_sluice", "outer_ward", (7440, 940), "in the kitchen sluice"),
+]
+SHOP_CACHE_SPOT = (96, 150)
+SHOP_CACHES = [  # interior id, cache id, note
+    ("leaky_ledger", "leaky_ledger", "under a loose floorboard"),
+    ("confiscated_hats", "confiscated_hats", "inside a confiscated top hat"),
+    ("madame_fortuna", "madame_fortuna", "under the crystal ball's cloth"),
+    ("dents_in_and_out", "dents_in_and_out", "inside a dented breastplate"),
+    ("ministry_of_queues", "ministry_of_queues", "at the very front of the queue"),
+    ("croquet_club", "croquet_club", "down the mole's hole"),
+]
+# The reserved spots the cache catalog fills (the other six stay empty).
+CATALOGUED_OUTDOOR = {"behind_the_falls", "under_the_stair_bridge", "funicular_trestle",
+                      "mill_race", "lift_a_top", "scaffold_trapdoor", "under_the_fountain",
+                      "archive_attic", "lift_b_top", "hedge_maze_heart", "west_battlements",
+                      "moat_ring", "tally_gears", "keep_cistern"}
 
 # Where the extra reserved caches go, by district (Slice 4 fills them).
 CACHE_NOTES = {
@@ -987,6 +1080,11 @@ for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
             ("body_color", keeper_color(_i)),
         ]),
     ]
+# Slice 4 chunk 17: one cache in each of six gag shops (plan section 4.10).
+for _iid, _cid, _note in SHOP_CACHES:
+    INTERIOR_EXTRAS[_iid].append(
+        ("Cache", "res://src/world/cache_spot.gd", SHOP_CACHE_SPOT,
+         [("cache_id", '&"%s"' % _cid), ("note", '"%s"' % _note)]))
 # Slice 4 chunk 12 (Light Tax): the Chandler's brass casings, by night.
 INTERIOR_EXTRAS["wick_and_wax"].append(
     ("LightTaxHandover", "res://src/quests/citadel/light_tax_handover.gd", KEEPER_SPOT,
@@ -1161,6 +1259,29 @@ def plan():
                                           ALLEY_BRAZIER, ALLEY_SPOT]:
         check(p, "light tax")
         assert district_at(*p) == "bakers_row", p
+    # Slice 4 chunk 17: caches, hero spots, the hedge gate, the spots'
+    # shortcuts and the market keep their rules (plan section 5).
+    for cid, did, p, _ in [c for c in CACHES if c[0] in CATALOGUED_OUTDOOR] + NEW_CACHES:
+        check(p, cid)
+        assert solid_floor_px(*p), cid
+        assert district_at(*p) == did, cid
+        assert min(math.dist(p, q) for q in CLUSTER_MEMBERS) >= 400, cid
+    for sid, did, p, _ in HERO_SPOTS:
+        check(p, sid)
+        assert solid_floor_px(*p), sid
+        assert district_at(*p) == did, sid
+        assert min(math.dist(p, q) for q in CLUSTER_MEMBERS) >= 400, sid
+        assert not in_rect(p, landing_rect(did), 0) and not near_stair(p, 120), sid
+    for _, p, _ in HEDGE_BRAZIERS:
+        check(p, "hedge brazier")
+        assert district_at(*p) == "gilded_heights"
+    for node, _, _, _, path in SPOT_SHORTCUTS:
+        for q in (path[0], path[-1]):
+            assert solid_floor_px(*q), node
+            assert all(math.dist(q, d[3]) >= 100 for d in lay.doors), node
+    for p in MARKET_STALLS:
+        check(p, "market stall")
+        assert district_at(*p) == "bakers_row"
     for p, did, what in [(CABBAGE_PROP, "outer_ward", "cabbage"), (JAM_PROP, "garrison_steps", "jam"),
                          (SENTRY_STATION, "outer_ward", "sentry")]:
         check(p, what)
@@ -1660,6 +1781,32 @@ def write_citadel(lay):
         sc.node(node, "Node2D", ".", [("position", vec(p)), ("script", E(pen)),
                 ("kind", str(kind))])
 
+    # Slice 4 chunk 17: the hero spots (the alley's above), the hedge maze's
+    # Night Gate braziers, the two shortcuts the spots open, the market.
+    hero_spot = R("Script", "res://src/world/hero_spot.gd")
+    flammable = R("Script", "res://src/world/flammable.gd")
+    for node, p, flag in HEDGE_BRAZIERS:
+        sc.node(node, "Node2D", ".", [("position", vec(p)), ("script", E(flammable)),
+                ("lit_flag", '&"%s"' % flag), ("night_only", "true")])
+    for sid, did, p, standin in HERO_SPOTS:
+        if sid == "flare_bakers_alley":
+            continue
+        props = [("position", vec(p)), ("script", E(hero_spot)), ("spot_id", '&"%s"' % sid)]
+        if sid == "flare_hedge_gate":
+            props.append(("flammables", "Array[NodePath]([%s])" % ", ".join(
+                'NodePath("../%s")' % b for b, _, _ in HEDGE_BRAZIERS)))
+        sc.node(pascal(sid), "Area2D", ".", props, groups=["hero_standin"] if standin else None)
+    for node, flag, label, sign_text, path in SPOT_SHORTCUTS:
+        sc.node(node, "Node2D", "Shortcuts", [("script", E(shortcut)), ("flag_id", '&"%s"' % flag),
+                ("kind", "1"), ("sign_text", gd_str(sign_text)), ("label", gd_str(label)),
+                ("opens_from_top", "false")])
+        pts = ", ".join("%s, %s" % (f(x), f(y)) for x, y in path)
+        sc.node("Path", "Line2D", "Shortcuts/" + node, [("points", "PackedVector2Array(%s)" % pts)])
+    sc.node("MarketStalls", "Node2D", ".", [
+            ("script", E(R("Script", "res://src/world/market_stalls.gd"))),
+            ("stalls", "PackedVector2Array(%s)" % ", ".join(
+                "%s, %s" % (f(x), f(y)) for x, y in MARKET_STALLS))])
+
     sc.node("Doors", "Node2D", ".")
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):
         n = pascal(iid)
@@ -1670,7 +1817,7 @@ def write_citadel(lay):
                 ("script", E(spawn)), ("spawn_id", '&"%s_door"' % iid)])
 
     sc.node("Caches", "Node2D", ".")
-    for cid, did, p, note in lay.caches:
+    for cid, did, p, note in lay.caches + NEW_CACHES:
         sc.node(pascal(cid), "Node2D", "Caches", [("position", vec(p)), ("script", E(cache)),
                 ("cache_id", '&"%s"' % cid), ("note", gd_str(note))])
 
@@ -1686,6 +1833,24 @@ def write_citadel(lay):
         for k, w in enumerate(wps):
             sc.node("Waypoint%d" % (k + 1), "Marker2D", "Citizens/" + n,
                     [("position", vec((w[0] - wps[0][0], w[1] - wps[0][1])))])
+        # Slice 4 chunk 17: a swapped citizen keeps the day only.
+        if cid in [d for d, _, _, _ in NIGHT_SWAPS]:
+            sc.node("PhaseOnly", "Node", "Citizens/" + n, [("script", E(phase_only)), ("when", "0")])
+    # Slice 4 chunk 17: the night citizens walk the swapped ones' waypoints.
+    by_id = {c[0]: c for c in lay.citizens}
+    for k, (day_id, nid, lines, ab) in enumerate(NIGHT_SWAPS):
+        _, did, wps, _, seed, _, _ = by_id[day_id]
+        n = pascal(nid)
+        sc.node(n, "CharacterBody2D", "Citizens", [
+            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % nid),
+            ("district_id", '&"%s"' % did),
+            ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in lines)),
+            ("after_boss_lines", "PackedStringArray(%s)" % gd_str(ab)),
+            ("spread_seed", str(seed)), ("body_color", col((0.35, 0.38, 0.55, 1)))])
+        for j, w in enumerate(wps):
+            sc.node("Waypoint%d" % (j + 1), "Marker2D", "Citizens/" + n,
+                    [("position", vec((w[0] - wps[0][0], w[1] - wps[0][1])))])
+        sc.node("PhaseOnly", "Node", "Citizens/" + n, [("script", E(phase_only)), ("when", "1")])
 
     write_combat(sc, E)
 

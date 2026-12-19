@@ -234,8 +234,9 @@ func test_every_citizen_has_one_after_boss_line_that_only_shows_after_the_boss()
 		assert_bool(c.lines.has(after)).is_false()
 		assert_bool(c.current_lines().has(after)).override_failure_message(String(c.citizen_id)).is_false()
 		lines_seen[after] = true
-	assert_int(count).is_equal(39)
-	assert_int(lines_seen.size()).is_equal(39)
+	# 39 by day; chunk 17's six night citizens have their own lines too.
+	assert_int(count).is_equal(45)
+	assert_int(lines_seen.size()).is_equal(45)
 	_beat_boss()
 	for node: Node in citizens:
 		var c: Citizen = node as Citizen

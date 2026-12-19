@@ -162,16 +162,25 @@ func test_six_caches_are_in_gag_shops() -> void:
 		"The Ministry of Queues", "The Croquet Club"])
 
 
-func test_every_reserved_cache_exists_in_the_citadel_and_new_ones_do_not_yet() -> void:
+func test_every_catalogued_cache_is_placed_once_outdoors_or_in_its_gag_shop() -> void:
+	# Chunk 17 placed the 8 new spots: 2 outdoors, 6 inside their gag shops.
 	var placed: Dictionary = _scene_cache_ids()
 	var reserved: int = 0
+	var shops: int = 0
 	for c: CacheDef in _tuning.caches.caches:
-		if c.new_spot:
-			assert_bool(placed.has(c.cache_id)).override_failure_message(c.cache_id).is_false()
-		else:
+		if not c.new_spot:
 			reserved += 1
+		if c.interior == "":
 			assert_bool(placed.has(c.cache_id)).override_failure_message(c.cache_id).is_true()
+			continue
+		shops += 1
+		assert_bool(placed.has(c.cache_id)).override_failure_message(c.cache_id).is_false()
+		var shop: String = "res://scenes/regions/citadel/interiors/%s.tscn" % c.cache_id
+		var text: String = FileAccess.get_file_as_string(shop)
+		assert_str(text).override_failure_message(shop).contains("cache_id = &\"%s\"" % c.cache_id)
+		assert_str(text).contains("text = \"%s\"" % c.interior)
 	assert_int(reserved).is_equal(16)
+	assert_int(shops).is_equal(6)
 
 
 ## Every cache_id a CacheSpot holds in the Citadel scene (read as text, so

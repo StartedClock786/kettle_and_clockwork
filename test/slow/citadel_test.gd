@@ -329,7 +329,14 @@ func test_every_walkable_screen_holds_a_point_of_interest() -> void:
 
 func test_the_funicular_and_both_lifts_are_locked_below_and_unlock_from_the_top() -> void:
 	var r: Region = _citadel()
-	var shortcuts: Array[TravelShortcut] = r.shortcuts()
+	# Slice 4 chunk 17 adds two shortcuts that hero spots open (the postern
+	# and the hedge maze path, citadel_placement_test); these are the doc's
+	# three, which open from the top.
+	var shortcuts: Array[TravelShortcut] = []
+	for sc: TravelShortcut in r.shortcuts():
+		if sc.opens_from_top:
+			shortcuts.append(sc)
+	assert_int(r.shortcuts().size()).is_equal(5)
 	assert_int(shortcuts.size()).is_equal(3)
 	var flags: Array[StringName] = []
 	for sc: TravelShortcut in shortcuts:
@@ -532,9 +539,16 @@ func test_the_citizens_live_in_their_districts_clear_of_the_clusters() -> void:
 	assert_int(members.size()).is_equal(70)  # 91 less the 21 patrol members
 	var counts: Dictionary = {}
 	var ids: Dictionary = {}
+	var night: int = 0
 	for c: Citizen in _of_type(Citizen):
-		counts[c.district_id] = int(counts.get(c.district_id, 0)) + 1
-		ids[c.citizen_id] = true
+		# Slice 4 chunk 17: six night citizens walk six day citizens'
+		# waypoints at night; the doc's 39 are the day's.
+		var po: PhaseOnly = PhaseOnly.of(c)
+		if po != null and po.when == DayPhase.Show.NIGHT:
+			night += 1
+		else:
+			counts[c.district_id] = int(counts.get(c.district_id, 0)) + 1
+			ids[c.citizen_id] = true
 		assert_object(c.district).override_failure_message(String(c.citizen_id)).is_not_null()
 		assert_int(c.lines.size()).is_greater_equal(1)
 		var points: Array[Vector2] = [c.global_position]
@@ -553,6 +567,7 @@ func test_the_citizens_live_in_their_districts_clear_of_the_clusters() -> void:
 		assert_int(int(counts.get(id, 0))).override_failure_message(String(id)) \
 			.is_equal(int(CITIZENS[id]))
 	assert_int(ids.size()).is_equal(39)
+	assert_int(night).is_equal(6)
 
 
 func test_seventeen_plain_signposts_seven_on_the_landings() -> void:

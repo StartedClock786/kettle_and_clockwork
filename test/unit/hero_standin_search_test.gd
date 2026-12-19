@@ -27,6 +27,14 @@ const EXPECTED_NODES: Array[String] = [
 	"res://scenes/regions/citadel/bell_train.tscn:DriveWheel",
 	"res://scenes/regions/citadel/bell_train.tscn:Escapement",
 	"res://scenes/regions/citadel/bell_train.tscn:HammerLine",
+	# Chunk 17: the six later-hero spots (plan section 4.7); the hero's own
+	# move replaces each stand-in Interact.
+	"res://scenes/regions/citadel/citadel.tscn:DuelistBunkhouse",
+	"res://scenes/regions/citadel/citadel.tscn:DuelistArenaGate",
+	"res://scenes/regions/citadel/citadel.tscn:EngineerSluice",
+	"res://scenes/regions/citadel/citadel.tscn:EngineerBattlementSwitch",
+	"res://scenes/regions/citadel/citadel.tscn:NecroMudflatBridge",
+	"res://scenes/regions/citadel/citadel.tscn:NecroGuestWingLever",
 ]
 ## The only file that may spell a stand-in flag.
 const FLAG_OWNER: String = "res://src/core/quest_gate.gd"
