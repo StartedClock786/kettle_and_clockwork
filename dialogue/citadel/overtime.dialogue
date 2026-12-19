@@ -1,0 +1,104 @@
+# Overtime (Slice 4 plan section 4.8 quest 10; Side Quests doc, Citadel Side
+# Quest 10). Engineer-locked, after the boss. Stage indices of
+# quest_overtime: 0 Pettibone on the Grand Stair (hoarse), 1 the hatch behind
+# the gears in the Great Tally Works, 2 the three bell train repairs (the
+# Drive Wheel, the Escapement, the Hammer Line), 3 Pettibone again (the
+# bells, the chime, the Core).
+# Gentle workplace comedy. The Brute, the Gunslinger and the Vampire react
+# (the later heroes' lines come with their slices). Before the quest can
+# start Pettibone only croaks the hours (dialogue/pettibone.dialogue). This
+# file sets only the choice: everything the quest gives is its data.
+
+~ pettibone
+if quest_stage("quest_overtime") < 0
+	Pettibone: *He lifts a huge handbell, opens his mouth, and only a croak comes out. He rings the bell instead.*
+	Pettibone: *Whispering:* Day. Night. Day. Night. Every hour, up and down that stair. The clock had bells, you know. Lovely bells. Before it started counting the dead.
+	if active_hero == "brute"
+		Brute: Bell man needs a rest. I'll ring it for him.
+		Pettibone: *The Brute rings it. It is very loud. Three pigeons leave the Citadel for good.*
+	elif active_hero == "gunslinger"
+		Gunslinger: We stopped the clock. Least we can do is give him his bells back.
+	elif active_hero == "vampire"
+		Vampire: I always liked the bells. One knew when to go to bed.
+	Pettibone: *Whispering:* The bell train's behind the gears in the Works. There's a hatch. Nobody's opened it since the counting started.
+	Pettibone: *Whispering:* Your engineer friend, perhaps. Mind the Sentries. Nobody told them the clock stopped.
+	=> END
+if quest_stage("quest_overtime") == 1
+	Pettibone: *Whispering:* The Works, up in the Keep. The hatch behind the gears. I'd go myself, but the stair.
+	if active_hero == "brute"
+		Brute: We'll knock.
+	elif active_hero == "gunslinger"
+		Gunslinger: Hatch behind the gears. On our way.
+	elif active_hero == "vampire"
+		Vampire: Behind the gears. Naturally. Nothing pleasant is ever in front of them.
+	=> END
+if quest_stage("quest_overtime") == 2
+	if counter("bell_repairs") == 0
+		Pettibone: *Whispering:* Three jobs, the old bellwright used to say. The wheel that drives, the escapement that lets it, and the hammers that ring.
+	elif counter("bell_repairs") == 1
+		Pettibone: *Whispering:* I heard a clunk. A good clunk. Keep going.
+	else
+		Pettibone: *Whispering:* One more. I can feel it in my teeth.
+	if active_hero == "brute"
+		Brute: The brass men don't like us touching their gears.
+		Pettibone: *Whispering:* They never liked anyone touching anything.
+	elif active_hero == "gunslinger"
+		Gunslinger: Sentries wake the moment you lay a hand on a gear. We'll manage.
+	elif active_hero == "vampire"
+		Vampire: Our engineer does the fiddly part. I supervise. Elegantly.
+	=> END
+Pettibone: *Up in the Keep, the bells swing. The whole city hears them for the first time since the Collector fell. The counting face stays frozen.*
+Pettibone: *He lowers his handbell. He doesn't ring it.*
+if active_hero == "brute"
+	Brute: Loud. Good loud.
+elif active_hero == "gunslinger"
+	Gunslinger: Useful half running, dreadful half dead. That's a fair day's work.
+elif active_hero == "vampire"
+	Vampire: There. Now one knows when to go to bed again.
+Pettibone: *Whispering:* They'll want a chime. Every hour, the same few notes. What should they play?
+- The old Citadel hour chime => pettibone_citadel
+- The Kettle tune => pettibone_kettle
+
+~ pettibone_citadel
+do choose("quest_overtime", "citadel", ["citadel", "kettle"])
+Pettibone: *The old hour chime rolls down the Grand Stair, the one his grandmother set her bread by.*
+Pettibone: *Whispering:* That's the one. That's the one I grew up with.
+=> pettibone_core
+
+~ pettibone_kettle
+do choose("quest_overtime", "kettle", ["citadel", "kettle"])
+Pettibone: *The bells pick out a tune somebody at camp is always humming over the fire. It turns out to be the camp song.*
+Pettibone: *Whispering:* Never heard it before. Feels like I have.
+=> pettibone_core
+
+~ pettibone_core
+Pettibone: *Whispering:* Forty years of tips from people who wanted to know the time. *He presses something into your hand.* Have some of them back.
+Pettibone: *He sits down on the Grand Stair and listens.* ...Bells.
+Pettibone: *He is asleep before the next one.*
+=> END
+
+~ hatch
+if boss_beaten() and quest_stage("quest_overtime") < 1
+	Hatch: *A small iron hatch behind the gears, painted over in Tally grey. A plate reads: BELL TRAIN. AUTHORISED BELLWRIGHTS ONLY. LAST SERVICED: NEVER.*
+	if active_hero == "brute"
+		Brute: Somebody painted over a door. Suspicious.
+	elif active_hero == "gunslinger"
+		Gunslinger: Painted shut. Somebody didn't want the bells back.
+	elif active_hero == "vampire"
+		Vampire: I remember this hatch. A bellwright used to wave from it. Then the counting began.
+	=> END
+if quest_stage("quest_overtime") < 1
+	Hatch: *A small iron hatch behind the gears, painted over in Tally grey. BELL TRAIN. AUTHORISED BELLWRIGHTS ONLY.*
+	=> END
+if quest_stage("quest_overtime") == 1
+	Hatch: *The paint cracks. Behind it, the hatch is held by one rusted pin and forty years of habit.*
+	Hatch: *Your engineer friend's wrench makes short work of the pin. The hatch swings open on a long, dusty ladder of gears.*
+	if active_hero == "brute"
+		Brute: Lots of gears. I'll touch nothing. Probably.
+	elif active_hero == "gunslinger"
+		Gunslinger: I hear ticking. Something in there is still on duty.
+	elif active_hero == "vampire"
+		Vampire: After you. I insist. Truly.
+	=> END
+Hatch: *The hatch stands open on the bell train.*
+=> END

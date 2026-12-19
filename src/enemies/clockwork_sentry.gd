@@ -16,6 +16,9 @@ const WAKE_TEXT: String = "STATION. GUARDED."
 
 ## A player this close to the station wakes it.
 @export var wake_radius: float = 200.0
+## Off: only a hit or [method wake] wakes it, not a player coming close
+## (*Overtime*'s bell train: its Sentries wake when a gear is touched).
+@export var wake_on_approach: bool = true
 
 ## Where it stands guard (its position when it enters the scene, unless
 ## set before).
@@ -58,7 +61,7 @@ func wake() -> bool:
 
 
 func step(delta: float) -> void:
-	if dormant and alive and player_near_station():
+	if dormant and alive and wake_on_approach and player_near_station():
 		wake()
 	super.step(delta)
 

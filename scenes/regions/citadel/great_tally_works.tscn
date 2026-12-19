@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/tax_collector.tscn" id="8_boss"]
 [ext_resource type="Script" path="res://src/boss/boss_arena.gd" id="9_arena"]
 [ext_resource type="Script" path="res://src/boss/boss_ledger.gd" id="10_ledger"]
+[ext_resource type="Script" path="res://src/quests/citadel/tally_hatch.gd" id="11_hatch"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bars"]
 size = Vector2(64, 8)
@@ -48,6 +49,25 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DoorBars"]
 shape = SubResource("RectangleShape2D_bars")
 disabled = true
+
+[node name="TallyHatch" type="Area2D" parent="."]
+position = Vector2(480, 104)
+script = ExtResource("11_hatch")
+
+[node name="BellTrainGate" type="Area2D" parent="."]
+visible = false
+position = Vector2(480, 48)
+monitoring = false
+script = ExtResource("4_gate")
+target_scene = &"bell_train"
+target_spawn = &"bell_train_door"
+size = Vector2(64, 32)
+label = "Bell Train"
+
+[node name="HatchSpawn" type="Marker2D" parent="."]
+position = Vector2(480, 140)
+script = ExtResource("3_spawn")
+spawn_id = &"tally_hatch"
 
 [node name="LootDirector" type="Node2D" parent="."]
 y_sort_enabled = true

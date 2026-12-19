@@ -1,0 +1,95 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/world/region.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
+[ext_resource type="Script" path="res://src/world/spawn_marker.gd" id="3"]
+[ext_resource type="Script" path="res://src/world/region_gate.gd" id="4"]
+[ext_resource type="Script" path="res://src/world/signpost.gd" id="5"]
+[ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
+[ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+[ext_resource type="Script" path="res://src/quests/citadel/bell_train.gd" id="8"]
+[ext_resource type="Script" path="res://src/quests/citadel/bell_repair.gd" id="9"]
+[ext_resource type="Script" path="res://src/quests/quest_enemy_spawner.gd" id="10"]
+
+[node name="BellTrainRoom" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+region_id = &"bell_train"
+cols = 24
+rows = 16
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -1
+
+[node name="NameSign" type="Node2D" parent="."]
+position = Vector2(384, 416)
+script = ExtResource("5")
+text = "The Bell Train"
+
+[node name="DoorSpawn" type="Marker2D" parent="."]
+position = Vector2(384, 392)
+script = ExtResource("3")
+spawn_id = &"bell_train_door"
+
+[node name="ExitGate" type="Area2D" parent="."]
+position = Vector2(384, 464)
+script = ExtResource("4")
+target_scene = &"great_tally_works"
+target_spawn = &"tally_hatch"
+size = Vector2(64, 32)
+label = "Down to the Works"
+
+[node name="BellTrain" type="Node2D" parent="."]
+position = Vector2(384, 256)
+script = ExtResource("8")
+
+[node name="DriveWheel" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(160, 224)
+script = ExtResource("9")
+which = 0
+
+[node name="Escapement" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(384, 296)
+script = ExtResource("9")
+which = 1
+
+[node name="HammerLine" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(608, 224)
+script = ExtResource("9")
+which = 2
+
+[node name="SentrySpawns" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="SentryWest" type="Node2D" parent="SentrySpawns"]
+position = Vector2(100, 300)
+script = ExtResource("10")
+enemy_scene = "res://scenes/clockwork_sentry.tscn"
+quest_id = &"quest_overtime"
+stage = 2
+enemy_props = {"wake_on_approach": false}
+
+[node name="SentryNorth" type="Node2D" parent="SentrySpawns"]
+position = Vector2(520, 120)
+script = ExtResource("10")
+enemy_scene = "res://scenes/clockwork_sentry.tscn"
+quest_id = &"quest_overtime"
+stage = 2
+enemy_props = {"wake_on_approach": false}
+
+[node name="SentryEast" type="Node2D" parent="SentrySpawns"]
+position = Vector2(668, 300)
+script = ExtResource("10")
+enemy_scene = "res://scenes/clockwork_sentry.tscn"
+quest_id = &"quest_overtime"
+stage = 2
+enemy_props = {"wake_on_approach": false}
+
+[node name="PlayerRig" parent="." instance=ExtResource("2")]
+position = Vector2(384, 392)
+
+[node name="TuningPanel" type="CanvasLayer" parent="."]
+script = ExtResource("6")
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("7")

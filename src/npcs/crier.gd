@@ -12,6 +12,11 @@ extends Talkable
 ## the phase instead: a "BONG" stamp over [member tally_path] on every
 ## change. Before the boss he is not there at all (hidden, nothing to talk
 ## to). Time is injected through [method step].
+##
+## *Overtime*'s giver (Slice 4 chunk 15): while that quest can start or
+## runs, a talk with him runs its lines ([method override_talk]); otherwise
+## he croaks the hours (his own dialogue: before the Engineer, the "not
+## now"), or snores once it is done.
 
 const NPC_ID: StringName = &"pettibone"
 const DIALOGUE: String = "res://dialogue/pettibone.dialogue"
@@ -55,6 +60,7 @@ func _ready() -> void:
 	if dialogue_file == "":
 		dialogue_file = DIALOGUE
 	draw_body = false
+	talk_override = self
 	super._ready()
 	add_to_group(&"criers")
 	bubble = SpeechBubble.new()
@@ -125,6 +131,16 @@ func on_phase_changed(phase: StringName) -> void:
 					else global_position + Vector2(0, -80)
 			var s: WorldStamp = WorldStamp.create(BONG, at, 1.6, WorldStamp.COLOR_GREEN)
 			add_sibling(s)
+
+
+## [member Talkable.talk_override]: *Overtime*'s lines while the quest can
+## start or runs ([method Overtime.pettibone_runs_quest]), else his own.
+func override_talk(ctx: DialogueContext) -> Array:
+	var data: SaveData = ctx.data if ctx != null else null
+	var can_start: bool = ctx != null and ctx.can_start(String(Overtime.QUEST))
+	if Overtime.pettibone_runs_quest(data, can_start):
+		return [Overtime.DIALOGUE, "pettibone"]
+	return []
 
 
 ## Players within this see his call (px): [member DayNightTuning.crier_call_radius].

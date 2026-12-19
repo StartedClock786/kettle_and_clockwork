@@ -108,6 +108,8 @@ func _states() -> Array[SaveData]:
 	# of Smiles (its exhibit seen), inside the Guest Wing (not yet), done
 	# with the truth kept. Chunk 14: The Skeleton in the Closet at the Gala
 	# stage (dressed), at the reunion after the Delivery, done by the Dance.
+	# Chunk 15: Overtime at the hatch, at the repairs, done with the Kettle
+	# tune.
 	var mid := SaveData.new()
 	mid.quests[&"quest_vampire_rescue"] = {"stage": 2, "done": false}
 	mid.quests[Collateral.QUEST] = {"stage": Collateral.WARD_STAGE, "done": false}
@@ -120,6 +122,7 @@ func _states() -> Array[SaveData]:
 	mid.set_counter(EnGarde.BOUTS, 1)
 	mid.quests[SkeletonCloset.QUEST] = {"stage": SkeletonCloset.GALA_STAGE, "done": false}
 	mid.set_flag(SkeletonCloset.DRESSED, true)
+	mid.quests[Overtime.QUEST] = {"stage": Overtime.HATCH_STAGE, "done": false}
 	var alarm := SaveData.new()
 	alarm.quests[&"quest_vampire_rescue"] = {"stage": 7, "done": false}
 	alarm.quests[Collateral.QUEST] = {"stage": Collateral.WINDOW_STAGE, "done": false}
@@ -134,6 +137,8 @@ func _states() -> Array[SaveData]:
 	alarm.quests[SkeletonCloset.QUEST] = {"stage": SkeletonCloset.REUNION_STAGE, "done": false}
 	alarm.set_flag(SkeletonCloset.route_flag(SkeletonCloset.DELIVERY), true)
 	alarm.set_flag(SkeletonCloset.AT_GALA, true)
+	alarm.quests[Overtime.QUEST] = {"stage": Overtime.REPAIRS_STAGE, "done": false}
+	alarm.set_counter(Overtime.REPAIRS, 1)
 	var done := SaveData.new()
 	done.quests[&"quest_vampire_rescue"] = {"stage": 9, "done": true}
 	done.quests[Collateral.QUEST] = {"stage": Collateral.STAGE_COUNT, "done": true}
@@ -147,6 +152,8 @@ func _states() -> Array[SaveData]:
 	done.set_flag(EnGarde.route_flag(EnGarde.DUEL), true)
 	done.quests[SkeletonCloset.QUEST] = {"stage": SkeletonCloset.STAGE_COUNT, "done": true}
 	done.set_flag(SkeletonCloset.route_flag(SkeletonCloset.DANCE), true)
+	done.quests[Overtime.QUEST] = {"stage": Overtime.STAGE_COUNT, "done": true}
+	done.set_flag(QuestRules.choice_flag(Overtime.QUEST, Overtime.KETTLE_TUNE), true)
 	done.roster.append(&"vampire")
 	for f: StringName in [&"hero_vampire_recruited", &"falls_ledge_open",
 			&"boss_tax_collector_defeated", &"bridge_citadel_lowered", &"appointment_kept"]:
@@ -201,13 +208,14 @@ func test_every_npcs_dialogue_runs_to_its_end_for_every_active_hero() -> void:
 						assert_bool(s == t.speaker_name or s in HERO_NAMES or s in in_room) \
 							.override_failure_message("%s, %s: %s speaks" % [id, HEROES[i], s]).is_true()
 					runs += 1
-	# 45 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
+	# 51 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
 	# the ledger; chunk 7: Pendleworth, Mrs. Higgle and four read clues;
 	# chunk 9: the roster, the orderly, the helmet shelf, the Quartermaster;
 	# chunk 11: each interior stop's exhibit, plaque and Dossie's twin;
 	# chunk 13: Florian and Herald Trumpington; chunk 14: Mortimer, Lord
-	# Pompington and the Duchess in the ballroom) x 4 states x 3 heroes.
-	assert_int(runs).is_equal(50 * 4 * 3)
+	# Pompington and the Duchess in the ballroom; chunk 15: the hatch in the
+	# Great Tally Works) x 4 states x 3 heroes.
+	assert_int(runs).is_equal(51 * 4 * 3)
 
 
 
@@ -271,8 +279,11 @@ func test_every_door_walks_in_and_back_out_to_itself() -> void:
 		assert_vector(_p().global_position).is_equal(inside.spawn_marker(back_spawn).global_position)
 		await _frames(1)
 		var exit: RegionGate = null
+		# The way out to the Citadel (chunk 15: the Works also has the hatch
+		# gate up into the bell train).
 		for g: RegionGate in inside.gates():
-			exit = g
+			if g.target_scene == WorldMap.CITADEL:
+				exit = g
 		var out_spawn: StringName = exit.target_spawn  # the interior goes when we leave
 		_p().global_position = exit.global_position
 		await _frames(3)
