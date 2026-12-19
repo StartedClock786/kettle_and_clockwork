@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
 [ext_resource type="Script" path="res://src/npcs/shop_keeper.gd" id="8"]
+[ext_resource type="Script" path="res://src/npcs/shop_gag.gd" id="9"]
 
 [node name="SmileStudio" type="Node2D"]
 y_sort_enabled = true
@@ -44,6 +45,12 @@ npc_id = &"smile_studio_keeper"
 speaker_name = "Portraitist"
 start_title = "smile_studio"
 body_color = Color(0.413, 0.468, 0.750, 1)
+
+[node name="ShopGag" type="Area2D" parent="."]
+position = Vector2(160, 120)
+script = ExtResource("9")
+npc_id = &"smile_studio_gag"
+shop = &"smile_studio"
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(256, 200)

@@ -349,6 +349,10 @@ const STORY: Array = [
 	["res://dialogue/citadel/skeleton_closet.dialogue", "lord_pompington", "s_done", "Lord Pompington"],
 	["res://dialogue/citadel/skeleton_closet.dialogue", "duchess", "none", "Duchess Velveteen"],
 	["res://dialogue/citadel/skeleton_closet.dialogue", "duchess", "s_done", "Duchess Velveteen"],
+	# Chunk 18: the Head Cook in the Castle Kitchens (always).
+	["res://dialogue/citadel/off_with_his_head.dialogue", "kitchen_cook", "none", "Head Cook"],
+	["res://dialogue/citadel/off_with_his_head.dialogue", "kitchen_cook", "h_props", "Head Cook"],
+	["res://dialogue/citadel/off_with_his_head.dialogue", "kitchen_cook", "h_done", "Head Cook"],
 ]
 
 
