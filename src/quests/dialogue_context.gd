@@ -148,6 +148,13 @@ func tobin_hero() -> String:
 	return String(MilitiaLog.tobin_hero(data))
 
 
+## *Over Quota* (Slice 4): the poops dropped this save
+## ([member SaveData.poops_dropped]), Horace's invoice:
+## [code]{{poops()}}[/code].
+func poops() -> int:
+	return data.poops_dropped
+
+
 ## A COUNT objective's counter, 0 when never counted.
 func counter(counter_id: String) -> int:
 	return data.counter(StringName(counter_id))

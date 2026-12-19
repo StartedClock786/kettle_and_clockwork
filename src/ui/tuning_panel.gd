@@ -57,6 +57,8 @@ var give_seal_button: Button
 var beat_boss_button: Button
 ## Slice 4 (section 4.11): Tag Tobin now (*Kill #34*).
 var tag_tobin_button: Button
+## Slice 4 (section 4.11): First poop (*Over Quota*).
+var first_poop_button: Button
 ## Slice 4 (section 4.11): Give Lamplighter's Formula, Buy all Gunsmith upgrades.
 var give_formula_button: Button
 var buy_gunsmith_button: Button
@@ -305,6 +307,18 @@ func beat_boss() -> bool:
 func tag_tobin() -> bool:
 	var gs: Node = _game_state()
 	return gs != null and bool(gs.tag_tobin_now())
+
+
+## Slice 4 (section 4.11) First poop: counts the save's first poop as
+## dropped in the region the panel is in, as a real one would (Horace is due
+## at that region's next rest, *Over Quota*). False when the save has seen
+## its first poop already.
+func first_poop() -> bool:
+	var gs: Node = _game_state()
+	if gs == null or (gs.data as SaveData).flag(SaveData.FLAG_FIRST_POOP_SEEN):
+		return false
+	var region: Region = Region.of(self)
+	return bool(gs.record_poop(region.region_id if region != null else &""))
 
 
 ## Unlocks every carriage stop in [WorldMap] and saves (section 4.15).
@@ -593,6 +607,8 @@ func _build() -> void:
 	list.add_child(beat_boss_button)
 	tag_tobin_button = _button("Tag Tobin now", func() -> void: tag_tobin())
 	list.add_child(tag_tobin_button)
+	first_poop_button = _button("First poop", func() -> void: first_poop())
+	list.add_child(first_poop_button)
 	give_formula_button = _button("Give Lamplighter's Formula", func() -> void: give_formula())
 	list.add_child(give_formula_button)
 	buy_gunsmith_button = _button("Buy all Gunsmith upgrades", func() -> void:

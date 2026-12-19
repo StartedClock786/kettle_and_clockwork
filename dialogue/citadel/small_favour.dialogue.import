@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://cfvwboy7alagv"
+path="res://.godot/imported/small_favour.dialogue-a32f86d45b0eb81fafd3eb92a86338e9.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/small_favour.dialogue"
+dest_files=["res://.godot/imported/small_favour.dialogue-a32f86d45b0eb81fafd3eb92a86338e9.tres"]
+
+[params]
+
+defaults=true

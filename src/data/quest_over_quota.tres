@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_invoice"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"horace"
+short_text = "A furious pig in a flat cap is waiting by the Campfire with an invoice."
+
+[sub_resource type="Resource" id="Stage_auditions"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"auditions"
+target_count = 3
+short_text = "Find Horace an assistant in the Citadel: Woolsworth the Sheep (the Wharf's west warehouses), a Clockwork Mule (Garrison Steps' west yard) and the Croquet Club's mole (Gilded Heights' lawn)."
+
+[sub_resource type="Resource" id="Stage_family"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"horace"
+short_text = "Every candidate failed. Break it to Horace by his Campfire."
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_over_quota"
+display_name = "Over Quota"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_invoice"), SubResource("Stage_auditions"), SubResource("Stage_family")])

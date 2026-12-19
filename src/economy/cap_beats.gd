@@ -9,7 +9,9 @@ extends Node
 ##   seconds. Once per region per save (RegionState.bark_fired, saved at once).
 ## - First poop of the save: an "OVER QUOTA" [WorldStamp] slams onto where
 ##   the poop lands, for [member LootTuning.stamp_time] seconds. Once per save,
-##   whichever region (flag first_poop_seen, saved at once).
+##   whichever region (flag first_poop_seen, saved at once). Slice 4: every
+##   poop is counted ([member SaveData.poops_dropped], saved) and the first
+##   makes Horace due at that region's next rest (*Over Quota*).
 ## - Poop quip: stepping into a poop makes the toucher's active hero say one
 ##   of its [member HeroStats.poop_quips] (picked by the loot RNG), at most
 ##   one every [member LootTuning.quip_interval] seconds per player.
@@ -104,11 +106,12 @@ func _on_kill_recorded(k: int, _drop: LootCurve.Drop, _material: bool) -> void:
 func _on_pickup_spawned(pickup: Pickup) -> void:
 	if pickup.kind != PickupRules.Kind.POOP or game_state == null:
 		return
-	var data: SaveData = game_state.data
-	if not CapRules.over_quota_due(data.flag(SaveData.FLAG_FIRST_POOP_SEEN)):
+	# Slice 4: every poop is counted (Over Quota's invoice); the first also
+	# makes Horace due at this region's next rest.
+	var region: Region = Region.of(self)
+	var region_id: StringName = region.region_id if region != null else &""
+	if not bool(game_state.record_poop(region_id)):
 		return
-	data.set_flag(SaveData.FLAG_FIRST_POOP_SEEN, true)
-	game_state.save()
 	var stamp: WorldStamp = WorldStamp.create(WorldStamp.OVER_QUOTA,
 		pickup.origin + pickup.landing, loot_tuning().stamp_time)
 	stamp.auto_step = false  # stepped by this node, on its clock

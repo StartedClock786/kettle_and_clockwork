@@ -1,0 +1,118 @@
+# Over Quota (Slice 4 plan section 4.8 quest 12; Side Quests doc,
+# Cross-Region Quests). Stage indices of quest_over_quota: 0 Horace by the
+# Campfire where he arrived (the invoice), 1 the three auditions (counter
+# auditions), 2 Horace again (the piglets, the sign).
+# Workplace-grievance farce: the heroes are the problem. The Brute, the
+# Gunslinger and the Vampire react (the later heroes' lines come with
+# their slices). The candidates' titles are their auditions; each counts
+# when its talk ends. This file sets only the choice.
+
+~ horace
+if quest_stage("quest_over_quota") < 0
+	Horace: *A big, sweaty, furious pig in a flat cap and a union armband is waiting by the fire. His brass badge reads MUNICIPAL DEPOSITS - LICENSED SUPPLIER #1.*
+	Horace: Every time you lot hit a hundred, I get a bell. DING. Off I go. Do you know how many bells I've had this week?
+	Horace: *He unrolls an invoice. It reaches the ground and keeps going.* Deposits supplied to this account, itemised. Total, {{poops()}}.
+	if active_hero == "brute"
+		Brute: ...Sorry, pig.
+	elif active_hero == "gunslinger"
+		Gunslinger: The Citadel's got a contract for *that*? Course it does.
+	elif active_hero == "vampire"
+		Vampire: I have never once considered where it came from. I would like to stop now.
+	Horace: Can't break the contract. It's all small print, and the small print's got small print.
+	Horace: And you lot won't stop fighting, will you? No. So I want an assistant.
+	Horace: There's a sheep the Walkers took, down the Wharf's west warehouses. Woolsworth. Calls himself a natural.
+	Horace: There's a clockwork mule stuck inside a Sentry on Garrison Steps, the west yard. And the Croquet Club's got a mole on Gilded Heights. Fancy hat.
+	Horace: Bring 'em. I'll audition 'em. Off you go.
+	=> END
+if quest_stage("quest_over_quota") == 1
+	if flag("over_quota_woolsworth_auditioned")
+		Horace: The sheep. Those are raisins. A professional would see straight through it.
+	if flag("over_quota_clockwork_mule_auditioned")
+		Horace: The mule. Bolts. Neat little brass bolts. I'm not running an ironmonger's.
+	if flag("over_quota_croquet_mole_auditioned")
+		Horace: The mole. Burying it? That's fraud.
+	if counter("auditions") == 0
+		Horace: Well? The sheep on the Wharf, the mule on Garrison Steps, the mole on the lawn up top. Go on.
+	else
+		Horace: Next. *He mops his brow with the invoice.*
+	if active_hero == "brute"
+		Brute: Finding more.
+	elif active_hero == "gunslinger"
+		Gunslinger: Plenty more where they came from.
+	elif active_hero == "vampire"
+		Vampire: I am conducting job interviews for a pig. Remarkable, how a century turns out.
+	=> END
+if quest_stage("quest_over_quota") == 2
+	Horace: Raisins. Bolts. Fraud. *He slumps into the mud.*
+	Horace: That's it, then. Me and the bell till I drop.
+	Horace: *Three piglets trot up in tiny caps. Their badges say TRAINEE. They have clearly been practising in secret.*
+	Horace: ...You little— Since WHEN?
+	Horace: *He is horrified. Then proud. Then horrified again.*
+	if active_hero == "brute"
+		Brute: Little pigs. Good workers.
+	elif active_hero == "gunslinger"
+		Gunslinger: Family business. Can't argue with that.
+	elif active_hero == "vampire"
+		Vampire: A dynasty. How touching. How very, very unfortunate.
+	Horace: Right. If we're doing this, we're doing it proper. New sign. What's it say?
+	- Trufflebottom & Sons => horace_sons
+	- Trufflebottom & Daughters => horace_daughters
+	- Deposits Unlimited => horace_unlimited
+Horace: *He's packing up. Somebody at your camp owes him a wallow.*
+=> END
+
+~ horace_sons
+do choose("quest_over_quota", "sons", ["sons", "daughters", "unlimited"])
+Horace: Trufflebottom and Sons. *Three tiny salutes.*
+=> horace_core
+
+~ horace_daughters
+do choose("quest_over_quota", "daughters", ["sons", "daughters", "unlimited"])
+Horace: Trufflebottom and Daughters. *Three tiny salutes.*
+=> horace_core
+
+~ horace_unlimited
+do choose("quest_over_quota", "unlimited", ["sons", "daughters", "unlimited"])
+Horace: Deposits Unlimited. Sounds like a threat. Good.
+=> horace_core
+
+~ horace_core
+Horace: *He hands you a warm paper bag.* For your trouble. It's clean. Mostly.
+Horace: I'm off to your camp. Somebody's digging me a wallow, or somebody's getting an invoice.
+=> END
+
+~ woolsworth
+Woolsworth: *Woolsworth the Sheep, untied, shakes himself. He has heard about the job. He takes up a position. He strains.*
+Woolsworth: *Three very small raisins.*
+if active_hero == "brute"
+	Brute: Small.
+elif active_hero == "gunslinger"
+	Gunslinger: That's... a start, I guess.
+elif active_hero == "vampire"
+	Vampire: I have seen more from a bat.
+Woolsworth: Baa. *He trots off to find Horace, very pleased with himself.*
+=> END
+
+~ clockwork_mule
+Clockwork Mule: *Out of the broken Sentry steps a small brass mule. It clanks, whirs, and lifts its tail.*
+Clockwork Mule: *A neat row of little brass bolts.*
+if active_hero == "brute"
+	Brute: Shiny. Wrong.
+elif active_hero == "gunslinger"
+	Gunslinger: Our engineer friend would love this. Horace won't.
+elif active_hero == "vampire"
+	Vampire: Finally, a candidate with standards. The wrong ones.
+Clockwork Mule: *Clank. It trots off to find Horace.*
+=> END
+
+~ croquet_mole
+Croquet Mole: *The Croquet Club's mole pops up from the lawn and straightens his top hat.* I say. A position? With a pig? How modern.
+Croquet Mole: *He does his business with great dignity, then digs a little hole and buries it.*
+if active_hero == "brute"
+	Brute: Where did it go?
+elif active_hero == "gunslinger"
+	Gunslinger: Hiding the evidence. Bold.
+elif active_hero == "vampire"
+	Vampire: The only gentleman in this entire process.
+Croquet Mole: Splendid. I'll present myself to the pig. *He tunnels off.*
+=> END

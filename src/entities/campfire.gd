@@ -11,6 +11,11 @@ extends Area2D
 ## Without a region or an id it is the Slice 1 stub (the test arena):
 ## Interact rests that player at once. Either way a rest emits
 ## [signal rested]: signals up, calls down.
+##
+## Slice 4 (*Over Quota*): once Horace has arrived at this Campfire
+## ([method OverQuota.arrive], at a rest) he waits beside it, a
+## [HoraceGiver] child ([method HoraceGiver.sync]) on load and after each
+## rest.
 
 signal rested(player: Player)
 
@@ -22,6 +27,12 @@ func _ready() -> void:
 	collision_layer = CollisionLayers.TRIGGERS
 	collision_mask = 0
 	add_to_group(&"interactables")
+	# Slice 4 (Over Quota): Horace waits here once he has arrived.
+	_sync_horace.call_deferred()
+
+
+func _sync_horace() -> void:
+	HoraceGiver.sync(self)
 
 
 ## True when this Campfire has the full menu (it is placed in a region).
