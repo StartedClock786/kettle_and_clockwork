@@ -120,6 +120,7 @@ func test_debug_phase_line() -> void:
 func test_world_map_knows_interiors() -> void:
 	assert_bool(WorldMap.is_interior(&"leaky_ledger")).is_true()
 	assert_bool(WorldMap.is_interior(WorldMap.GREAT_TALLY_WORKS)).is_true()
+	assert_bool(WorldMap.is_interior(WorldMap.BELL_TRAIN)).is_true()
 	for outdoor: StringName in [WorldMap.CAMP, WorldMap.TEST_FIELD, WorldMap.LAB, WorldMap.CITADEL]:
 		assert_bool(WorldMap.is_interior(outdoor)).override_failure_message(String(outdoor)).is_false()
 

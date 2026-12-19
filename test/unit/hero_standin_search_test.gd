@@ -22,6 +22,11 @@ const EXPECTED_NODES: Array[String] = [
 	"res://scenes/regions/citadel/interiors/tax_arena.tscn:ChallengeRulebook",
 	# Chunk 14: The Skeleton in the Closet's Dance route (the music stand).
 	"res://scenes/regions/citadel/citadel.tscn:GalaWaltz",
+	# Chunk 15: Overtime's three bell train repairs (the Engineer's turret
+	# and spring trap replace them).
+	"res://scenes/regions/citadel/bell_train.tscn:DriveWheel",
+	"res://scenes/regions/citadel/bell_train.tscn:Escapement",
+	"res://scenes/regions/citadel/bell_train.tscn:HammerLine",
 ]
 ## The only file that may spell a stand-in flag.
 const FLAG_OWNER: String = "res://src/core/quest_gate.gd"

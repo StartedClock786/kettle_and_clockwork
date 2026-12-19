@@ -21,6 +21,10 @@ extends Node2D
 @export var unless_item: StringName = &""
 @export var loot_item: StringName = &""
 @export var loot_label: String = ""
+## Properties set on the enemy before it enters the scene (property name ->
+## value): *Overtime*'s bell train Sentries are placed with
+## [code]wake_on_approach = false[/code].
+@export var enemy_props: Dictionary = {}
 
 ## The enemy placed now, or null.
 var enemy: Enemy = null
@@ -76,6 +80,8 @@ func _spawn() -> void:
 	e.quest_enemy = true
 	e.quest_id = quest_id
 	e.quest_stage = stage
+	for key: Variant in enemy_props:
+		e.set(StringName(str(key)), enemy_props[key])
 	e.died.connect(_on_died)
 	add_child(e)
 	e.global_position = global_position

@@ -226,6 +226,12 @@ func test_every_door_leads_to_an_existing_interior_and_back() -> void:
 			if g is RegionGate:
 				exits.append([(g as RegionGate).target_scene, (g as RegionGate).target_spawn])
 		node.free()
+		# Slice 4 chunk 15: the Works' hatch is a second gate, up into the
+		# bell train (its own scene, whose exit leads back to the Works).
+		if id == WorldMap.GREAT_TALLY_WORKS:
+			var up: Array = [WorldMap.BELL_TRAIN, WorldMap.BELL_TRAIN_DOOR_SPAWN]
+			assert_bool(exits.has(up)).is_true()
+			exits.erase(up)
 		assert_int(exits.size()).override_failure_message(String(id)).is_equal(1)
 		assert_str(String(exits[0][0])).is_equal("citadel")
 		interiors[id] = exits[0][1]

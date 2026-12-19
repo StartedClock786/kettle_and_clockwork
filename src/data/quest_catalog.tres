@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="QuestCatalog" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="QuestCatalog" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/data/quest_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="2_def"]
@@ -16,7 +16,8 @@
 [ext_resource type="Resource" path="res://src/data/quest_light_tax.tres" id="17_light_tax"]
 [ext_resource type="Resource" path="res://src/data/quest_en_garde.tres" id="18_en_garde"]
 [ext_resource type="Resource" path="res://src/data/quest_skeleton_closet.tres" id="19_skeleton"]
+[ext_resource type="Resource" path="res://src/data/quest_overtime.tres" id="20_overtime"]
 
 [resource]
 script = ExtResource("1_cat")
-quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("8_bridge"), ExtResource("9_vampire"), ExtResource("10_stance"), ExtResource("11_collateral"), ExtResource("12_pending"), ExtResource("13_head"), ExtResource("14_kill34"), ExtResource("15_death_taxes"), ExtResource("16_heritage"), ExtResource("17_light_tax"), ExtResource("18_en_garde"), ExtResource("19_skeleton")])
+quests = Array[ExtResource("2_def")]([ExtResource("3_lab"), ExtResource("4_appt"), ExtResource("8_bridge"), ExtResource("9_vampire"), ExtResource("10_stance"), ExtResource("11_collateral"), ExtResource("12_pending"), ExtResource("13_head"), ExtResource("14_kill34"), ExtResource("15_death_taxes"), ExtResource("16_heritage"), ExtResource("17_light_tax"), ExtResource("18_en_garde"), ExtResource("19_skeleton"), ExtResource("20_overtime")])

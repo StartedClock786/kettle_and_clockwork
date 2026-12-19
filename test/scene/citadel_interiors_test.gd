@@ -39,7 +39,8 @@ const STORY: Dictionary = {
 	&"hall_of_smiles": ["TourProp", "TourProp", "Dossie"],
 	&"castle_kitchens": [], &"impound_vault": [],
 	&"guest_wing": ["TourProp", "TourProp", "Dossie"],
-	&"great_tally_works": [],
+	# Slice 4 chunk 15: Overtime's hatch behind the gears.
+	&"great_tally_works": ["TallyHatch"],
 }
 ## Doc section 7.2: the 25 shells, each with its keeper's name.
 const SHELLS: Dictionary = {
@@ -140,6 +141,13 @@ func test_every_interior_has_one_exit_back_to_its_own_door() -> void:
 		for g: Node in r.find_children("*", "Area2D", true, false):
 			if g is RegionGate:
 				exits.append(g as RegionGate)
+		# Slice 4 chunk 15: the Works' hatch is a second gate, up into the
+		# bell train (its own scene); every other room has only its exit.
+		if id == WorldMap.GREAT_TALLY_WORKS:
+			assert_int(exits.size()).is_equal(2)
+			var hatch: RegionGate = r.get_node("BellTrainGate") as RegionGate
+			assert_str(String(hatch.target_scene)).is_equal(String(WorldMap.BELL_TRAIN))
+			exits.erase(hatch)
 		assert_int(exits.size()).override_failure_message(String(id)).is_equal(1)
 		assert_str(String(exits[0].target_scene)).is_equal("citadel")
 		var back: String = "keep_tally" if id == WorldMap.GREAT_TALLY_WORKS else "%s_door" % id

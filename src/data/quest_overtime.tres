@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+
+[sub_resource type="Resource" id="Cond"]
+script = ExtResource("3_cond")
+heroes = Array[StringName]([&"engineer"])
+boss_defeated = true
+
+[sub_resource type="Resource" id="Stage_hoarse"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"pettibone"
+short_text = "Crier Pettibone has called the hours on the Grand Stair since the Tally's bells stopped. He has almost no voice left."
+
+[sub_resource type="Resource" id="Stage_hatch"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"tally_hatch"
+short_text = "The bell train runs behind the gears. Open the hatch in the Great Tally Works (the Keep)."
+
+[sub_resource type="Resource" id="Stage_repairs"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"bell_repairs"
+target_count = 3
+short_text = "Repair the bell train: the Drive Wheel, the Escapement and the Hammer Line. Mind the Sentries."
+
+[sub_resource type="Resource" id="Stage_hour"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"pettibone"
+short_text = "The bells are mended. Tell Pettibone on the Grand Stair, and pick the chime."
+reward_cores = 1
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_overtime"
+display_name = "Overtime"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_hoarse"), SubResource("Stage_hatch"), SubResource("Stage_repairs"), SubResource("Stage_hour")])
+start_conditions = SubResource("Cond")
