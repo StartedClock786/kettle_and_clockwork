@@ -34,6 +34,9 @@ postern and the hedge maze path), six night citizens who swap with six day
 citizens, and the Baker's Row market stalls; and checks every Slice 4 cache
 and spot keeps 400 px from every cluster member.
 
+Slice 4 chunk 18 (interiors) adds the interactable gag in nine gag shops
+and the Head Cook in the Castle Kitchens.
+
 Run from the project root:  python3 tools/citadel/make_citadel.py
 then re-import (godot --headless --path . --import). The output is
 deterministic: running it twice gives the same files.
@@ -1085,6 +1088,22 @@ for _iid, _cid, _note in SHOP_CACHES:
     INTERIOR_EXTRAS[_iid].append(
         ("Cache", "res://src/world/cache_spot.gd", SHOP_CACHE_SPOT,
          [("cache_id", '&"%s"' % _cid), ("note", '"%s"' % _note)]))
+# Slice 4 chunk 18 (plan section 4.10): the interactable gag in nine gag
+# shops (the table is src/core/shop_secrets.gd), north-west of the door,
+# away from the keeper, the door and the shop caches' wall.
+SHOP_GAG_SPOT = (160, 120)
+SHOP_GAGS = ["eel_mongers_shack", "wick_and_wax", "teeth_pulled", "recruiting_office",
+             "laundry_of_grievances", "office_of_forms", "archive_of_lost_applications",
+             "parfumerie_exquise", "smile_studio"]
+for _iid in SHOP_GAGS:
+    INTERIOR_EXTRAS[_iid].append(
+        ("ShopGag", "res://src/npcs/shop_gag.gd", SHOP_GAG_SPOT,
+         [("npc_id", '&"%s_gag"' % _iid), ("shop", '&"%s"' % _iid)]))
+# Slice 4 chunk 18 (plan section 4.10, the story buildings' quest sets): the
+# Head Cook in the Castle Kitchens (Off With His Head's cabbage).
+INTERIOR_EXTRAS["castle_kitchens"] = [
+    ("KitchenCook", "res://src/quests/citadel/kitchen_cook.gd", (360, 140), []),
+]
 # Slice 4 chunk 12 (Light Tax): the Chandler's brass casings, by night.
 INTERIOR_EXTRAS["wick_and_wax"].append(
     ("LightTaxHandover", "res://src/quests/citadel/light_tax_handover.gd", KEEPER_SPOT,

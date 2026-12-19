@@ -37,7 +37,8 @@ const STORY: Dictionary = {
 	&"pompington_manor": ["GalaMortimer", "GalaGuest", "GalaGuest"],
 	&"tax_arena": ["Florian", "HeraldTrumpington"],
 	&"hall_of_smiles": ["TourProp", "TourProp", "Dossie"],
-	&"castle_kitchens": [], &"impound_vault": [],
+	# Slice 4 chunk 18: the Head Cook in the Castle Kitchens.
+	&"castle_kitchens": ["KitchenCook"], &"impound_vault": [],
 	&"guest_wing": ["TourProp", "TourProp", "Dossie"],
 	# Slice 4 chunk 15: Overtime's hatch behind the gears.
 	&"great_tally_works": ["TallyHatch"],
@@ -161,7 +162,14 @@ func test_every_gag_shop_has_its_keeper_and_the_story_buildings_their_people() -
 		var r: Region = _instance(id)
 		var found: Array[Talkable] = _talkables(r)
 		if id in SHELLS:
-			assert_int(found.size()).override_failure_message(String(id)).is_equal(1)
+			# Slice 4 chunk 18: nine shops also hold their gag (a ShopGag).
+			var gag: bool = ShopSecrets.is_gag_shop(id)
+			assert_int(found.size()).override_failure_message(String(id)).is_equal(2 if gag else 1)
+			if gag:
+				var g: ShopGag = found[1] as ShopGag
+				assert_object(g).override_failure_message(String(id)).is_not_null()
+				assert_str(String(g.shop)).is_equal(String(id))
+				assert_str(String(g.npc_id)).is_equal("%s_gag" % id)
 			if id != &"customs_house":
 				var k: ShopKeeper = found[0] as ShopKeeper
 				assert_object(k).override_failure_message(String(id)).is_not_null()

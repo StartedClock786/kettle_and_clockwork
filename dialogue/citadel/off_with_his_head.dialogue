@@ -99,3 +99,36 @@ Dimble: "Paperwork." *He writes it, and nods, slowly.* That's what gets everyone
 Dimble: I'll frame it. Over the block. *He presses something into your hand.* Twenty-two years of execution fees. Have one back.
 Dimble: Next week, twelve. *He looks at the jam, and has to sit down again.*
 => END
+
+# Slice 4 chunk 18 (plan section 4.10, the story buildings' quest sets): the
+# Head Cook in the Castle Kitchens, whose garden grows the cabbage. Not a
+# giver: her after-boss line comes first, always. Lines mine.
+~ kitchen_cook
+if boss_beaten()
+	Head Cook: The Collector's gone, and his cabbage quota with him. I'm growing turnips out of spite.
+if quest_done("quest_off_with_his_head")
+	if chose("quest_off_with_his_head", "cabbage")
+		Head Cook: "Cause of death: Cabbage." Framed over the block, I hear. Proudest day of my garden's life.
+	else
+		Head Cook: One of my cabbages went to the block for a man, and nobody even put its name on the certificate.
+	=> END
+if quest_stage("quest_off_with_his_head") == 1 and not has_item("cabbage")
+	Head Cook: A cabbage? The garden's out east, past the Monks. They guard my cabbages like relatives. Ask them nicely. With fists.
+	if active_hero == "brute"
+		Brute: I'm good at nicely.
+	elif active_hero == "gunslinger"
+		Gunslinger: One cabbage. I'll bring the Monks back too, if you want them.
+	elif active_hero == "vampire"
+		Vampire: Monks. And their censers. Of course it's a garlic garden.
+	=> END
+Head Cook: Twelve kitchens, one stove, and a cabbage quota from the Tax Office. Every cabbage counted, every count taxed.
+Head Cook: Somebody keeps nicking them from the garden. I've written to the Tax Office. They taxed the letter.
+if active_hero == "brute"
+	Brute: I don't even like cabbage.
+elif active_hero == "gunslinger"
+	Gunslinger: Who steals a cabbage?
+	Head Cook: Somebody with a plan, love. Nobody steals a cabbage for supper.
+elif active_hero == "vampire"
+	Vampire: Something smells of garlic in here.
+	Head Cook: That's the Monks' laundry. Don't ask.
+=> END

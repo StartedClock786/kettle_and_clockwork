@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -8,7 +8,8 @@
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
 [ext_resource type="Script" path="res://src/npcs/shop_keeper.gd" id="8"]
-[ext_resource type="Script" path="res://src/quests/citadel/light_tax_handover.gd" id="9"]
+[ext_resource type="Script" path="res://src/npcs/shop_gag.gd" id="9"]
+[ext_resource type="Script" path="res://src/quests/citadel/light_tax_handover.gd" id="10"]
 
 [node name="WickAndWax" type="Node2D"]
 y_sort_enabled = true
@@ -46,9 +47,15 @@ speaker_name = "Chandler"
 start_title = "wick_and_wax"
 body_color = Color(0.750, 0.413, 0.595, 1)
 
+[node name="ShopGag" type="Area2D" parent="."]
+position = Vector2(160, 120)
+script = ExtResource("9")
+npc_id = &"wick_and_wax_gag"
+shop = &"wick_and_wax"
+
 [node name="LightTaxHandover" type="Node2D" parent="."]
 position = Vector2(352, 136)
-script = ExtResource("9")
+script = ExtResource("10")
 npc_id = &"wick_and_wax_keeper"
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]

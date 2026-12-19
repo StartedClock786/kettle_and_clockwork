@@ -154,6 +154,12 @@ func _states() -> Array[SaveData]:
 	done.set_flag(SkeletonCloset.route_flag(SkeletonCloset.DANCE), true)
 	done.quests[Overtime.QUEST] = {"stage": Overtime.STAGE_COUNT, "done": true}
 	done.set_flag(QuestRules.choice_flag(Overtime.QUEST, Overtime.KETTLE_TUNE), true)
+	# Chunk 18: every shop gag spent, Off With His Head done (the Head Cook).
+	for shop: StringName in ShopSecrets.GAG_SHOPS:
+		done.set_flag(ShopSecrets.flag(shop), true)
+	done.quests[OffWithHisHead.QUEST] = {"stage": OffWithHisHead.STAGE_COUNT, "done": true}
+	done.set_flag(QuestRules.choice_flag(OffWithHisHead.QUEST, OffWithHisHead.CABBAGE_CAUSE), true)
+	alarm.quests[OffWithHisHead.QUEST] = {"stage": OffWithHisHead.PROPS_STAGE, "done": false}
 	done.roster.append(&"vampire")
 	for f: StringName in [&"hero_vampire_recruited", &"falls_ledge_open",
 			&"boss_tax_collector_defeated", &"bridge_citadel_lowered", &"appointment_kept"]:
@@ -199,23 +205,27 @@ func test_every_npcs_dialogue_runs_to_its_end_for_every_active_hero() -> void:
 				res = load(t.dialogue_file) as DialogueResource
 			assert_object(res).override_failure_message(String(id)).is_not_null()
 			for data: SaveData in _states():
-				for i: int in HEROES.size():
-					var lines: Array[String] = await _run(res, t.start_title,
-						DialogueContext.make(HEROES[i], data))
-					assert_int(lines.size()).override_failure_message(
-						"%s / %s: no lines" % [id, t.npc_id]).is_greater(0)
-					for s: String in _speakers(lines):
-						assert_bool(s == t.speaker_name or s in HERO_NAMES or s in in_room) \
-							.override_failure_message("%s, %s: %s speaks" % [id, HEROES[i], s]).is_true()
-					runs += 1
+				# Slice 4 chunk 18: by day and by night.
+				for phase: StringName in [DayPhase.DAY, DayPhase.NIGHT]:
+					data.time_phase = phase
+					for i: int in HEROES.size():
+						var lines: Array[String] = await _run(res, t.start_title,
+							DialogueContext.make(HEROES[i], data))
+						assert_int(lines.size()).override_failure_message(
+							"%s / %s: no lines" % [id, t.npc_id]).is_greater(0)
+						for s: String in _speakers(lines):
+							assert_bool(s == t.speaker_name or s in HERO_NAMES or s in in_room) \
+								.override_failure_message("%s, %s, %s: %s speaks" % [id, phase, HEROES[i], s]).is_true()
+						runs += 1
 	# 51 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
 	# the ledger; chunk 7: Pendleworth, Mrs. Higgle and four read clues;
 	# chunk 9: the roster, the orderly, the helmet shelf, the Quartermaster;
 	# chunk 11: each interior stop's exhibit, plaque and Dossie's twin;
 	# chunk 13: Florian and Herald Trumpington; chunk 14: Mortimer, Lord
 	# Pompington and the Duchess in the ballroom; chunk 15: the hatch in the
-	# Great Tally Works) x 4 states x 3 heroes.
-	assert_int(runs).is_equal(51 * 4 * 3)
+	# Great Tally Works; chunk 18: the nine shop gags and the Head Cook)
+	# x 4 states x 2 phases x 3 heroes.
+	assert_int(runs).is_equal(61 * 4 * 2 * 3)
 
 
 
