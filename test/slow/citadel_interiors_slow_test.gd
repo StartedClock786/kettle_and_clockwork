@@ -106,7 +106,8 @@ func _states() -> Array[SaveData]:
 	# Chunk 7: Pending Deceased at the windows (after a rejection), at
 	# Window 1, done. Chunk 11: The Glorious Heritage Tour inside the Hall
 	# of Smiles (its exhibit seen), inside the Guest Wing (not yet), done
-	# with the truth kept.
+	# with the truth kept. Chunk 14: The Skeleton in the Closet at the Gala
+	# stage (dressed), at the reunion after the Delivery, done by the Dance.
 	var mid := SaveData.new()
 	mid.quests[&"quest_vampire_rescue"] = {"stage": 2, "done": false}
 	mid.quests[Collateral.QUEST] = {"stage": Collateral.WARD_STAGE, "done": false}
@@ -117,6 +118,8 @@ func _states() -> Array[SaveData]:
 	mid.set_counter(HeritageTour.EXHIBITS, 2)
 	mid.quests[EnGarde.QUEST] = {"stage": EnGarde.BOUTS_STAGE, "done": false}
 	mid.set_counter(EnGarde.BOUTS, 1)
+	mid.quests[SkeletonCloset.QUEST] = {"stage": SkeletonCloset.GALA_STAGE, "done": false}
+	mid.set_flag(SkeletonCloset.DRESSED, true)
 	var alarm := SaveData.new()
 	alarm.quests[&"quest_vampire_rescue"] = {"stage": 7, "done": false}
 	alarm.quests[Collateral.QUEST] = {"stage": Collateral.WINDOW_STAGE, "done": false}
@@ -128,6 +131,9 @@ func _states() -> Array[SaveData]:
 	alarm.quests[EnGarde.QUEST] = {"stage": EnGarde.PARDON_STAGE, "done": false}
 	alarm.set_flag(EnGarde.route_flag(EnGarde.CROWD), true)
 	alarm.set_flag(EnGarde.PARDONED, true)
+	alarm.quests[SkeletonCloset.QUEST] = {"stage": SkeletonCloset.REUNION_STAGE, "done": false}
+	alarm.set_flag(SkeletonCloset.route_flag(SkeletonCloset.DELIVERY), true)
+	alarm.set_flag(SkeletonCloset.AT_GALA, true)
 	var done := SaveData.new()
 	done.quests[&"quest_vampire_rescue"] = {"stage": 9, "done": true}
 	done.quests[Collateral.QUEST] = {"stage": Collateral.STAGE_COUNT, "done": true}
@@ -139,6 +145,8 @@ func _states() -> Array[SaveData]:
 	done.set_flag(QuestRules.choice_flag(HeritageTour.QUEST, HeritageTour.TRUTH), true)
 	done.quests[EnGarde.QUEST] = {"stage": EnGarde.STAGE_COUNT, "done": true}
 	done.set_flag(EnGarde.route_flag(EnGarde.DUEL), true)
+	done.quests[SkeletonCloset.QUEST] = {"stage": SkeletonCloset.STAGE_COUNT, "done": true}
+	done.set_flag(SkeletonCloset.route_flag(SkeletonCloset.DANCE), true)
 	done.roster.append(&"vampire")
 	for f: StringName in [&"hero_vampire_recruited", &"falls_ledge_open",
 			&"boss_tax_collector_defeated", &"bridge_citadel_lowered", &"appointment_kept"]:
@@ -197,8 +205,9 @@ func test_every_npcs_dialogue_runs_to_its_end_for_every_active_hero() -> void:
 	# the ledger; chunk 7: Pendleworth, Mrs. Higgle and four read clues;
 	# chunk 9: the roster, the orderly, the helmet shelf, the Quartermaster;
 	# chunk 11: each interior stop's exhibit, plaque and Dossie's twin;
-	# chunk 13: Florian and Herald Trumpington) x 4 states x 3 heroes.
-	assert_int(runs).is_equal(47 * 4 * 3)
+	# chunk 13: Florian and Herald Trumpington; chunk 14: Mortimer, Lord
+	# Pompington and the Duchess in the ballroom) x 4 states x 3 heroes.
+	assert_int(runs).is_equal(50 * 4 * 3)
 
 
 

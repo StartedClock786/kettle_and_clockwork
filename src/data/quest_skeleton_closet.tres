@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+
+[sub_resource type="Resource" id="Cond"]
+script = ExtResource("3_cond")
+heroes = Array[StringName]([&"necromancer"])
+phase = 2
+
+[sub_resource type="Resource" id="Stage_knock"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"mortimer"
+short_text = "On Gala nights, something knocks inside an old wardrobe at Pompington Manor's back gate (Gilded Heights)."
+
+[sub_resource type="Resource" id="Stage_gala"]
+script = ExtResource("2_stage")
+objective = 5
+target_id = &"mortimer_at_gala"
+short_text = "Get Great-Grandpa Mortimer into the Gala: dress him up past the footmen, or carry him in, wardrobe and all."
+
+[sub_resource type="Resource" id="Stage_reunion"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"mortimer_gala"
+short_text = "Mortimer is at the Gala. Find him in the Pompington Manor ballroom."
+give_items = Array[StringName]([&"dinner_bell"])
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_skeleton_closet"
+display_name = "The Skeleton in the Closet"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_knock"), SubResource("Stage_gala"), SubResource("Stage_reunion")])
+start_conditions = SubResource("Cond")

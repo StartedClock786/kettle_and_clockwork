@@ -79,6 +79,22 @@ static func slice4() -> Array[TuningParam]:
 	out.append_array(_slice4_heritage_tour())
 	out.append_array(_slice4_light_tax())
 	out.append_array(_slice4_en_garde())
+	out.append_array(_slice4_skeleton_closet())
+	return out
+
+
+## Chunk 14: *The Skeleton in the Closet* (section 4.8 quest 9): the
+## Brute's carry speed and the Dance stand-in's beat (in
+## quest_minigame_tuning.tres, keys "quest_minigames/<field>", waltz_hits a
+## whole number). Mortimer's follow speed is under "Heritage Tour".
+static func _slice4_skeleton_closet() -> Array[TuningParam]:
+	var group: String = "Skeleton in the Closet"
+	var out: Array[TuningParam] = []
+	for row: Array in [["carry_speed_mult", 0.1, 1.0, 0.05], ["waltz_beat", 0.2, 3.0, 0.05],
+			["waltz_window", 0.02, 1.0, 0.01]]:
+		out.append(TuningParam.of("quest_minigames", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float).in_group(group))
+	out.append(TuningParam.of("quest_minigames", "waltz_hits", 1.0, 32.0, 1.0, true).in_group(group))
 	return out
 
 

@@ -82,6 +82,11 @@ var garlic_icons: GarlicIcons
 ## The "…" over the head while the active hero's line shows in a dialogue
 ## box (Slice 3 section 4.7).
 var talk_bubble: TalkBubble
+## Slice 4 chunk 14: what this rig carries (Mortimer's wardrobe), or null.
+## While it carries, it walks at [member carry_mult] of its speed and cannot
+## dash, attack or use its skill.
+var carrying: Node = null
+var carry_mult: float = 1.0
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -447,6 +452,11 @@ func close_modal(menu: Node) -> void:
 		modal = null
 
 
+## True while this rig carries something (Mortimer's wardrobe).
+func is_carrying() -> bool:
+	return carrying != null and is_instance_valid(carrying) and carrying.is_inside_tree()
+
+
 func has_modal() -> bool:
 	return modal != null and is_instance_valid(modal)
 
@@ -500,6 +510,11 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 		dash_pressed: bool, swap_pressed: bool = false,
 		attack_held: bool = false, skill_held: bool = false) -> void:
 	_sync_tuning()
+	var carries: bool = is_carrying()
+	if carries:
+		dash_pressed = false
+		attack_held = false
+		skill_held = false
 	aim_state.update(move_input, aim_input)
 	if swap_pressed:
 		party.request_swap()
@@ -515,6 +530,8 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 		kit.step(delta, aim_state.aim, attack_held, skill_held)
 		speed_mult = kit.move_mult()
 		kit_moves = kit.controls_motion()
+	if carries:
+		speed_mult *= carry_mult
 	var motion: Vector2
 	if kit_moves:
 		# A kit move (the dash-strike) replaces walking and any dash.

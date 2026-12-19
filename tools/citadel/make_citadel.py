@@ -311,6 +311,25 @@ ALLEY_ZONE = (7920, 5600, 160, 160)
 ALLEY_BRAZIER = (7960, 5740)
 ALLEY_SPOT = (8000, 5700)
 
+# --- Slice 4 chunk 14: The Skeleton in the Closet (plan section 4.8 quest 9) ---
+# As in src/quests/citadel/skeleton_closet.gd (checked here: on Gilded
+# Heights' floor). By night (the Gala): Mortimer's wardrobe at the manor's
+# back gate (the former notary spot), the music stand beside it (the Dance
+# stand-in, tagged hero_standin), the Gala set at the scene origin (the two
+# footmen either side of the front door, the cloakroom window, the dowager
+# on her bench), and the makeover's three pieces. Mortimer's walk to the
+# door (every segment on the floor). Not layout points, like Nell, so
+# nothing placed after them moves.
+MORTIMER_WARDROBE = (3200, 2500)
+MORTIMER_LEG = [(3200, 2500), (3340, 2600), (3520, 2690)]
+GALA_WALTZ = (3264, 2464)
+GALA_PROPS = [  # node, position, kind (0 wig, 1 mask, 2 cravat)
+    ("GalaWig", (3552, 2650), 0),
+    ("GalaMask", (3720, 2600), 1),
+    ("GalaCravat", (3360, 2430), 2),
+]
+GALA_FOOTMEN = [(3552, 2650), (3648, 2650)]
+
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
     ("water_gaol", "The Water Gaol", "wharf", (3200, 6420)),
@@ -925,8 +944,18 @@ INTERIOR_EXTRAS["tax_arena"] = [
     ("ChallengeRulebook", "res://src/quests/citadel/challenge_rulebook.gd", (200, 120), [],
      ["hero_standin"]),
 ]
+# Slice 4 chunk 14 (The Skeleton in the Closet): the Gala in the ballroom
+# (scenery), Mortimer on the dance floor from the reunion on, Lord
+# Pompington the Fourth and the Duchess Velveteen.
+INTERIOR_EXTRAS["pompington_manor"] = [
+    ("GalaBallroom", "res://src/quests/citadel/gala_ballroom.gd", (0, 0), []),
+    ("GalaMortimer", "res://src/quests/citadel/gala_mortimer.gd", (256, 110), []),
+    ("LordPompington", "res://src/quests/citadel/gala_guest.gd", (120, 130), [("kind", "0")]),
+    ("DuchessVelveteen", "res://src/quests/citadel/gala_guest.gd", (392, 130), [("kind", "1")]),
+]
 # Extras under src/quests/ that are plain Node2Ds, not Area2Ds.
 NODE2D_EXTRAS = {"res://src/quests/citadel/pending_hall.gd",
+                 "res://src/quests/citadel/gala_ballroom.gd",
                  "res://src/quests/citadel/light_tax_handover.gd",
                  "res://src/quests/citadel/en_garde_arena.gd"}
 for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
@@ -1072,6 +1101,15 @@ def plan():
         check(p, "death and taxes yard")
         assert district_at(*p) == "outer_ward"
         assert zx <= p[0] < zx + zw and zy <= p[1] < zy + zh
+    for p in [MORTIMER_WARDROBE, GALA_WALTZ] + GALA_FOOTMEN + [q for _, q, _ in GALA_PROPS]:
+        check(p, "the gala")
+        assert district_at(*p) == "gilded_heights"
+    assert MORTIMER_LEG[0] == MORTIMER_WARDROBE
+    for a, b in zip(MORTIMER_LEG, MORTIMER_LEG[1:]):
+        for k in range(0, 21):
+            x = a[0] + (b[0] - a[0]) * k / 20.0
+            y = a[1] + (b[1] - a[1]) * k / 20.0
+            assert solid_floor_px(x, y), "mortimer's walk leaves the floor at %r" % ((x, y),)
     check(DOSSIE, "dossie")
     assert district_at(*DOSSIE) == "bureau_terrace"
     check(DOSSIE_GATE_WALK, "dossie's walk")
@@ -1552,6 +1590,25 @@ def write_citadel(lay):
             ("script", E(R("Script", "res://src/world/hero_spot.gd"))),
             ("spot_id", '&"flare_bakers_alley"'),
             ("flammables", 'Array[NodePath]([NodePath("../AlleyBrazier")])')])
+
+    # Slice 4 chunk 14: The Skeleton in the Closet. By night: Mortimer's
+    # wardrobe, the music stand (the Dance stand-in), the Gala set and the
+    # makeover's pieces.
+    sc.node("MortimerWardrobe", "Area2D", ".", [("position", vec(MORTIMER_WARDROBE)),
+            ("script", E(R("Script", "res://src/quests/citadel/mortimer_wardrobe.gd")))])
+    sc.node("PhaseOnly", "Node", "MortimerWardrobe", [("script", E(phase_only)), ("when", "1")])
+    sc.node("GalaWaltz", "Area2D", ".", [("position", vec(GALA_WALTZ)),
+            ("script", E(R("Script", "res://src/quests/citadel/gala_waltz.gd")))],
+            groups=["hero_standin"])
+    sc.node("PhaseOnly", "Node", "GalaWaltz", [("script", E(phase_only)), ("when", "1")])
+    sc.node("GalaSet", "Node2D", ".", [
+            ("script", E(R("Script", "res://src/quests/citadel/gala_set.gd")))])
+    sc.node("PhaseOnly", "Node", "GalaSet", [("script", E(phase_only)), ("when", "1")])
+    gala_prop = R("Script", "res://src/quests/citadel/gala_prop.gd")
+    for node, p, kind in GALA_PROPS:
+        sc.node(node, "Area2D", ".", [("position", vec(p)), ("script", E(gala_prop)),
+                ("kind", str(kind))])
+        sc.node("PhaseOnly", "Node", node, [("script", E(phase_only)), ("when", "1")])
 
     sc.node("TrapdoorSentry", "Node2D", ".", [("position", vec(SENTRY_STATION)),
             ("script", E(R("Script", "res://src/quests/quest_enemy_spawner.gd"))),

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://src/world/signpost.gd" id="5"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_ballroom.gd" id="8"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_mortimer.gd" id="9"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_guest.gd" id="10"]
 
 [node name="PompingtonManor" type="Node2D"]
 y_sort_enabled = true
@@ -35,6 +38,24 @@ target_scene = &"citadel"
 target_spawn = &"pompington_manor_door"
 size = Vector2(64, 32)
 label = "Out"
+
+[node name="GalaBallroom" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("8")
+
+[node name="GalaMortimer" type="Area2D" parent="."]
+position = Vector2(256, 110)
+script = ExtResource("9")
+
+[node name="LordPompington" type="Area2D" parent="."]
+position = Vector2(120, 130)
+script = ExtResource("10")
+kind = 0
+
+[node name="DuchessVelveteen" type="Area2D" parent="."]
+position = Vector2(392, 130)
+script = ExtResource("10")
+kind = 1
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(256, 200)
