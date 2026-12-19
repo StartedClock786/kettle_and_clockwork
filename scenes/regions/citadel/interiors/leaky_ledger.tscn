@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="7"]
 [ext_resource type="Script" path="res://src/npcs/shop_keeper.gd" id="8"]
+[ext_resource type="Script" path="res://src/world/cache_spot.gd" id="9"]
 
 [node name="LeakyLedger" type="Node2D"]
 y_sort_enabled = true
@@ -44,6 +45,12 @@ npc_id = &"leaky_ledger_keeper"
 speaker_name = "Landlord"
 start_title = "leaky_ledger"
 body_color = Color(0.750, 0.413, 0.413, 1)
+
+[node name="Cache" type="Node2D" parent="."]
+position = Vector2(96, 150)
+script = ExtResource("9")
+cache_id = &"leaky_ledger"
+note = "under a loose floorboard"
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(256, 200)

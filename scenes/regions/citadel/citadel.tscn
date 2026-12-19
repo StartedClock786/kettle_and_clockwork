@@ -1,4 +1,4 @@
-[gd_scene load_steps=68 format=3]
+[gd_scene load_steps=69 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -56,17 +56,18 @@
 [ext_resource type="Script" path="res://src/quests/quest_enemy_spawner.gd" id="54"]
 [ext_resource type="Script" path="res://src/quests/citadel/ambrose.gd" id="55"]
 [ext_resource type="Script" path="res://src/quests/citadel/audition_pen.gd" id="56"]
-[ext_resource type="Script" path="res://src/entities/encounter_cluster.gd" id="57"]
-[ext_resource type="Script" path="res://src/entities/cluster_sub_group.gd" id="58"]
-[ext_resource type="Script" path="res://src/economy/audit_challenge.gd" id="59"]
-[ext_resource type="Script" path="res://src/economy/runner_spawner.gd" id="60"]
-[ext_resource type="PackedScene" path="res://scenes/walker.tscn" id="61"]
-[ext_resource type="PackedScene" path="res://scenes/shielded.tscn" id="62"]
-[ext_resource type="PackedScene" path="res://scenes/flyer.tscn" id="63"]
-[ext_resource type="PackedScene" path="res://scenes/digger.tscn" id="64"]
-[ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="65"]
-[ext_resource type="PackedScene" path="res://scenes/heavy.tscn" id="66"]
-[ext_resource type="PackedScene" path="res://scenes/garlic_censer_monk.tscn" id="67"]
+[ext_resource type="Script" path="res://src/world/market_stalls.gd" id="57"]
+[ext_resource type="Script" path="res://src/entities/encounter_cluster.gd" id="58"]
+[ext_resource type="Script" path="res://src/entities/cluster_sub_group.gd" id="59"]
+[ext_resource type="Script" path="res://src/economy/audit_challenge.gd" id="60"]
+[ext_resource type="Script" path="res://src/economy/runner_spawner.gd" id="61"]
+[ext_resource type="PackedScene" path="res://scenes/walker.tscn" id="62"]
+[ext_resource type="PackedScene" path="res://scenes/shielded.tscn" id="63"]
+[ext_resource type="PackedScene" path="res://scenes/flyer.tscn" id="64"]
+[ext_resource type="PackedScene" path="res://scenes/digger.tscn" id="65"]
+[ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="66"]
+[ext_resource type="PackedScene" path="res://scenes/heavy.tscn" id="67"]
+[ext_resource type="PackedScene" path="res://scenes/garlic_censer_monk.tscn" id="68"]
 
 [node name="Citadel" type="Node2D"]
 y_sort_enabled = true
@@ -835,6 +836,80 @@ position = Vector2(3600, 2925)
 script = ExtResource("56")
 kind = 2
 
+[node name="HedgeBrazierWest" type="Node2D" parent="."]
+position = Vector2(6840, 3070)
+script = ExtResource("48")
+lit_flag = &"hedge_gate_west_lit"
+night_only = true
+
+[node name="HedgeBrazierEast" type="Node2D" parent="."]
+position = Vector2(6960, 3070)
+script = ExtResource("48")
+lit_flag = &"hedge_gate_east_lit"
+night_only = true
+
+[node name="DuelistBunkhouse" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(1900, 4300)
+script = ExtResource("49")
+spot_id = &"duelist_bunkhouse"
+
+[node name="DuelistArenaGate" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(8050, 2500)
+script = ExtResource("49")
+spot_id = &"duelist_arena_gate"
+
+[node name="EngineerSluice" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(3000, 3500)
+script = ExtResource("49")
+spot_id = &"engineer_sluice"
+
+[node name="EngineerBattlementSwitch" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(3400, 800)
+script = ExtResource("49")
+spot_id = &"engineer_battlement_switch"
+
+[node name="NecroMudflatBridge" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(1600, 7860)
+script = ExtResource("49")
+spot_id = &"necro_mudflat_bridge"
+
+[node name="NecroGuestWingLever" type="Area2D" parent="." groups=["hero_standin"]]
+position = Vector2(5000, 1300)
+script = ExtResource("49")
+spot_id = &"necro_guest_wing_lever"
+
+[node name="FlareHedgeGate" type="Area2D" parent="."]
+position = Vector2(6900, 3100)
+script = ExtResource("49")
+spot_id = &"flare_hedge_gate"
+flammables = Array[NodePath]([NodePath("../HedgeBrazierWest"), NodePath("../HedgeBrazierEast")])
+
+[node name="PosternGate" type="Node2D" parent="Shortcuts"]
+script = ExtResource("14")
+flag_id = &"shortcut_postern"
+kind = 1
+sign_text = "Barred from the battlements."
+label = "Postern Gate"
+opens_from_top = false
+
+[node name="Path" type="Line2D" parent="Shortcuts/PosternGate"]
+points = PackedVector2Array(3240, 900, 3240, 1880)
+
+[node name="HedgeMazePath" type="Node2D" parent="Shortcuts"]
+script = ExtResource("14")
+flag_id = &"shortcut_hedge_gate"
+kind = 1
+sign_text = "The hedge is far too thick. A gate stands dark beyond it."
+label = "Hedge Maze Path"
+opens_from_top = false
+
+[node name="Path" type="Line2D" parent="Shortcuts/HedgeMazePath"]
+points = PackedVector2Array(7760, 2560, 8100, 3000, 8480, 3190)
+
+[node name="MarketStalls" type="Node2D" parent="."]
+script = ExtResource("57")
+stalls = PackedVector2Array(6600, 5880, 6800, 5880, 7200, 5880, 7400, 5880)
+
 [node name="Doors" type="Node2D" parent="."]
 
 [node name="BargeesFlophouseDoor" type="Area2D" parent="Doors"]
@@ -1373,7 +1448,7 @@ spawn_id = &"impound_vault_door"
 [node name="Caches" type="Node2D" parent="."]
 
 [node name="BehindTheFalls" type="Node2D" parent="Caches"]
-position = Vector2(3200, 6360)
+position = Vector2(3200, 6340)
 script = ExtResource("22")
 cache_id = &"behind_the_falls"
 note = "behind the great falls (once dry)"
@@ -1427,7 +1502,7 @@ cache_id = &"lift_b_top"
 note = "at the top of the Staff Only lift"
 
 [node name="HedgeMazeHeart" type="Node2D" parent="Caches"]
-position = Vector2(7300, 3150)
+position = Vector2(7060, 3190)
 script = ExtResource("22")
 cache_id = &"hedge_maze_heart"
 note = "in the hedge maze's heart"
@@ -1504,6 +1579,18 @@ script = ExtResource("22")
 cache_id = &"screen_8_9"
 note = "in a stack of impounded crates"
 
+[node name="DrainageDitch" type="Node2D" parent="Caches"]
+position = Vector2(2600, 4500)
+script = ExtResource("22")
+cache_id = &"drainage_ditch"
+note = "in the drainage ditch"
+
+[node name="KitchenSluice" type="Node2D" parent="Caches"]
+position = Vector2(7440, 940)
+script = ExtResource("22")
+cache_id = &"kitchen_sluice"
+note = "in the kitchen sluice"
+
 [node name="Citizens" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -1544,6 +1631,10 @@ position = Vector2(164, 132)
 
 [node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen02"]
 position = Vector2(-70, 172)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen02"]
+script = ExtResource("31")
+when = 0
 
 [node name="CitadelCitizen03" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3504, 7104)
@@ -1640,6 +1731,10 @@ position = Vector2(164, 132)
 [node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen07"]
 position = Vector2(-70, 172)
 
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen07"]
+script = ExtResource("31")
+when = 0
+
 [node name="CitadelCitizen08" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3184, 5472)
 script = ExtResource("10")
@@ -1734,6 +1829,10 @@ position = Vector2(235, 37)
 
 [node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen12"]
 position = Vector2(74, 171)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen12"]
+script = ExtResource("31")
+when = 0
 
 [node name="CitadelCitizen13" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(9584, 5472)
@@ -1849,6 +1948,10 @@ position = Vector2(164, 132)
 [node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen18"]
 position = Vector2(-70, 172)
 
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen18"]
+script = ExtResource("31")
+when = 0
+
 [node name="CitadelCitizen19" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4464, 4032)
 script = ExtResource("10")
@@ -1943,6 +2046,10 @@ position = Vector2(-17, 180)
 
 [node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen23"]
 position = Vector2(-216, 79)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen23"]
+script = ExtResource("31")
+when = 0
 
 [node name="CitadelCitizen24" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(5360, 3312)
@@ -2134,6 +2241,10 @@ position = Vector2(164, 132)
 [node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen33"]
 position = Vector2(-70, 172)
 
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen33"]
+script = ExtResource("31")
+when = 0
+
 [node name="CitadelCitizen34" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(5552, 1872)
 script = ExtResource("10")
@@ -2248,363 +2359,501 @@ position = Vector2(134, -149)
 [node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelCitizen39"]
 position = Vector2(239, 13)
 
+[node name="CitadelNight01" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(1904, 6848)
+script = ExtResource("10")
+citizen_id = &"citadel_night_01"
+district_id = &"wharf"
+lines = PackedStringArray("Is this the quay or the mud? Can't tell in the dark.", "Lamp oil's taxed. So I walk blind.")
+after_boss_lines = PackedStringArray("Collector's gone and still no lamps. Some things take time.")
+spread_seed = 1
+body_color = Color(0.35, 0.38, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelNight01"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelNight01"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelNight01"]
+position = Vector2(-70, 172)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight01"]
+script = ExtResource("31")
+when = 1
+
+[node name="CitadelNight02" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(1904, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_night_02"
+district_id = &"bakers_row"
+lines = PackedStringArray("Market's shut. I came for the bread smell.", "Mind the canal. I didn't.")
+after_boss_lines = PackedStringArray("Night market, they're saying. Once someone finds the lamps.")
+spread_seed = 6
+body_color = Color(0.35, 0.38, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelNight02"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelNight02"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelNight02"]
+position = Vector2(-70, 172)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight02"]
+script = ExtResource("31")
+when = 1
+
+[node name="CitadelNight03" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(8304, 5472)
+script = ExtResource("10")
+citizen_id = &"citadel_night_03"
+district_id = &"bakers_row"
+lines = PackedStringArray("Can't see a thing. Is this the Row?", "Candles cost a copper. Dark's free.")
+after_boss_lines = PackedStringArray("Darker than ever, and nobody to charge for it.")
+spread_seed = 11
+body_color = Color(0.35, 0.38, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelNight03"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelNight03"]
+position = Vector2(235, 37)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelNight03"]
+position = Vector2(74, 171)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight03"]
+script = ExtResource("31")
+when = 1
+
+[node name="CitadelNight04" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(3184, 4032)
+script = ExtResource("10")
+citizen_id = &"citadel_night_04"
+district_id = &"garrison_steps"
+lines = PackedStringArray("Ten o'clock and all's audited.", "Halt! Who goes there? Oh, carry on.")
+after_boss_lines = PackedStringArray("Ten o'clock and nobody's audited. Feels wrong to say it.")
+spread_seed = 17
+body_color = Color(0.35, 0.38, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelNight04"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelNight04"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelNight04"]
+position = Vector2(-70, 172)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight04"]
+script = ExtResource("31")
+when = 1
+
+[node name="CitadelNight05" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4464, 3312)
+script = ExtResource("10")
+citizen_id = &"citadel_night_05"
+district_id = &"bureau_terrace"
+lines = PackedStringArray("Night shift at the Bureau. Same queue, fewer lamps.", "Is the office open? I can't see the sign.")
+after_boss_lines = PackedStringArray("No night shift tonight. No shift at all, I think.")
+spread_seed = 22
+body_color = Color(0.35, 0.38, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelNight05"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelNight05"]
+position = Vector2(-17, 180)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelNight05"]
+position = Vector2(-216, 79)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight05"]
+script = ExtResource("31")
+when = 1
+
+[node name="CitadelNight06" type="CharacterBody2D" parent="Citizens"]
+position = Vector2(4464, 1872)
+script = ExtResource("10")
+citizen_id = &"citadel_night_06"
+district_id = &"gilded_heights"
+lines = PackedStringArray("One doesn't carry a lamp. One has people for that.", "Has anyone seen my people?")
+after_boss_lines = PackedStringArray("My people have left with the Collector. I'm walking myself home.")
+spread_seed = 32
+body_color = Color(0.35, 0.38, 0.55, 1)
+
+[node name="Waypoint1" type="Marker2D" parent="Citizens/CitadelNight06"]
+position = Vector2(0, 0)
+
+[node name="Waypoint2" type="Marker2D" parent="Citizens/CitadelNight06"]
+position = Vector2(164, 132)
+
+[node name="Waypoint3" type="Marker2D" parent="Citizens/CitadelNight06"]
+position = Vector2(-70, 172)
+
+[node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight06"]
+script = ExtResource("31")
+when = 1
+
 [node name="Encounters" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="WharfC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(2000, 7600)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"wharf_c1"
 
-[node name="Digger" parent="Encounters/WharfC1" instance=ExtResource("64")]
+[node name="Digger" parent="Encounters/WharfC1" instance=ExtResource("65")]
 position = Vector2(0, 0)
 
-[node name="Digger2" parent="Encounters/WharfC1" instance=ExtResource("64")]
+[node name="Digger2" parent="Encounters/WharfC1" instance=ExtResource("65")]
 position = Vector2(0, -48)
 
-[node name="Digger3" parent="Encounters/WharfC1" instance=ExtResource("64")]
+[node name="Digger3" parent="Encounters/WharfC1" instance=ExtResource("65")]
 position = Vector2(48, 0)
 
-[node name="Digger4" parent="Encounters/WharfC1" instance=ExtResource("64")]
+[node name="Digger4" parent="Encounters/WharfC1" instance=ExtResource("65")]
 position = Vector2(0, 48)
 
-[node name="Digger5" parent="Encounters/WharfC1" instance=ExtResource("64")]
+[node name="Digger5" parent="Encounters/WharfC1" instance=ExtResource("65")]
 position = Vector2(-48, 0)
 
-[node name="Walker" parent="Encounters/WharfC1" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/WharfC1" instance=ExtResource("62")]
 position = Vector2(-48, -48)
 
-[node name="Shooter" parent="Encounters/WharfC1" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/WharfC1" instance=ExtResource("66")]
 position = Vector2(48, -48)
 garlic = 2
 
 [node name="WharfC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3200, 6800)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"wharf_c2"
 hidden_until_flag = &"garlic_keepers_arrived"
 
-[node name="Walker" parent="Encounters/WharfC2" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/WharfC2" instance=ExtResource("62")]
 position = Vector2(0, 0)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/WharfC2" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/WharfC2" instance=ExtResource("62")]
 position = Vector2(0, -48)
 garlic = 1
 
-[node name="Walker3" parent="Encounters/WharfC2" instance=ExtResource("61")]
+[node name="Walker3" parent="Encounters/WharfC2" instance=ExtResource("62")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Heavy" parent="Encounters/WharfC2" instance=ExtResource("66")]
+[node name="Heavy" parent="Encounters/WharfC2" instance=ExtResource("67")]
 position = Vector2(0, 48)
 garlic = 1
 
-[node name="Walker4" parent="Encounters/WharfC2" instance=ExtResource("61")]
+[node name="Walker4" parent="Encounters/WharfC2" instance=ExtResource("62")]
 position = Vector2(-48, 0)
 
 [node name="WharfC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(8600, 7700)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"wharf_c3"
 
-[node name="Walker" parent="Encounters/WharfC3" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/WharfC3" instance=ExtResource("62")]
 position = Vector2(0, 0)
 
-[node name="Walker2" parent="Encounters/WharfC3" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/WharfC3" instance=ExtResource("62")]
 position = Vector2(0, -48)
 
-[node name="Shielded" parent="Encounters/WharfC3" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/WharfC3" instance=ExtResource("63")]
 position = Vector2(48, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Digger" parent="Encounters/WharfC3" instance=ExtResource("64")]
+[node name="Digger" parent="Encounters/WharfC3" instance=ExtResource("65")]
 position = Vector2(0, 48)
 
-[node name="Digger2" parent="Encounters/WharfC3" instance=ExtResource("64")]
+[node name="Digger2" parent="Encounters/WharfC3" instance=ExtResource("65")]
 position = Vector2(-48, 0)
 
 [node name="GarrisonC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(8200, 4900)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"garrison_c1"
 
-[node name="Heavy" parent="Encounters/GarrisonC1" instance=ExtResource("66")]
+[node name="Heavy" parent="Encounters/GarrisonC1" instance=ExtResource("67")]
 position = Vector2(0, 0)
 
-[node name="Walker" parent="Encounters/GarrisonC1" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/GarrisonC1" instance=ExtResource("62")]
 position = Vector2(0, -48)
 
-[node name="Walker2" parent="Encounters/GarrisonC1" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/GarrisonC1" instance=ExtResource("62")]
 position = Vector2(48, 0)
 
-[node name="Walker3" parent="Encounters/GarrisonC1" instance=ExtResource("61")]
+[node name="Walker3" parent="Encounters/GarrisonC1" instance=ExtResource("62")]
 position = Vector2(0, 48)
 
-[node name="Shielded" parent="Encounters/GarrisonC1" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/GarrisonC1" instance=ExtResource("63")]
 position = Vector2(-48, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shielded2" parent="Encounters/GarrisonC1" instance=ExtResource("62")]
+[node name="Shielded2" parent="Encounters/GarrisonC1" instance=ExtResource("63")]
 position = Vector2(-48, -48)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shooter" parent="Encounters/GarrisonC1" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/GarrisonC1" instance=ExtResource("66")]
 position = Vector2(48, -48)
 
 [node name="GarrisonC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(2200, 5100)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"garrison_c2"
 
-[node name="Digger" parent="Encounters/GarrisonC2" instance=ExtResource("64")]
+[node name="Digger" parent="Encounters/GarrisonC2" instance=ExtResource("65")]
 position = Vector2(0, 0)
 
-[node name="Digger2" parent="Encounters/GarrisonC2" instance=ExtResource("64")]
+[node name="Digger2" parent="Encounters/GarrisonC2" instance=ExtResource("65")]
 position = Vector2(0, -48)
 
-[node name="Digger3" parent="Encounters/GarrisonC2" instance=ExtResource("64")]
+[node name="Digger3" parent="Encounters/GarrisonC2" instance=ExtResource("65")]
 position = Vector2(48, 0)
 
-[node name="Shooter" parent="Encounters/GarrisonC2" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/GarrisonC2" instance=ExtResource("66")]
 position = Vector2(0, 48)
 garlic = 2
 
-[node name="Walker" parent="Encounters/GarrisonC2" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/GarrisonC2" instance=ExtResource("62")]
 position = Vector2(-48, 0)
 
 [node name="GarrisonC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(4200, 5100)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"garrison_c3"
 
-[node name="Walker" parent="Encounters/GarrisonC3" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/GarrisonC3" instance=ExtResource("62")]
 position = Vector2(0, 0)
 
-[node name="Walker2" parent="Encounters/GarrisonC3" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/GarrisonC3" instance=ExtResource("62")]
 position = Vector2(0, -48)
 
-[node name="Shielded" parent="Encounters/GarrisonC3" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/GarrisonC3" instance=ExtResource("63")]
 position = Vector2(48, 0)
 initial_facing = Vector2(1, 0)
 
-[node name="Walker3" parent="Encounters/GarrisonC3" instance=ExtResource("61")]
+[node name="Walker3" parent="Encounters/GarrisonC3" instance=ExtResource("62")]
 position = Vector2(0, 48)
 garlic = 1
 
-[node name="Flyer" parent="Encounters/GarrisonC3" instance=ExtResource("63")]
+[node name="Flyer" parent="Encounters/GarrisonC3" instance=ExtResource("64")]
 position = Vector2(-48, 0)
 
 [node name="GildedC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(7400, 2900)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"gilded_c1"
 
-[node name="Shielded" parent="Encounters/GildedC1" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/GildedC1" instance=ExtResource("63")]
 position = Vector2(0, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shielded2" parent="Encounters/GildedC1" instance=ExtResource("62")]
+[node name="Shielded2" parent="Encounters/GildedC1" instance=ExtResource("63")]
 position = Vector2(0, -48)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shielded3" parent="Encounters/GildedC1" instance=ExtResource("62")]
+[node name="Shielded3" parent="Encounters/GildedC1" instance=ExtResource("63")]
 position = Vector2(48, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Flyer" parent="Encounters/GildedC1" instance=ExtResource("63")]
+[node name="Flyer" parent="Encounters/GildedC1" instance=ExtResource("64")]
 position = Vector2(0, 48)
 
-[node name="Flyer2" parent="Encounters/GildedC1" instance=ExtResource("63")]
+[node name="Flyer2" parent="Encounters/GildedC1" instance=ExtResource("64")]
 position = Vector2(-48, 0)
 
-[node name="Shooter" parent="Encounters/GildedC1" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/GildedC1" instance=ExtResource("66")]
 position = Vector2(-48, -48)
 garlic = 2
 
-[node name="Walker" parent="Encounters/GildedC1" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/GildedC1" instance=ExtResource("62")]
 position = Vector2(48, -48)
 garlic = 1
 
 [node name="GildedC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(8300, 2050)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"gilded_c2"
 
-[node name="Shielded" parent="Encounters/GildedC2" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/GildedC2" instance=ExtResource("63")]
 position = Vector2(0, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shielded2" parent="Encounters/GildedC2" instance=ExtResource("62")]
+[node name="Shielded2" parent="Encounters/GildedC2" instance=ExtResource("63")]
 position = Vector2(0, -48)
 initial_facing = Vector2(-1, 0)
 
-[node name="Heavy" parent="Encounters/GildedC2" instance=ExtResource("66")]
+[node name="Heavy" parent="Encounters/GildedC2" instance=ExtResource("67")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Monk" parent="Encounters/GildedC2" instance=ExtResource("67")]
+[node name="Monk" parent="Encounters/GildedC2" instance=ExtResource("68")]
 position = Vector2(0, 48)
 
-[node name="Shooter" parent="Encounters/GildedC2" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/GildedC2" instance=ExtResource("66")]
 position = Vector2(-48, 0)
 
 [node name="GildedC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(6300, 2050)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"gilded_c3"
 
-[node name="Flyer" parent="Encounters/GildedC3" instance=ExtResource("63")]
+[node name="Flyer" parent="Encounters/GildedC3" instance=ExtResource("64")]
 position = Vector2(0, 0)
 
-[node name="Flyer2" parent="Encounters/GildedC3" instance=ExtResource("63")]
+[node name="Flyer2" parent="Encounters/GildedC3" instance=ExtResource("64")]
 position = Vector2(0, -48)
 
-[node name="Walker" parent="Encounters/GildedC3" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/GildedC3" instance=ExtResource("62")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/GildedC3" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/GildedC3" instance=ExtResource("62")]
 position = Vector2(0, 48)
 garlic = 1
 
-[node name="Shooter" parent="Encounters/GildedC3" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/GildedC3" instance=ExtResource("66")]
 position = Vector2(-48, 0)
 garlic = 2
 
 [node name="OuterWardC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(5760, 880)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"outer_ward_c1"
 
 [node name="A" type="Node2D" parent="Encounters/OuterWardC1"]
 position = Vector2(0, 0)
-script = ExtResource("58")
+script = ExtResource("59")
 group_id = &"A"
 wake_link = &""
 
-[node name="Shielded" parent="Encounters/OuterWardC1/A" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/OuterWardC1/A" instance=ExtResource("63")]
 position = Vector2(0, 0)
 initial_facing = Vector2(0, 1)
 
-[node name="Walker" parent="Encounters/OuterWardC1/A" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/OuterWardC1/A" instance=ExtResource("62")]
 position = Vector2(0, -48)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/OuterWardC1/A" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/OuterWardC1/A" instance=ExtResource("62")]
 position = Vector2(48, 0)
 garlic = 1
 
 [node name="B" type="Node2D" parent="Encounters/OuterWardC1"]
 position = Vector2(-1160, 120)
-script = ExtResource("58")
+script = ExtResource("59")
 group_id = &"B"
 wake_link = &"A"
 
-[node name="Shooter" parent="Encounters/OuterWardC1/B" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/OuterWardC1/B" instance=ExtResource("66")]
 position = Vector2(0, 0)
 
-[node name="Shooter2" parent="Encounters/OuterWardC1/B" instance=ExtResource("65")]
+[node name="Shooter2" parent="Encounters/OuterWardC1/B" instance=ExtResource("66")]
 position = Vector2(0, -48)
 garlic = 2
 
-[node name="Shooter3" parent="Encounters/OuterWardC1/B" instance=ExtResource("65")]
+[node name="Shooter3" parent="Encounters/OuterWardC1/B" instance=ExtResource("66")]
 position = Vector2(48, 0)
 garlic = 2
 
 [node name="C" type="Node2D" parent="Encounters/OuterWardC1"]
 position = Vector2(1240, 270)
-script = ExtResource("58")
+script = ExtResource("59")
 group_id = &"C"
 wake_link = &"B"
 
-[node name="Monk" parent="Encounters/OuterWardC1/C" instance=ExtResource("67")]
+[node name="Monk" parent="Encounters/OuterWardC1/C" instance=ExtResource("68")]
 position = Vector2(0, 0)
 
-[node name="Monk2" parent="Encounters/OuterWardC1/C" instance=ExtResource("67")]
+[node name="Monk2" parent="Encounters/OuterWardC1/C" instance=ExtResource("68")]
 position = Vector2(0, -48)
 
-[node name="Heavy" parent="Encounters/OuterWardC1/C" instance=ExtResource("66")]
+[node name="Heavy" parent="Encounters/OuterWardC1/C" instance=ExtResource("67")]
 position = Vector2(48, 0)
 garlic = 1
 
 [node name="OuterWardC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(7700, 1550)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"outer_ward_c2"
 
-[node name="Monk" parent="Encounters/OuterWardC2" instance=ExtResource("67")]
+[node name="Monk" parent="Encounters/OuterWardC2" instance=ExtResource("68")]
 position = Vector2(0, 0)
 
-[node name="Monk2" parent="Encounters/OuterWardC2" instance=ExtResource("67")]
+[node name="Monk2" parent="Encounters/OuterWardC2" instance=ExtResource("68")]
 position = Vector2(0, -48)
 
-[node name="Walker" parent="Encounters/OuterWardC2" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/OuterWardC2" instance=ExtResource("62")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/OuterWardC2" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/OuterWardC2" instance=ExtResource("62")]
 position = Vector2(0, 48)
 garlic = 1
 
-[node name="Walker3" parent="Encounters/OuterWardC2" instance=ExtResource("61")]
+[node name="Walker3" parent="Encounters/OuterWardC2" instance=ExtResource("62")]
 position = Vector2(-48, 0)
 
 [node name="OuterWardC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3900, 1500)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"outer_ward_c3"
 
-[node name="Heavy" parent="Encounters/OuterWardC3" instance=ExtResource("66")]
+[node name="Heavy" parent="Encounters/OuterWardC3" instance=ExtResource("67")]
 position = Vector2(0, 0)
 
-[node name="Shielded" parent="Encounters/OuterWardC3" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/OuterWardC3" instance=ExtResource("63")]
 position = Vector2(0, -48)
 initial_facing = Vector2(1, 0)
 
-[node name="Shielded2" parent="Encounters/OuterWardC3" instance=ExtResource("62")]
+[node name="Shielded2" parent="Encounters/OuterWardC3" instance=ExtResource("63")]
 position = Vector2(48, 0)
 initial_facing = Vector2(1, 0)
 
-[node name="Shooter" parent="Encounters/OuterWardC3" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/OuterWardC3" instance=ExtResource("66")]
 position = Vector2(0, 48)
 
-[node name="Shooter2" parent="Encounters/OuterWardC3" instance=ExtResource("65")]
+[node name="Shooter2" parent="Encounters/OuterWardC3" instance=ExtResource("66")]
 position = Vector2(-48, 0)
 garlic = 2
 
 [node name="WharfP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(7200, 7000)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"wharf_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/WharfP1"]
 visible = false
 points = PackedVector2Array(0, 0, 3200, 0)
 
-[node name="Walker" parent="Encounters/WharfP1" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/WharfP1" instance=ExtResource("62")]
 position = Vector2(0, 0)
 
-[node name="Shooter" parent="Encounters/WharfP1" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/WharfP1" instance=ExtResource("66")]
 position = Vector2(48, 0)
 
 [node name="WharfP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(600, 6600)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"wharf_p2"
 
 [node name="Path" type="Line2D" parent="Encounters/WharfP2"]
@@ -2612,17 +2861,17 @@ visible = false
 points = PackedVector2Array(0, 0, 800, 0, 800, 600, 0, 600)
 closed = true
 
-[node name="Walker" parent="Encounters/WharfP2" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/WharfP2" instance=ExtResource("62")]
 position = Vector2(0, 0)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/WharfP2" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/WharfP2" instance=ExtResource("62")]
 position = Vector2(48, 0)
 
 [node name="GarrisonP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3000, 4200)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"garrison_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/GarrisonP1"]
@@ -2630,36 +2879,36 @@ visible = false
 points = PackedVector2Array(0, 0, 800, 0, 800, 400, 0, 400)
 closed = true
 
-[node name="Walker" parent="Encounters/GarrisonP1" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/GarrisonP1" instance=ExtResource("62")]
 position = Vector2(0, 0)
 
-[node name="Walker2" parent="Encounters/GarrisonP1" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/GarrisonP1" instance=ExtResource("62")]
 position = Vector2(48, 0)
 
-[node name="Shielded" parent="Encounters/GarrisonP1" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/GarrisonP1" instance=ExtResource("63")]
 position = Vector2(96, 0)
 initial_facing = Vector2(1, 0)
 
 [node name="GarrisonP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(9200, 4150)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"garrison_p2"
 
 [node name="Path" type="Line2D" parent="Encounters/GarrisonP2"]
 visible = false
 points = PackedVector2Array(0, 0, 800, 0, 800, 350)
 
-[node name="Walker" parent="Encounters/GarrisonP2" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/GarrisonP2" instance=ExtResource("62")]
 position = Vector2(0, 0)
 
-[node name="Shooter" parent="Encounters/GarrisonP2" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/GarrisonP2" instance=ExtResource("66")]
 position = Vector2(48, 0)
 
 [node name="GildedP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3000, 2800)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"gilded_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/GildedP1"]
@@ -2667,13 +2916,13 @@ visible = false
 points = PackedVector2Array(0, 0, 1200, 0, 1200, 250, 0, 250)
 closed = true
 
-[node name="Digger" parent="Encounters/GildedP1" instance=ExtResource("64")]
+[node name="Digger" parent="Encounters/GildedP1" instance=ExtResource("65")]
 position = Vector2(0, 0)
 
 [node name="GildedP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(4300, 2000)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"gilded_p2"
 
 [node name="Path" type="Line2D" parent="Encounters/GildedP2"]
@@ -2681,109 +2930,109 @@ visible = false
 points = PackedVector2Array(0, 0, 500, 0, 500, 200, 0, 200)
 closed = true
 
-[node name="Shielded" parent="Encounters/GildedP2" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/GildedP2" instance=ExtResource("63")]
 position = Vector2(0, 0)
 initial_facing = Vector2(1, 0)
 
-[node name="Walker" parent="Encounters/GildedP2" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/GildedP2" instance=ExtResource("62")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Flyer" parent="Encounters/GildedP2" instance=ExtResource("63")]
+[node name="Flyer" parent="Encounters/GildedP2" instance=ExtResource("64")]
 position = Vector2(96, 0)
 
 [node name="OuterWardP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3300, 800)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"outer_ward_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/OuterWardP1"]
 visible = false
 points = PackedVector2Array(0, 0, 0, 500)
 
-[node name="Shooter" parent="Encounters/OuterWardP1" instance=ExtResource("65")]
+[node name="Shooter" parent="Encounters/OuterWardP1" instance=ExtResource("66")]
 position = Vector2(0, 0)
 garlic = 2
 
-[node name="Shooter2" parent="Encounters/OuterWardP1" instance=ExtResource("65")]
+[node name="Shooter2" parent="Encounters/OuterWardP1" instance=ExtResource("66")]
 position = Vector2(0, 48)
 
 [node name="OuterWardP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(6750, 1600)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"outer_ward_p2"
 
 [node name="Path" type="Line2D" parent="Encounters/OuterWardP2"]
 visible = false
 points = PackedVector2Array(0, 0, 450, 0)
 
-[node name="Monk" parent="Encounters/OuterWardP2" instance=ExtResource("67")]
+[node name="Monk" parent="Encounters/OuterWardP2" instance=ExtResource("68")]
 position = Vector2(0, 0)
 
-[node name="Walker" parent="Encounters/OuterWardP2" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/OuterWardP2" instance=ExtResource("62")]
 position = Vector2(48, 0)
 garlic = 1
 
 [node name="BakersP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(6800, 6000)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"bakers_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/BakersP1"]
 visible = false
 points = PackedVector2Array(0, 0, 2800, 0)
 
-[node name="Walker" parent="Encounters/BakersP1" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/BakersP1" instance=ExtResource("62")]
 position = Vector2(0, 0)
 
-[node name="Walker2" parent="Encounters/BakersP1" instance=ExtResource("61")]
+[node name="Walker2" parent="Encounters/BakersP1" instance=ExtResource("62")]
 position = Vector2(48, 0)
 
 [node name="BureauP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(7000, 3700)
-script = ExtResource("57")
+script = ExtResource("58")
 cluster_name = &"bureau_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/BureauP1"]
 visible = false
 points = PackedVector2Array(0, 0, 1800, 0)
 
-[node name="Shielded" parent="Encounters/BureauP1" instance=ExtResource("62")]
+[node name="Shielded" parent="Encounters/BureauP1" instance=ExtResource("63")]
 position = Vector2(0, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Walker" parent="Encounters/BureauP1" instance=ExtResource("61")]
+[node name="Walker" parent="Encounters/BureauP1" instance=ExtResource("62")]
 position = Vector2(48, 0)
 
 [node name="AuditPosts" type="Node2D" parent="."]
 
 [node name="AuditPostWharf" type="Node2D" parent="AuditPosts"]
 position = Vector2(2000, 7440)
-script = ExtResource("59")
+script = ExtResource("60")
 challenge_id = &"citadel_wharf_c1"
 
 [node name="AuditPostGarrison" type="Node2D" parent="AuditPosts"]
 position = Vector2(8200, 5060)
-script = ExtResource("59")
+script = ExtResource("60")
 challenge_id = &"citadel_garrison_c1"
 
 [node name="AuditPostGilded" type="Node2D" parent="AuditPosts"]
 position = Vector2(7400, 2740)
-script = ExtResource("59")
+script = ExtResource("60")
 challenge_id = &"citadel_gilded_c1"
 
 [node name="AuditPostOuterWard" type="Node2D" parent="AuditPosts"]
 position = Vector2(5900, 1000)
-script = ExtResource("59")
+script = ExtResource("60")
 challenge_id = &"citadel_outer_ward_c1"
 
 [node name="RunnerSpawner" type="Node2D" parent="."]
 y_sort_enabled = true
-script = ExtResource("60")
+script = ExtResource("61")
 
 [node name="SpawnWharf" type="Marker2D" parent="RunnerSpawner"]
 position = Vector2(6900, 7780)

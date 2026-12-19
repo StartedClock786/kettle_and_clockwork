@@ -28,9 +28,12 @@ func _ready() -> void:
 	add_child(shape)
 
 
-## True when this end is the closed gate (the bottom of a locked shortcut).
+## True when this end is the closed gate (the bottom of a locked shortcut;
+## both ends of one that does not open from the top).
 func is_closed_gate() -> bool:
-	return not is_top and shortcut != null and not shortcut.is_unlocked()
+	if shortcut == null or shortcut.is_unlocked():
+		return false
+	return not is_top or not shortcut.opens_from_top
 
 
 ## Called by a player's interact sensor.

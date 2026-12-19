@@ -36,6 +36,10 @@ const RAIL_COLOR: Color = Color(0.45, 0.35, 0.22)
 @export var sign_text: String = "Closed for maintenance. Opens from above."
 ## A name for the end labels ("Funicular", "Lift").
 @export var label: String = "Lift"
+## False for a shortcut opened by something else (Slice 4 chunk 17: the
+## postern and the hedge maze path, a hero spot's reward sets
+## [member flag_id]): until then both ends read the sign.
+@export var opens_from_top: bool = true
 
 ## The path in world space, top (distance 0) to bottom.
 var path: PatrolPath = PatrolPath.new()
@@ -109,7 +113,7 @@ func unlock() -> bool:
 func use(end: ShortcutEnd, player: Player) -> ShortcutRide:
 	if player.has_modal():
 		return null
-	if end.is_top:
+	if end.is_top and opens_from_top:
 		unlock()
 	elif not is_unlocked():
 		player.say(sign_text, SIGN_TIME)
