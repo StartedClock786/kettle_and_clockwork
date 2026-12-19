@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://dy4kx05w6f8ai"
+path="res://.godot/imported/skeleton_closet.dialogue-afc147950dfd6af3e229549db10f9017.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/skeleton_closet.dialogue"
+dest_files=["res://.godot/imported/skeleton_closet.dialogue-afc147950dfd6af3e229549db10f9017.tres"]
+
+[params]
+
+defaults=true

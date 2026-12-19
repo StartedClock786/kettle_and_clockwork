@@ -31,8 +31,11 @@ const STORY: Dictionary = {
 	&"hall_of_windows": ["HallClue", "HallClue", "HallClue", "HallClue", "HallClue", "Pendleworth"],
 	# Slice 4 chunk 11: The Glorious Heritage Tour's two interior stops
 	# (the exhibit, the plaque, Dossie's twin). Chunk 13: En Garde, En
-	# Gaol's Florian and Herald Trumpington in the Tax Arena.
-	&"pompington_manor": [], &"tax_arena": ["Florian", "HeraldTrumpington"],
+	# Gaol's Florian and Herald Trumpington in the Tax Arena. Chunk 14: The
+	# Skeleton in the Closet's ballroom (Mortimer, Lord Pompington, the
+	# Duchess).
+	&"pompington_manor": ["GalaMortimer", "GalaGuest", "GalaGuest"],
+	&"tax_arena": ["Florian", "HeraldTrumpington"],
 	&"hall_of_smiles": ["TourProp", "TourProp", "Dossie"],
 	&"castle_kitchens": [], &"impound_vault": [],
 	&"guest_wing": ["TourProp", "TourProp", "Dossie"],

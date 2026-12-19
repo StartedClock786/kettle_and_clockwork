@@ -1,0 +1,121 @@
+# The Skeleton in the Closet (Slice 4 plan section 4.8 quest 9; Side Quests
+# doc, Side Quest 8). Necromancer-locked, by night. Stage indices of
+# quest_skeleton_closet: 0 Mortimer in the old wardrobe at Pompington
+# Manor's back gate, 1 getting him into the Gala (the makeover past the
+# footmen, the Brute carrying the wardrobe in, or the Necromancer's waltz),
+# 2 the family reunion in the ballroom.
+# Upper-class farce with a sweet family ending. The Brute, the Gunslinger and
+# the Vampire react (the later heroes' lines come with their slices). This
+# file sets nothing: dressing him, the routes and the bell are the quest's.
+
+~ mortimer_waiting
+if boss_beaten()
+	Mortimer: *From inside the wardrobe:* The Collector's gone, I hear! Two hundred years in a cupboard and I outlived him too.
+Mortimer: *Somebody inside the old wardrobe by the back gate knocks: shave-and-a-haircut.*
+Mortimer: *The door creaks open an inch. A skull in a dusty top hat peers out.* Oh! Hello, dears. Is it the Gala yet?
+if active_hero == "brute"
+	Brute: Wardrobe talks.
+	Mortimer: Wardrobes don't talk, dear. I do.
+elif active_hero == "gunslinger"
+	Gunslinger: You need a hand, old-timer?
+	Mortimer: I've two of my own. Mostly.
+elif active_hero == "vampire"
+	Vampire: A Pompington. I would know that hat anywhere.
+	Mortimer: And I'd know that cape. You still owe me a waltz, young man.
+Mortimer: Not yet, dear. I'm waiting for someone who understands bones.
+=> END
+
+~ mortimer
+if boss_beaten() and quest_stage("quest_skeleton_closet") < 0
+	Mortimer: The Collector's gone, I hear! Two hundred years in a cupboard and I outlived him too.
+if quest_done("quest_skeleton_closet") or quest_stage("quest_skeleton_closet") >= 2
+	Mortimer: *The wardrobe stands empty, doors open. From the manor comes a waltz, and somebody laughing much too loudly.*
+	=> END
+if quest_stage("quest_skeleton_closet") < 0
+	Mortimer: *Somebody inside the old wardrobe knocks: shave-and-a-haircut.*
+	Mortimer: *He opens the door.* Oh! Hello! Is it the Gala yet? I can hear the violins.
+	Mortimer: Lord Pompington the Fourth is my great-grandson. Lovely boy. Ashamed of me. Says a skeleton in the family is "bad for the bloodline."
+	Mortimer: I only want to go to one party. I *founded* this family! I bought the *punch bowl*!
+	if active_hero == "brute"
+		Brute: Old man is a skeleton. Still old man. Still family.
+	elif active_hero == "gunslinger"
+		Gunslinger: They put grandpa out with the rubbish. Citadel family values.
+	elif active_hero == "vampire"
+		Vampire: I have attended four hundred galas. They are all dreadful. You will love it.
+	Mortimer: The footmen have a guest list at the front door. Lovely lads. They fall over if you look at them hard.
+	Mortimer: Dress me up so nobody looks twice, or carry me in, wardrobe and all. I'm not fussy. I've been in a cupboard since the Regency.
+	=> END
+if has_item("powdered_wig") and has_item("velvet_mask") and has_item("lace_cravat")
+	Mortimer: *He puts on the powdered wig, the velvet mask and the lace cravat, and turns round slowly.* Well? Don't answer that.
+	if active_hero == "brute"
+		Brute: You look like a rich man.
+	elif active_hero == "gunslinger"
+		Gunslinger: Pale, bored and overdressed. You'll fit right in.
+	elif active_hero == "vampire"
+		Vampire: Darling. You look positively undead.
+	Mortimer: Lead on, dear. Front door. Walk slowly, my knees are original.
+	=> END
+Mortimer: Still here, dears! Still a skeleton.
+if not has_item("powdered_wig")
+	Mortimer: A wig. The footman by the front door has a lovely one. Knock it off him. He won't mind. He'll mind a little.
+if not has_item("velvet_mask")
+	Mortimer: A mask. There's a cloakroom window round the side of the house. Nobody guards it, they think coats are boring.
+if not has_item("lace_cravat")
+	Mortimer: A cravat. The dowager on the garden bench has one, and she's been asleep since the soup.
+Mortimer: Or find someone strong enough to carry me in, wardrobe and all.
+=> END
+
+~ mortimer_gala
+if quest_done("quest_skeleton_closet")
+	if boss_beaten()
+		Mortimer: The Collector's gone, they tell me. I've outlived another one.
+	Mortimer: Off you go, dears. I've two hundred years of gossip to catch up on.
+	=> END
+if quest_stage("quest_skeleton_closet") != 2
+	Mortimer: *A space in the middle of the dance floor, exactly the shape of somebody who isn't here yet.*
+	=> END
+Lord Pompington: *The music stops. Lord Pompington the Fourth goes white and whisper-shouts:* Great-Grandfather! Back in the closet!
+Duchess Velveteen: *She bursts out laughing.* *This* is the man who founded your house? Is it true you bet the family estate on a turnip race?
+Mortimer: And WON.
+Mortimer: *The nobles crowd round him as he tells embarrassing stories about Lord Pompington as a baby.*
+Lord Pompington: *He gives up, sighs, and hugs his great-grandfather. A rib falls off.*
+if flag("skeleton_closet_route_dance")
+	Mortimer: *The guests demand an encore. He bows so low his spine clicks.*
+elif flag("skeleton_closet_route_delivery")
+	Duchess Velveteen: *She turns to the Brute.* You. The large one. Dance with me.
+	Brute: ...Okay.
+else
+	Mortimer: *His wig falls off mid-story. Nobody cares.*
+if active_hero == "brute"
+	Brute: Family hug. Good.
+elif active_hero == "gunslinger"
+	Gunslinger: First family in this city that ever let somebody back in.
+elif active_hero == "vampire"
+	Vampire: A rib on the floor and nobody screams. Finally, a decent party.
+Mortimer: *Before you leave, he presses a small brass bell into your hand.*
+Mortimer: My dinner bell. I rang it in that wardrobe every evening for two hundred years. Nobody ever came. You did.
+=> END
+
+~ lord_pompington
+if boss_beaten()
+	Lord Pompington: The Collector has fallen and the Gala goes on. A Pompington never cancels.
+if quest_done("quest_skeleton_closet")
+	Lord Pompington: Great-Grandfather says I was a fat baby. I was a *robust* baby.
+	=> END
+if quest_stage("quest_skeleton_closet") == 2
+	Lord Pompington: *He stares at the skeleton in the middle of his dance floor and says nothing, very loudly.*
+	=> END
+Lord Pompington: Lord Pompington the Fourth. Welcome to the Gala. Do mind the punch bowl, it's older than I am.
+if active_hero == "vampire"
+	Vampire: There is a wardrobe by your back gate. It knocks.
+	Lord Pompington: Rats. Very large rats. With a sense of rhythm.
+=> END
+
+~ duchess
+if boss_beaten()
+	Duchess Velveteen: No more Collector? Then whom shall we be rude about at dinner?
+if quest_done("quest_skeleton_closet")
+	Duchess Velveteen: A turnip race! I haven't laughed like that since the last plague.
+	=> END
+Duchess Velveteen: Another Gala, another hundred people pretending to be alive. You look as if you've been outside. How thrilling.
+=> END

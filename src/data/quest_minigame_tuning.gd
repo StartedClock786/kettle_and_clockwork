@@ -58,3 +58,9 @@ extends Resource
 @export_group("Skeleton in the Closet")
 ## The Brute carrying the wardrobe moves at this share of his speed.
 @export var carry_speed_mult: float = 0.6
+## The Dance route's stand-in (plan section 4.5): a beat every waltz_beat
+## seconds; an Interact within waltz_window of a beat is a hit; waltz_hits
+## hits end the dance (Slice 4 chunk 14).
+@export var waltz_beat: float = 0.75
+@export var waltz_window: float = 0.15
+@export var waltz_hits: int = 8

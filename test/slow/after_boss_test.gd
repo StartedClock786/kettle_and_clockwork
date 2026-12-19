@@ -336,6 +336,18 @@ const STORY: Array = [
 	["res://dialogue/citadel/en_garde.dialogue", "herald", "none", "Herald"],
 	["res://dialogue/citadel/en_garde.dialogue", "herald", "e_bouts", "Herald"],
 	["res://dialogue/citadel/en_garde.dialogue", "herald", "e_done", "Herald"],
+	# Chunk 14: The Skeleton in the Closet's giver (Mortimer: his line comes
+	# only before his quest starts, in his offer and in his "not now"; in
+	# the ballroom once the quest is done), Lord Pompington and the Duchess
+	# (always).
+	["res://dialogue/citadel/skeleton_closet.dialogue", "mortimer_waiting", "none", "Mortimer"],
+	["res://dialogue/citadel/skeleton_closet.dialogue", "mortimer", "none", "Mortimer"],
+	["res://dialogue/citadel/skeleton_closet.dialogue", "mortimer_gala", "s_done", "Mortimer"],
+	["res://dialogue/citadel/skeleton_closet.dialogue", "lord_pompington", "none", "Lord Pompington"],
+	["res://dialogue/citadel/skeleton_closet.dialogue", "lord_pompington", "s_reunion", "Lord Pompington"],
+	["res://dialogue/citadel/skeleton_closet.dialogue", "lord_pompington", "s_done", "Lord Pompington"],
+	["res://dialogue/citadel/skeleton_closet.dialogue", "duchess", "none", "Duchess Velveteen"],
+	["res://dialogue/citadel/skeleton_closet.dialogue", "duchess", "s_done", "Duchess Velveteen"],
 ]
 
 
@@ -381,6 +393,12 @@ func _state(kind: String) -> SaveData:
 		"e_done":
 			data.quests[EnGarde.QUEST] = {"stage": EnGarde.STAGE_COUNT, "done": true}
 			data.set_flag(EnGarde.route_flag(EnGarde.CROWD), true)
+		"s_reunion":
+			data.quests[SkeletonCloset.QUEST] = {"stage": SkeletonCloset.REUNION_STAGE, "done": false}
+			data.set_flag(SkeletonCloset.route_flag(SkeletonCloset.MAKEOVER), true)
+		"s_done":
+			data.quests[SkeletonCloset.QUEST] = {"stage": SkeletonCloset.STAGE_COUNT, "done": true}
+			data.set_flag(SkeletonCloset.route_flag(SkeletonCloset.DELIVERY), true)
 	return data
 
 

@@ -20,6 +20,8 @@ const EXPECTED_NODES: Array[String] = [
 	"res://scenes/lab.tscn:NecromancerSpot",
 	# Chunk 13: En Garde, En Gaol's Duel route (the Right of Challenge).
 	"res://scenes/regions/citadel/interiors/tax_arena.tscn:ChallengeRulebook",
+	# Chunk 14: The Skeleton in the Closet's Dance route (the music stand).
+	"res://scenes/regions/citadel/citadel.tscn:GalaWaltz",
 ]
 ## The only file that may spell a stand-in flag.
 const FLAG_OWNER: String = "res://src/core/quest_gate.gd"

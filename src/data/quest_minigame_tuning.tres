@@ -30,3 +30,6 @@ follow_wait_distance = 400.0
 warden_snuff_time = 1.5
 warden_attack_radius = 60.0
 carry_speed_mult = 0.6
+waltz_beat = 0.75
+waltz_window = 0.15
+waltz_hits = 8
