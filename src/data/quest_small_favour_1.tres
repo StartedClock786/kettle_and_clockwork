@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+
+[sub_resource type="Resource" id="Cond"]
+script = ExtResource("3_cond")
+phase = 1
+
+[sub_resource type="Resource" id="Stage_favour"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"ambrose"
+short_text = "A very polite gentleman with a grandfather clock on his back wants a small favour (the Baker's Row market, by day)."
+
+[sub_resource type="Resource" id="Stage_pebbles"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"pebbles_shown"
+target_count = 4
+short_text = "Ambrose needs a pebble. Not too round, not too flat. Look in Baker's Row and on the Wharf, and show him what you find."
+
+[sub_resource type="Resource" id="Stage_keepsake"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"ambrose"
+short_text = "Ambrose has his pebble. Say goodbye to him in the Baker's Row market."
+set_flags = Array[StringName]([&"ambrose_part1_done"])
+give_items = Array[StringName]([&"average_pebble"])
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_small_favour_1"
+display_name = "Just One Small Favour"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_favour"), SubResource("Stage_pebbles"), SubResource("Stage_keepsake")])
+start_conditions = SubResource("Cond")

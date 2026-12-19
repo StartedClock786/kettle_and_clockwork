@@ -330,6 +330,26 @@ GALA_PROPS = [  # node, position, kind (0 wig, 1 mask, 2 cravat)
 ]
 GALA_FOOTMEN = [(3552, 2650), (3648, 2650)]
 
+# --- Slice 4 chunk 16: Just One Small Favour, Part 1, and Over Quota ---
+# (plan section 4.8 quests 11 and 12). As in
+# src/quests/citadel/small_favour.gd and over_quota.gd (checked here: on the
+# floor, in their districts, clear of doors). Ambrose in the Baker's Row
+# market by day; the four pebbles (QuestProps of the pebbles stage), two in
+# Baker's Row and two on the Wharf. Horace's three audition pens: Woolsworth
+# in the Wharf's west warehouses, the Clockwork Mule's Sentry on Garrison
+# Steps' west yard, the Croquet Club's mole on Gilded Heights' lawn (inside
+# the Rich Digger's patrol loop). Horace himself waits by whichever Campfire
+# he arrived at (a child the Campfire makes), so he is not placed here. Not
+# layout points, like Nell, so nothing placed after them moves.
+AMBROSE = (7000, 5900)
+PEBBLES = [(5200, 5560), (9900, 5500), (4600, 6900), (7600, 7500)]
+PEBBLE_DISTRICTS = ["bakers_row", "bakers_row", "wharf", "wharf"]
+AUDITION_PENS = [  # node, position, kind, district
+    ("SheepPen", (2000, 6750), 0, "wharf"),
+    ("MuleYard", (1600, 4700), 1, "garrison_steps"),
+    ("MoleLawn", (3600, 2925), 2, "gilded_heights"),
+]
+
 # --- interiors (doc section 7): id, name, district, door position or None ---
 STORY = [
     ("water_gaol", "The Water Gaol", "wharf", (3200, 6420)),
@@ -1101,6 +1121,15 @@ def plan():
         check(p, "death and taxes yard")
         assert district_at(*p) == "outer_ward"
         assert zx <= p[0] < zx + zw and zy <= p[1] < zy + zh
+    check(AMBROSE, "ambrose")
+    assert district_at(*AMBROSE) == "bakers_row"
+    for p, did in zip(PEBBLES, PEBBLE_DISTRICTS):
+        check(p, "pebble")
+        assert solid_floor_px(*p), p
+        assert district_at(*p) == did, p
+    for node, p, _, did in AUDITION_PENS:
+        assert solid_floor_px(*p, margin=2), node
+        assert district_at(*p) == did, node
     for p in [MORTIMER_WARDROBE, GALA_WALTZ] + GALA_FOOTMEN + [q for _, q, _ in GALA_PROPS]:
         check(p, "the gala")
         assert district_at(*p) == "gilded_heights"
@@ -1616,6 +1645,20 @@ def write_citadel(lay):
             ("quest_id", '&"quest_off_with_his_head"'), ("stage", "1"),
             ("unless_item", '&"trapdoor_key"'), ("loot_item", '&"trapdoor_key"'),
             ("loot_label", '"TRAPDOOR KEY"')])
+
+    # Slice 4 chunk 16: Ambrose by day and his four pebbles; Horace's three
+    # audition pens.
+    sc.node("Ambrose", "Area2D", ".", [("position", vec(AMBROSE)),
+            ("script", E(R("Script", "res://src/quests/citadel/ambrose.gd")))])
+    sc.node("PhaseOnly", "Node", "Ambrose", [("script", E(phase_only)), ("when", "0")])
+    for i, p in enumerate(PEBBLES):
+        sc.node("Pebble%d" % (i + 1), "Area2D", ".", [("position", vec(p)), ("script", E(prop)),
+                ("item_id", '&"pebble_%d"' % (i + 1)), ("quest_id", '&"quest_small_favour_1"'),
+                ("stage", "1"), ("label", gd_str("Pebble"))])
+    pen = R("Script", "res://src/quests/citadel/audition_pen.gd")
+    for node, p, kind, _ in AUDITION_PENS:
+        sc.node(node, "Node2D", ".", [("position", vec(p)), ("script", E(pen)),
+                ("kind", str(kind))])
 
     sc.node("Doors", "Node2D", ".")
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):

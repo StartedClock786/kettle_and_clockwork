@@ -541,6 +541,7 @@ func rest_at(fire: Campfire, wake: StringName = &"") -> void:
 	clear_quest_enemies()
 	if game_state != null:
 		game_state.rest_at(fire.campfire_id, region_id)
+	HoraceGiver.sync(fire)  # Over Quota: he may have arrived with this rest
 	for ch: AuditChallenge in challenges():
 		ch.after_rest()
 	var spawner: RunnerSpawner = runner_spawner()

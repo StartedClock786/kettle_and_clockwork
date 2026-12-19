@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://bh0xxhw05oj30"
+path="res://.godot/imported/over_quota.dialogue-76a81a759e81b5e7bb8d8af894e47143.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/over_quota.dialogue"
+dest_files=["res://.godot/imported/over_quota.dialogue-76a81a759e81b5e7bb8d8af894e47143.tres"]
+
+[params]
+
+defaults=true

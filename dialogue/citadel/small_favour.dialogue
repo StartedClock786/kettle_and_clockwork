@@ -1,0 +1,100 @@
+# Just One Small Favour, Part 1, "An Average Pebble" (Slice 4 plan section
+# 4.8 quest 11; Side Quests doc, Cross-Region Quests). Stage indices of
+# quest_small_favour_1: 0 Ambrose in the Baker's Row market, 1 the pebbles
+# (four shown; counter pebbles_shown), 2 Ambrose again (the keepsake).
+# Pointless, sincere absurdity. The Brute, the Gunslinger and the Vampire
+# react (the later heroes' lines come with their slices). Ambrose's node
+# runs ambrose_show while a pebble is held that he has not seen; the show
+# itself happens when the talk ends. This file sets nothing.
+
+~ ambrose
+if boss_beaten() and quest_stage("quest_small_favour_1") < 0
+	Ambrose: The Collector's gone, I hear! How very tidy of you. I shan't keep you long. Well. A little.
+if quest_stage("quest_small_favour_1") < 0
+	Ambrose: *A very polite gentleman in a tailcoat and a nightcap bows. The grandfather clock on his back bows with him. It has no hands.*
+	Ambrose: Good day! Ambrose Tuttle. Just one small favour, and then I'll be out of your hair.
+	Ambrose: I need a pebble. Not too round, not too flat. Just... a pebble.
+	if active_hero == "brute"
+		Brute: Man wants pebble. I have pebble.
+		Ambrose: Not that one.
+	elif active_hero == "gunslinger"
+		Gunslinger: Mister, what's the clock for?
+		Ambrose: Emergencies.
+	elif active_hero == "vampire"
+		Vampire: I have lived four centuries and still do not know what this man is.
+	Ambrose: There are a few about, I believe. Along the street, and down on the wharf. Do bring me whatever you find.
+	=> END
+if quest_stage("quest_small_favour_1") == 1
+	if counter("pebbles_shown") == 0
+		Ambrose: Any luck? Along the street, and down on the wharf. I'm in no hurry. *Nobody could tell from the clock.*
+	else
+		Ambrose: Another one, perhaps? I'm sure the next will be just ordinary enough.
+	if active_hero == "brute"
+		Brute: Looking. Pebbles are small.
+	elif active_hero == "gunslinger"
+		Gunslinger: We'll keep our eyes on the ground, mister.
+	elif active_hero == "vampire"
+		Vampire: I have never searched so hard for something so unremarkable.
+	=> END
+if quest_stage("quest_small_favour_1") == 2
+	=> ambrose_keepsake
+Ambrose: Thank you ever so much. I really must be getting on.
+=> END
+
+~ ambrose_show
+if counter("pebbles_shown") < 3
+	Ambrose: *He holds it up to the light. He turns it over. He sighs.*
+	Ambrose: Far too ambitious.
+	if counter("pebbles_shown") == 0
+		if active_hero == "brute"
+			Brute: Is rock.
+			Ambrose: It's trying very hard to be a rock.
+		elif active_hero == "gunslinger"
+			Gunslinger: Looks like a pebble to me.
+			Ambrose: That's the trouble. It looks like one.
+		elif active_hero == "vampire"
+			Vampire: Ambitious. It is a stone.
+			Ambrose: It wants to be a boulder one day. You can tell.
+	elif counter("pebbles_shown") == 1
+		if active_hero == "brute"
+			Brute: Rounder than the last one.
+			Ambrose: Showing off.
+		elif active_hero == "gunslinger"
+			Gunslinger: This one's flatter.
+			Ambrose: Flat with intent.
+		elif active_hero == "vampire"
+			Vampire: I am beginning to understand pebbles less.
+			Ambrose: That's the spirit.
+	else
+		if active_hero == "brute"
+			Brute: ...Is same pebble.
+			Ambrose: It is not. It has plans.
+		elif active_hero == "gunslinger"
+			Gunslinger: Mister, they're all just pebbles.
+			Ambrose: If only.
+		elif active_hero == "vampire"
+			Vampire: I have known kings with less ambition than this stone.
+	Ambrose: Do try again. I'm sure there's another about.
+	=> END
+Ambrose: *He looks at the pebble in your hand for a long time. Then he reaches past it, into your other pocket, and takes out the first one you showed him.*
+Ambrose: Perfect.
+Ambrose: *He puts it in his pocket. The other three go back on the cobbles, with an apology to each.*
+if active_hero == "brute"
+	Brute: ...That was first pebble.
+elif active_hero == "gunslinger"
+	Gunslinger: That's the first one I showed you.
+elif active_hero == "vampire"
+	Vampire: He had it all along. He simply was not ready.
+Ambrose: Yes. It needed to meet the others first.
+=> ambrose_keepsake
+
+~ ambrose_keepsake
+Ambrose: *He takes the pebble out of his pocket again and presses it into your hand.* For you. A keepsake. To remember the favour by.
+if active_hero == "brute"
+	Brute: Pebble. Mine now.
+elif active_hero == "gunslinger"
+	Gunslinger: I'll treasure it, mister. Somewhere.
+elif active_hero == "vampire"
+	Vampire: I shall put it with the other things I do not understand.
+Ambrose: Thank you ever so much. I'll be out of your hair now. *He is not.* I've a friend in the Briar, you see. Something about a frog.
+=> END

@@ -771,7 +771,23 @@ func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 		if _challenge_region(id) != region_id:
 			keep.append(id)
 	challenges_failed = keep
+	OverQuota.arrive(data, region_id, campfire_id)
 	save()
+
+
+# --- Over Quota (Slice 4 plan section 4.8 quest 12) ---
+
+## A poop dropped in [param region_id]: counted on
+## [member SaveData.poops_dropped] (save-wide, Horace's invoice). The save's
+## first poop also sets [constant SaveData.FLAG_FIRST_POOP_SEEN] and makes
+## Horace due at that region's next rest. Saves. True for the first poop.
+func record_poop(region_id: StringName) -> bool:
+	var first: bool = CapRules.over_quota_due(data.flag(SaveData.FLAG_FIRST_POOP_SEEN))
+	if first:
+		data.set_flag(SaveData.FLAG_FIRST_POOP_SEEN, true)
+	OverQuota.record_poop(data, region_id, first)
+	save()
+	return first
 
 
 func _challenge_region(challenge_id: StringName) -> StringName:
