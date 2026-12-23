@@ -9,6 +9,9 @@ extends RefCounted
 ## Version 3 (Slice 4 plan section 4.12) adds the phase, caches opened, poops
 ## dropped, quest counters and Tobin's kill; an older save gets them at
 ## their defaults and is then migrated by [SaveMigration].
+## Version 4 (Slice 4.5 plan section 4.9) adds coins, stall and Campfire
+## levels, consumables, the lasting upgrades and gag items; levels and counts
+## are clamped and unknown merchants, regions and items dropped.
 ## Flags are an open dictionary: every flag with a true/false value is kept.
 ## Only two things refuse to load: text that is not a JSON object (CORRUPT)
 ## and a version newer than [constant SaveData.VERSION] (TOO_NEW).
@@ -36,11 +39,15 @@ static func to_dict(data: SaveData) -> Dictionary:
 	var counters: Dictionary = {}
 	for id: Variant in data.counters:
 		counters[String(id)] = int(data.counters[id])
+	var stalls: Dictionary = {}
+	for id: StringName in SaveData.MERCHANTS:
+		stalls[String(id)] = data.stall_level(id)
 	return {
 		"version": SaveData.VERSION,
 		"wallet": {
 			"shards": data.wallet.shards,
 			"cores": data.wallet.cores,
+			"coins": data.wallet.coins,
 			"materials": materials,
 		},
 		"upgrades_owned": _names_to_strings(data.upgrades_owned),
@@ -59,6 +66,15 @@ static func to_dict(data: SaveData) -> Dictionary:
 		"caches_opened": _names_to_strings(data.caches_opened),
 		"poops_dropped": data.poops_dropped,
 		"counters": counters,
+		"stall_levels": stalls,
+		"campfire_level": data.campfire_level,
+		"tonics": data.tonics,
+		"salts": data.salts,
+		"until_rest": _names_to_strings(data.until_rest),
+		"health_certificates": _names_to_strings(data.health_certificates),
+		"purse_extensions": _names_to_strings(data.purse_extensions),
+		"soup_pots": _names_to_strings(data.soup_pots),
+		"gags_owned": _names_to_strings(data.gags_owned),
 	}
 
 
@@ -145,6 +161,7 @@ static func _read(root: Dictionary) -> SaveData:
 
 	_read_slice3(data, root)
 	_read_slice4(data, root)
+	_read_slice4_5(data, root)
 	return data
 
 
@@ -194,6 +211,34 @@ static func _read_slice4(data: SaveData, root: Dictionary) -> void:
 	for key: Variant in counters:
 		if key is String and String(key) != "" and _is_number(counters[key]):
 			data.set_counter(StringName(key), _count(counters[key], 0))
+
+
+## The version 4 keys. Missing in older saves, so all take defaults (the
+## stall levels an old save has earned come from [SaveMigration]).
+static func _read_slice4_5(data: SaveData, root: Dictionary) -> void:
+	var stalls: Dictionary = _dict(root.get("stall_levels"))
+	for id: StringName in SaveData.MERCHANTS:
+		data.set_stall_level(id, _count(stalls.get(String(id)), StallRules.FIRST))
+	data.campfire_level = CampLevels.clamped(_count(root.get("campfire_level"), CampLevels.FIRST))
+	data.tonics = mini(_count(root.get("tonics"), 0), SaveData.TONICS_MAX)
+	data.salts = mini(_count(root.get("salts"), 0), ConsumableRules.SALTS_MAX)
+	data.until_rest = _known(root.get("until_rest"), ConsumableRules.UNTIL_REST)
+	data.health_certificates = _known(root.get("health_certificates"), SaveData.UPGRADE_REGIONS)
+	data.purse_extensions = _known(root.get("purse_extensions"), SaveData.UPGRADE_REGIONS)
+	data.soup_pots = _known(root.get("soup_pots"), SaveData.UPGRADE_REGIONS)
+	data.gags_owned = _known(root.get("gags_owned"), GagItems.IDS)
+	# The purse first, so the coins are held to its limit.
+	data.wallet.coin_limit = Wallet.limit_for(data.purse_extensions.size())
+	data.wallet.add_coins(_count(_dict(root.get("wallet")).get("coins"), 0))
+
+
+## The names of the list [param v] that are in [param known].
+static func _known(v: Variant, known: Array[StringName]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for n: StringName in _names(v, []):
+		if known.has(n):
+			out.append(n)
+	return out
 
 
 static func _is_number(v: Variant) -> bool:

@@ -79,10 +79,13 @@ func test_written_file_matches_the_plan_schema() -> void:
 		"roster", "party", "quests", "key_items", "stamps",
 		"carriage_stops_unlocked", "districts_visited",
 		# Version 3 (Slice 4 section 4.12).
-		"time_phase", "caches_opened", "poops_dropped", "counters"])
+		"time_phase", "caches_opened", "poops_dropped", "counters",
+		# Version 4 (Slice 4.5 section 4.9).
+		"stall_levels", "campfire_level", "tonics", "salts", "until_rest",
+		"health_certificates", "purse_extensions", "soup_pots", "gags_owned"])
 	assert_int(d["version"]).is_equal(SaveData.VERSION)
 	assert_array((d["wallet"] as Dictionary).keys()).contains_exactly_in_any_order(
-		["shards", "cores", "materials"])
+		["shards", "cores", "coins", "materials"])
 	assert_dict(d["wallet"]["materials"]).is_equal({"brass_scrap": 0, "wax_seal": 0})
 	assert_dict(d["flags"]).is_equal({"merchant_gunsmith_recruited": true,
 		"first_poop_seen": false, "kettle_spot_seen": false})

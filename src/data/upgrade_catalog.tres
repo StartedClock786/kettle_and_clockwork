@@ -42,6 +42,7 @@ cost = {
 }
 requires = &"gs_ricochet_2"
 optional = false
+tier = 1
 effects = Array[ExtResource("3_mod")]([SubResource("mod_r3")])
 
 [sub_resource type="Resource" id="mod_heavy"]
@@ -109,6 +110,7 @@ requires = &""
 requires_also = Array[StringName]([&"gs_ricochet_2", &"gs_ricochet_3", &"gs_heavy_rounds", &"gs_wide_volley"])
 requires_items = Array[StringName]([&"lamplighters_formula"])
 optional = true
+tier = 2
 effects = Array[ExtResource("3_mod")]([SubResource("mod_flare")])
 
 [resource]

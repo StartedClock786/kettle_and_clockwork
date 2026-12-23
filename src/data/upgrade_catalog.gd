@@ -4,7 +4,8 @@ extends Resource
 ## four Gunslinger upgrades).
 
 ## Wallet ids a cost may use.
-const COST_IDS: Array[StringName] = [&"cores", &"shards", &"brass_scrap", &"wax_seal"]
+const COST_IDS: Array[StringName] = [&"cores", &"shards", &"brass_scrap", &"wax_seal",
+		&"coins"]
 
 @export var upgrades: Array[UpgradeDef] = []
 

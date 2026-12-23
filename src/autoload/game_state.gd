@@ -174,6 +174,77 @@ func add_material(id: StringName, amount: int) -> void:
 		wallet_changed.emit()
 
 
+# --- Brass Coins and camp levels (Slice 4.5 plan sections 3 and 4) ---
+
+## The live economy values; the defaults outside a tree.
+func economy() -> EconomyTuning:
+	var tuning: Node = get_node_or_null(^"/root/Tuning") if is_inside_tree() else null
+	if tuning != null:
+		return tuning.get(&"economy") as EconomyTuning
+	return EconomyTuning.new()
+
+
+## Sets the purse's limit from the Purse Extensions bought and the live
+## tuning. Coins already held are kept, even above a lowered limit.
+func refresh_purse() -> void:
+	var e: EconomyTuning = economy()
+	data.wallet.coin_limit = Wallet.limit_for(data.purse_extensions.size(),
+		e.purse_base, e.purse_step)
+
+
+## Puts as many of [param amount] Brass Coins as fit into the purse. Returns
+## how many were taken.
+func add_coins(amount: int) -> int:
+	refresh_purse()
+	var taken: int = data.wallet.add_coins(amount)
+	if taken > 0:
+		wallet_changed.emit()
+	return taken
+
+
+## Debug (F1 panel): one more level for [param merchant]'s stall, unpaid.
+## Saves. False at the last level.
+func raise_stall(merchant: StringName) -> bool:
+	var level: int = data.stall_level(merchant)
+	if level >= StallRules.LAST:
+		return false
+	data.set_stall_level(merchant, level + 1)
+	upgrades_changed.emit()
+	save()
+	return true
+
+
+## Debug (F1 panel): one more shared Campfire level, unpaid. Saves. False at
+## the last level.
+func raise_campfire() -> bool:
+	if data.campfire_level >= CampLevels.LAST:
+		return false
+	data.campfire_level = CampLevels.clamped(data.campfire_level + 1)
+	save()
+	return true
+
+
+## One more tonic on the belt. Saves. False when it is full.
+func add_tonic() -> bool:
+	if not economy().apply_to_belt().has_room(data.tonics):
+		return false
+	data.tonics += 1
+	save()
+	return true
+
+
+## Debug (F1 panel): owns every gag item, unpaid. Saves. Returns how many
+## were new.
+func own_all_gags() -> int:
+	var count: int = 0
+	for id: StringName in GagItems.IDS:
+		if not data.gags_owned.has(id):
+			data.gags_owned.append(id)
+			count += 1
+	save()
+	return count
+
+
 ## Debug (F1 panel): sets [param region_id]'s kill count (see
 ## [method RegionState.set_kill_count]) and saves.
 func set_kill_count(region_id: StringName, k: int, curve: LootCurve, bark_kill: int) -> void:
@@ -725,7 +796,8 @@ func give_lamplighters_formula() -> bool:
 
 
 ## F1 (section 4.11): owns every Gunsmith upgrade that needs no key item, as
-## if bought, without spending. Saves. Returns how many were new.
+## if bought, without spending, and raises his stall to the level that sells
+## them. Saves. Returns how many were new.
 func own_all_gunsmith_upgrades() -> int:
 	var count: int = 0
 	var catalog: UpgradeCatalog = _catalog()
@@ -736,6 +808,9 @@ func own_all_gunsmith_upgrades() -> int:
 				and not data.upgrades_owned.has(def.id):
 			data.upgrades_owned.append(def.id)
 			count += 1
+		if def.merchant == &"gunsmith" and data.upgrades_owned.has(def.id):
+			data.set_stall_level(&"gunsmith", maxi(data.stall_level(&"gunsmith"),
+				StallRules.level_for(def.tier)))
 	upgrades_changed.emit()
 	save()
 	return count
@@ -802,6 +877,7 @@ func _challenge_region(challenge_id: StringName) -> StringName:
 func _start(p_data: SaveData) -> void:
 	var old_phase: StringName = data.time_phase
 	data = p_data
+	refresh_purse()
 	_rebuild_upgrades()
 	_rebuild_quests()
 	reset_session()
