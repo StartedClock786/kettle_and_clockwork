@@ -59,6 +59,11 @@ var beat_boss_button: Button
 var tag_tobin_button: Button
 ## Slice 4 (section 4.11): First poop (*Over Quota*).
 var first_poop_button: Button
+## Start quest... (the Slice 4 quests) and Complete current stage, for the
+## quest picked in the list.
+var quest_list: OptionButton
+var start_quest_button: Button
+var complete_stage_button: Button
 ## Slice 4 (section 4.11): Give Lamplighter's Formula, Buy all Gunsmith upgrades.
 var give_formula_button: Button
 var buy_gunsmith_button: Button
@@ -405,6 +410,48 @@ static func pretend_text(hero: StringName) -> String:
 	return "Pretend active: %s" % ("none" if hero == &"" else String(hero))
 
 
+## The quests of the F1 list, in the plan's order (Slice 4 section 4.8).
+const SLICE4_QUESTS: Array[StringName] = [
+	&"quest_collateral", &"quest_pending_deceased", &"quest_off_with_his_head",
+	&"quest_kill_34", &"quest_death_and_taxes", &"quest_heritage_tour", &"quest_light_tax",
+	&"quest_en_garde", &"quest_skeleton_closet", &"quest_overtime",
+	&"quest_small_favour_1", &"quest_over_quota",
+]
+
+
+## The quest picked in the F1 list.
+func picked_quest() -> StringName:
+	return SLICE4_QUESTS[clampi(quest_list.selected, 0, SLICE4_QUESTS.size() - 1)]
+
+
+func _quest_def(id: StringName) -> QuestDef:
+	return load("res://src/data/%s.tres" % id) as QuestDef
+
+
+## Puts [param id] on its first stage whatever its start conditions (its
+## giver then talks as if they held). Saved. False when it has started.
+func start_quest(id: StringName) -> bool:
+	var gs: Node = _game_state()
+	if gs == null or gs.quests.def(id) == null or not gs.quests.state.start(id):
+		return false
+	gs.save()
+	return true
+
+
+## Completes the running stage of [param id] as play would: its items,
+## flags, stamp and Cores come once, through [QuestRules]; a COUNT stage's
+## counter goes to its target. Saved. False when the quest is not running.
+func complete_stage(id: StringName) -> bool:
+	var gs: Node = _game_state()
+	if gs == null or not gs.quests.state.is_active(id):
+		return false
+	var s: QuestStageDef = gs.quests.current_stage(id)
+	if s.objective == QuestStageDef.Objective.COUNT:
+		gs.set_count(s.target_id, s.target_count)
+		return true
+	return gs.advance_quest(id)
+
+
 ## Where [method spawn_shooter] and [method spawn_heavy] put the enemy, from
 ## player 1.
 const SPAWN_OFFSET: Vector2 = Vector2(320, 0)
@@ -609,6 +656,16 @@ func _build() -> void:
 	list.add_child(tag_tobin_button)
 	first_poop_button = _button("First poop", func() -> void: first_poop())
 	list.add_child(first_poop_button)
+	quest_list = OptionButton.new()
+	for id: StringName in SLICE4_QUESTS:
+		var def: QuestDef = _quest_def(id)
+		quest_list.add_item(def.display_name if def != null else String(id))
+	list.add_child(quest_list)
+	start_quest_button = _button("Start quest...", func() -> void: start_quest(picked_quest()))
+	list.add_child(start_quest_button)
+	complete_stage_button = _button("Complete current stage", func() -> void:
+		complete_stage(picked_quest()))
+	list.add_child(complete_stage_button)
 	give_formula_button = _button("Give Lamplighter's Formula", func() -> void: give_formula())
 	list.add_child(give_formula_button)
 	buy_gunsmith_button = _button("Buy all Gunsmith upgrades", func() -> void:
