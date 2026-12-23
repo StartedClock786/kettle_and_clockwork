@@ -1888,6 +1888,12 @@ def write_citadel(lay):
     sc.node("PlayerRig", None, ".", [("position", vec(CAMP_GATE_SPAWN))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", E(panel))])
     sc.node("DebugOverlay", "CanvasLayer", ".", [("script", E(overlay))])
+    # Slice 4 chunk 19: the cap beats (the kill-90 bark, the first poop's
+    # OVER QUOTA stamp and its count for Over Quota, the poop quips), which
+    # only the Test Field had.
+    sc.node("CapBeats", "Node", ".", [
+            ("script", E(R("Script", "res://src/economy/cap_beats.gd")))])
+
     open(os.path.join(ROOT, "scenes/regions/citadel/citadel.tscn"), "w").write(sc.text())
 
 

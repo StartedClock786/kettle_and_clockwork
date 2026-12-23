@@ -36,6 +36,15 @@ case "$mode" in
 		;;
 esac
 
+# gdUnit4 empties user://tmp after every suite, so two runs that share a data
+# folder delete each other's saves mid-test. On Linux each run gets its own
+# (Godot reads XDG_DATA_HOME there); elsewhere, run one at a time.
+if [[ "$(uname -s)" == Linux ]]; then
+	XDG_DATA_HOME="$(mktemp -d)"
+	export XDG_DATA_HOME
+	trap 'rm -rf "$XDG_DATA_HOME"' EXIT
+fi
+
 start=$(date +%s)
 "$GODOT_BIN" --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
 	res://addons/gdUnit4/bin/GdUnitCmdTool.gd "${paths[@]}" --ignoreHeadlessMode "$@"

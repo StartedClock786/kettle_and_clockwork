@@ -1,4 +1,4 @@
-[gd_scene load_steps=69 format=3]
+[gd_scene load_steps=70 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -68,6 +68,7 @@
 [ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="66"]
 [ext_resource type="PackedScene" path="res://scenes/heavy.tscn" id="67"]
 [ext_resource type="PackedScene" path="res://scenes/garlic_censer_monk.tscn" id="68"]
+[ext_resource type="Script" path="res://src/economy/cap_beats.gd" id="69"]
 
 [node name="Citadel" type="Node2D"]
 y_sort_enabled = true
@@ -3072,3 +3073,6 @@ script = ExtResource("6")
 
 [node name="DebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("7")
+
+[node name="CapBeats" type="Node" parent="."]
+script = ExtResource("69")

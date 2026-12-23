@@ -63,6 +63,22 @@ resolve and silently become errors that still pass. Use literals or strings
 (see `input_setup_test.gd`, which passes key *names* and resolves them with
 `OS.find_keycode_from_string`).
 
+## One run at a time (except through `tools/test.sh` on Linux)
+
+gdUnit4 empties `user://tmp` after every suite, and the tests keep their saves
+there. Two runs sharing a data folder delete each other's saves, which shows up
+as a save "read back as empty" in whichever test is longest. `tools/test.sh`
+gives each run its own data folder on Linux; elsewhere (Windows, macOS) run
+one at a time.
+
+## Acceptance runs
+
+`test/slow/main_path_driver.gd` holds the scripted player and the steps of the
+main path (it has no test of its own). `slice4_acceptance_test.gd` extends it:
+the main path with the starters, the same quitting and continuing at every
+quest stage, and with the Vampire followed by 100%. About 25 minutes on the
+2-core cloud machine. `slice3_acceptance_test.gd` keeps the Slice 2 save test.
+
 ## Layout
 
 - `test/unit/`: pure-logic tests (`src/core/`).
