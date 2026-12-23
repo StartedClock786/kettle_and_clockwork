@@ -183,7 +183,7 @@ func test_panel_has_the_debug_buttons() -> void:
 	var panel: TuningPanel = _panel()
 	assert_str(panel.set_kill_count_button.text).is_equal("Set kill count")
 	assert_str(panel.add_core_button.text).is_equal("+1 Core")
-	assert_str(panel.add_brass_scrap_button.text).is_equal("+5 Brass Scrap")
+	assert_str(panel.add_brass_scrap_button.text).is_equal("+5 Gear Scrap")
 	assert_str(panel.add_wax_seal_button.text).is_equal("+1 Wax Seal")
 	assert_str(panel.reset_save_button.text).is_equal("Reset save")
 
@@ -301,7 +301,7 @@ func test_set_kill_count_updates_the_ledger_phase() -> void:
 	_panel().set_kill_count(51)
 	assert_array(_open_ledger()).contains(["  Thinning"])
 	_panel().set_kill_count(101)
-	assert_array(_open_ledger()).contains(["  Picked Clean"])
+	assert_array(_open_ledger()).contains(["  Picked Clean. No more Shards. Brass still drops."])
 
 
 func test_set_kill_count_changes_the_next_drop_decision() -> void:
@@ -450,7 +450,7 @@ func test_overlay_shows_the_raw_kill_count_chance_tally_and_wallet() -> void:
 		"Kill count: 42 (Plentiful)",
 		"Next kill 43: Shard chance 0.700",
 		"Shards dropped: 29 / expected 29.4 (ahead -0.4, band 3.0)",
-		"Wallet: 1 Cores, 0/10 Shards, 0 Brass Scrap, 0 Wax Seal",
+		"Wallet: 1 Cores, 0/10 Shards, 0 Gear Scrap, 0 Wax Seal, 0 Brass, 0 Tonics",
 	])
 
 

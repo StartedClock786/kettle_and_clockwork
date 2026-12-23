@@ -103,7 +103,7 @@ func test_shop_lists_the_four_gunsmith_upgrades_in_catalog_order() -> void:
 func test_rows_show_name_cost_state_and_effect() -> void:
 	_camp()
 	var rows: Array[String] = _shop().rows()
-	assert_str(rows[0]).contains("Ricochet II").contains("1 Core, 2 Brass Scrap") \
+	assert_str(rows[0]).contains("Ricochet II").contains("1 Core, 2 Gear Scrap") \
 		.contains("can't afford").contains("Bullets bounce twice.")
 	assert_str(rows[1]).contains("Ricochet III").contains("locked: needs Ricochet II")
 	assert_str(rows[3]).contains("Wide Volley").contains("1 Core, 1 Wax Seal")

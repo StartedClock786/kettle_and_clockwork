@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 ## visited region (name, phase, Auditor, Audit Notices approved), never the
 ## raw kill count.
 
+const PICKED_CLEAN: String = "  Picked Clean. No more Shards. Brass still drops."
+
 var _curve: LootCurve
 var _data: SaveData
 
@@ -33,7 +35,8 @@ func test_a_region_block_is_name_phase_auditor_and_notices() -> void:
 @warning_ignore("unused_parameter")
 func test_phase_at_each_boundary(k: int, phase: String, test_parameters := [
 		[1, "Plentiful"], [50, "Plentiful"], [51, "Thinning"],
-		[100, "Thinning"], [101, "Picked Clean"], [500, "Picked Clean"]]) -> void:
+		[100, "Thinning"], [101, "Picked Clean. No more Shards. Brass still drops."],
+		[500, "Picked Clean. No more Shards. Brass still drops."]]) -> void:
 	assert_str(_lines_at(k)[1]).is_equal("  " + phase)
 
 
@@ -49,7 +52,7 @@ func test_phase_follows_the_live_curve_values() -> void:
 	_curve.taper_start = 20
 	_curve.cap = 40
 	assert_str(_lines_at(21)[1]).is_equal("  Thinning")
-	assert_str(_lines_at(41)[1]).is_equal("  Picked Clean")
+	assert_str(_lines_at(41)[1]).is_equal(PICKED_CLEAN)
 
 
 func test_auditor_apprehended_once_caught() -> void:
@@ -79,7 +82,7 @@ func test_every_visited_region_in_first_visit_order() -> void:
 		{&"a_region": "Alpha", &"b_region": "Beta"}, {})
 	assert_int(lines.size()).is_equal(8)
 	assert_str(lines[0]).is_equal("Beta")
-	assert_str(lines[1]).is_equal("  Picked Clean")
+	assert_str(lines[1]).is_equal(PICKED_CLEAN)
 	assert_str(lines[4]).is_equal("Alpha")
 	assert_str(lines[5]).is_equal("  Plentiful")
 

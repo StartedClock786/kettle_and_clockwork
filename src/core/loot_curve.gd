@@ -25,7 +25,7 @@ var taper_start: int = 50
 var cap: int = 100
 ## Poop chance per kill after the cap (the rest is Health).
 var poop_chance_capped: float = 0.30
-## Chance of a separate Brass Scrap drop per kill, up to the cap.
+## Chance of a separate Gear Scrap drop per kill, up to the cap.
 var material_chance: float = 0.05
 ## How far (in Shards) the region's tally may run ahead of or behind the
 ## expected total before a drop is forced. 0 turns smoothing off.
@@ -81,7 +81,7 @@ func decide(k: int, shards_dropped: int, rng: RandomNumberGenerator) -> Drop:
 	return Drop.SHARD if rng.randf() < chance else Drop.HEALTH
 
 
-## True if kill [param k] also drops one Brass Scrap. An independent roll,
+## True if kill [param k] also drops one Gear Scrap. An independent roll,
 ## not smoothed. No random number is used after the cap.
 func material_roll(k: int, rng: RandomNumberGenerator) -> bool:
 	if k > cap or material_chance <= 0.0:

@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ##   Game, every cluster and patrol of the Citadel woken and killed through
 ##   the real death path, the Loot Runner caught, every valuable pickup
 ##   walked onto; it must reach the kill-count target (80 to 100) and pay
-##   enough Cores and Brass Scrap for the Gunsmith's three required upgrades.
+##   enough Cores and Gear Scrap for the Gunsmith's three required upgrades.
 ##   Quests are not counted, and every Audit Notice is failed on purpose (the
 ##   worst case: notices pay Shards and a Wax Seal). Luck smoothing makes the
 ##   Shard total the same band for every seed; five seeds are run.
@@ -123,7 +123,7 @@ func _kill_all(c: EncounterCluster) -> int:
 	return kills
 
 
-## Lets the drops land, then walks onto every Shard, Core and Brass Scrap.
+## Lets the drops land, then walks onto every Shard, Core and Gear Scrap.
 func _collect() -> void:
 	var director: LootDirector = _region().loot_director()
 	for i: int in 15:
@@ -135,6 +135,9 @@ func _collect() -> void:
 		for i: int in 3:
 			director.step(DT)
 	for pickup: Pickup in director.pickups():
+		# One clear without buying pays more than the purse holds (Slice 4.5).
+		if pickup.kind == PickupRules.Kind.COIN and _gs.wallet().coin_room() == 0:
+			continue
 		assert_bool(pickup.is_valuable()).override_failure_message(
 				"a valuable pickup was left on the ground").is_false()
 
@@ -188,14 +191,14 @@ func test_a_thorough_clear_reaches_the_kill_target_and_pays_for_the_required_upg
 		assert_int(state.kill_count).is_equal(kills)
 		assert_int(state.kill_count).is_between(80, 100)
 		assert_bool(state.runner_caught).is_true()
-		# 12 clusters pay their first-clear Brass Scrap; patrols pay none.
+		# 12 clusters pay their first-clear Gear Scrap; patrols pay none.
 		assert_int(state.clusters_first_cleared.size()).is_equal(12)
 		assert_int(state.challenges_completed.size()).is_equal(0)
 		# Smoothing: kills 1 to 91 pay the expected 53.4 Shards within 3.
 		assert_int(state.shards_dropped).is_between(51, 56)
 		var w: Wallet = _gs.wallet()
 		prints("chunk 17 thorough clear, seed", seed_value, ": kills", kills, "Cores", w.cores,
-			"Shards", w.shards, "Brass Scrap", w.material(Wallet.BRASS_SCRAP))
+			"Shards", w.shards, "Gear Scrap", w.material(Wallet.BRASS_SCRAP))
 		assert_int(w.cores).is_greater_equal(3)
 		assert_int(w.material(Wallet.BRASS_SCRAP)).is_greater_equal(7)
 		for id: StringName in REQUIRED:

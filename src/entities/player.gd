@@ -374,10 +374,11 @@ func heal_active_fraction(fraction: float) -> float:
 	return healed
 
 
-## Shows the wallet counter on this player's screen for 2 s.
-func flash_wallet(wallet: Wallet) -> void:
+## Shows the wallet counter on this player's screen for 2 s, with PURSE FULL
+## under it when coins had to stay behind ([param purse_full]).
+func flash_wallet(wallet: Wallet, purse_full: bool = false) -> void:
 	if wallet_flash != null:
-		wallet_flash.show_wallet(wallet)
+		wallet_flash.show_wallet(wallet, purse_full)
 
 
 ## The active hero says [param line] in this player's speech bubble for

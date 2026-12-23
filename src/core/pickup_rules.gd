@@ -7,14 +7,15 @@ extends RefCounted
 ## [method LootTuning.apply_pickups_to]) and every call takes positions and
 ## times as arguments, so tests never wait for real time.
 
-enum Kind { SHARD, CORE, BRASS_SCRAP, HEALTH, POOP }
+enum Kind { SHARD, CORE, BRASS_SCRAP, HEALTH, POOP, COIN }
 
 const KIND_NAMES: Dictionary = {
 	Kind.SHARD: "Shard",
 	Kind.CORE: "Core",
-	Kind.BRASS_SCRAP: "Brass Scrap",
+	Kind.BRASS_SCRAP: "Gear Scrap",
 	Kind.HEALTH: "Health",
 	Kind.POOP: "Poop",
+	Kind.COIN: "Brass",
 }
 
 ## A player this close (px) pulls a pickup toward them.
@@ -47,7 +48,8 @@ static func kind_name(kind: Kind) -> String:
 
 ## True for the kinds that go into the wallet (and are swept, never lost).
 static func is_valuable(kind: Kind) -> bool:
-	return kind == Kind.SHARD or kind == Kind.CORE or kind == Kind.BRASS_SCRAP
+	return kind == Kind.SHARD or kind == Kind.CORE or kind == Kind.BRASS_SCRAP \
+			or kind == Kind.COIN
 
 
 ## Seconds this kind stays on the ground; INF for never.

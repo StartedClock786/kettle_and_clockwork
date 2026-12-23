@@ -368,8 +368,8 @@ func loot_director() -> LootDirector:
 	return out[0] if not out.is_empty() else null
 
 
-## Puts every Shard, Core and material still on the ground into the wallet
-## and clears the ground (plan section 2: dropped loot is never lost).
+## Puts every Shard, Core, material and coin still on the ground into the
+## wallet and clears the ground (plan section 2: dropped loot is never lost).
 func sweep_loot() -> void:
 	var director: LootDirector = loot_director()
 	if director != null:

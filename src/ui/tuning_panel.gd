@@ -12,7 +12,7 @@ extends CanvasLayer
 ## Slice 2 (plan section 4.9) adds sliders for the basic attack, every loot,
 ## pickup, cap and challenge value, the challenge time limit and every Loot
 ## Runner value, and debug buttons: Set kill count (current region; also sets
-## the Shard tally to the rounded expected value), +1 Core, +5 Brass Scrap,
+## the Shard tally to the rounded expected value), +1 Core, +5 Gear Scrap,
 ## +1 Wax Seal (each saves) and Reset save (deletes the save and goes back to
 ## the title screen). Print values covers the new resources too.
 ## Slice 3 (plan section 4.15) adds Go to Lab and Recruit Vampire; the other Slice 3 sliders and
@@ -671,7 +671,7 @@ func _build() -> void:
 	list.add_child(kill_row)
 	var wallet_row := HBoxContainer.new()
 	add_core_button = _button("+1 Core", add_core)
-	add_brass_scrap_button = _button("+%d Brass Scrap" % BRASS_SCRAP_STEP, add_brass_scrap)
+	add_brass_scrap_button = _button("+%d Gear Scrap" % BRASS_SCRAP_STEP, add_brass_scrap)
 	add_wax_seal_button = _button("+1 Wax Seal", add_wax_seal)
 	for b: Button in [add_core_button, add_brass_scrap_button, add_wax_seal_button]:
 		wallet_row.add_child(b)

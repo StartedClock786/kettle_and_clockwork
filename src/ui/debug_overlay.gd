@@ -71,14 +71,16 @@ func refresh() -> void:
 func lines() -> Array[String]:
 	var gs: Node = _game_state()
 	var wallet: Wallet = gs.wallet() if gs != null else Wallet.new()
+	var tonics: int = gs.data.tonics if gs != null else 0
 	var region: Region = Region.of(self)
 	var curve: LootCurve = _loot().apply_to()
 	if region == null:
-		return DebugReadout.lines("test arena", null, curve, wallet)
+		return DebugReadout.lines("test arena", null, curve, wallet, tonics)
 	var state: RegionState = null
 	if region.is_combat_region and gs != null:
 		state = gs.region(region.region_id)
-	var out: Array[String] = DebugReadout.lines(region.display_name(), state, curve, wallet)
+	var out: Array[String] = DebugReadout.lines(region.display_name(), state, curve, wallet,
+		tonics)
 	# Slice 3 (section 4.15): garlic effects on each player's Vampire, for
 	# players who have him in their party.
 	for node: Node in get_tree().get_nodes_in_group(&"players"):

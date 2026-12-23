@@ -10,7 +10,7 @@ extends RefCounted
 ## The overlay lines. [param state] is null outside a combat region (the
 ## Camp Hub, the test arena); [param region_name] is what to call the region.
 static func lines(region_name: String, state: RegionState, curve: LootCurve,
-		wallet: Wallet) -> Array[String]:
+		wallet: Wallet, tonics: int = 0) -> Array[String]:
 	var out: Array[String] = ["Debug (F2)"]
 	if state == null:
 		out.append("Region: %s (no loot)" % region_name)
@@ -22,15 +22,17 @@ static func lines(region_name: String, state: RegionState, curve: LootCurve,
 		out.append("Next kill %d: Shard chance %.3f" % [k + 1, curve.shard_chance(k + 1)])
 		out.append("Shards dropped: %d / expected %.1f (ahead %+.1f, band %.1f)" % [
 			state.shards_dropped, expected, state.shards_dropped - expected, curve.luck_band])
-	out.append(wallet_line(wallet))
+	out.append(wallet_line(wallet, tonics))
 	return out
 
 
-## "Wallet: 3 Cores, 4/10 Shards, 8 Brass Scrap, 1 Wax Seal".
-static func wallet_line(wallet: Wallet) -> String:
-	return "Wallet: %d Cores, %d/%d Shards, %d Brass Scrap, %d Wax Seal" % [
+## "Wallet: 3 Cores, 4/10 Shards, 8 Gear Scrap, 1 Wax Seal, 24 Brass,
+## 2 Tonics". Tonics are the save's, not the wallet's.
+static func wallet_line(wallet: Wallet, tonics: int = 0) -> String:
+	return "Wallet: %d Cores, %d/%d Shards, %d Gear Scrap, %d Wax Seal, %d Brass, %d Tonics" % [
 		wallet.cores, wallet.shards, Wallet.SHARDS_PER_CORE,
-		wallet.material(Wallet.BRASS_SCRAP), wallet.material(Wallet.WAX_SEAL)]
+		wallet.material(Wallet.BRASS_SCRAP), wallet.material(Wallet.WAX_SEAL),
+		wallet.coins, tonics]
 
 
 ## Slice 3 (section 4.15): "P1 garlic: ring, censer" for a player whose

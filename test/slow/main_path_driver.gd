@@ -1637,6 +1637,9 @@ func _new_game_state() -> Node:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261213
 	gs.set_rng(rng)
+	var coin_rng := RandomNumberGenerator.new()
+	coin_rng.seed = 20261223
+	gs.set_coin_rng(coin_rng)
 	add_child(gs)
 	return gs
 

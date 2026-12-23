@@ -208,7 +208,7 @@ func _render() -> void:
 	if _lines == null or game_state == null:
 		return
 	var w: Wallet = game_state.wallet()
-	_wallet.text = "Cores %d   Shards %d/10   Brass Scrap %d   Wax Seal %d" % [
+	_wallet.text = "Cores %d   Shards %d/10   Gear Scrap %d   Wax Seal %d" % [
 		w.cores, w.shards, w.material(Wallet.BRASS_SCRAP), w.material(Wallet.WAX_SEAL)]
 	for child: Node in _lines.get_children():
 		_lines.remove_child(child)

@@ -171,6 +171,6 @@ func test_overlay_at_camp_shows_no_loot() -> void:
 	assert_array(_overlay().lines()).is_equal([
 		"Debug (F2)",
 		"Region: Camp (no loot)",
-		"Wallet: 0 Cores, 0/10 Shards, 0 Brass Scrap, 1 Wax Seal",
+		"Wallet: 0 Cores, 0/10 Shards, 0 Gear Scrap, 1 Wax Seal, 0 Brass, 0 Tonics",
 		"Phase: Day",  # Slice 4 section 4.11
 	])
