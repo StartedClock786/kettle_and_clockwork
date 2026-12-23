@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Slice 2 chunk 6 (plan section 4.5): the Test Field's 8 clusters (left to
 ## right, rising difficulty, every member at least 400 px from every member
 ## of another cluster), the main path that wakes them one at a time, the
-## first-clear Brass Scrap (once per cluster per save), and clusters that
+## first-clear Gear Scrap (once per cluster per save), and clusters that
 ## stay cleared across scene changes until a rest.
 ##
 ## Every test uses its own GameState on a temporary save directory, its own
@@ -67,7 +67,7 @@ func _field(players: int = 1) -> Region:
 
 
 ## Pickups wait for a step that never comes, so kills never flash the wallet,
-## and kills drop no random Brass Scrap (a rest or exit would sweep it into
+## and kills drop no random Gear Scrap (a rest or exit would sweep it into
 ## the wallet), so the wallet holds only the base material.
 func _quiet_loot() -> void:
 	var director: LootDirector = _region().loot_director()

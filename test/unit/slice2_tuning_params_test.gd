@@ -289,7 +289,7 @@ func test_readout_in_a_combat_region() -> void:
 		"Kill count: 42 (Plentiful)",
 		"Next kill 43: Shard chance 0.700",
 		"Shards dropped: 31 / expected 29.4 (ahead +1.6, band 3.0)",
-		"Wallet: 3 Cores, 4/10 Shards, 8 Brass Scrap, 1 Wax Seal",
+		"Wallet: 3 Cores, 4/10 Shards, 8 Gear Scrap, 1 Wax Seal, 0 Brass, 0 Tonics",
 	])
 
 
@@ -320,5 +320,5 @@ func test_readout_outside_a_combat_region_shows_only_the_wallet() -> void:
 	assert_array(lines).is_equal([
 		"Debug (F2)",
 		"Region: Camp Hub (no loot)",
-		"Wallet: 3 Cores, 4/10 Shards, 8 Brass Scrap, 1 Wax Seal",
+		"Wallet: 3 Cores, 4/10 Shards, 8 Gear Scrap, 1 Wax Seal, 0 Brass, 0 Tonics",
 	])

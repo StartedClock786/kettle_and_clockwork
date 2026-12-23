@@ -30,7 +30,7 @@ func test_every_row_is_available_with_enough_and_nothing_owned_except_locked_iii
 
 func test_rows_are_cant_afford_when_any_ingredient_is_short() -> void:
 	var u: UpgradeState = _state()
-	# Cores but too little Brass Scrap, and no Wax Seal.
+	# Cores but too little Gear Scrap, and no Wax Seal.
 	var w: Wallet = _wallet(5, 1, 0)
 	assert_int(ShopRules.row_state(u, w, Fx.RICOCHET_2)).is_equal(ShopRules.RowState.CANT_AFFORD)
 	assert_int(ShopRules.row_state(u, w, Fx.HEAVY_ROUNDS)).is_equal(ShopRules.RowState.CANT_AFFORD)
@@ -94,7 +94,7 @@ func test_state_texts() -> void:
 
 
 func test_cost_text_lists_cores_first_then_materials() -> void:
-	assert_str(ShopRules.cost_text({&"brass_scrap": 2, &"cores": 1})).is_equal("1 Core, 2 Brass Scrap")
+	assert_str(ShopRules.cost_text({&"brass_scrap": 2, &"cores": 1})).is_equal("1 Core, 2 Gear Scrap")
 	assert_str(ShopRules.cost_text({&"cores": 1, &"wax_seal": 1})).is_equal("1 Core, 1 Wax Seal")
 	assert_str(ShopRules.cost_text({&"cores": 2, &"shards": 5})).is_equal("2 Cores, 5 Shards")
 

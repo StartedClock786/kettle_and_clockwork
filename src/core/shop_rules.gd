@@ -9,7 +9,7 @@ enum RowState { AVAILABLE, CANT_AFFORD, LOCKED, OWNED }
 const COST_NAMES: Dictionary = {
 	&"cores": "Core",
 	&"shards": "Shard",
-	&"brass_scrap": "Brass Scrap",
+	&"brass_scrap": "Gear Scrap",
 	&"wax_seal": "Wax Seal",
 	&"coins": "Brass",
 }
@@ -43,7 +43,7 @@ static func state_text(state: RowState, requires_name: String = "") -> String:
 	return "owned"
 
 
-## A cost such as {cores: 1, brass_scrap: 2} as "1 Core, 2 Brass Scrap".
+## A cost such as {cores: 1, brass_scrap: 2} as "1 Core, 2 Gear Scrap".
 static func cost_text(cost: Dictionary) -> String:
 	var keys: Array[StringName] = []
 	for id: StringName in COST_ORDER:

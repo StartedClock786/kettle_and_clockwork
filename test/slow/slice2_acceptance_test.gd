@@ -58,11 +58,13 @@ var _gs: Node
 var _router: Node
 var _host: Node2D
 var _rng: RandomNumberGenerator
+## The coins' own generator (Slice 4.5), seeded with the other one.
+var _coin_rng: RandomNumberGenerator
 var _seed: int = 0
 var _step_no: int = 0
 ## Run options: persist = quit and continue between steps.
 var _persist: bool = false
-## Brass Scrap dropped by kills, counted from the directors' kill_recorded.
+## Gear Scrap dropped by kills, counted from the directors' kill_recorded.
 var _material_drops: int = 0
 ## Every Continue: [state saved at the quit, state after Continue].
 var _reloads: Array = []
@@ -73,6 +75,8 @@ func before_test() -> void:
 	_host = auto_free(Node2D.new())
 	add_child(_host)
 	_rng = RandomNumberGenerator.new()
+	_coin_rng = RandomNumberGenerator.new()
+	_coin_rng.seed = 1
 	_gs = _new_game_state()
 	_router = auto_free(SCENE_ROUTER.new())
 	_router.configure(_gs, _host)
@@ -94,6 +98,7 @@ func _new_game_state() -> Node:
 	var gs: Node = GAME_STATE.new()
 	gs.configure(SaveStore.new(_dir))
 	gs.set_rng(_rng)
+	gs.set_coin_rng(_coin_rng)
 	add_child(gs)
 	return gs
 
@@ -147,6 +152,7 @@ func _begin_step() -> void:
 		_quit_and_continue()
 	_step_no += 1
 	_rng.seed = hash([_seed, _step_no])
+	_coin_rng.seed = hash([_seed, _step_no, "coins"])
 
 
 ## Quit (the window's close request: GameState saves, the director sweeps
@@ -252,7 +258,7 @@ func _fight(id: StringName) -> void:
 		_tick(DT)
 
 
-## Lets the drops land, then walks onto every Shard, Core and Brass Scrap.
+## Lets the drops land, then walks onto every Shard, Core and Gear Scrap.
 ## Health at full HP stays on the ground (section 4.3) and goes on leaving.
 func _collect() -> void:
 	for i: int in 15:
@@ -367,7 +373,7 @@ func _check_end_state(gs: Node, win_challenges: bool) -> String:
 	if w.shards != shards_in % 10:
 		problems.append("Shards %d, expected %d" % [w.shards, shards_in % 10])
 	if w.material(Wallet.BRASS_SCRAP) != 8 + _material_drops - 7:
-		problems.append("Brass Scrap %d, expected %d" % [
+		problems.append("Gear Scrap %d, expected %d" % [
 			w.material(Wallet.BRASS_SCRAP), 8 + _material_drops - 7])
 	if w.material(Wallet.WAX_SEAL) != won - (1 if wide else 0):
 		problems.append("Wax Seal %d" % w.material(Wallet.WAX_SEAL))
@@ -588,7 +594,7 @@ func test_two_rigs_share_one_wallet_one_kill_count_and_one_shard_tally() -> void
 		assert_str(String(prop["name"])).not_contains("wallet_data")
 		assert_bool(prop["name"] == "wallet" or prop["name"] == "shards" or prop["name"] == "cores") \
 				.is_false()
-	# Both see the same Brass Scrap for a first clear by either.
+	# Both see the same Gear Scrap for a first clear by either.
 	assert_int(w.material(Wallet.BRASS_SCRAP)).is_greater_equal(2)
 
 

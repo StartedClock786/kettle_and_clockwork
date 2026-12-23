@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Slice 2 chunk 4 (plan sections 4.2 and 4.3): the LootDirector turns
 ## counted kills into drops (kill count, luck-smoothed primary drop, Shard
-## tally, Brass Scrap roll), pickups hop, are pulled in and collected,
+## tally, Gear Scrap roll), pickups hop, are pulled in and collected,
 ## Health heals and despawns, poop despawns, Shards never do and are swept
 ## into the wallet on rest, wipe, region exit and quit, and the wallet
 ## flashes on the triggering rig only.
@@ -23,6 +23,9 @@ var _gs: Node
 var _router: Node
 var _host: Node2D
 var _loot: LootTuning
+## No coins here: these tests are about the other drops (coins:
+## coin_drop_slow_test.gd).
+var _economy: EconomyTuning
 
 
 func before_test() -> void:
@@ -39,6 +42,8 @@ func before_test() -> void:
 	_router.configure(_gs, _host)
 	add_child(_router)
 	_loot = (load("res://src/data/loot_tuning.tres") as LootTuning).duplicate()
+	_economy = EconomyTuning.new()
+	_economy.coin_none_chance = 1.0
 
 
 func after_test() -> void:
@@ -56,6 +61,7 @@ func _field(players: int = 1) -> Region:
 	_router.go_to(WorldMap.TEST_FIELD, &"field_fire")
 	var director: LootDirector = _director()
 	director.loot = _loot
+	director.economy = _economy
 	director.auto_step = false
 	return _region()
 
@@ -583,10 +589,10 @@ func test_the_wallet_flash_counts_cores_and_materials() -> void:
 	w.add_material(Wallet.BRASS_SCRAP, 2)
 	var lines: Array = WalletFlash.lines_for(w)
 	var texts: Array = lines.map(func(l: Array) -> String: return String(l[0]))
-	assert_array(texts).is_equal(["Shards 3 / 10", "Cores 2", "Brass Scrap 2"])
+	assert_array(texts).is_equal(["Shards 3 / 10", "Cores 2", "Gear Scrap 2"])
 	w.add_material(Wallet.WAX_SEAL, 1)
 	texts = WalletFlash.lines_for(w).map(func(l: Array) -> String: return String(l[0]))
-	assert_array(texts).is_equal(["Shards 3 / 10", "Cores 2", "Brass Scrap 2", "Wax Seal 1"])
+	assert_array(texts).is_equal(["Shards 3 / 10", "Cores 2", "Gear Scrap 2", "Wax Seal 1"])
 
 
 func test_health_does_not_flash_the_wallet() -> void:

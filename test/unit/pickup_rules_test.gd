@@ -60,16 +60,17 @@ func test_loot_tuning_resource_feeds_the_rules() -> void:
 
 # --- kinds and timers ---
 
-func test_only_shards_cores_and_scrap_are_valuable() -> void:
+func test_only_shards_cores_scrap_and_coins_are_valuable() -> void:
 	assert_bool(PickupRules.is_valuable(K.SHARD)).is_true()
 	assert_bool(PickupRules.is_valuable(K.CORE)).is_true()
 	assert_bool(PickupRules.is_valuable(K.BRASS_SCRAP)).is_true()
+	assert_bool(PickupRules.is_valuable(K.COIN)).is_true()
 	assert_bool(PickupRules.is_valuable(K.HEALTH)).is_false()
 	assert_bool(PickupRules.is_valuable(K.POOP)).is_false()
 
 
-func test_shards_cores_and_scrap_never_expire() -> void:
-	for kind: PickupRules.Kind in [K.SHARD, K.CORE, K.BRASS_SCRAP]:
+func test_shards_cores_scrap_and_coins_never_expire() -> void:
+	for kind: PickupRules.Kind in [K.SHARD, K.CORE, K.BRASS_SCRAP, K.COIN]:
 		assert_float(_r.lifetime(kind)).is_equal(INF)
 		assert_bool(_r.is_expired(kind, 1.0e9)).is_false()
 

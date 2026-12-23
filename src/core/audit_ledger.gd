@@ -14,6 +14,8 @@ const INDENT: String = "  "
 const AUDITOR_AT_LARGE: String = "at large"
 const AUDITOR_APPREHENDED: String = "apprehended"
 const NO_NOTICES: String = "none posted"
+## Follows the last phase: Shards have stopped, coins never do (Slice 4.5).
+const PICKED_CLEAN_NOTE: String = ". No more Shards. Brass still drops."
 
 
 ## The ledger lines for every visited region of [param data].
@@ -44,7 +46,8 @@ static func region_lines(name: String, state: RegionState, curve: LootCurve,
 
 
 static func phase_text(phase: LootCurve.Phase) -> String:
-	return LootCurve.phase_name(phase)
+	var text: String = LootCurve.phase_name(phase)
+	return text + PICKED_CLEAN_NOTE if phase == LootCurve.Phase.PICKED_CLEAN else text
 
 
 static func auditor_text(caught: bool) -> String:

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Slice 2 chunk 4 (plan sections 4.2 and 4.3): the LootDirector turns
 ## counted kills into drops (kill count, luck-smoothed primary drop, Shard
-## tally, Brass Scrap roll), pickups hop, are pulled in and collected,
+## tally, Gear Scrap roll), pickups hop, are pulled in and collected,
 ## Health heals and despawns, poop despawns, Shards never do and are swept
 ## into the wallet on rest, wipe, region exit and quit, and the wallet
 ## flashes on the triggering rig only.

@@ -28,6 +28,9 @@ var quest_defs_override: Variant = null
 ## The one loot RNG (plan section 3, rule 5). Seeded at launch, not saved;
 ## tests replace it with [method set_rng].
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## The Brass Coins' own generator (Slice 4.5 plan section 2, row 1), so coin
+## rolls never shift the loot's. Tests replace it with [method set_coin_rng].
+var coin_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## True between New Game / Continue and returning to the title. Only then is
 ## the game saved (including on quit).
 var in_game: bool = false
@@ -67,6 +70,7 @@ var player_count: int = 1
 
 func _init() -> void:
 	rng.randomize()
+	coin_rng.randomize()
 
 
 ## Points this instance at another save location (tests: a temp directory).
@@ -76,6 +80,10 @@ func configure(p_store: SaveStore) -> void:
 
 func set_rng(p_rng: RandomNumberGenerator) -> void:
 	rng = p_rng
+
+
+func set_coin_rng(p_rng: RandomNumberGenerator) -> void:
+	coin_rng = p_rng
 
 
 # --- title screen ---

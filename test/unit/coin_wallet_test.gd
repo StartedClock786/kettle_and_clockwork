@@ -58,5 +58,5 @@ func test_coins_are_not_a_material() -> void:
 
 func test_a_price_in_coins_reads_as_brass() -> void:
 	assert_str(ShopRules.cost_text({&"coins": 8, &"brass_scrap": 2, &"cores": 1})) \
-			.is_equal("1 Core, 2 Brass Scrap, 8 Brass")
+			.is_equal("1 Core, 2 Gear Scrap, 8 Brass")
 	assert_str(ShopRules.cost_text({&"coins": 1})).is_equal("1 Brass")

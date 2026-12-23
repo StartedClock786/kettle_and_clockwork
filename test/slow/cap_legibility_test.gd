@@ -163,7 +163,7 @@ func test_every_rig_has_a_hidden_speech_bubble() -> void:
 @warning_ignore("unused_parameter")
 func test_ledger_shows_the_phase_and_never_the_kill_count(k: int, phase: String,
 		test_parameters := [[50, "Plentiful"], [51, "Thinning"], [100, "Thinning"],
-		[101, "Picked Clean"]]) -> void:
+		[101, "Picked Clean. No more Shards. Brass still drops."]]) -> void:
 	_field()
 	_state().kill_count = k
 	var lines: Array[String] = _open_ledger().info_lines()
@@ -515,7 +515,7 @@ func test_other_pickups_never_quip() -> void:
 	_field()
 	var quips: Array = []
 	_beats().quipped.connect(func(p: Player, line: String) -> void: quips.append(line))
-	for kind: PickupRules.Kind in [K.SHARD, K.CORE, K.BRASS_SCRAP]:
+	for kind: PickupRules.Kind in [K.SHARD, K.CORE, K.BRASS_SCRAP, K.COIN]:
 		var pk: Pickup = _drop(kind, _p().global_position + Vector2(4, 0))
 		_director().step(TICK)
 		assert_bool(pk.done).is_true()
@@ -534,4 +534,5 @@ func test_kill_count_99_then_two_kills_shows_the_stamp_and_picked_clean() -> voi
 	_kill_one(FAR + Vector2(0, 60))
 	assert_int(_state().kill_count).is_equal(101)
 	assert_int(_beats().stamps().size()).is_equal(1)
-	assert_array(_open_ledger().info_lines()).contains(["  Picked Clean"])
+	assert_array(_open_ledger().info_lines()).contains(
+		["  Picked Clean. No more Shards. Brass still drops."])

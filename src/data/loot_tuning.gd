@@ -16,7 +16,7 @@ extends Resource
 @export var cap: int = 100
 ## Poop chance per kill after the cap (the rest is Health).
 @export var poop_chance_capped: float = 0.30
-## Separate Brass Scrap chance per kill, up to the cap.
+## Separate Gear Scrap chance per kill, up to the cap.
 @export var material_chance: float = 0.05
 
 @export_group("Luck smoothing")
