@@ -3,6 +3,10 @@ extends RefCounted
 ## The pure description of one merchant upgrade. Slice 2 plan section 4.6.
 ## Chunk 0's UpgradeCatalog resource is turned into these for [UpgradeState].
 
+## A move's level (Hero Moves doc): bought levels 2 and 3, and the master
+## that a quest unlocks. The merchant's stall level gates it ([StallRules]).
+enum Tier { L2, L3, MASTER }
+
 var id: StringName = &""
 var display_name: String = ""
 var effect_text: String = ""
@@ -15,6 +19,7 @@ var requires_also: Array[StringName] = []
 ## Key items that must all be held; until then it is not on the shelf.
 var requires_items: Array[StringName] = []
 var optional: bool = false
+var tier: Tier = Tier.L2
 var effects: Array[StatMod] = []
 
 

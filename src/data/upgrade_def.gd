@@ -22,6 +22,9 @@ extends Resource
 ## Flare Round on Gus's shelf).
 @export var requires_items: Array[StringName] = []
 @export var optional: bool = false
+## Which level of the hero's move this is (Slice 4.5: the stall level that
+## sells it is [method StallRules.level_for]).
+@export var tier: UpgradeSpec.Tier = UpgradeSpec.Tier.L2
 @export var effects: Array[StatModDef] = []
 
 
@@ -34,4 +37,5 @@ func to_spec() -> UpgradeSpec:
 	spec.requires_also = requires_also.duplicate()
 	spec.requires_items = requires_items.duplicate()
 	spec.effect_text = effect_text
+	spec.tier = tier
 	return spec

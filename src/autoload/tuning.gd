@@ -41,6 +41,8 @@ var brassbottom: BrassbottomStats
 var caches: CacheCatalog
 var hero_spots: HeroSpotCatalog
 var camp_residents: CampResidentCatalog
+## Slice 4.5: Brass Coins, prices and perks (section 4).
+var economy: EconomyTuning
 
 
 func _ready() -> void:
@@ -74,6 +76,7 @@ func load_all() -> void:
 	caches = _load_copy(DATA_DIR + "cache_catalog.tres") as CacheCatalog
 	hero_spots = _load_copy(DATA_DIR + "hero_spot_catalog.tres") as HeroSpotCatalog
 	camp_residents = _load_copy(DATA_DIR + "camp_residents.tres") as CampResidentCatalog
+	economy = _load_copy(DATA_DIR + "economy_tuning.tres") as EconomyTuning
 
 
 func hero(id: StringName) -> HeroStats:

@@ -53,17 +53,75 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"quest_minigames": tuning.get(&"quest_minigames"),
 		"ame1": tuning.get(&"ame1"),
 		"brassbottom": tuning.get(&"brassbottom"),
+		"economy": tuning.get(&"economy"),
 	}
 
 
 ## Every panel value: the Slice 1 values ([method slice1]), then the Slice 2
 ## values ([method slice2]), then the Slice 3 values ([method slice3]), then
-## the Slice 4 values ([method slice4]).
+## the Slice 4 values ([method slice4]), then the Slice 4.5 values
+## ([method slice4_5]).
 static func all() -> Array[TuningParam]:
 	var out: Array[TuningParam] = slice1()
 	out.append_array(slice2())
 	out.append_array(slice3())
 	out.append_array(slice4())
+	out.append_array(slice4_5())
+	return out
+
+
+## The Slice 4.5 values (plan section 4.8): every value of
+## economy_tuning.tres, keys "economy/<field>", under one heading.
+static func slice4_5() -> Array[TuningParam]:
+	var out: Array[TuningParam] = []
+	for row: Array in [
+			["coin_none_chance", 0.0, 1.0, 0.01, false],
+			["coin_small_min", 0.0, 100.0, 1.0, true],
+			["coin_small_max", 0.0, 100.0, 1.0, true],
+			["coin_medium_min", 0.0, 100.0, 1.0, true],
+			["coin_medium_max", 0.0, 100.0, 1.0, true],
+			["coin_large_min", 0.0, 100.0, 1.0, true],
+			["coin_large_max", 0.0, 100.0, 1.0, true],
+			["purse_base", 0.0, 5000.0, 10.0, true],
+			["purse_step", 0.0, 1000.0, 10.0, true],
+			["purse_price", 0.0, 500.0, 1.0, true],
+			["stall_2_price", 0.0, 500.0, 1.0, true],
+			["stall_3_price", 0.0, 500.0, 1.0, true],
+			["campfire_2_price", 0.0, 500.0, 1.0, true],
+			["campfire_3_price", 0.0, 500.0, 1.0, true],
+			["embers_radius", 0.0, 600.0, 5.0, false],
+			["embers_heal", 0.0, 1.0, 0.01, false],
+			["embers_time", 0.0, 60.0, 0.5, false],
+			["certificate_price", 0.0, 500.0, 1.0, true],
+			["certificate_share", 0.0, 1.0, 0.01, false],
+			["tonic_price", 0.0, 500.0, 1.0, true],
+			["tonic_heal", 0.0, 1.0, 0.01, false],
+			["tonic_max", 1.0, 3.0, 1.0, true],
+			["tonic_gap", 0.0, 10.0, 0.1, false],
+			["pot_price", 0.0, 500.0, 1.0, true],
+			["soup_price", 0.0, 500.0, 1.0, true],
+			["soup_share", 0.0, 1.0, 0.01, false],
+			["candle_price", 0.0, 500.0, 1.0, true],
+			["candle_radius", 0.0, 1000.0, 10.0, false],
+			["salts_price", 0.0, 500.0, 1.0, true],
+			["salts_heal", 0.01, 1.0, 0.01, false],
+			["salts_safety", 0.0, 10.0, 0.1, false],
+			["gag_eel_price", 0.0, 500.0, 1.0, true],
+			["gag_hat_price", 0.0, 500.0, 1.0, true],
+			["gag_shoe_price", 0.0, 500.0, 1.0, true],
+			["gag_dent_price", 0.0, 500.0, 1.0, true],
+			["gag_stamp_price", 0.0, 500.0, 1.0, true],
+			["gag_wig_price", 0.0, 500.0, 1.0, true],
+			["build_1_price", 0.0, 500.0, 1.0, true],
+			["build_2_price", 0.0, 500.0, 1.0, true],
+			["pond_heal_1", 0.0, 1.0, 0.01, false],
+			["pond_heal_2", 0.0, 1.0, 0.01, false],
+			["stage_swap_mult_1", 0.1, 1.0, 0.05, false],
+			["stage_swap_mult_2", 0.1, 1.0, 0.05, false],
+			["stone_safety_1", 0.0, 10.0, 0.1, false],
+			["stone_safety_2", 0.0, 10.0, 0.1, false]]:
+		out.append(TuningParam.of("economy", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float, row[4] as bool).in_group("Economy"))
 	return out
 
 
@@ -639,7 +697,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
 		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night", "flare", \
-				"quest_minigames", "ame1", "brassbottom":
+				"quest_minigames", "ame1", "brassbottom", "economy":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -701,6 +759,8 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 	_append_block(lines, "[ame1_stats.tres]", "ame1", "", extra.get("ame1") as Object)
 	_append_block(lines, "[brassbottom_stats.tres]", "brassbottom", "",
 		extra.get("brassbottom") as Object)
+	_append_block(lines, "[economy_tuning.tres]", "economy", "",
+		extra.get("economy") as Object)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),

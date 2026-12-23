@@ -27,6 +27,7 @@ extends CanvasLayer
 signal values_printed(text: String)
 
 const BRASS_SCRAP_STEP: int = 5
+const COIN_STEP: int = 50
 
 const PANEL_WIDTH: float = 420.0
 const LABEL_WIDTH: float = 170.0
@@ -43,6 +44,12 @@ var set_kill_count_button: Button
 var add_core_button: Button
 var add_brass_scrap_button: Button
 var add_wax_seal_button: Button
+## Slice 4.5 (section 4.8).
+var add_coins_button: Button
+var raise_stall_button: Button
+var raise_campfire_button: Button
+var add_tonic_button: Button
+var own_gags_button: Button
 var reset_save_button: Button
 ## Slice 3 (plan section 4.15): jumps to the Lab test bed.
 var go_to_lab_button: Button
@@ -219,6 +226,35 @@ func add_brass_scrap() -> void:
 
 func add_wax_seal() -> void:
 	_add(func(gs: Node) -> void: gs.add_material(Wallet.WAX_SEAL, 1))
+
+
+## Slice 4.5 (section 4.8) +50 Brass: as much of it as the purse takes.
+func add_coins() -> void:
+	_add(func(gs: Node) -> void: gs.add_coins(COIN_STEP))
+
+
+## Slice 4.5: the Gunsmith's stall gains a level. False at the last one.
+func raise_stall() -> bool:
+	var gs: Node = _game_state()
+	return gs != null and bool(gs.raise_stall(&"gunsmith"))
+
+
+## Slice 4.5: the shared Campfire level goes up. False at the last one.
+func raise_campfire() -> bool:
+	var gs: Node = _game_state()
+	return gs != null and bool(gs.raise_campfire())
+
+
+## Slice 4.5: one more tonic. False when the belt is full.
+func add_tonic() -> bool:
+	var gs: Node = _game_state()
+	return gs != null and bool(gs.add_tonic())
+
+
+## Slice 4.5: owns every gag item. Returns how many were new.
+func own_all_gags() -> int:
+	var gs: Node = _game_state()
+	return int(gs.own_all_gags()) if gs != null else 0
 
 
 ## Deletes the save and goes back to the title screen (deferred, because the
@@ -640,6 +676,14 @@ func _build() -> void:
 	for b: Button in [add_core_button, add_brass_scrap_button, add_wax_seal_button]:
 		wallet_row.add_child(b)
 	list.add_child(wallet_row)
+	add_coins_button = _button("+%d Brass" % COIN_STEP, add_coins)
+	raise_stall_button = _button("Stall level +1", func() -> void: raise_stall())
+	raise_campfire_button = _button("Campfire level +1", func() -> void: raise_campfire())
+	add_tonic_button = _button("+1 Tonic", func() -> void: add_tonic())
+	own_gags_button = _button("Own all gags", func() -> void: own_all_gags())
+	for b: Button in [add_coins_button, raise_stall_button, raise_campfire_button,
+			add_tonic_button, own_gags_button]:
+		list.add_child(b)
 	go_to_lab_button = _button("Go to Lab", go_to_lab)
 	list.add_child(go_to_lab_button)
 	go_to_test_field_button = _button("Go to Test Field", go_to_test_field)

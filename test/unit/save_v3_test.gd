@@ -22,9 +22,11 @@ func _v2_root() -> Dictionary:
 	return JSON.parse_string(_v2_text())
 
 
-func test_the_version_is_three() -> void:
-	assert_int(SaveData.VERSION).is_equal(3)
-	assert_int(SaveCodec.to_dict(SaveData.new())["version"]).is_equal(3)
+# Slice 4.5: the current version is 4 (save_v4_test.gd); every version 3 key
+# below is still read and written the same way.
+func test_the_version_is_four() -> void:
+	assert_int(SaveData.VERSION).is_equal(4)
+	assert_int(SaveCodec.to_dict(SaveData.new())["version"]).is_equal(4)
 
 
 func test_new_game_defaults_of_the_new_keys() -> void:
@@ -91,10 +93,10 @@ func test_wrong_values_of_the_new_keys_take_defaults() -> void:
 	assert_str(String(back.region(&"citadel").tobin_hero)).is_empty()
 
 
-func test_version_four_is_refused() -> void:
-	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 4}")
+func test_version_five_is_refused() -> void:
+	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 5}")
 	assert_int(r.status).is_equal(SaveDecodeResult.Status.TOO_NEW)
-	assert_int(r.file_version).is_equal(4)
+	assert_int(r.file_version).is_equal(5)
 
 
 # --- migration from Slice 3 (version 2) ---
@@ -132,6 +134,10 @@ func test_a_slice3_save_keeps_everything_else() -> void:
 		if key in ["version", "stamps", "quests", "regions", "flags"]:
 			continue
 		var round_trip: Variant = JSON.parse_string(JSON.stringify(written[key], "", false))
+		if key == "wallet":
+			# Version 4 adds the coins; everything else in the wallet is kept.
+			assert_int(int(round_trip["coins"])).is_equal(0)
+			round_trip.erase("coins")
 		assert_str(JSON.stringify(round_trip, "", true)).override_failure_message(key) \
 				.is_equal(JSON.stringify(root[key], "", true))
 	for flag: String in root["flags"]:
@@ -181,12 +187,12 @@ func test_other_stamp_sources_are_kept_as_they_are() -> void:
 	assert_array(d.stamps).is_equal([&"debug_1", &"pending_deceased"])
 
 
-func test_a_migrated_save_is_written_back_as_version_three() -> void:
+func test_a_migrated_save_is_written_back_as_the_current_version() -> void:
 	var d: SaveData = _decode(_v2_text()).data
 	var written: Dictionary = SaveCodec.to_dict(d)
-	assert_int(written["version"]).is_equal(3)
+	assert_int(written["version"]).is_equal(4)
 	var again: SaveDecodeResult = _decode(SaveCodec.encode(d))
-	assert_int(again.file_version).is_equal(3)
+	assert_int(again.file_version).is_equal(4)
 	assert_dict(SaveCodec.to_dict(again.data)).is_equal(written)
 
 
@@ -206,7 +212,7 @@ func test_a_version3_save_is_not_migrated_again() -> void:
 
 # --- migration from Slice 2 (version 1) ---
 
-func test_a_slice2_save_migrates_to_version_three() -> void:
+func test_a_slice2_save_migrates_to_the_current_version() -> void:
 	var r: SaveDecodeResult = _decode(FileAccess.get_file_as_string(SaveFixture.SLICE2_V1_SAVE))
 	assert_int(r.file_version).is_equal(1)
 	assert_int(r.data.wallet.cores).is_equal(3)
@@ -214,4 +220,4 @@ func test_a_slice2_save_migrates_to_version_three() -> void:
 	assert_str(String(r.data.time_phase)).is_equal("day")
 	assert_int(r.data.poops_dropped).is_equal(1)
 	assert_bool(r.data.flag(SaveMigration.OVER_QUOTA_DUE_CITADEL)).is_true()
-	assert_int(SaveCodec.to_dict(r.data)["version"]).is_equal(3)
+	assert_int(SaveCodec.to_dict(r.data)["version"]).is_equal(4)

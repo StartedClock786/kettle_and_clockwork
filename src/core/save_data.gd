@@ -4,7 +4,9 @@ extends RefCounted
 ## from Slice 3 plan section 4.14 (roster, party, quests, key items, stamps,
 ## carriage stops, districts, open flags), version 3 from Slice 4 plan
 ## section 4.12 (the phase, caches opened, poops dropped, quest counters,
-## and Tobin's kill per region).
+## and Tobin's kill per region), version 4 from Slice 4.5 plan section 4.9
+## (coins, stall and Campfire levels, tonics, salts, what lasts until the
+## next rest, the lasting upgrades per region, gag items).
 ##
 ## Session-only data (party HP, clusters cleared since the last rest, Runner
 ## escaped, failed challenges) is never here; GameState keeps it.
@@ -14,7 +16,7 @@ extends RefCounted
 ## Older saves load with the newer keys at their defaults (and the Slice 4
 ## migration, [SaveCodec]) and are written back as this version on the next
 ## save.
-const VERSION: int = 3
+const VERSION: int = 4
 
 ## The two phases (Slice 4 plan section 4.1). New Game starts at day.
 const PHASE_DAY: StringName = &"day"
@@ -45,6 +47,13 @@ const HERO_IDS: Array[StringName] = [&"brute", &"gunslinger", &"vampire"]
 const PARTY_MAX: int = 2
 ## The Appointment Slip's slots (Slice 3 section 4.10).
 const STAMP_SLOTS: int = 3
+## The merchants with a stall level (Slice 4.5).
+const MERCHANTS: Array[StringName] = [&"gunsmith"]
+## The regions that sell the lasting upgrades (Certificate of Health, Purse
+## Extension, soup pot), one of each. Later regions join as they are built.
+const UPGRADE_REGIONS: Array[StringName] = [&"citadel"]
+## The most tonics a save holds.
+const TONICS_MAX: int = 3
 
 var version: int = VERSION
 var wallet: Wallet = Wallet.new()
@@ -79,6 +88,23 @@ var poops_dropped: int = 0
 ## Counter id (StringName) -> whole number, for COUNT quest objectives and
 ## quest state such as Pending Deceased's ticket number.
 var counters: Dictionary = {}
+## Version 4 (Slice 4.5). Merchant id (StringName) -> stall level, 1 to 3;
+## a merchant not listed is at level 1.
+var stall_levels: Dictionary = {}
+## The level every Campfire shares, 1 to 3.
+var campfire_level: int = CampLevels.FIRST
+## Tonics and Smelling Salts carried, save-wide.
+var tonics: int = 0
+var salts: int = 0
+## What was used since the last rest ([ConsumableRules]: soup, candle).
+var until_rest: Array[StringName] = []
+## Region ids whose Certificate of Health, Purse Extension and soup pot are
+## bought. Lists, so none ever counts twice.
+var health_certificates: Array[StringName] = []
+var purse_extensions: Array[StringName] = []
+var soup_pots: Array[StringName] = []
+## Gag items bought ([GagItems]).
+var gags_owned: Array[StringName] = []
 
 
 ## The region's saved state, created on first use (that is what makes a
@@ -116,6 +142,15 @@ func counter(id: StringName) -> int:
 
 func set_counter(id: StringName, value: int) -> void:
 	counters[id] = maxi(value, 0)
+
+
+## The stall level of [param merchant] at camp.
+func stall_level(merchant: StringName) -> int:
+	return StallRules.clamped(int(stall_levels.get(merchant, StallRules.FIRST)))
+
+
+func set_stall_level(merchant: StringName, level: int) -> void:
+	stall_levels[merchant] = StallRules.clamped(level)
 
 
 ## Records a Campfire as discovered. Returns true the first time.

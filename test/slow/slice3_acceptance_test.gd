@@ -38,7 +38,11 @@ func test_a_slice2_save_continues_into_the_citadel_with_everything_kept() -> voi
 	# The file is the current version and every Slice 2 value is still in it.
 	var file: Dictionary = _file()
 	assert_int(int(file["version"])).is_equal(SaveData.VERSION)
-	assert_object(file["wallet"]).is_equal(slice2["wallet"])
+	# Version 4 adds an empty purse; every Slice 2 wallet value is kept.
+	assert_int(int(file["wallet"]["coins"])).is_equal(0)
+	for key: String in slice2["wallet"]:
+		assert_that(file["wallet"][key]).override_failure_message("wallet." + key) \
+			.is_equal(slice2["wallet"][key])
 	assert_array(file["upgrades_owned"]).is_equal(slice2["upgrades_owned"])
 	# Every Slice 2 region value is kept (Slice 4 adds keys of its own).
 	for region_id: String in slice2["regions"]:

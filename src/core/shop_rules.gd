@@ -11,9 +11,11 @@ const COST_NAMES: Dictionary = {
 	&"shards": "Shard",
 	&"brass_scrap": "Brass Scrap",
 	&"wax_seal": "Wax Seal",
+	&"coins": "Brass",
 }
 ## Cost ids in display order (anything else follows, sorted).
-const COST_ORDER: Array[StringName] = [&"cores", &"shards", &"brass_scrap", &"wax_seal"]
+const COST_ORDER: Array[StringName] = [&"cores", &"shards", &"brass_scrap", &"wax_seal",
+		&"coins"]
 
 
 ## Owned beats locked beats affordability: an owned upgrade is never shown

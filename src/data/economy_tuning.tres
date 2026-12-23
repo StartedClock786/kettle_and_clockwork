@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="EconomyTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/economy_tuning.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+coin_none_chance = 0.25
+coin_small_min = 4
+coin_small_max = 7
+coin_medium_min = 5
+coin_medium_max = 10
+coin_large_min = 6
+coin_large_max = 12
+purse_base = 350
+purse_step = 100
+purse_price = 30
+stall_2_price = 40
+stall_3_price = 60
+campfire_2_price = 40
+campfire_3_price = 80
+embers_radius = 120.0
+embers_heal = 0.25
+embers_time = 5.0
+certificate_price = 60
+certificate_share = 0.05
+tonic_price = 10
+tonic_heal = 0.35
+tonic_max = 3
+tonic_gap = 1.0
+pot_price = 30
+soup_price = 5
+soup_share = 0.15
+candle_price = 5
+candle_radius = 360.0
+salts_price = 30
+salts_heal = 0.3
+salts_safety = 1.5
+gag_eel_price = 5
+gag_hat_price = 10
+gag_shoe_price = 15
+gag_dent_price = 1
+gag_stamp_price = 10
+gag_wig_price = 15
+build_1_price = 30
+build_2_price = 50
+pond_heal_1 = 0.18
+pond_heal_2 = 0.21
+stage_swap_mult_1 = 0.9
+stage_swap_mult_2 = 0.8
+stone_safety_1 = 1.0
+stone_safety_2 = 2.0
