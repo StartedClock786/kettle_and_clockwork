@@ -14,6 +14,8 @@
 if quest_stage("quest_light_tax") == 4 and not quest_done("quest_light_tax")
 	Gus: Prototypes were the easy part. The real thing's on the shelf. Same price as always: Cores.
 	Gus: *He sets the Lamplighter's Formula on the bench, under a horseshoe so it won't blow away.*
+	if stall_level("gunsmith") < 3
+		Gus: It's a master's round, mind. Can't sell it off a stall this size. Get me to stall level three first.
 	=> END
 Gus: Four upgrades. You've bought everything I make. ...So I'll make something new.
 Gus: The Lamplighters had a flare round, once. Lit a whole street with one shot. The Citadel confiscated the formula. "Unlicensed illumination."

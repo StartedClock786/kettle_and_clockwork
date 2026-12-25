@@ -112,7 +112,10 @@ func _shop() -> GunsmithShop:
 	return _stall().interact(_p1())
 
 
-func _give(cores: int, brass: int, wax: int) -> void:
+## Cores, Gear Scrap and Wax Seals, with coins to spare: each move's coin
+## price has its own tests in stall_level_test.gd.
+func _give(cores: int, brass: int, wax: int, coins: int = 100) -> void:
+	_gs.add_coins(coins)
 	_gs.add_cores(cores)
 	_gs.add_material(Wallet.BRASS_SCRAP, brass)
 	_gs.add_material(Wallet.WAX_SEAL, wax)

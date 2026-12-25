@@ -7,6 +7,10 @@ var owned: Array[StringName] = []
 ## Key items held (GameState shares the save's own list). Slice 4: an
 ## upgrade with requires_items is on the shelf only while all are held.
 var held_items: Array[StringName] = []
+## Merchant id to stall level (GameState shares the save's own dictionary).
+## Slice 4.5: a move above its merchant's stall level is locked. A merchant
+## without an entry is at level 1.
+var stall_levels: Dictionary = {}
 
 
 func _init(catalog: Array[UpgradeSpec] = []) -> void:
@@ -30,8 +34,8 @@ func is_owned(id: StringName) -> bool:
 
 
 ## True if [param id]'s requirements are met (or it has none): the upgrade
-## it requires and every one in requires_also are owned, and it is on the
-## shelf.
+## it requires and every one in requires_also are owned, it is on the shelf,
+## and its merchant's stall is grand enough to sell it.
 func is_unlocked(id: StringName) -> bool:
 	var s: UpgradeSpec = spec(id)
 	if s == null:
@@ -41,7 +45,18 @@ func is_unlocked(id: StringName) -> bool:
 	for other: StringName in s.requires_also:
 		if not is_owned(other):
 			return false
-	return is_on_shelf(id)
+	return is_on_shelf(id) and missing_stall_level(id) == 0
+
+
+## The stall level [param id] still waits for, or 0 when its merchant's
+## stall sells it already (or it is owned: a move once bought is never
+## locked again).
+func missing_stall_level(id: StringName) -> int:
+	var s: UpgradeSpec = spec(id)
+	if s == null or is_owned(id):
+		return 0
+	var level: int = int(stall_levels.get(s.merchant, StallRules.FIRST))
+	return 0 if StallRules.sells(level, s.tier) else StallRules.level_for(s.tier)
 
 
 ## True if the merchant shows [param id] at all: every key item it requires

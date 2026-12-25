@@ -67,7 +67,10 @@ func _shop() -> GunsmithShop:
 	return _stall().interact(_p1())
 
 
-func _give(cores: int, brass: int, wax: int) -> void:
+## Cores, Gear Scrap and Wax Seals, with coins to spare: each move's coin
+## price has its own tests in stall_level_test.gd.
+func _give(cores: int, brass: int, wax: int, coins: int = 100) -> void:
+	_gs.add_coins(coins)
 	_gs.add_cores(cores)
 	_gs.add_material(Wallet.BRASS_SCRAP, brass)
 	_gs.add_material(Wallet.WAX_SEAL, wax)
@@ -103,14 +106,16 @@ func test_shop_lists_the_four_gunsmith_upgrades_in_catalog_order() -> void:
 func test_rows_show_name_cost_state_and_effect() -> void:
 	_camp()
 	var rows: Array[String] = _shop().rows()
-	assert_str(rows[0]).contains("Ricochet II").contains("1 Core, 2 Gear Scrap") \
+	assert_str(rows[0]).contains("Stall level 2").contains("40 Brass")
+	assert_str(rows[1]).contains("Ricochet II").contains("1 Core, 2 Gear Scrap, 8 Brass") \
 		.contains("can't afford").contains("Bullets bounce twice.")
-	assert_str(rows[1]).contains("Ricochet III").contains("locked: needs Ricochet II")
-	assert_str(rows[3]).contains("Wide Volley").contains("1 Core, 1 Wax Seal")
+	assert_str(rows[2]).contains("Ricochet III").contains("locked: needs Ricochet II, stall level 2")
+	assert_str(rows[4]).contains("Wide Volley").contains("1 Core, 1 Wax Seal, 8 Brass")
 
 
 func test_row_states_follow_wallet_and_ownership() -> void:
 	_camp()
+	_gs.raise_stall(&"gunsmith")
 	var shop: GunsmithShop = _shop()
 	_give(1, 2, 0)
 	assert_int(shop.row_state(R2)).is_equal(ShopRules.RowState.AVAILABLE)
@@ -122,7 +127,7 @@ func test_row_states_follow_wallet_and_ownership() -> void:
 	assert_int(shop.row_state(R2)).is_equal(ShopRules.RowState.OWNED)
 	assert_int(shop.row_state(R3)).is_equal(ShopRules.RowState.CANT_AFFORD)
 	assert_int(shop.row_state(HEAVY)).is_equal(ShopRules.RowState.CANT_AFFORD)
-	assert_str(shop.rows()[0]).contains("owned")
+	assert_str(shop.rows()[1]).contains("owned")
 
 
 func test_buying_spends_exactly_the_cost_and_saves() -> void:
@@ -210,9 +215,12 @@ func test_purchases_survive_continue() -> void:
 func test_move_wraps_and_back_closes() -> void:
 	_camp()
 	var shop: GunsmithShop = _shop()
-	assert_int(shop.selected).is_equal(0)
+	# The stall's row is on top; the cursor starts on the first move.
+	assert_str(String(shop.selected_id())).is_equal(String(R2))
 	shop.move(-1)
-	assert_int(shop.selected).is_equal(3)
+	assert_str(String(shop.selected_id())).is_equal(String(GunsmithShop.STALL_ROW))
+	shop.move(-1)
+	assert_str(String(shop.selected_id())).is_equal(String(WIDE))
 	shop.move(1)
 	assert_int(shop.selected).is_equal(0)
 	shop.back()

@@ -123,6 +123,9 @@ func test_continue_restores_owned_upgrades_into_the_upgrade_state() -> void:
 	gs.continue_game()
 	assert_bool(gs.upgrades.is_owned(&"gs_ricochet_2")).is_true()
 	assert_bool(gs.upgrades.is_owned(&"gs_heavy_rounds")).is_true()
+	# Ricochet II is there; only the stall (level 1 in this save) is short.
+	assert_int(gs.upgrades.missing_stall_level(&"gs_ricochet_3")).is_equal(2)
+	gs.raise_stall(&"gunsmith")
 	assert_bool(gs.upgrades.is_unlocked(&"gs_ricochet_3")).is_true()
 	# Four Gunsmith upgrades, plus the Flare Round (Slice 4).
 	assert_int(gs.upgrades.ids().size()).is_equal(5)
@@ -283,6 +286,7 @@ func test_buy_upgrade_spends_records_saves_and_emits() -> void:
 	gs.new_game()
 	gs.add_cores(1)
 	gs.add_material(Wallet.BRASS_SCRAP, 2)
+	gs.add_coins(8)
 	var wallet_count: Array[int] = _counter(gs.wallet_changed)
 	var upgrade_count: Array[int] = _counter(gs.upgrades_changed)
 	assert_bool(gs.buy_upgrade(&"gs_ricochet_2")).is_true()

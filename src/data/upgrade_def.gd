@@ -33,6 +33,7 @@ func to_spec() -> UpgradeSpec:
 	for e: StatModDef in effects:
 		mods.append(e.to_mod())
 	var spec := UpgradeSpec.new(id, cost.duplicate(), mods, requires, optional)
+	spec.merchant = merchant
 	spec.display_name = display_name
 	spec.requires_also = requires_also.duplicate()
 	spec.requires_items = requires_items.duplicate()

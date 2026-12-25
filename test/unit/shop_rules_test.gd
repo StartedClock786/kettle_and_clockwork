@@ -14,6 +14,7 @@ func _wallet(cores: int, brass: int, wax: int) -> Wallet:
 	w.add_cores(cores)
 	w.add_material(Wallet.BRASS_SCRAP, brass)
 	w.add_material(Wallet.WAX_SEAL, wax)
+	w.add_coins(12)
 	return w
 
 

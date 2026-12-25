@@ -108,6 +108,12 @@ func has_item(item_id: String) -> bool:
 	return data.key_items.has(StringName(item_id))
 
 
+## The level of a merchant's stall at camp, 1 to 3 (Slice 4.5):
+## [code]if stall_level("gunsmith") < 3[/code].
+func stall_level(merchant: String) -> int:
+	return data.stall_level(StringName(merchant))
+
+
 ## Stamps on the Appointment Slip.
 func stamps() -> int:
 	return data.stamps.size()

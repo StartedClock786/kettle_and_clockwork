@@ -254,6 +254,8 @@ func _all_heritage_tour() -> void:
 func _all_light_tax() -> void:
 	_party([&"gunslinger", &"brute"])
 	await _camp()
+	# Slice 4.5: Ricochet III waits for stall level 2, the Flare Round for 3.
+	await _buy(GunsmithShop.STALL_ROW)
 	for id: StringName in LightTax.GUNSMITH_UPGRADES:
 		await _buy(id)
 	await _physics(2)
@@ -295,6 +297,7 @@ func _all_light_tax() -> void:
 	assert_bool(_p().modal is GunsmithShop).is_true()
 	if _p().has_modal():
 		_p().modal.call(&"close")
+	await _buy(GunsmithShop.STALL_ROW)
 	await _buy(LightTax.FLARE_UPGRADE)
 	_assert_done(LightTax.QUEST)
 
@@ -651,8 +654,9 @@ func _rest(id: StringName, phase: StringName) -> void:
 func _buy(id: StringName) -> void:
 	var shop: GunsmithShop = _region().gunsmith_stall().interact(_p())
 	assert_bool(shop.select_id(id)).override_failure_message("%s not on the shelf" % id).is_true()
-	assert_bool(shop.choose()).override_failure_message("cannot buy %s: %s, wallet %d Cores, %s" % [
-		id, shop.row_text(id), _gs.wallet().cores, _gs.wallet().materials]).is_true()
+	assert_bool(shop.choose()).override_failure_message("cannot buy %s: %s, wallet %d Cores, %d Brass, %s" % [
+		id, shop.row_text(id), _gs.wallet().cores, _gs.wallet().coins,
+		_gs.wallet().materials]).is_true()
 	shop.close()
 	await _physics(1)
 

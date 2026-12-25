@@ -18,6 +18,7 @@ display_name = "Ricochet II"
 effect_text = "Bullets bounce twice."
 cost = {
 &"brass_scrap": 2,
+&"coins": 8,
 &"cores": 1
 }
 requires = &""
@@ -38,6 +39,7 @@ display_name = "Ricochet III"
 effect_text = "Bullets bounce three times."
 cost = {
 &"brass_scrap": 3,
+&"coins": 12,
 &"cores": 1
 }
 requires = &"gs_ricochet_2"
@@ -59,6 +61,7 @@ display_name = "Heavier Rounds"
 effect_text = "Shots deal 20% more damage."
 cost = {
 &"brass_scrap": 2,
+&"coins": 8,
 &"cores": 1
 }
 requires = &""
@@ -84,6 +87,7 @@ merchant = &"gunsmith"
 display_name = "Wide Volley"
 effect_text = "Fan Volley fires 7 bullets across 80 degrees."
 cost = {
+&"coins": 8,
 &"cores": 1,
 &"wax_seal": 1
 }
@@ -104,6 +108,8 @@ merchant = &"gunsmith"
 display_name = "Flare Round"
 effect_text = "Hold E: a flare that scares enemies, burns garlic clouds away and lights lamps."
 cost = {
+&"brass_scrap": 3,
+&"coins": 20,
 &"cores": 3
 }
 requires = &""

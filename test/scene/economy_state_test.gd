@@ -86,16 +86,6 @@ func test_new_game_empties_everything_new() -> void:
 	assert_dict(SaveCodec.to_dict(gs.data)).is_equal(SaveCodec.to_dict(SaveData.new()))
 
 
-func test_the_stall_level_locks_no_move_yet() -> void:
-	# Chunk 2 wires the gate. Until then the shop is exactly Slice 4's.
-	var gs: Node = _gs()
-	gs.add_cores(2)
-	gs.add_material(Wallet.BRASS_SCRAP, 5)
-	assert_int(gs.data.stall_level(&"gunsmith")).is_equal(1)
-	assert_bool(gs.buy_upgrade(&"gs_ricochet_2")).is_true()
-	assert_bool(gs.buy_upgrade(&"gs_ricochet_3")).is_true()
-
-
 # --- F1 ---
 
 func test_the_brass_button_adds_50_and_saves() -> void:

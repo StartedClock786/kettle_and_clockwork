@@ -8,6 +8,8 @@ extends RefCounted
 enum Tier { L2, L3, MASTER }
 
 var id: StringName = &""
+## Merchant that sells it, such as gunsmith.
+var merchant: StringName = &""
 var display_name: String = ""
 var effect_text: String = ""
 ## Resource id to amount, in [Wallet] cost form.

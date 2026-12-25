@@ -92,8 +92,11 @@ func test_the_flare_round_is_on_gus_shelf_only_with_the_formula_and_four_upgrade
 	assert_bool(_panel().give_formula()).is_false()
 	shop = stall.interact(_p1())
 	assert_array(shop.ids()).contains([&"gs_flare_round"])
-	# Three Cores buy it.
+	# Three Cores, three Gear Scrap and 20 brass buy it, off a level 3 stall.
+	_gs.raise_stall(&"gunsmith")
 	_gs.add_cores(3)
+	_gs.add_material(Wallet.BRASS_SCRAP, 3)
+	_gs.add_coins(20)
 	assert_bool(shop.select_id(&"gs_flare_round")).is_true()
 	assert_bool(shop.choose()).is_true()
 	assert_bool(_gs.data.upgrades_owned.has(&"gs_flare_round")).is_true()
