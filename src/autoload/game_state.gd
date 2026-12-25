@@ -210,6 +210,27 @@ func add_coins(amount: int) -> int:
 	return taken
 
 
+## The Brass Coins the next level of [param merchant]'s stall costs, or 0 at
+## the last level.
+func stall_price(merchant: StringName) -> int:
+	var e: EconomyTuning = economy()
+	return StallRules.next_price(data.stall_level(merchant), e.stall_2_price,
+		e.stall_3_price)
+
+
+## Buys the next level of [param merchant]'s stall with Brass Coins, and
+## saves. False, changing nothing, at the last level or when short.
+func buy_stall_level(merchant: StringName) -> bool:
+	var level: int = data.stall_level(merchant)
+	if level >= StallRules.LAST or not data.wallet.spend({Wallet.COINS: stall_price(merchant)}):
+		return false
+	data.set_stall_level(merchant, level + 1)
+	wallet_changed.emit()
+	upgrades_changed.emit()
+	save()
+	return true
+
+
 ## Debug (F1 panel): one more level for [param merchant]'s stall, unpaid.
 ## Saves. False at the last level.
 func raise_stall(merchant: StringName) -> bool:
@@ -913,6 +934,7 @@ func _rebuild_upgrades() -> void:
 	upgrades.owned = data.upgrades_owned
 	# Shared, not copied: an item given or taken shows on the shelf at once.
 	upgrades.held_items = data.key_items
+	upgrades.stall_levels = data.stall_levels
 
 
 func _catalog() -> UpgradeCatalog:

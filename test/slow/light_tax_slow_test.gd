@@ -266,6 +266,13 @@ func _run_whole_quest(pick: int) -> void:
 	assert_bool(_p().modal is GunsmithShop).is_true()
 	_p().modal.call(&"close")
 	_gs.add_cores(3)
+	_gs.add_material(Wallet.BRASS_SCRAP, 3)
+	_gs.add_coins(20)
+	# Slice 4.5: the quest's last purchase waits for stall level 3.
+	assert_bool(_gs.buy_upgrade(LightTax.FLARE_UPGRADE)).is_false()
+	assert_bool(LightTax.is_done(_gs.data)).is_false()
+	_gs.add_coins(60)
+	assert_bool(_gs.buy_stall_level(&"gunsmith")).is_true()
 	assert_bool(_gs.buy_upgrade(LightTax.FLARE_UPGRADE)).is_true()
 	assert_bool(_gs.quests.state.is_done(QUEST)).is_true()
 	_quit_and_continue()

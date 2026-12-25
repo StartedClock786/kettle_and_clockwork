@@ -90,6 +90,15 @@ func test_gus_points_at_the_shelf_once_the_row_is_lit() -> void:
 	assert_bool(_has(lines, "Four upgrades")).is_false()
 
 
+func test_gus_names_the_stall_level_the_flare_round_needs_until_he_has_it() -> void:
+	for level: int in [1, 2, 3]:
+		var data: SaveData = _data(LightTax.SHELF_STAGE)
+		data.set_stall_level(&"gunsmith", level)
+		var lines: Array[String] = await _run(_ctx("brute", data), "gus")
+		assert_bool(_has(lines, "stall level three")).override_failure_message(str(level)) \
+			.is_equal(level < 3)
+
+
 func test_old_hettie_gives_her_flint_in_the_pieces_stage() -> void:
 	for hero: String in HEROES:
 		var lines: Array[String] = await _run(_ctx(hero, _data(LightTax.PIECES_STAGE)), "hettie")

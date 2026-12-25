@@ -4,6 +4,10 @@ extends PanelContainer
 ## player's HUD layer (2P-readiness) and holds the player still while open
 ## ([member Player.modal]), like [CampfireMenu].
 ##
+## The stall's own row comes first (Slice 4.5 plan sections 2 and 4.2): its
+## next level, for Brass Coins, puts higher moves on sale. The cursor starts
+## on the first move below it, so a hasty second press never buys a level.
+##
 ## Each row: name, effect text, cost and state (available, can't afford,
 ## locked: needs ..., owned). Move up/down selects, Interact buys, Dash or
 ## ui_cancel closes. Buying goes through [code]GameState.buy_upgrade[/code]
@@ -13,14 +17,21 @@ extends PanelContainer
 
 const MERCHANT: StringName = &"gunsmith"
 const TITLE: String = "Gunsmith"
+## The id of the stall's row among the upgrade ids.
+const STALL_ROW: StringName = &"stall_level"
+## What the stall sells from each level on.
+const STALL_TEXTS: Dictionary = {
+	2: "Gus sells level III moves.",
+	3: "Gus sells master moves.",
+}
 
-## The upgrade was bought by [param player].
+## The upgrade (or [constant STALL_ROW]) was bought by [param player].
 signal purchased(id: StringName, player: Player)
 
 var player: Player
 var stall: Node
 var game_state: Node
-var selected: int = 0
+var selected: int = 1
 
 var _title: Label
 var _wallet: Label
@@ -53,14 +64,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(360, 0)
 	# Centred on the screen: anchor to the middle, then offset from it. (Setting
-	# position here would place the menu at absolute (-180, -130), off screen.)
+	# position here would place the menu at absolute (-180, -200), off screen.)
 	set_anchors_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_END
 	offset_left = -180.0
 	offset_right = 180.0
-	offset_top = -130.0
-	offset_bottom = -130.0
+	offset_top = -200.0
+	offset_bottom = -200.0
 	# A nearly solid background, so the hero sprite behind does not show through.
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.09, 0.09, 0.11, 0.94)
@@ -81,6 +92,8 @@ func _ready() -> void:
 	box.add_child(_lines)
 	if game_state != null and game_state.has_signal(&"wallet_changed"):
 		game_state.wallet_changed.connect(_render)
+	if game_state != null and game_state.has_signal(&"upgrades_changed"):
+		game_state.upgrades_changed.connect(_render)
 	_render()
 
 
@@ -103,44 +116,69 @@ func ids() -> Array[StringName]:
 	return out
 
 
+## Every row's id, top to bottom: the stall, then the upgrades on sale.
+func row_ids() -> Array[StringName]:
+	var out: Array[StringName] = [STALL_ROW]
+	out.append_array(ids())
+	return out
+
+
 func selected_id() -> StringName:
-	var list: Array[StringName] = ids()
+	var list: Array[StringName] = row_ids()
 	return list[selected] if selected < list.size() else &""
 
 
+func stall_level() -> int:
+	return game_state.data.stall_level(MERCHANT)
+
+
 func row_state(id: StringName) -> ShopRules.RowState:
+	if id == STALL_ROW:
+		return ShopRules.stall_state(stall_level(), game_state.stall_price(MERCHANT),
+			game_state.wallet())
 	return ShopRules.row_state(_upgrades(), game_state.wallet(), id)
 
 
 ## The row of [param id] as shown: name, cost, state, then the effect text.
 func row_text(id: StringName) -> String:
-	var spec: UpgradeSpec = _upgrades().spec(id)
 	var state: ShopRules.RowState = row_state(id)
+	if id == STALL_ROW:
+		return _stall_text(state)
+	var spec: UpgradeSpec = _upgrades().spec(id)
 	var needs: String = ""
-	if state == ShopRules.RowState.LOCKED and _upgrades().spec(spec.requires) != null:
-		needs = _upgrades().spec(spec.requires).display_name
+	if state == ShopRules.RowState.LOCKED:
+		needs = ShopRules.needs_text(_upgrades(), id)
 	return "%s  [%s]  %s\n      %s" % [spec.display_name, ShopRules.cost_text(spec.cost),
 		ShopRules.state_text(state, needs), spec.effect_text]
+
+
+## The stall's row: the next level with its price, or the last one, owned.
+func _stall_text(state: ShopRules.RowState) -> String:
+	if state == ShopRules.RowState.OWNED:
+		return "Stall level %d  %s\n      Gus sells everything he makes." % [
+			StallRules.LAST, ShopRules.state_text(state)]
+	var next: int = stall_level() + 1
+	return "Stall level %d  [%s]  %s\n      %s" % [next,
+		ShopRules.cost_text({Wallet.COINS: game_state.stall_price(MERCHANT)}),
+		ShopRules.state_text(state), STALL_TEXTS[next]]
 
 
 ## Every row as shown, in order.
 func rows() -> Array[String]:
 	var out: Array[String] = []
-	for id: StringName in ids():
+	for id: StringName in row_ids():
 		out.append(row_text(id))
 	return out
 
 
 func move(step: int) -> void:
-	var count: int = ids().size()
-	if count == 0:
-		return
+	var count: int = row_ids().size()
 	selected = posmod(selected + step, count)
 	_render()
 
 
 func select_id(id: StringName) -> bool:
-	var i: int = ids().find(id)
+	var i: int = row_ids().find(id)
 	if i < 0:
 		return false
 	selected = i
@@ -148,11 +186,13 @@ func select_id(id: StringName) -> bool:
 	return true
 
 
-## Interact: buys the selected upgrade if it can be bought. Returns true on
+## Interact: buys the selected row if it can be bought. Returns true on
 ## a purchase.
 func choose() -> bool:
 	var id: StringName = selected_id()
-	if id == &"" or not game_state.buy_upgrade(id):
+	var bought: bool = game_state.buy_stall_level(MERCHANT) if id == STALL_ROW \
+			else id != &"" and game_state.buy_upgrade(id)
+	if not bought:
 		return false
 	if player != null and is_instance_valid(player):
 		player.flash_wallet(game_state.wallet())
@@ -170,6 +210,9 @@ func close() -> void:
 	if game_state != null and game_state.has_signal(&"wallet_changed") \
 			and game_state.wallet_changed.is_connected(_render):
 		game_state.wallet_changed.disconnect(_render)
+	if game_state != null and game_state.has_signal(&"upgrades_changed") \
+			and game_state.upgrades_changed.is_connected(_render):
+		game_state.upgrades_changed.disconnect(_render)
 	if player != null and is_instance_valid(player):
 		player.close_modal(self)
 	if is_inside_tree():
@@ -208,12 +251,13 @@ func _render() -> void:
 	if _lines == null or game_state == null:
 		return
 	var w: Wallet = game_state.wallet()
-	_wallet.text = "Cores %d   Shards %d/10   Gear Scrap %d   Wax Seal %d" % [
-		w.cores, w.shards, w.material(Wallet.BRASS_SCRAP), w.material(Wallet.WAX_SEAL)]
+	_wallet.text = "Cores %d   Shards %d/10   Gear Scrap %d   Wax Seal %d   Brass %d/%d" % [
+		w.cores, w.shards, w.material(Wallet.BRASS_SCRAP), w.material(Wallet.WAX_SEAL),
+		w.coins, w.coin_limit]
 	for child: Node in _lines.get_children():
 		_lines.remove_child(child)
 		child.queue_free()
-	var list: Array[StringName] = ids()
+	var list: Array[StringName] = row_ids()
 	for i: int in list.size():
 		var row := Label.new()
 		row.text = ("> " if i == selected else "   ") + row_text(list[i])

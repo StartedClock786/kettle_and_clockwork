@@ -1,5 +1,6 @@
 extends RefCounted
-## The four Gunsmith upgrades from Slice 2 plan section 4.6, built in code for
+## The four Gunsmith upgrades from Slice 2 plan section 4.6 (at Slice 4.5's
+## prices; no tiers, so the stall level gates none of them), built in code for
 ## the pure tests. Chunk 0's UpgradeCatalog.tres holds the same data.
 
 const RICOCHET_2: StringName = &"gs_ricochet_2"
@@ -18,16 +19,16 @@ const FLARE_ROUND: StringName = &"gunslinger.flare_round"
 static func catalog() -> Array[UpgradeSpec]:
 	var list: Array[UpgradeSpec] = []
 	list.append(UpgradeSpec.new(RICOCHET_2,
-			{&"cores": 1, &"brass_scrap": 2},
+			{&"cores": 1, &"brass_scrap": 2, &"coins": 8},
 			[StatMod.new(MAX_BOUNCES, 1.0)] as Array[StatMod]))
 	list.append(UpgradeSpec.new(RICOCHET_3,
-			{&"cores": 1, &"brass_scrap": 3},
+			{&"cores": 1, &"brass_scrap": 3, &"coins": 12},
 			[StatMod.new(MAX_BOUNCES, 1.0)] as Array[StatMod], RICOCHET_2))
 	list.append(UpgradeSpec.new(HEAVY_ROUNDS,
-			{&"cores": 1, &"brass_scrap": 2},
+			{&"cores": 1, &"brass_scrap": 2, &"coins": 8},
 			[StatMod.new(SHOT_DAMAGE, 0.0, 1.2)] as Array[StatMod]))
 	list.append(UpgradeSpec.new(WIDE_VOLLEY,
-			{&"cores": 1, &"wax_seal": 1},
+			{&"cores": 1, &"wax_seal": 1, &"coins": 8},
 			[StatMod.new(VOLLEY_COUNT, 2.0), StatMod.new(VOLLEY_FAN, 20.0)] as Array[StatMod],
 			&"", true))
 	return list
@@ -45,4 +46,5 @@ static func rich_wallet() -> Wallet:
 	w.add_cores(10)
 	w.add_material(&"brass_scrap", 20)
 	w.add_material(&"wax_seal", 5)
+	w.add_coins(200)
 	return w

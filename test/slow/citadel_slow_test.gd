@@ -201,6 +201,8 @@ func test_a_thorough_clear_reaches_the_kill_target_and_pays_for_the_required_upg
 			"Shards", w.shards, "Gear Scrap", w.material(Wallet.BRASS_SCRAP))
 		assert_int(w.cores).is_greater_equal(3)
 		assert_int(w.material(Wallet.BRASS_SCRAP)).is_greater_equal(7)
+		# Ricochet III waits for stall level 2, bought from the same purse.
+		assert_bool(_gs.buy_stall_level(&"gunsmith")).is_true()
 		for id: StringName in REQUIRED:
 			assert_bool(_gs.buy_upgrade(id)).override_failure_message(String(id)).is_true()
 		assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(0)

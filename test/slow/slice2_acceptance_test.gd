@@ -326,7 +326,8 @@ func _play(seed_value: int, win_challenges: bool, persist: bool) -> Node:
 	assert_bool(_field_state().runner_caught).is_true()
 
 	# Back to camp and the Gunsmith, one purchase per step.
-	var wish: Array[StringName] = REQUIRED.duplicate()
+	# Slice 4.5: stall level 2 before Ricochet III, from the run's own purse.
+	var wish: Array[StringName] = [R2, HEAVY, GunsmithShop.STALL_ROW, R3]
 	wish.append(WIDE)
 	for id: StringName in wish:
 		_begin_step()
@@ -362,6 +363,8 @@ func _check_end_state(gs: Node, win_challenges: bool) -> String:
 	for id: StringName in REQUIRED:
 		if not gs.upgrades.is_owned(id):
 			problems.append("%s not bought" % id)
+	if gs.data.stall_level(&"gunsmith") != 2:
+		problems.append("stall level %d" % gs.data.stall_level(&"gunsmith"))
 	var wide: bool = gs.upgrades.is_owned(WIDE)
 	if wide != win_challenges:
 		problems.append("Wide Volley owned: %s" % wide)

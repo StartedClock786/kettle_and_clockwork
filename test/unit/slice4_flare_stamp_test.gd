@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Slice 4 chunk 0: the Flare Round in the upgrade catalog (plan sections 2
-## and 4.6: 3 Cores, all four Gunsmith upgrades and the Lamplighter's Formula
+## and 4.6; Slice 4.5 prices: 3 Cores, 3 Gear Scrap, 20 brass; all four Gunsmith upgrades and the Lamplighter's Formula
 ## first; not on the shelf without the Formula) and the stamp source aliases
 ## (section 2: a notary and its stamp quest count as one source).
 
@@ -18,7 +18,10 @@ func before_test() -> void:
 
 
 func _state() -> UpgradeState:
-	return UpgradeState.new(_catalog.to_specs())
+	var u := UpgradeState.new(_catalog.to_specs())
+	# The stall gate has its own tests (stall_level_test.gd).
+	u.stall_levels = {&"gunsmith": 3}
+	return u
 
 
 # --- the catalog entry ---
@@ -31,7 +34,7 @@ func test_the_flare_round_is_the_gunsmiths_fifth_upgrade() -> void:
 	assert_array(_catalog.ids()).is_equal(FOUR + [FLARE])
 	var d: UpgradeDef = _catalog.get_def(FLARE)
 	assert_str(String(d.merchant)).is_equal("gunsmith")
-	assert_dict(d.cost).is_equal({&"cores": 3})
+	assert_dict(d.cost).is_equal({&"cores": 3, &"brass_scrap": 3, &"coins": 20})
 	assert_array(d.requires_also).is_equal(FOUR)
 	assert_array(d.requires_items).is_equal([FORMULA])
 	assert_array(d.effects.map(func(e: StatModDef) -> StringName: return e.key)) \
@@ -87,6 +90,8 @@ func test_two_cores_are_not_enough() -> void:
 	u.owned.append_array(FOUR)
 	var w := Wallet.new()
 	w.add_cores(2)
+	w.add_material(Wallet.BRASS_SCRAP, 3)
+	w.add_coins(20)
 	assert_bool(u.can_buy(FLARE, w)).is_false()
 
 

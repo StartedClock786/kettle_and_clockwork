@@ -130,6 +130,7 @@ func test_catalog_matches_the_plan_table() -> void:
 func test_catalog_specs_drive_the_resolver() -> void:
 	var specs: Array[UpgradeSpec] = _tuning.upgrades.to_specs()
 	var state := UpgradeState.new(specs)
+	state.stall_levels = {&"gunsmith": 2}
 	var wallet: Wallet = Fixture.rich_wallet()
 	for id: StringName in [Fixture.RICOCHET_2, Fixture.RICOCHET_3, Fixture.HEAVY_ROUNDS, Fixture.WIDE_VOLLEY]:
 		assert_bool(state.buy(id, wallet)).is_true()

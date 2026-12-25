@@ -380,6 +380,7 @@ func test_debug_core_and_scrap_buy_ricochet_2() -> void:
 	_camp()
 	_panel().add_core()
 	_panel().add_brass_scrap()
+	_panel().add_coins_button.pressed.emit()
 	assert_bool(_gs.buy_upgrade(&"gs_ricochet_2")).is_true()
 	assert_int(_gs.wallet().material(Wallet.BRASS_SCRAP)).is_equal(3)
 

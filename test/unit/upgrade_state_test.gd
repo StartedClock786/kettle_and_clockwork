@@ -56,17 +56,20 @@ func test_owned_upgrade_is_not_rebuyable() -> void:
 func test_cannot_buy_when_short_and_nothing_changes() -> void:
 	var w := Wallet.new()
 	w.add_cores(1)
+	w.add_coins(8)
 	w.add_material(&"brass_scrap", 1)
 	assert_bool(_u.can_buy(Fx.RICOCHET_2, w)).is_false()
 	assert_bool(_u.buy(Fx.RICOCHET_2, w)).is_false()
 	assert_bool(_u.is_owned(Fx.RICOCHET_2)).is_false()
 	assert_int(w.cores).is_equal(1)
 	assert_int(w.material(&"brass_scrap")).is_equal(1)
+	assert_int(w.coins).is_equal(8)
 
 
 func test_wide_volley_needs_a_wax_seal() -> void:
 	var w := Wallet.new()
 	w.add_cores(5)
+	w.add_coins(8)
 	w.add_material(&"brass_scrap", 10)
 	assert_bool(_u.can_buy(Fx.WIDE_VOLLEY, w)).is_false()
 	w.add_material(&"wax_seal", 1)
@@ -88,12 +91,14 @@ func test_unknown_upgrade_cannot_be_bought() -> void:
 	assert_int(w.cores).is_equal(10)
 
 
-func test_three_required_upgrades_cost_three_cores_and_seven_scrap() -> void:
+func test_three_required_upgrades_cost_three_cores_seven_scrap_and_28_brass() -> void:
 	var w := Wallet.new()
 	w.add_cores(3)
+	w.add_coins(28)
 	w.add_material(&"brass_scrap", 7)
 	assert_bool(_u.buy(Fx.RICOCHET_2, w)).is_true()
 	assert_bool(_u.buy(Fx.RICOCHET_3, w)).is_true()
 	assert_bool(_u.buy(Fx.HEAVY_ROUNDS, w)).is_true()
 	assert_int(w.cores).is_equal(0)
 	assert_int(w.material(&"brass_scrap")).is_equal(0)
+	assert_int(w.coins).is_equal(0)
