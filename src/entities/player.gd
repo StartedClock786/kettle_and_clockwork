@@ -374,6 +374,22 @@ func heal_active_fraction(fraction: float) -> float:
 	return healed
 
 
+## Banked Embers (Slice 4.5 plan section 4.4): heals every standing hero of
+## the party for one tick, [param fraction] of max HP in all over
+## [param seconds]. [param given] (hero id -> HP already given) is updated
+## with the HP actually restored, so a full hero uses nothing up. A downed
+## hero stays down.
+func warm_party(given: Dictionary, delta: float, fraction: float, seconds: float) -> void:
+	for slot: HeroSlot in party.slots:
+		if slot.is_dead():
+			continue
+		var id: StringName = slot.hero_id()
+		var had: float = float(given.get(id, 0.0))
+		given[id] = had + slot.health.heal(CampLevels.embers_heal(slot.health.max_hp, had,
+			delta, fraction, seconds))
+	refresh_hud()
+
+
 ## Shows the wallet counter on this player's screen for 2 s, with PURSE FULL
 ## under it when coins had to stay behind ([param purse_full]).
 func flash_wallet(wallet: Wallet, purse_full: bool = false) -> void:
