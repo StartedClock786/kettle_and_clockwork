@@ -16,11 +16,20 @@ extends Area2D
 ## ([method OverQuota.arrive], at a rest) he waits beside it, a
 ## [HoraceGiver] child ([method HoraceGiver.sync]) on load and after each
 ## rest.
+##
+## Slice 4.5 (plan section 4.4): the shared Campfire level draws every flame
+## larger, and from level 2 a discovered Campfire heals the parties standing
+## near it ([method warm], Banked Embers) without a rest.
 
 signal rested(player: Player)
 
 ## The id in the save and in [WorldMap] (&"camp", &"field"). Empty = stub.
 @export var campfire_id: StringName = &""
+
+## How much larger the flame is drawn per Campfire level above the first.
+const FLAME_STEP: float = 0.35
+
+var _drawn_level: int = CampLevels.FIRST
 
 
 func _ready() -> void:
@@ -29,6 +38,47 @@ func _ready() -> void:
 	add_to_group(&"interactables")
 	# Slice 4 (Over Quota): Horace waits here once he has arrived.
 	_sync_horace.call_deferred()
+
+
+func _physics_process(delta: float) -> void:
+	if level() != _drawn_level:
+		queue_redraw()
+	warm(delta)
+
+
+## The shared Campfire level; the first for the stub and without a GameState.
+func level() -> int:
+	var gs: Node = _game_state()
+	return (gs.data as SaveData).campfire_level if gs != null else CampLevels.FIRST
+
+
+## How large the flame is drawn (1 = the first level).
+func flame_scale() -> float:
+	return 1.0 + FLAME_STEP * float(level() - CampLevels.FIRST)
+
+
+## Banked Embers for one tick: from Campfire level 2, a discovered Campfire
+## heals the party of every player standing within reach, a share of max HP
+## in all until the next rest. It is not a rest: nothing respawns, nobody is
+## revived and the respawn point stays.
+func warm(delta: float) -> void:
+	var gs: Node = _game_state()
+	if gs == null or not CampLevels.has_embers(level()) \
+			or not (gs.data as SaveData).campfires_discovered.has(campfire_id):
+		return
+	var e: EconomyTuning = gs.economy()
+	for p: Player in Region.of(self).players():
+		if global_position.distance_to(p.global_position) <= e.embers_radius:
+			p.warm_party(gs.embers_for(campfire_id, p.player_index), delta,
+				e.embers_heal, e.embers_time)
+
+
+## The region's GameState, or null for the stub.
+func _game_state() -> Node:
+	if campfire_id == &"":
+		return null
+	var region: Region = Region.of(self)
+	return region.game_state if region != null else null
 
 
 func _sync_horace() -> void:
@@ -67,7 +117,9 @@ func rest(player: Player, wake: StringName = &"") -> void:
 
 
 func _draw() -> void:
-	# Placeholder: log ring and flame.
+	# Placeholder: log ring and flame (larger per Campfire level).
+	_drawn_level = level()
+	var s: float = flame_scale()
 	draw_arc(Vector2.ZERO, 14.0, 0.0, TAU, 20, Color(0.45, 0.3, 0.18), 5.0)
-	draw_circle(Vector2(0, -4), 8.0, Color(1.0, 0.55, 0.15))
-	draw_circle(Vector2(0, -6), 4.0, Color(1.0, 0.85, 0.35))
+	draw_circle(Vector2(0, -4) * s, 8.0 * s, Color(1.0, 0.55, 0.15))
+	draw_circle(Vector2(0, -6) * s, 4.0 * s, Color(1.0, 0.85, 0.35))

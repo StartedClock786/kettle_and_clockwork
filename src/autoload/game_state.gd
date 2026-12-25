@@ -48,6 +48,9 @@ var clusters_cleared: Dictionary = {}
 var runner_escaped: Dictionary = {}
 ## Challenge ids failed since the last rest.
 var challenges_failed: Array[StringName] = []
+## Campfire id -> player index -> hero id -> HP its Banked Embers have given
+## since the last rest (Slice 4.5 plan section 4.4).
+var embers_given: Dictionary = {}
 ## Player index -> index of the active hero, carried with [member party_hp]
 ## across scene changes.
 var party_active: Dictionary = {}
@@ -557,6 +560,7 @@ func wire_dialogue(ctx: DialogueContext) -> void:
 ## Clears every session-only value (as after a rest or a fresh start).
 func reset_session() -> void:
 	parties.clear()
+	embers_given.clear()
 	party_hp.clear()
 	party_active.clear()
 	clusters_cleared.clear()
@@ -862,12 +866,16 @@ func discover_campfire(campfire_id: StringName) -> bool:
 ## A rest at [param campfire_id] in [param region_id]: discovers it, makes it
 ## the respawn point, clears the session state of that region (clusters
 ## cleared, Runner escaped, failed challenges) and every stored party HP
-## (everyone is healed), then saves. Slice 2 plan section 4.1.
+## (everyone is healed), then saves. Slice 2 plan section 4.1. Slice 4.5
+## section 4.4: every Campfire's Banked Embers glow again, and at Campfire
+## level 3 an empty tonic belt gets one.
 func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 	data.discover_campfire(campfire_id)
 	data.respawn_campfire = campfire_id
 	party_hp.clear()
 	party_active.clear()
+	embers_given.clear()
+	data.tonics = CampLevels.tonics_after_rest(data.campfire_level, data.tonics)
 	clusters_cleared.erase(region_id)
 	runner_escaped.erase(region_id)
 	var keep: Array[StringName] = []
@@ -877,6 +885,14 @@ func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 	challenges_failed = keep
 	OverQuota.arrive(data, region_id, campfire_id)
 	save()
+
+
+## The HP [param campfire_id]'s Banked Embers have given each hero of
+## [param player_index] since the last rest: hero id -> HP, the live
+## Dictionary (the Campfire adds to it).
+func embers_for(campfire_id: StringName, player_index: int) -> Dictionary:
+	var fire: Dictionary = embers_given.get_or_add(campfire_id, {})
+	return fire.get_or_add(player_index, {})
 
 
 # --- Over Quota (Slice 4 plan section 4.8 quest 12) ---
