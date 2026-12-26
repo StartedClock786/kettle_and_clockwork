@@ -31,9 +31,9 @@ Landlord: Tonic. It's roof. It's good roof.
 
 ~ eel_mongers_shack
 if boss_beaten()
-	Eel-Monger: Collector's beaten, they say. Eel licence is still three coppers. Tradition.
-Eel-Monger: Eels! Three for two coppers!
-Eel-Monger: Eel licence, three coppers. Can't hold an eel without one. Can't hold one with one, either. Slippery.
+	Eel-Monger: Collector's beaten, they say. Eel licence is still three brass. Tradition.
+Eel-Monger: Eels! Three for two brass!
+Eel-Monger: Eel licence, three brass. Can't hold an eel without one. Can't hold one with one, either. Slippery.
 if active_hero == "brute"
 	Brute: I'll hold it without a licence.
 	Eel-Monger: That's what they all say. Then it's in your shirt.
@@ -129,7 +129,7 @@ if boss_beaten()
 if phase() == "night"
 	Cobbler: After dark the left ones go cheap. Nobody sees you hop.
 Cobbler: Single shoes. Finest on the Row.
-Cobbler: The right one's two coppers. The left one is taxed as a luxury.
+Cobbler: The right one's two brass. The left one is taxed as a luxury.
 if active_hero == "brute"
 	Brute: I'll hop.
 	Cobbler: Hopping licence is round the corner.
@@ -147,8 +147,8 @@ else
 ~ madame_fortuna
 if boss_beaten()
 	Madame Fortuna: I foresaw the Collector's fall. I'm charging a fine for not listening.
-Madame Fortuna: Sit, sit. Cross my palm with copper and I shall read your future.
-Madame Fortuna: I see... a fine. Late filing. Ninety coppers. The spirits are never wrong.
+Madame Fortuna: Sit, sit. Cross my palm with brass and I shall read your future.
+Madame Fortuna: I see... a fine. Late filing. Ninety brass. The spirits are never wrong.
 if active_hero == "brute"
 	Brute: I didn't file anything.
 	Madame Fortuna: That is why it is late, dear.
@@ -202,7 +202,7 @@ else
 ~ dents_in_and_out
 if boss_beaten()
 	Armourer: The Collector's armour came in. Dented. Free of charge, for once.
-Armourer: Dents knocked out, two coppers.
+Armourer: Dents knocked out, two brass.
 Armourer: Dents knocked in, free of charge. Very popular with the regulars.
 if active_hero == "brute"
 	Brute: I do that for free too.

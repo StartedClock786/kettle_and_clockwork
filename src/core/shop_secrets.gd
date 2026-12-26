@@ -26,7 +26,7 @@ const PROMPTS: Array[String] = [
 	"Fill in", "Blow out", "Inspect", "Open", "Turn", "Pull", "Open", "Sniff", "Look",
 ]
 const STAMPS: Array[String] = [
-	"EEL AT LARGE", "DARKNESS TAX: 1 COPPER", "PAID IN FULL", "TERMS: FOREVER",
+	"EEL AT LARGE", "DARKNESS TAX: 1 BRASS", "PAID IN FULL", "TERMS: FOREVER",
 	"PRESSED, UNREAD", "FORM 0 ISSUED", "PENDING", "SANS-AIL", "SMILE APPROVED",
 ]
 ## The prompt once the gag has played.
