@@ -109,6 +109,21 @@ func test_the_prices_are_read_live_from_the_tuning() -> void:
 	assert_int(_gs.wallet().coins).is_equal(0)
 
 
+## Chunk 8: a move's price moved on F1 counts at once, in a game under way.
+func test_a_moves_price_moved_on_the_panel_is_what_gus_asks() -> void:
+	_rich()
+	_gs.add_coins(20)
+	var shop: GunsmithShop = _shop()
+	var panel: TuningPanel = auto_free(TuningPanel.new())
+	add_child(panel)
+	assert_bool(panel.set_value("upgrade/gs_ricochet_2/cost:coins", 21.0)).is_true()
+	assert_str(shop.row_text(R2)).contains("21 Brass").contains("can't afford")
+	assert_bool(_choose(shop, R2)).is_false()
+	panel.set_value("upgrade/gs_ricochet_2/cost:coins", 5.0)
+	assert_bool(_choose(shop, R2)).is_true()
+	assert_int(_gs.wallet().coins).is_equal(15)
+
+
 func test_an_open_shop_shows_a_level_raised_elsewhere_at_once() -> void:
 	var shop: GunsmithShop = _shop()
 	_gs.raise_stall(GUS)

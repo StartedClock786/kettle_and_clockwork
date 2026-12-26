@@ -800,6 +800,8 @@ func _build_row(p: TuningParam) -> Control:
 		label.text = "%s (%s)" % [p.field, p.hero_id]
 	elif p.source == "challenge":
 		label.text = "%s (%s)" % [p.field, p.challenge_id]
+	elif p.source == "upgrade":
+		label.text = "%s (%s)" % [p.field.get_slice(":", 1), p.upgrade_id]
 	label.custom_minimum_size.x = LABEL_WIDTH
 	label.clip_text = true
 	row.add_child(label)

@@ -35,6 +35,18 @@ const VAMPIRE_ENEMY_IDS: Array[String] = ["walker", "shielded", "flyer", "digger
 const MATCHUP_MIN: float = 0.5
 const MATCHUP_MAX: float = 1.5
 const MATCHUP_STEP: float = 0.05
+## What each Gunsmith move costs (Slice 4.5 plan section 4.2), in catalog
+## order, and the top of each resource's slider.
+const MOVE_COSTS: Dictionary = {
+	"gs_ricochet_2": ["cores", "brass_scrap", "coins"],
+	"gs_ricochet_3": ["cores", "brass_scrap", "coins"],
+	"gs_heavy_rounds": ["cores", "brass_scrap", "coins"],
+	"gs_wide_volley": ["cores", "wax_seal", "coins"],
+	"gs_flare_round": ["cores", "brass_scrap", "coins"],
+}
+const MOVE_COST_MAX: Dictionary = {
+	"cores": 20.0, "brass_scrap": 50.0, "wax_seal": 10.0, "coins": 500.0,
+}
 
 
 ## The Slice 2 extras Dictionary from the live tuning data (the Tuning
@@ -54,6 +66,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"ame1": tuning.get(&"ame1"),
 		"brassbottom": tuning.get(&"brassbottom"),
 		"economy": tuning.get(&"economy"),
+		"upgrades": tuning.get(&"upgrades"),
 	}
 
 
@@ -70,8 +83,9 @@ static func all() -> Array[TuningParam]:
 	return out
 
 
-## The Slice 4.5 values (plan section 4.8): every value of
-## economy_tuning.tres, keys "economy/<field>", under one heading.
+## The Slice 4.5 values (plan section 4.8) under one heading: every value of
+## economy_tuning.tres, keys "economy/<field>", then the moves' costs
+## ([method move_costs]).
 static func slice4_5() -> Array[TuningParam]:
 	var out: Array[TuningParam] = []
 	for row: Array in [
@@ -122,6 +136,18 @@ static func slice4_5() -> Array[TuningParam]:
 			["stone_safety_2", 0.0, 10.0, 0.1, false]]:
 		out.append(TuningParam.of("economy", row[0] as String, row[1] as float,
 			row[2] as float, row[3] as float, row[4] as bool).in_group("Economy"))
+	out.append_array(move_costs())
+	return out
+
+
+## What every Gunsmith move costs (section 4.2, in upgrade_catalog.tres),
+## keys "upgrade/<move id>/cost:<wallet id>".
+static func move_costs() -> Array[TuningParam]:
+	var out: Array[TuningParam] = []
+	for id: String in MOVE_COSTS:
+		for resource: String in MOVE_COSTS[id]:
+			out.append(TuningParam.upgrade_cost(id, resource,
+				MOVE_COST_MAX[resource] as float).in_group("Economy"))
 	return out
 
 
@@ -660,6 +686,8 @@ static func read(param: TuningParam, globals: GlobalTuning, matchups: MatchupTab
 	var target: Object = _target(param, globals, heroes, extra)
 	if target == null:
 		return 0.0
+	if param.source == "upgrade":
+		return float((target as UpgradeDef).cost.get(_cost_id(param), 0))
 	var item: Array = _array_item(target, param.field)
 	if not item.is_empty():
 		var values: PackedFloat32Array = target.get(item[0])
@@ -678,6 +706,9 @@ static func write(param: TuningParam, globals: GlobalTuning, matchups: MatchupTa
 	var target: Object = _target(param, globals, heroes, extra)
 	if target == null:
 		return
+	if param.source == "upgrade":
+		(target as UpgradeDef).cost[_cost_id(param)] = roundi(v)
+		return
 	var item: Array = _array_item(target, param.field)
 	if not item.is_empty():
 		# A field such as "clip_down:1" is one entry of a float array.
@@ -691,6 +722,11 @@ static func write(param: TuningParam, globals: GlobalTuning, matchups: MatchupTa
 	else:
 		# A field such as "night_tint:r" is one channel of a Color.
 		target.set_indexed(param.field, v)
+
+
+## The wallet id in an upgrade's "cost:<wallet id>" field.
+static func _cost_id(param: TuningParam) -> StringName:
+	return StringName(param.field.get_slice(":", 1))
 
 
 ## For a field "name:index" whose property is a float array, [name, index];
@@ -731,6 +767,9 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 		"challenge":
 			var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 			return defs.get(StringName(param.challenge_id)) as Object
+		"upgrade":
+			var catalog: UpgradeCatalog = extra.get("upgrades") as UpgradeCatalog
+			return catalog.get_def(StringName(param.upgrade_id)) if catalog != null else null
 	return globals
 
 
@@ -787,6 +826,11 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 		extra.get("brassbottom") as Object)
 	_append_block(lines, "[economy_tuning.tres]", "economy", "",
 		extra.get("economy") as Object)
+	var catalog: UpgradeCatalog = extra.get("upgrades") as UpgradeCatalog
+	if catalog != null:
+		for id: String in MOVE_COSTS:
+			_append_block(lines, "[upgrade_catalog.tres, %s]" % id, "upgrade", "",
+				catalog.get_def(StringName(id)), "", id)
 	var defs: Dictionary = extra.get("challenges", {}) as Dictionary
 	for id: Variant in defs:
 		_append_block(lines, "[challenge_%s.tres]" % id, "challenge", String(id),
@@ -798,14 +842,17 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 ## [param challenge_id]) read from [param target]; nothing when there are
 ## none or [param target] is null.
 static func _append_block(lines: PackedStringArray, header: String, source: String,
-		challenge_id: String, target: Object, enemy_id: String = "") -> void:
+		challenge_id: String, target: Object, enemy_id: String = "",
+		upgrade_id: String = "") -> void:
 	if target == null:
 		return
 	var block: PackedStringArray = []
 	var printed: Array[String] = []
 	for p: TuningParam in all():
-		if p.source == source and p.challenge_id == challenge_id and p.enemy_id == enemy_id:
-			# One line per property: a Color's channel sliders print it once.
+		if p.source == source and p.challenge_id == challenge_id and p.enemy_id == enemy_id \
+				and p.upgrade_id == upgrade_id:
+			# One line per property: a Color's channel sliders, and the parts
+			# of a cost, print it once.
 			var field: String = p.field.get_slice(":", 0)
 			if printed.has(field):
 				continue

@@ -1,0 +1,263 @@
+{
+	"version": 3,
+	"wallet": {
+		"shards": 2,
+		"cores": 16,
+		"materials": {
+			"brass_scrap": 6,
+			"wax_seal": 1
+		}
+	},
+	"upgrades_owned": [
+		"gs_ricochet_2",
+		"gs_ricochet_3",
+		"gs_heavy_rounds",
+		"gs_wide_volley",
+		"gs_flare_round"
+	],
+	"flags": {
+		"merchant_gunsmith_recruited": true,
+		"first_poop_seen": true,
+		"kettle_spot_seen": false,
+		"mill_wheel_stopped": false,
+		"gaol_alarm_raised": true,
+		"hero_vampire_recruited": true,
+		"garlic_keepers_arrived": true,
+		"vampire_quay_seen": true,
+		"falls_ledge_open": true,
+		"ivy_left_ward": true,
+		"appointment_slip_issued": true,
+		"choice_collateral_dont_tell": false,
+		"choice_collateral_tell": true,
+		"appointment_slip_full": true,
+		"choice_off_with_his_head_natural_causes": false,
+		"choice_off_with_his_head_paperwork": false,
+		"choice_off_with_his_head_cabbage": true,
+		"appointment_kept": true,
+		"boss_tax_collector_defeated": true,
+		"bridge_citadel_lowered": true,
+		"whipple_reveal_seen": true,
+		"over_quota_due_citadel": false,
+		"over_quota_at_citadel_garrison": true,
+		"choice_kill_34_lie": false,
+		"choice_kill_34_truth": true,
+		"choice_death_and_taxes_scrap": false,
+		"choice_death_and_taxes_intern": true,
+		"choice_heritage_tour_lies": false,
+		"choice_heritage_tour_truth": true,
+		"vampire_camp_intro_seen": true,
+		"bakers_row_lit": true,
+		"choice_light_tax_paid": false,
+		"choice_light_tax_burnt": true,
+		"upgrade_gs_flare_round": true,
+		"ambrose_part1_done": true,
+		"over_quota_woolsworth_freed": true,
+		"over_quota_woolsworth_auditioned": true,
+		"over_quota_clockwork_mule_freed": true,
+		"over_quota_clockwork_mule_auditioned": true,
+		"over_quota_croquet_mole_freed": true,
+		"over_quota_croquet_mole_auditioned": true,
+		"choice_over_quota_daughters": false,
+		"choice_over_quota_unlimited": false,
+		"choice_over_quota_sons": true,
+		"receipts_complete": true,
+		"bakers_alley_lit": true,
+		"hedge_gate_west_lit": true,
+		"hedge_gate_east_lit": true,
+		"spot_flare_bakers_alley": true,
+		"shortcut_hedge_gate": true,
+		"spot_flare_hedge_gate": true,
+		"standin_duelist": true,
+		"en_garde_route_fight": true,
+		"florian_pardoned": true,
+		"standin_necromancer": true,
+		"mortimer_dressed": true,
+		"skeleton_closet_route_makeover": true,
+		"mortimer_at_gala": true,
+		"standin_engineer": true,
+		"choice_overtime_kettle": false,
+		"choice_overtime_citadel": true,
+		"spot_duelist_bunkhouse": true,
+		"spot_duelist_arena_gate": true,
+		"spot_engineer_sluice": true,
+		"shortcut_postern": true,
+		"spot_engineer_battlement_switch": true,
+		"spot_necro_mudflat_bridge": true,
+		"spot_necro_guest_wing_lever": true,
+		"refund_paid": true
+	},
+	"campfires_discovered": [
+		"camp",
+		"citadel_wharf",
+		"citadel_bureau",
+		"citadel_garrison",
+		"citadel_outer_ward"
+	],
+	"respawn_campfire": "camp",
+	"regions": {
+		"citadel": {
+			"kill_count": 104,
+			"shards_dropped": 52,
+			"bark_fired": true,
+			"runner_caught": false,
+			"clusters_first_cleared": [
+				"wharf_c2",
+				"garrison_c3",
+				"outer_ward_c2",
+				"outer_ward_c1",
+				"garrison_c1",
+				"gilded_c1",
+				"gilded_c2",
+				"gilded_c3",
+				"outer_ward_c3"
+			],
+			"challenges_completed": [
+				"citadel_outer_ward_c1",
+				"citadel_garrison_c1"
+			],
+			"tobin_kill": 46,
+			"tobin_hero": "brute"
+		}
+	},
+	"roster": [
+		"brute",
+		"gunslinger",
+		"vampire"
+	],
+	"party": [
+		"gunslinger",
+		"brute"
+	],
+	"quests": {
+		"quest_vampire_rescue": {
+			"stage": 9,
+			"done": true
+		},
+		"quest_collateral": {
+			"stage": 4,
+			"done": true
+		},
+		"quest_appointment": {
+			"stage": 3,
+			"done": true
+		},
+		"quest_pending_deceased": {
+			"stage": 3,
+			"done": true
+		},
+		"quest_off_with_his_head": {
+			"stage": 4,
+			"done": true
+		},
+		"quest_bridge_seal": {
+			"stage": 2,
+			"done": true
+		},
+		"quest_kill_34": {
+			"stage": 6,
+			"done": true
+		},
+		"quest_death_and_taxes": {
+			"stage": 4,
+			"done": true
+		},
+		"quest_heritage_tour": {
+			"stage": 3,
+			"done": true
+		},
+		"quest_light_tax": {
+			"stage": 5,
+			"done": true
+		},
+		"quest_small_favour_1": {
+			"stage": 3,
+			"done": true
+		},
+		"quest_over_quota": {
+			"stage": 3,
+			"done": true
+		},
+		"quest_en_garde": {
+			"stage": 3,
+			"done": true
+		},
+		"quest_skeleton_closet": {
+			"stage": 3,
+			"done": true
+		},
+		"quest_overtime": {
+			"stage": 4,
+			"done": true
+		}
+	},
+	"key_items": [
+		"lamplighters_formula",
+		"average_pebble",
+		"dinner_bell"
+	],
+	"stamps": [
+		"collateral",
+		"pending_deceased",
+		"off_with_his_head"
+	],
+	"carriage_stops_unlocked": [
+		"camp",
+		"citadel_wharf",
+		"citadel_outer_ward",
+		"citadel_keep"
+	],
+	"districts_visited": [
+		"wharf",
+		"bakers_row",
+		"garrison_steps",
+		"bureau_terrace",
+		"gilded_heights",
+		"outer_ward",
+		"keep"
+	],
+	"time_phase": "day",
+	"caches_opened": [
+		"behind_the_falls",
+		"under_the_stair_bridge",
+		"screen_8_9",
+		"leaky_ledger",
+		"mill_race",
+		"confiscated_hats",
+		"lift_a_top",
+		"dents_in_and_out",
+		"under_the_fountain",
+		"archive_attic",
+		"lift_b_top",
+		"croquet_club",
+		"west_battlements",
+		"kitchen_sluice",
+		"tally_gears",
+		"keep_cistern",
+		"screen_0_10",
+		"funicular_trestle",
+		"madame_fortuna",
+		"scaffold_trapdoor",
+		"drainage_ditch",
+		"ministry_of_queues",
+		"hedge_maze_heart",
+		"moat_ring"
+	],
+	"poops_dropped": 1,
+	"counters": {
+		"pending_card": 126,
+		"pending_ticket": 9812,
+		"windows_stamped": 6,
+		"show_actions": 4,
+		"tour_exhibits_seen": 4,
+		"plaques_chalked": 4,
+		"lamp_row_mask": 255,
+		"lamps_lit": 8,
+		"pebble_shown_mask": 15,
+		"pebble_first_shown": 1,
+		"pebbles_shown": 4,
+		"auditions": 3,
+		"en_garde_bouts": 3,
+		"bell_repair_mask": 7,
+		"bell_repairs": 3
+	}
+}

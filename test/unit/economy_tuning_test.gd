@@ -57,6 +57,8 @@ func test_every_value_is_on_the_panel_and_inside_its_slider() -> void:
 	var on_panel: Array[String] = []
 	var extra: Dictionary = TuningParams.extra_from(_tuning)
 	for p: TuningParam in TuningParams.slice4_5():
+		if p.source == "upgrade":
+			continue  # the moves' costs, below
 		on_panel.append(p.field)
 		assert_str(p.key).is_equal("economy/" + p.field)
 		assert_str(p.group).is_equal("Economy")
@@ -75,6 +77,44 @@ func test_a_slider_changes_the_live_value_and_prints() -> void:
 	var text: String = TuningParams.print_text(_tuning.globals, _tuning.matchups, {}, extra)
 	assert_str(text).contains("[economy_tuning.tres]")
 	assert_str(text).contains("tonic_price = 13")
+
+
+## Definition of done 5 (chunk 8): the moves' costs, which live in the
+## catalog, are on the panel too: exactly those the catalog has.
+func test_every_moves_cost_is_on_the_panel_and_inside_its_slider() -> void:
+	var extra: Dictionary = TuningParams.extra_from(_tuning)
+	var on_panel: Dictionary = {}
+	for p: TuningParam in TuningParams.move_costs():
+		assert_str(p.group).is_equal("Economy")
+		assert_bool(p.is_int).is_true()
+		var v: float = TuningParams.read(p, _tuning.globals, _tuning.matchups, {}, extra)
+		assert_float(v).override_failure_message(p.key).is_between(p.min_value, p.max_value)
+		on_panel[p.key] = int(v)
+	var in_catalog: Dictionary = {}
+	for def: UpgradeDef in _tuning.upgrades.upgrades:
+		for id: StringName in def.cost:
+			in_catalog["upgrade/%s/cost:%s" % [def.id, id]] = def.cost[id]
+	assert_int(in_catalog.size()).is_equal(15)
+	assert_dict(on_panel).is_equal(in_catalog)
+
+
+func test_a_moves_price_slider_counts_at_once_and_prints() -> void:
+	var ups := UpgradeState.new(_tuning.upgrades.to_specs())
+	var extra: Dictionary = TuningParams.extra_from(_tuning)
+	TuningParams.write(TuningParams.find("upgrade/gs_ricochet_2/cost:coins"), _tuning.globals,
+		_tuning.matchups, 13.4, {}, extra)
+	assert_dict(ups.spec(&"gs_ricochet_2").cost).is_equal(
+		{&"cores": 1, &"brass_scrap": 2, &"coins": 13})
+	assert_int(ups.spec(&"gs_heavy_rounds").cost[&"coins"]).is_equal(8)
+	assert_array(Array(_tuning.upgrades.validate())).is_empty()
+	var text: String = TuningParams.print_text(_tuning.globals, _tuning.matchups, {}, extra)
+	var block: String = text.get_slice("[upgrade_catalog.tres, gs_ricochet_2]\ncost = ", 1) \
+		.get_slice("\n}", 0) + "\n}"
+	assert_dict(str_to_var(block)).is_equal({&"cores": 1, &"brass_scrap": 2, &"coins": 13})
+	# The file on disk, and any other copy, keeps its price.
+	var other: Node = auto_free(load("res://src/autoload/tuning.gd").new())
+	other.load_all()
+	assert_int(other.upgrades.get_def(&"gs_ricochet_2").cost[&"coins"]).is_equal(8)
 
 
 func test_the_values_reach_the_rules() -> void:
