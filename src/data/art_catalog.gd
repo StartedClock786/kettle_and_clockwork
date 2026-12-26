@@ -101,6 +101,33 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
 		"anims": {&"idle": [1, 112, 1.0, true]},
 	},
+	# A camp ([Campfire], [CampSite]), painted by tools/sprites/camp_art.py. The
+	# flame is a picture of its own: it alone grows with the Campfire level.
+	&"campfire_base": {
+		"path": "res://assets/props/campfire_base/campfire_base_",
+		"view": SIDE, "head": 20, "base": &"idle", "height": 32, "feet": 28,
+		"anims": {&"idle": [1, 48, 1.0, true]},
+	},
+	&"campfire_flame": {
+		"path": "res://assets/props/campfire_flame/campfire_flame_",
+		"view": SIDE, "head": 40, "base": &"idle", "height": 48, "feet": 46,
+		"anims": {&"idle": [6, 40, 10.0, true]},
+	},
+	&"camp_tent": {
+		"path": "res://assets/props/camp_tent/camp_tent_",
+		"view": SIDE, "head": 58, "base": &"idle", "height": 64, "feet": 60,
+		"anims": {&"idle": [1, 96, 1.0, true]},
+	},
+	&"camp_crates": {
+		"path": "res://assets/props/camp_crates/camp_crates_",
+		"view": SIDE, "head": 26, "base": &"idle", "height": 32, "feet": 30,
+		"anims": {&"idle": [1, 32, 1.0, true]},
+	},
+	&"camp_barrels": {
+		"path": "res://assets/props/camp_barrels/camp_barrels_",
+		"view": SIDE, "head": 22, "base": &"idle", "height": 32, "feet": 30,
+		"anims": {&"idle": [1, 32, 1.0, true]},
+	},
 }
 
 ## Ground materials ([GroundArt]): material -> {"atlas": the PNG

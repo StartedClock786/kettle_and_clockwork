@@ -22,6 +22,8 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `ground_tiles.py` with `wharf_ground.json`: ground. Evens out the light and
   makes variants fit beside each other. Look at the `_repeat.png` previews.
 - `leaky_ledger.py`: builds the tavern's front from pieces of `wharf_kit.png`.
+- `camp_art.py`: paints a camp's fire, flame and tent, and cuts its crates and
+  barrels from `wharf_kit.png`.
 
 A new animation or material also needs its line in `src/data/art_catalog.gd`. To
 check sizes, open `scenes/debug/sprite_preview.tscn` and press F6.

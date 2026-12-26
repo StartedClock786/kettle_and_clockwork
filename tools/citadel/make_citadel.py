@@ -214,6 +214,17 @@ CAMPFIRES = [  # id, position, display name
     ("citadel_gilded", (6250, 2500), "Gilded Campfire"),
     ("citadel_outer_ward", (6250, 1550), "Outer Ward Campfire"),
 ]
+# More camps (user, 26 Dec 2026): the two districts that had none, and both far
+# ends of the Wharf, which is 9 screens wide. They are checked after everything
+# else is placed and are no input to it, so no door, citizen or cache moves.
+MORE_CAMPFIRES = [
+    ("citadel_bakers_row", (6250, 5850), "Baker's Row Campfire"),
+    ("citadel_keep", (6730, 310), "Keep Campfire"),
+    ("citadel_west_docks", (3300, 7520), "West Docks Campfire"),
+    ("citadel_drawbridge", (9850, 7700), "Drawbridge Campfire"),
+]
+ALL_CAMPFIRES = CAMPFIRES + MORE_CAMPFIRES
+CAMP_BOX = (-140, -130, 270, 60)   # the ground a camp takes, from its fire
 
 # --- shortcuts (doc 2.1): node, flag, kind (0 funicular, 1 lift), label, path top -> bottom ---
 SHORTCUTS = [
@@ -911,7 +922,7 @@ def combat_problems(groups):
                 if math.dist(p, q) <= 320:
                     out.append("%s within 320 px of %s" % (name, g.gid))
     clusters = [g for g in groups if g.kind == "cluster"]
-    rest = [(sid, p) for sid, _, p, _, _ in STOPS] + [(fid, p) for fid, p, _ in CAMPFIRES]
+    rest = [(sid, p) for sid, _, p, _, _ in STOPS] + [(fid, p) for fid, p, _ in ALL_CAMPFIRES]
     for rid, p in rest:
         for g in clusters:
             for _, q in g.members:
@@ -1209,6 +1220,24 @@ def front_rect(iid, p):
     return (p[0] - FRONTS[iid] // 2, top, FRONTS[iid], p[1] - DOOR_SIZE[1] // 2 - top)
 
 
+def check_camps(lay):
+    """Every camp stands whole on solid floor of one district, clear of the
+    stair, and the later ones clear of all that was placed and every patrol."""
+    x0, y0, x1, y1 = CAMP_BOX
+    for fid, (x, y), _ in ALL_CAMPFIRES:
+        for px in range(x + x0, x + x1 + 1, 16):
+            for py in range(y + y0, y + y1 + 1, 16):
+                assert solid_floor_px(px, py), "%s: no floor at %r" % (fid, (px, py))
+                assert district_at(px, py) == district_at(x, y), fid
+        assert x + x0 >= STAIR_X + 128 + 120 or x + x1 <= STAIR_X - 128 - 120, fid
+    for fid, (x, y), _ in MORE_CAMPFIRES:
+        for q in lay.pois:
+            assert not (x + x0 - 60 <= q[0] <= x + x1 + 60 and y + y0 - 60 <= q[1] <= y + y1 + 60), \
+                "%s: too close to %r" % (fid, q)
+        for g in COMBAT:
+            assert not g.path or path_dist((x, y), g.path, g.closed) >= SPACING, "%s %s" % (fid, g.gid)
+
+
 def door_ok(p, layout):
     """A door and the spawn below it both stand on solid floor, clear of the
     stair, the landings and every other door."""
@@ -1446,6 +1475,7 @@ def plan():
         lay.report.append("cache %s at %s (%s)" % (cid, best, did_here))
     missing = [c for c in walk if c not in lay.covered()]
     assert not missing, missing
+    check_camps(lay)
     return lay, walk
 
 
@@ -1703,10 +1733,10 @@ def write_citadel(lay):
             ("text", gd_str("WHISPERING BRIAR — Closed for audit. Reopening soon."))])
 
     sc.node("Campfires", "Node2D", ".", [("y_sort_enabled", "true")])
-    for fid, p, _ in CAMPFIRES:
+    for fid, p, _ in ALL_CAMPFIRES:
         n = pascal(fid)
-        sc.node(n, None, "Campfires", [("position", vec(p)), ("campfire_id", '&"%s"' % fid)],
-                instance=fire)
+        sc.node(n, None, "Campfires", [("position", vec(p)), ("campfire_id", '&"%s"' % fid),
+                ("camp", "true")], instance=fire)
         sc.node(n + "Spawn", "Marker2D", "Campfires", [("position", vec((p[0] - 50, p[1]))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_fire"' % fid)])
 
@@ -2114,7 +2144,7 @@ def write_world_map(lay):
     second = replace_block("\t# BEGIN citadel interiors" + parts[2], "citadel interiors", names)
     s = parts[0] + first + second
     s = replace_block(s, "citadel campfires", "".join(
-        '\t&"%s": [CITADEL, &"%s_fire", %s],\n' % (fid, fid, gd_str(name)) for fid, _, name in CAMPFIRES))
+        '\t&"%s": [CITADEL, &"%s_fire", %s],\n' % (fid, fid, gd_str(name)) for fid, _, name in ALL_CAMPFIRES))
     s = replace_block(s, "citadel stops", "".join(
         '\t&"%s": [CITADEL, &"%s_stop", %s],\n' % (sid, sid, gd_str(name)) for sid, _, _, _, name in STOPS))
     s = replace_block(s, "citadel districts", "".join(

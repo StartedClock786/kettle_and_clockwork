@@ -156,6 +156,10 @@ const CAMPFIRES: Dictionary = {
 	&"citadel_bureau": [CITADEL, &"citadel_bureau_fire", "Bureau Campfire"],
 	&"citadel_gilded": [CITADEL, &"citadel_gilded_fire", "Gilded Campfire"],
 	&"citadel_outer_ward": [CITADEL, &"citadel_outer_ward_fire", "Outer Ward Campfire"],
+	&"citadel_bakers_row": [CITADEL, &"citadel_bakers_row_fire", "Baker's Row Campfire"],
+	&"citadel_keep": [CITADEL, &"citadel_keep_fire", "Keep Campfire"],
+	&"citadel_west_docks": [CITADEL, &"citadel_west_docks_fire", "West Docks Campfire"],
+	&"citadel_drawbridge": [CITADEL, &"citadel_drawbridge_fire", "Drawbridge Campfire"],
 	# END citadel campfires
 }
 

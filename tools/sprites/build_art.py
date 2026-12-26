@@ -6,7 +6,7 @@ it where ArtCatalog looks for it.
   python3 tools/sprites/build_art.py [work folder]
 
 Figures: sprites.json (sprite_cleanup.py). Ground: wharf_ground.json
-(ground_tiles.py). The Leaky Ledger: leaky_ledger.py. Previews and the report
+(ground_tiles.py). The Leaky Ledger: leaky_ledger.py. Camps: camp_art.py. Previews and the report
 stay in the work folder (default: tools/sprites/out). Import the project in
 Godot afterwards (opening the editor does it).
 """
@@ -15,6 +15,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import camp_art
 import ground_tiles
 import leaky_ledger
 import sprite_cleanup
@@ -32,7 +33,8 @@ def build(here, assets, out):
         sys.exit("Missing in %s: %s" % (here / "source", ", ".join(missing)))
     sprite_cleanup.main(here / "sprites.json", out)
     ground_tiles.make(here / "wharf_ground.json", out / "wharf.png", out)
-    front = leaky_ledger.build(here / "source" / "wharf_kit.png")
+    pictures = {"leaky_ledger_front": leaky_ledger.build(here / "source" / "wharf_kit.png")}
+    pictures.update(camp_art.build(here / "source" / "wharf_kit.png"))
 
     for char in characters:
         name, folder = char["name"], char.get("folder", "")
@@ -44,9 +46,10 @@ def build(here, assets, out):
                 shutil.copy(strip, to / strip.name)
     (assets / "tiles").mkdir(parents=True, exist_ok=True)
     shutil.copy(out / "wharf.png", assets / "tiles" / "wharf.png")
-    props = assets / "props" / "leaky_ledger_front"
-    props.mkdir(parents=True, exist_ok=True)
-    front.save(props / "leaky_ledger_front_idle.png")
+    for name, picture in pictures.items():
+        folder = assets / "props" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        picture.save(folder / (name + "_idle.png"))
     print("Copied to", assets)
 
 
