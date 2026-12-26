@@ -903,6 +903,10 @@ func _grids(r: Region) -> Array:
 			size = (node as Drawbridge).size
 		elif node is FallsCurtain and (node as FallsCurtain).is_blocking():
 			size = (node as FallsCurtain).size
+		elif node.get_parent() is ArtProp:
+			var prop: ArtProp = node.get_parent() as ArtProp
+			blocked.append(Rect2(prop.global_position + prop.footprint.position,
+				prop.footprint.size))
 		if size != Vector2.ZERO:
 			blocked.append(Rect2((node as Node2D).global_position - size / 2.0, size))
 	var key: String = "%d %s" % [r.get_instance_id(), blocked]

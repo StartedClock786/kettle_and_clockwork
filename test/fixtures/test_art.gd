@@ -11,6 +11,10 @@ const HEAD: int = 44
 
 static func entries() -> Dictionary:
 	var out: Dictionary = ArtCatalog.TABLE.duplicate()
+	var hero: Dictionary = _four(&"walk_down", {&"walk": 3, &"shoot": 1})
+	hero["anims"][&"idle_down"] = hero["anims"][&"shoot_down"]
+	hero["textures"][&"idle_down"] = hero["textures"][&"shoot_down"]
+	out[&"gunslinger"] = hero
 	out[&"walker"] = _side(&"walk", {&"walk": 3, &"windup": 1, &"strike": 1})
 	out[&"digger"] = _side(&"mound", {&"mound": 2, &"surfaced": 1, &"strike": 1})
 	out[&"shooter"] = _side(&"walk", {&"walk": 3, &"aim": 1, &"shoot": 1})
@@ -21,6 +25,24 @@ static func entries() -> Dictionary:
 	out[&"person"] = _side(&"idle", {&"idle": 1, &"walk": 3})
 	out[&"front"] = _entry(ArtCatalog.SIDE, &"idle", {&"idle": 1, &"open": 1}, 112, 64)
 	out[&"front"]["feet"] = 64
+	return out
+
+
+## Ground table: every material in [param spans] (material -> span) with 2
+## variants, on one atlas made in memory.
+static func tiles(spans: Dictionary) -> Dictionary:
+	var rows: int = 0
+	for m: StringName in spans:
+		rows += int(spans[m])
+	var side: int = ArtCatalog.CELL_PX
+	var image := Image.create_empty(side * 6, side * rows, false, Image.FORMAT_RGBA8)
+	image.fill(Color.SADDLE_BROWN)
+	var texture: ImageTexture = ImageTexture.create_from_image(image)
+	var out: Dictionary = {}
+	var row: int = 0
+	for m: StringName in spans:
+		out[m] = {"atlas": "test", "texture": texture, "row": row, "variants": 2, "span": spans[m]}
+		row += int(spans[m])
 	return out
 
 
@@ -48,4 +70,4 @@ static func _entry(view: StringName, base: StringName, counts: Dictionary, width
 		image.fill(Color.DARK_SLATE_GRAY)
 		textures[anim] = ImageTexture.create_from_image(image)
 	return {"path": "", "view": view, "head": HEAD, "base": base, "anims": anims,
-		"textures": textures, "height": height}
+		"textures": textures, "height": height, "detail": 1}

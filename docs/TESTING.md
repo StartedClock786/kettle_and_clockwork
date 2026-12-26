@@ -97,7 +97,8 @@ fight per enemy type is identical, tick for tick, with art and without
 (`test/slow/art_changes_nothing_test.gd`). A test that swaps the table with
 `ArtCatalog.use` must call `ArtCatalog.reset()` in `after_test`: the table is
 static and would leak into the next suite. The Python art scripts have their
-own tests: `python3 tools/sprites/test_tools.py`.
+own tests: `python3 tools/sprites/test_tools.py`; one of them rebuilds all art
+from `tools/sprites/source/` and compares it with `assets/`. `test/slow/wharf_fronts_test.gd` checks the building fronts.
 
 ## Layout
 

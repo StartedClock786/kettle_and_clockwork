@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Hero pixel-art sprites: every strip loads with the frames the table says,
+## Hero sprites: every strip loads with the frames the table says,
 ## the pose follows motion and the Brute's punch, and heroes without art keep
 ## the placeholder circle.
 
@@ -8,6 +8,7 @@ const RIG: String = "res://scenes/player_rig.tscn"
 
 
 func after_test() -> void:
+	ArtCatalog.reset()
 	Tuning.load_all()
 
 
@@ -17,10 +18,18 @@ func _sprite(id: StringName) -> HeroSprite:
 	return s
 
 
+## The real table without the Gunslinger's art.
+func _artless_gunslinger() -> void:
+	var table: Dictionary = ArtCatalog.TABLE.duplicate()
+	table.erase(&"gunslinger")
+	ArtCatalog.use(table)
+
+
 # --- art files ---
 
 func test_every_strip_loads_with_the_listed_frames() -> void:
 	for id: StringName in ArtCatalog.entries:
+		var d: int = ArtCatalog.detail(id)
 		var frames: SpriteFrames = HeroSprite.build_frames(id)
 		for anim: StringName in ArtCatalog.entry(id)["anims"]:
 			var spec: Array = ArtCatalog.entry(id)["anims"][anim]
@@ -28,22 +37,24 @@ func test_every_strip_loads_with_the_listed_frames() -> void:
 				"%s has no %s" % [id, anim]).is_true()
 			assert_int(frames.get_frame_count(anim)).is_equal(int(spec[0]))
 			var tex: Texture2D = frames.get_frame_texture(anim, 0)
-			assert_int(tex.get_width()).is_equal(int(spec[1]))
-			assert_int(tex.get_height()).is_equal(64)
+			assert_int(tex.get_width()).is_equal(int(spec[1]) * d)
+			assert_int(tex.get_height()).is_equal(ArtCatalog.frame_height(id) * d)
 			# The strip is exactly frame count x frame width wide.
 			var sheet: Texture2D = load(HeroSprite.strip_path(id, anim)) as Texture2D
-			assert_int(sheet.get_width()).is_equal(int(spec[0]) * int(spec[1]))
+			assert_int(sheet.get_width()).is_equal(int(spec[0]) * int(spec[1]) * d)
 
 
-func test_sprite_is_nearest_filtered_at_twice_art_scale_with_feet_at_origin() -> void:
+func test_sprite_is_smooth_and_two_picture_px_to_a_world_px_with_feet_at_origin() -> void:
 	var s: HeroSprite = _sprite(&"brute")
-	assert_int(s.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
-	assert_vector(s.scale).is_equal(Vector2(2, 2))
-	# Frame centre is 32 art px from the top; feet are at 60, so 28 below centre.
-	assert_vector(s.offset).is_equal(Vector2(0, -28))
+	assert_int(s.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_LINEAR)
+	assert_vector(s.scale).is_equal(Vector2(0.5, 0.5))
+	# Frame centre is 32 art px from the top; feet are at 60, so 28 below centre;
+	# 4 picture px each.
+	assert_vector(s.offset).is_equal(Vector2(0, -28 * 4))
 
 
 func test_hero_without_art_stays_hidden() -> void:
+	_artless_gunslinger()
 	var s: HeroSprite = _sprite(&"gunslinger")
 	assert_bool(s.visible).is_false()
 	assert_object(s.sprite_frames).is_null()
@@ -107,7 +118,8 @@ func test_a_pose_without_art_falls_back_to_walking() -> void:
 
 # --- on the player ---
 
-func test_player_shows_the_brute_sprite_and_hides_it_for_the_gunslinger() -> void:
+func test_player_shows_the_brute_sprite_and_hides_it_for_a_gunslinger_without_art() -> void:
+	_artless_gunslinger()
 	var runner: GdUnitSceneRunner = scene_runner(RIG)
 	var p: Player = runner.scene() as Player
 	assert_object(p.hero_sprite).is_not_null()

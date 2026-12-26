@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """
-sprite_cleanup.py - turn AI-generated "pixel art" sheets into clean game sprites
-for Kettle & Clockwork (Godot 4, art drawn at 640x360, 2x upscale).
+sprite_cleanup.py - turn AI-generated sheets into clean game sprites for Kettle &
+Clockwork (Godot 4).
+
+Sizes in the config are art px (1 art px = 2 world px). A character's "detail"
+is how many picture px one art px holds: 4 for the game's high-res art, which
+also keeps soft edges and all its colours; 1 for pixel art (steps 1 and 5 below
+make it hard-edged and limit its palette).
 
 What it does, per sheet:
   1. Hard alpha: every pixel becomes fully transparent or fully opaque.
@@ -117,11 +122,27 @@ def downscale(rgba_crop, scale):
     return out
 
 
+def shrink_soft(rgba_crop, scale):
+    """High-res resize: smooth, with premultiplied alpha so edges stay clean."""
+    h, w = rgba_crop.shape[:2]
+    size = (max(1, round(w / scale)), max(1, round(h / scale)))
+    a = rgba_crop[..., 3].astype(np.float32) / 255.0
+    planes = [rgba_crop[..., i].astype(np.float32) * a for i in range(3)] + [a * 255.0]
+    small = [np.asarray(Image.fromarray(p).resize(size, Image.LANCZOS)) for p in planes]
+    alpha = np.clip(small[3], 0, 255)
+    alpha[alpha < 8] = 0
+    out = np.zeros((size[1], size[0], 4), np.uint8)
+    for i in range(3):
+        out[..., i] = np.clip(small[i] / np.maximum(alpha / 255.0, 1e-3), 0, 255) * (alpha > 0)
+    out[..., 3] = alpha
+    return out
+
+
 # ---------------------------------------------------------------- shadow
 def remove_shadow(spr, tol=10):
     """Remove the flat dark ground ellipse. Runs on the full-size source crop:
     floods from the bottom rows over pixels within `tol` of the shadow colour,
-    staying in the lower 20% of the sprite, so boots and feet survive."""
+    staying in the lower 13% of the sprite, so boots and feet survive."""
     solid = spr[..., 3] > 0
     if not solid.any():
         return spr
@@ -135,13 +156,28 @@ def remove_shadow(spr, tol=10):
         return spr
     dist = np.abs(spr[..., :3].astype(int) - shadow).max(2)
     cand = solid & (dist <= tol)
-    top_limit = bottom - max(3, int(0.2 * (bottom - ys[0])))
+    top_limit = bottom - max(3, int(0.13 * (bottom - ys[0])))
     cand[:top_limit] = False
     lab, _ = nd.label(cand)
     seeds = set(np.unique(lab[bottom - 1:bottom + 1])) - {0}
+    # Also the parts of the disc that a boot cuts off from its bottom rows.
+    seeds |= set(np.unique(lab[nd.binary_opening(cand, np.ones((5, 5)))])) - {0}
     kill = np.isin(lab, list(seeds))
+    # The disc is as dark as the boots' outlines. Keep what is really figure (not
+    # the disc's thin rim or loose bits) and give it back a 2 px outline.
+    left = solid & ~kill
+    band = np.zeros_like(left)
+    band[top_limit:] = True
+    core = left & (~band | nd.binary_opening(left, np.ones((3, 3))))
+    lab, n = nd.label(core)
+    if n > 1:
+        sizes = nd.sum(core, lab, range(1, n + 1))
+        for i, box in enumerate(nd.find_objects(lab), 1):
+            if sizes[i - 1] < 0.004 * sizes.max() and box[0].start >= top_limit:
+                core[lab == i] = False
+    keep = ~band | nd.binary_dilation(core, iterations=2)
     out = spr.copy()
-    out[kill, 3] = 0
+    out[~(keep & solid), 3] = 0
     return out
 
 
@@ -171,17 +207,17 @@ def apply_palette(spr, pal_img):
 
 
 # ---------------------------------------------------------------- framing
-def place(spr, frame_w, frame_h, anchor_y, mode):
+def place(spr, frame_w, frame_h, anchor_y, mode, detail=1):
     """Put sprite in a frame. mode 'feet': feet centre at (w/2, anchor_y).
     mode 'center': bounding box centred in the frame."""
-    solid = spr[..., 3] > 0
+    solid = spr[..., 3] > (0 if detail == 1 else 127)
     ys, xs = np.where(solid)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     spr = spr[y0:y1, x0:x1]
     solid = solid[y0:y1, x0:x1]
     h, w = spr.shape[:2]
     if mode == "feet":
-        foot_rows = solid[max(0, h - 4):]
+        foot_rows = solid[max(0, h - 4 * detail):]
         fx = np.where(foot_rows.any(0))[0]
         foot_cx = (fx.min() + fx.max() + 1) / 2
         ox, oy = round(frame_w / 2 - foot_cx), anchor_y - h
@@ -240,7 +276,8 @@ def main(cfg_path, out_dir):
     report = []
     for char in cfg["characters"]:
         name = char["name"]
-        target = char["target_height"]
+        detail = char.get("detail", 1)
+        target = char["target_height"] * detail
         cdir = out_dir / char.get("folder", "") / name
         (cdir / "frames").mkdir(parents=True, exist_ok=True)
         raw = []   # (anim, index, sprite_small, frame_w, frame_h, mode)
@@ -269,27 +306,31 @@ def main(cfg_path, out_dir):
                     sys.exit(f"{sheet['file']} row {r}: {len(row)} sprites, labels {anims}")
                 for i, ((x0, y0, x1, y1), anim) in enumerate(zip(row, anims)):
                     crop = rgba[y0:y1, x0:x1].copy()
-                    crop[..., 3] = np.where(crop[..., 3] >= ALPHA_CUT, 255, 0)
+                    if detail == 1:
+                        crop[..., 3] = np.where(crop[..., 3] >= ALPHA_CUT, 255, 0)
                     is_fx = anim.startswith("fx_")
                     if sheet.get("remove_shadow", True) and not is_fx:
                         crop = remove_shadow(crop, sheet.get("shadow_tolerance", 10))
-                    spr = downscale(crop, scale)
+                    spr = downscale(crop, scale) if detail == 1 else shrink_soft(crop, scale)
                     fw, fh = (char["fx_frame"] if is_fx else
                               char["attack_frame"] if anim in char.get("attack_anims", []) else
                               char["frame"])
+                    fw, fh = fw * detail, fh * detail
                     raw.append([anim, spr, fw, fh, "center" if is_fx else "feet"])
-        pal = build_palette([r[1] for r in raw], char.get("colours", 32))
-        # palette swatch
-        cols = np.array(pal.getpalette()[:3 * char.get("colours", 32)], np.uint8).reshape(-1, 3)
-        Image.fromarray(np.repeat(np.repeat(cols[None], 16, 0), 16, 1)).save(cdir / f"{name}_palette.png")
+        if detail == 1:
+            pal = build_palette([r[1] for r in raw], char.get("colours", 32))
+            # palette swatch
+            cols = np.array(pal.getpalette()[:3 * char.get("colours", 32)], np.uint8).reshape(-1, 3)
+            Image.fromarray(np.repeat(np.repeat(cols[None], 16, 0), 16, 1)).save(cdir / f"{name}_palette.png")
         anims = {}
         for anim, spr, fw, fh, mode in raw:
-            spr = apply_palette(spr, pal)
+            if detail == 1:
+                spr = apply_palette(spr, pal)
             if mode == "center":   # grow fx frames to fit, in 16 px steps
                 ys, xs = (spr[..., 3] > 0).nonzero()
                 h, w = int(np.ptp(ys)) + 1, int(np.ptp(xs)) + 1
-                fw, fh = max(fw, -(-w // 16) * 16), max(fh, -(-h // 16) * 16)
-            frame, clipped, size = place(spr, fw, fh, char["anchor_y"], mode)
+                fw, fh = max(fw, -(-w // (16 * detail)) * 16 * detail), max(fh, -(-h // (16 * detail)) * 16 * detail)
+            frame, clipped, size = place(spr, fw, fh, char["anchor_y"] * detail, mode, detail)
             anims.setdefault(anim, []).append(frame)
             n = len(anims[anim]) - 1
             Image.fromarray(frame).save(cdir / "frames" / f"{name}_{anim}_{n}.png")
@@ -304,7 +345,7 @@ def main(cfg_path, out_dir):
             strips.append((anim, strip))
             report.append(f"  {name}_{anim}.png  {len(frames)} frames of "
                           f"{frames[0].shape[1]}x{frames[0].shape[0]}")
-        preview(strips).save(cdir.parent / f"{name}_preview.png")
+        preview(strips, max(1, 4 // detail)).save(cdir.parent / f"{name}_preview.png")
     (out_dir / "report.txt").write_text("\n".join(report) + "\n")
     print("\n".join(report))
 

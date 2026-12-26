@@ -31,6 +31,8 @@ extends HeroKit
 ## they never run out. A tap still fires Fan Volley on its cooldown. Off the
 ## row, or once the stage is over, they are gone.
 
+## How far the drawn revolver reaches, in world px.
+const MUZZLE: float = 58.0
 const PROJECTILE_SCENE: String = "res://scenes/projectile.tscn"
 
 ## A bullet was fired (basic shot or one bullet of a volley).
@@ -53,12 +55,14 @@ var hold: FlareRules = FlareRules.new()
 var upgrades: UpgradeState = null
 var _skill_was_held: bool = false
 var _flash: float = 0.0
+var _pose_left: float = 0.0
 static var _scene: PackedScene
 
 
 func step(delta: float, aim: Vector2, attack_held: bool, skill_held: bool) -> void:
 	_skill_was_held = skill_held
 	prototype_cd.tick(delta)
+	_pose_left = maxf(_pose_left - delta, 0.0)
 	var owned: bool = owns_flare()
 	var proto: bool = not owned and prototype_armed()
 	var fire: FlareRules.Fire = hold.update(skill_held, delta, owned or proto, _flare().flare_hold)
@@ -104,6 +108,19 @@ func fire_volley(aim: Vector2) -> Array[Projectile]:
 	return out
 
 
+## True while the shooting pose is held, toward [member shot_dir]: after a
+## shot, a Fan Volley or a flare (Slice 5 plan section 4.1). Only a picture.
+func is_shooting() -> bool:
+	return _pose_left > 0.0
+
+
+## The muzzle flash and the pose start.
+func _show_shot() -> void:
+	_flash = 0.06
+	_pose_left = Tuning.art.shoot_pose_time
+	queue_redraw()
+
+
 ## True once the Flare Round is owned (hold E fires it).
 func owns_flare() -> bool:
 	return resolver().int_value(UpgradeStats.FLARE_ROUND) >= 1
@@ -125,8 +142,7 @@ func _launch_flare(aim: Vector2, t: FlareTuning) -> FlareShot:
 	shot.name = "FlareShot"
 	_world().add_child(shot)
 	shot.launch(global_position, shot_dir, player, slot.hero_id(), t)
-	_flash = 0.06
-	queue_redraw()
+	_show_shot()
 	flare_fired.emit(shot)
 	return shot
 
@@ -165,6 +181,7 @@ func cancel() -> void:
 	hold.cancel()
 	_skill_was_held = true
 	_flash = 0.0
+	_pose_left = 0.0
 	queue_redraw()
 
 
@@ -177,8 +194,7 @@ func _spawn(dir: Vector2, raw_damage: float) -> Projectile:
 		raw_damage, player, slot.hero_id(), Tuning.globals,
 		resolver().int_value(UpgradeStats.MAX_BOUNCES))
 	_world().add_child(bullet)
-	_flash = 0.06
-	queue_redraw()
+	_show_shot()
 	shot_fired.emit(bullet)
 	return bullet
 
@@ -211,4 +227,5 @@ func _world() -> Node:
 
 func _draw() -> void:
 	if _flash > 0.0:
-		draw_circle(shot_dir * 14.0, 5.0, Color(1.0, 0.95, 0.6, 0.9))
+		var out: float = MUZZLE if player != null and player.hero_sprite.is_shown() else 14.0
+		draw_circle(shot_dir * out + BulletLook.lift(), 5.0, Color(1.0, 0.95, 0.6, 0.9))

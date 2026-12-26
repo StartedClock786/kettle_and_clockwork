@@ -6,6 +6,7 @@ extends Node2D
 ## something that changes state sets [member state].
 ##
 ## The footprint is there with or without art, so art never changes play.
+## Without art the solid ground is drawn as a plain block.
 
 ## Its [ArtCatalog] id (a side view, drawn as it is).
 @export var art_id: StringName = &""
@@ -22,6 +23,8 @@ extends Node2D
 ## Half the width of a hero, for "behind it" (world px).
 const HERO_HALF_WIDTH: float = 20.0
 const HERO_HEIGHT: float = 90.0
+const BLOCK_COLOR: Color = Color(0.24, 0.20, 0.17)
+const BLOCK_EDGE: Color = Color(0.45, 0.36, 0.24)
 
 var picture: ActorSprite
 var body: StaticBody2D = null
@@ -39,6 +42,12 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	update_fade()
+
+
+func _draw() -> void:
+	if footprint.has_area() and not picture.is_shown():
+		draw_rect(footprint, BLOCK_COLOR)
+		draw_rect(footprint, BLOCK_EDGE, false, 2.0)
 
 
 ## True while a hero of any player stands behind the picture.
@@ -66,12 +75,13 @@ func update_fade() -> void:
 ## Where the picture is in the world.
 func picture_rect() -> Rect2:
 	var tex: Texture2D = picture.sprite_frames.get_frame_texture(picture.animation, 0)
-	var size: Vector2 = tex.get_size() * ArtCatalog.ART_SCALE
+	var size: Vector2 = tex.get_size() * ArtCatalog.draw_scale(art_id)
 	return Rect2(global_position + Vector2(-size.x / 2.0, -ArtCatalog.feet(art_id)
 		* ArtCatalog.ART_SCALE), size)
 
 
 func _show_state() -> void:
+	queue_redraw()
 	if picture != null and picture.is_shown():
 		picture.show_pose(state, Vector2.ZERO)
 

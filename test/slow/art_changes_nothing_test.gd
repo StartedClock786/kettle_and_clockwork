@@ -125,8 +125,8 @@ func test_the_wharfs_ground_art_has_no_say_in_the_floor() -> void:
 	_start("citadel")
 	var tiles: Dictionary = {}
 	for m: String in ["mud", "wet_mud", "planks", "stone", "shallow", "deep", "bridge"]:
-		tiles[StringName(m)] = {"atlas": PlaceholderTileset.TEXTURE_PATH, "row": 0, "variants": 1}
-	ArtCatalog.use(ArtCatalog.TABLE, tiles)
+		tiles[StringName(m)] = 1
+	ArtCatalog.use(ArtCatalog.TABLE, TestArt.tiles(tiles))
 	_router.go_to(&"citadel", &"camp_gate")
 	var region: Region = _router.current_region()
 	var art: GroundArt = region.get_node(^"WharfArt") as GroundArt

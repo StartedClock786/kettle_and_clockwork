@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests of the art scripts. Run: python3 tools/sprites/test_tools.py"""
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,6 +11,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import build_art
+import ground_tiles
+import sprite_cleanup
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -18,47 +23,42 @@ def run(script, cfg, out):
                           capture_output=True, text=True)
 
 
-def square(seamless):
-    """A 160 px texture: waves that repeat, or a ramp that does not."""
-    y, x = np.mgrid[0:160, 0:160] / 160.0
-    if seamless:
-        v = 110 + 30 * np.sin(2 * np.pi * x) + 30 * np.cos(2 * np.pi * y)
-    else:
-        v = 30 + 200 * x
-    return np.dstack([v, v * 0.8, v * 0.6, np.full_like(v, 255)]).astype(np.uint8)
+class Ground(unittest.TestCase):
+    def test_variants_meet_each_other_and_themselves(self):
+        rng = np.random.default_rng(5)
+        tiles = [rng.normal(120, 30, (96, 96, 3)).astype(np.float32) for _ in range(3)]
+        base, m = ground_tiles.repeating(tiles[0]), ground_tiles.rim_mask(96, 0.22)
+        done = [t * m + base * (1 - m) for t in tiles]
+        for t in done:      # every variant has the shared texture's rim
+            for a, b in ((t[0], base[0]), (t[-1], base[-1]), (t[:, 0], base[:, 0]), (t[:, -1], base[:, -1])):
+                np.testing.assert_allclose(a, b, atol=0.01)
+        # and that one repeats: its rim is the unbroken middle of the picture.
+        np.testing.assert_allclose(base[0], np.roll(tiles[0], 48, 1)[48], atol=0.01)
+        np.testing.assert_allclose(base[-1], np.roll(tiles[0], 48, 1)[47], atol=0.01)
 
 
-class TileCleanup(unittest.TestCase):
-    def make(self, *rows):
-        """rows: lists of booleans (seamless?), one list per material."""
-        self.dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        sheet = np.zeros((200 * len(rows) + 40, 200 * max(map(len, rows)) + 40, 4), np.uint8)
-        for r, row in enumerate(rows):
-            for c, ok in enumerate(row):
-                sheet[40 + 200 * r:200 + 200 * r, 40 + 200 * c:200 + 200 * c] = square(ok)
-        Image.fromarray(sheet).save(self.dir / "sheet.png")
-        cfg = {"name": "t", "palette": "pal.png", "colours": 16,
-               "sheets": [{"file": "sheet.png", "rows": [f"m{i}" for i in range(len(rows))]}]}
-        (self.dir / "c.json").write_text(json.dumps(cfg))
-        return run("tile_cleanup.py", self.dir / "c.json", self.dir / "out")
+class HighRes(unittest.TestCase):
+    def test_the_shadow_goes_and_the_boots_keep_their_outline(self):
+        spr = np.zeros((200, 100, 4), np.uint8)
+        y, x = np.mgrid[0:200, 0:100]
+        spr[((x - 50) / 48) ** 2 + ((y - 188) / 11) ** 2 <= 1] = (20, 20, 30, 255)
+        for left in (30, 56):
+            spr[20:192, left - 2:left + 16] = (22, 20, 30, 255)
+            spr[20:190, left:left + 14] = (150, 90, 60, 255)
+        out = sprite_cleanup.remove_shadow(spr)
+        self.assertEqual(out[188, 5, 3], 0)            # beside the boots
+        self.assertEqual(out[188, 50, 3], 0)           # between them
+        self.assertEqual(out[185, 35, 3], 255)
+        self.assertEqual(out[185, 29, 3], 255)         # the outline
+        self.assertEqual(out[100, 29, 3], 255)
 
-    def test_seamless_tiles_make_an_atlas_in_the_shared_palette(self):
-        res = self.make([True, True], [True])
-        self.assertEqual(res.returncode, 0, res.stderr)
-        atlas = np.asarray(Image.open(self.dir / "out/t.png"))
-        self.assertEqual(atlas.shape, (32, 32, 4))
-        self.assertTrue((atlas[:16, :, 3] == 255).all() and (atlas[16:, 16:, 3] == 0).all())
-        pal = np.asarray(Image.open(self.dir / "pal.png").convert("RGB")).reshape(-1, 3)
-        used = np.unique(atlas[atlas[..., 3] == 255][:, :3], axis=0)
-        self.assertLessEqual({tuple(c) for c in used}, {tuple(c) for c in pal})
-        self.assertEqual(Image.open(self.dir / "out/t_m0_repeat.png").size, (384, 384))
-
-    def test_a_tile_whose_edges_do_not_meet_is_refused(self):
-        res = self.make([True, False])
-        self.assertNotEqual(res.returncode, 0)
-        self.assertIn("m0 1: left and right edges do not meet", res.stderr)
-        self.assertNotIn("m0 0:", res.stderr)
-        self.assertFalse((self.dir / "out/t.png").exists())
+    def test_shrinking_keeps_soft_edges_and_no_dark_fringe(self):
+        spr = np.zeros((64, 64, 4), np.uint8)
+        spr[10:51, 10:51] = (200, 100, 50, 255)
+        out = sprite_cleanup.shrink_soft(spr, 2.5)
+        soft = (out[..., 3] > 60) & (out[..., 3] < 250)
+        self.assertTrue(soft.any())
+        self.assertLess(np.abs(out[soft][:, :3].astype(int) - (200, 100, 50)).max(), 8)
 
 
 class SpriteCleanup(unittest.TestCase):
@@ -92,6 +92,30 @@ class SpriteCleanup(unittest.TestCase):
     def test_a_drawn_left_is_never_overwritten(self):
         _, res = self.make(["walk_right", "walk_left"])
         self.assertIn("walk_left is drawn", res.stderr)
+
+
+class BuildArt(unittest.TestCase):
+    def test_it_makes_the_art_that_is_in_the_game(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build_art.build(HERE, Path(tmp) / "assets", Path(tmp) / "out")
+            game = HERE.parents[1] / "assets"
+            made = sorted((Path(tmp) / "assets").rglob("*.png"))
+            self.assertGreater(len(made), 35)
+            for p in made:
+                with Image.open(p) as a, Image.open(game / p.relative_to(Path(tmp) / "assets")) as b:
+                    self.assertEqual(a.size, b.size, p.name)
+                    d = np.abs(np.asarray(a).astype(int) - np.asarray(b).astype(int))
+                    self.assertLess(d.mean(), 0.5, p.name)
+
+    def test_a_missing_image_stops_it_before_anything_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp) / "sprites"
+            (here / "source").mkdir(parents=True)
+            shutil.copy(HERE / "sprites.json", here)
+            with self.assertRaises(SystemExit) as stop:
+                build_art.build(here, Path(tmp) / "assets", Path(tmp) / "out")
+            self.assertIn("walker.png", str(stop.exception))
+            self.assertFalse((Path(tmp) / "assets").exists())
 
 
 if __name__ == "__main__":

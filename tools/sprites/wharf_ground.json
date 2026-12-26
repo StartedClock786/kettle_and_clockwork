@@ -1,0 +1,7 @@
+{
+  "file": "source/wharf_ground.png",
+  "rows": [
+    {"name": "mud", "span": 3, "edges": "blend", "even": 1.0},
+    {"name": "planks", "span": 2, "edges": "boards", "even": 0.7}
+  ]
+}

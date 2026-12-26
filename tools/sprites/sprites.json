@@ -4,7 +4,7 @@
       "name": "brute",
       "target_height": 46,
       "frame": [
-        64,
+        80,
         64
       ],
       "attack_frame": [
@@ -16,7 +16,6 @@
         32
       ],
       "anchor_y": 60,
-      "colours": 40,
       "attack_anims": [
         "attack_windup",
         "attack_punch_right",
@@ -83,6 +82,11 @@
             ]
           ]
         }
+      ],
+      "detail": 4,
+      "unused": [
+        "brute_attack_windup",
+        "brute_attack_punch_right"
       ]
     },
     {
@@ -101,7 +105,6 @@
         16
       ],
       "anchor_y": 60,
-      "colours": 40,
       "attack_anims": [
         "dash_right",
         "claw_right",
@@ -207,7 +210,98 @@
             ]
           ]
         }
-      ]
+      ],
+      "detail": 4
+    },
+    {
+      "name": "gunslinger",
+      "target_height": 48,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "mirror": true,
+      "attack_anims": [
+        "shoot_right"
+      ],
+      "sheets": [
+        {
+          "file": "source/gunslinger_walk.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right"
+          ],
+          "remove_shadow": false
+        },
+        {
+          "file": "source/gunslinger_shoot.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            [
+              "idle_down",
+              "shoot_right"
+            ]
+          ],
+          "remove_shadow": false
+        }
+      ],
+      "detail": 4
+    },
+    {
+      "name": "walker",
+      "folder": "enemies",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [
+        "strike"
+      ],
+      "sheets": [
+        {
+          "file": "source/walker.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            "walk",
+            [
+              "windup",
+              "strike"
+            ]
+          ],
+          "remove_shadow": false
+        }
+      ],
+      "detail": 4
     }
   ]
 }
