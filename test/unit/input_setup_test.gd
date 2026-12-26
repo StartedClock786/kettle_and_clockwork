@@ -30,8 +30,8 @@ func test_every_p1_action_exists() -> void:
 
 
 func test_action_count_matches_plan() -> void:
-	# 4 move + 4 aim + attack, skill, dash, interact, swap
-	assert_int(InputSetupScript.ACTION_SUFFIXES.size()).is_equal(13)
+	# 4 move + 4 aim + attack, skill, dash, interact, swap, tonic
+	assert_int(InputSetupScript.ACTION_SUFFIXES.size()).is_equal(14)
 
 
 func test_p1_bindings_match_plan(
@@ -40,7 +40,7 @@ func test_p1_bindings_match_plan(
 			["move_up", "W"], ["move_left", "A"], ["move_down", "S"], ["move_right", "D"],
 			["aim_up", "I"], ["aim_left", "J"], ["aim_down", "K"], ["aim_right", "L"],
 			["attack", "Space"], ["skill", "E"], ["dash", "Shift"],
-			["interact", "F"], ["swap", "Q"],
+			["interact", "F"], ["swap", "Q"], ["tonic", "R"],
 		]) -> void:
 	# Key names are strings because gdUnit4 evaluates parameter sets as text,
 	# so Key constants like KEY_E would not resolve there.

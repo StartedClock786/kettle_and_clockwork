@@ -27,6 +27,21 @@ func heal(amount: float) -> float:
 	return applied
 
 
+## Changes max HP (Slice 4.5 plan section 4.6). A rise gives a standing hero
+## that much HP at once and leaves a downed one down; a drop only takes what
+## no longer fits. Nothing happens when it stays the same.
+func set_max(new_max: float) -> void:
+	var target: float = maxf(new_max, 0.0)
+	if target == max_hp:
+		return
+	var gained: float = target - max_hp
+	var standing: bool = not is_dead()
+	max_hp = target
+	if gained > 0.0 and standing:
+		current += gained
+	current = minf(current, max_hp)
+
+
 func heal_full() -> void:
 	current = max_hp
 

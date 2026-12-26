@@ -265,6 +265,44 @@ func add_tonic() -> bool:
 	return true
 
 
+## One tonic drunk by either player (one stack, save-wide). Saves. False when
+## none is carried.
+func take_tonic() -> bool:
+	if data.tonics <= 0:
+		return false
+	data.tonics -= 1
+	save()
+	return true
+
+
+## A hero's max HP on this save (Slice 4.5 plan section 4.6): [param base]
+## plus a share per Certificate of Health and one while soup lasts.
+func max_hp_for(base: float) -> float:
+	var e: EconomyTuning = economy()
+	return ConsumableRules.max_hp(base, data.health_certificates.size(), e.certificate_share,
+		data.until_rest.has(ConsumableRules.SOUP), e.soup_share)
+
+
+## Owns [param region_id]'s Certificate of Health, unpaid (chunk 5's shop
+## takes the brass first). Saves. False for a region that sells none, or
+## when it is owned already.
+func give_certificate(region_id: StringName) -> bool:
+	if not SaveData.UPGRADE_REGIONS.has(region_id) or data.health_certificates.has(region_id):
+		return false
+	data.health_certificates.append(region_id)
+	save()
+	return true
+
+
+## Uses soup or the candle ([ConsumableRules]) until the next rest, unpaid.
+## Saves. False when it was used since the last rest.
+func use_until_rest(id: StringName) -> bool:
+	if not ConsumableRules.use(data.until_rest, id):
+		return false
+	save()
+	return true
+
+
 ## Debug (F1 panel): owns every gag item, unpaid. Saves. Returns how many
 ## were new.
 func own_all_gags() -> int:
@@ -868,13 +906,14 @@ func discover_campfire(campfire_id: StringName) -> bool:
 ## cleared, Runner escaped, failed challenges) and every stored party HP
 ## (everyone is healed), then saves. Slice 2 plan section 4.1. Slice 4.5
 ## section 4.4: every Campfire's Banked Embers glow again, and at Campfire
-## level 3 an empty tonic belt gets one.
+## level 3 an empty tonic belt gets one. Soup and candle end (section 4.6).
 func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 	data.discover_campfire(campfire_id)
 	data.respawn_campfire = campfire_id
 	party_hp.clear()
 	party_active.clear()
 	embers_given.clear()
+	data.until_rest.clear()
 	data.tonics = CampLevels.tonics_after_rest(data.campfire_level, data.tonics)
 	clusters_cleared.erase(region_id)
 	runner_escaped.erase(region_id)

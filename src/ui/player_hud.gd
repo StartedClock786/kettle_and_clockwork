@@ -3,7 +3,8 @@ extends Control
 ## One player's tiny HUD (plan chunk 10), top-left of that player's screen:
 ## the active hero's HP bar, the partner portrait with its own HP, ready pips
 ## for the active hero's skill (E) and dash (Shift), the shared Quick-Swap
-## cooldown (Q), and the opportunity-cue flash on the partner portrait.
+## cooldown (Q), the tonics carried (R, only while there are any; Slice 4.5),
+## and the opportunity-cue flash on the partner portrait.
 ##
 ## Lives in its player's HUD CanvasLayer, so each rig has its own (rule 8).
 ## All rules are in the pure [HudModel]; this node only draws it. The player
@@ -46,9 +47,10 @@ func bind(player: Node) -> void:
 		player.connect("opportunity_cue_changed", _on_cue_changed)
 
 
-## Rebuilds the snapshot from [param party] and redraws.
-func refresh(party: PartyState) -> void:
-	model = HudModel.from_party(party, cue_flashing)
+## Rebuilds the snapshot from [param party], the [param tonics] carried and
+## this player's [param belt], and redraws.
+func refresh(party: PartyState, tonics: int = 0, belt: TonicBelt = null) -> void:
+	model = HudModel.from_party(party, cue_flashing, tonics, belt)
 	queue_redraw()
 
 
@@ -121,13 +123,18 @@ func _draw() -> void:
 	_draw_pips(font, portrait)
 
 
-## Pips beside the portrait: skill, dash, swap.
+## Pips beside the portrait: skill, dash, swap, and tonics while carried.
 func _draw_pips(font: Font, portrait: Rect2) -> void:
 	var pip_y: float = portrait.position.y + PORTRAIT_SIZE.y * 0.5
 	var x: float = portrait.end.x + 8.0 + PIP_RADIUS
 	_draw_pip(font, Vector2(x, pip_y), model.skill_ready, model.skill_fraction, "E")
 	_draw_pip(font, Vector2(x + PIP_RADIUS * 2.5, pip_y), model.dash_ready, model.dash_fraction, "Sh")
 	_draw_pip(font, Vector2(x + PIP_RADIUS * 5.0, pip_y), model.swap_ready, model.swap_fraction, "Q")
+	if model.shows_tonics():
+		var at := Vector2(x + PIP_RADIUS * 7.5, pip_y)
+		_draw_pip(font, at, model.tonic_ready, model.tonic_fraction, "R")
+		draw_string(font, at + Vector2(-PIP_RADIUS, FONT_SIZE * 0.4), str(model.tonics),
+			HORIZONTAL_ALIGNMENT_CENTER, PIP_RADIUS * 2.0, FONT_SIZE, Color.BLACK)
 
 
 ## A round pip: full and bright when ready; otherwise grey with the elapsed
