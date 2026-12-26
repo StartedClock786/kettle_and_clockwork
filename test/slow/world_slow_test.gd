@@ -148,15 +148,18 @@ func test_region_sizes_match_the_plan() -> void:
 
 ## Slice 3 chunk 16 (approved rule change): camp's east gate leads to the
 ## Gilded Citadel; the Test Field is reached from F1 only.
-func test_camp_has_the_kettle_spot_a_campfire_and_an_east_gate() -> void:
+func test_camp_has_the_kettle_spot_an_east_gate_and_a_kettle_door() -> void:
 	_router.go_to(WorldMap.CAMP, &"camp_fire")
 	var kettle: Array[KettleSpot] = []
 	_region()._collect(_region(), kettle, KettleSpot)
 	assert_int(kettle.size()).is_equal(1)
-	assert_int(_region().gates().size()).is_equal(1)
-	var gate: RegionGate = _region().gates()[0]
-	assert_str(String(gate.target_scene)).is_equal("citadel")
-	assert_str(String(gate.target_spawn)).is_equal("camp_gate")
+	# The gate and the giant kettle's door both lead out (user, 26 Dec 2026).
+	assert_int(_region().gates().size()).is_equal(2)
+	assert_object(_region().get_node("KettleDoor") as CampDoor).is_not_null()
+	for way: RegionGate in _region().gates():
+		assert_str(String(way.target_scene)).is_equal("citadel")
+		assert_str(String(way.target_spawn)).is_equal("camp_gate")
+	var gate: RegionGate = _region().get_node("EastGate") as RegionGate
 	assert_float(gate.global_position.x).is_greater(_region().world_size().x * 0.8)
 
 

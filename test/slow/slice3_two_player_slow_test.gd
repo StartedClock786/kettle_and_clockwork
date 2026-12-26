@@ -110,20 +110,21 @@ func _citadel_2p() -> Region:
 func test_two_rigs_pick_their_own_parties_and_open_their_own_menus_and_dialogue() -> void:
 	var r: Region = _citadel_2p()
 	assert_int(r.players().size()).is_equal(2)
-	# Player 2 at the Wharf Campfire's Party page while player 1 talks to
-	# Primus: each on its own rig, at the same time.
-	var fire: Campfire = r.campfire(&"citadel_wharf")
+	# Player 2 at camp's bonfire, on the Party page, while player 1 has
+	# the coachman's travel menu: each on its own rig, at the same time.
+	r = _router.go_to(WorldMap.CAMP, &"camp_fire") as Region
+	var fire: Campfire = r.campfire(&"camp")
 	_p(2).global_position = fire.global_position + Vector2(0, 24)
 	fire.interact(_p(2))
 	var menu: CampfireMenu = _p(2).modal as CampfireMenu
 	assert_object(menu).is_not_null()
 	assert_object(menu.get_parent()).is_same(_p(2).get_node("HUD"))
-	var coachman: Coachman = r.carriage_stop(&"citadel_wharf").coachman()
+	var coachman: Coachman = r.carriage_stop(&"camp").coachman()
 	_p(1).global_position = coachman.global_position + Vector2(0, 30)
-	var box: DialogueBox = coachman.interact(_p(1))
-	assert_object(box).is_not_null()
-	assert_object(box.get_parent()).is_same(_p(1).get_node("HUD"))
-	assert_object(_p(1).modal).is_same(box)
+	coachman.interact(_p(1))
+	var travel: CarriageMenu = _p(1).modal as CarriageMenu
+	assert_object(travel).is_not_null()
+	assert_object(travel.get_parent()).is_same(_p(1).get_node("HUD"))
 	assert_object(_p(2).modal).is_same(menu)
 	# Player 2 puts the Gunslinger in front; player 1's party is untouched.
 	menu.select_item("Party")
@@ -135,7 +136,17 @@ func test_two_rigs_pick_their_own_parties_and_open_their_own_menus_and_dialogue(
 	assert_array(_p(1).party_ids()).is_equal([&"brute", &"gunslinger"] as Array[StringName])
 	assert_array(_gs.party_for(2)).is_equal([&"gunslinger", &"brute"] as Array[StringName])
 	assert_array(_gs.data.party).is_equal([&"brute", &"gunslinger"] as Array[StringName])
+	assert_object(_p(1).modal).is_same(travel)
 	menu.close()
+	travel.close()
+	# In the city player 1 talks to Primus.
+	r = _router.go_to(WorldMap.CITADEL, WorldMap.CITADEL_ENTRY_SPAWN) as Region
+	var primus: Coachman = r.carriage_stop(&"citadel_wharf").coachman()
+	_p(1).global_position = primus.global_position + Vector2(0, 30)
+	var box: DialogueBox = primus.interact(_p(1))
+	assert_object(box).is_not_null()
+	assert_object(box.get_parent()).is_same(_p(1).get_node("HUD"))
+	assert_object(_p(1).modal).is_same(box)
 	# Player 2 talks to Edmund (Slice 4: the notaries are gone) while player
 	# 1's box is still open: two boxes, one on each rig.
 	var edmund: Talkable = r.get_node("Edmund") as Talkable
@@ -151,8 +162,8 @@ func test_two_rigs_pick_their_own_parties_and_open_their_own_menus_and_dialogue(
 	assert_int(_gs.quests.state.stage(Collateral.QUEST)).is_equal(Collateral.WARD_STAGE)
 	assert_bool(_gs.has_key_item(Collateral.LOAF)).is_true()
 	# The unlock is the save's: player 2 now gets player 1's travel menu.
-	_p(2).global_position = coachman.global_position + Vector2(0, 30)
-	coachman.interact(_p(2))
+	_p(2).global_position = primus.global_position + Vector2(0, 30)
+	primus.interact(_p(2))
 	assert_bool(_p(2).modal is CarriageMenu).is_true()
 	assert_object((_p(2).modal as Node).get_parent()).is_same(_p(2).get_node("HUD"))
 	assert_bool(_p(1).has_modal()).is_false()

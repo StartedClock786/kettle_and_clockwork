@@ -123,8 +123,9 @@ func test_the_slice3_end_of_slice_save_continues_into_slice4() -> void:
 	assert_int(int(old["version"])).is_equal(2)
 	assert_bool(_gs.continue_game()).is_true()
 	_router.start_game()
-	# It wakes where it rested, with its party, its notaries' stamps swapped.
-	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.CITADEL))
+	# Its Citadel Campfire is gone (user, 26 Dec 2026): it wakes in camp, with
+	# its party, its notaries' stamps swapped.
+	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.CAMP))
 	assert_array(_p().party_ids()).is_equal([&"vampire", &"gunslinger"] as Array[StringName])
 	assert_str(String(_gs.phase())).is_equal(String(DayPhase.DAY))
 	assert_array(_gs.data.stamps).is_equal(
@@ -132,6 +133,7 @@ func test_the_slice3_end_of_slice_save_continues_into_slice4() -> void:
 	assert_array(_gs.data.caches_opened).is_empty()
 	# A quest whose stamp is on the slip runs in full, pays, and stamps nothing.
 	var cores: int = _gs.wallet().cores
+	await _go(WorldMap.CITADEL, &"edmunds_bakery_door")
 	await _talk(_node("Edmund") as Talkable, _p())
 	await _go(Collateral.WARD)
 	await _talk(_node("WardMatron") as Talkable, _p())
@@ -149,8 +151,9 @@ func test_the_slice3_end_of_slice_save_continues_into_slice4() -> void:
 	await _talk(_node("GateClerk") as Talkable, _p())
 	assert_bool(_gs.data.flag(&"appointment_kept")).is_true()
 	# Its first poop was seen in Slice 3: Horace waits at the next rest.
-	_region().rest_at(_region().campfire(&"citadel_outer_ward"))
-	assert_bool(OverQuota.horace_at(_gs.data, &"citadel_outer_ward")).is_true()
+	await _go(WorldMap.CAMP, &"camp_fire")
+	_region().rest_at(_region().campfire(&"camp"))
+	assert_bool(OverQuota.horace_at(_gs.data, &"camp")).is_true()
 	# Everything else of the old save is still in the new file.
 	assert_int(_gs.save()).is_equal(OK)
 	var file: Dictionary = JSON.parse_string(
@@ -179,10 +182,10 @@ func test_the_slice3_end_of_slice_save_continues_into_slice4() -> void:
 
 func test_two_rigs_share_the_phase_the_caches_the_quests_and_the_choices() -> void:
 	_start_2p()
-	await _go(WorldMap.CITADEL, &"citadel_garrison_fire")
+	await _go(WorldMap.CAMP, &"camp_fire")
 	assert_int(_region().players().size()).is_equal(2)
 	# Player 2's rest wakes both at night.
-	var fire: Campfire = _region().campfire(&"citadel_garrison")
+	var fire: Campfire = _region().campfire(&"camp")
 	_p(2).global_position = fire.global_position + Vector2(0, 24)
 	fire.interact(_p(2))
 	var menu: CampfireMenu = _p(2).modal as CampfireMenu
@@ -194,9 +197,11 @@ func test_two_rigs_share_the_phase_the_caches_the_quests_and_the_choices() -> vo
 		_p(2).modal.call(&"close")
 	await _physics(2)
 	assert_str(String(_gs.phase())).is_equal(String(DayPhase.NIGHT))
-	assert_bool((_node("Nell") as Node2D).visible).is_true()
 	for i: int in [1, 2]:
 		assert_bool(_p(i).has_modal()).is_false()
+	await _go(WorldMap.CITADEL, &"citadel_garrison_fire")
+	assert_int(_region().players().size()).is_equal(2)
+	assert_bool((_node("Nell") as Node2D).visible).is_true()
 	# A night cache opened by player 2 is spent for player 1 too.
 	var spot: CacheSpot = _node("Caches/DrainageDitch") as CacheSpot
 	assert_int(spot.open_by(_p(2))).is_equal(CacheRules.Outcome.RECEIPT)
@@ -290,7 +295,7 @@ func test_the_prototype_flares_arm_whichever_rig_plays_the_gunslinger() -> void:
 	assert_bool(_p(1).active_kit() is GunslingerKit).is_false()
 	assert_bool((_p(2).active_kit() as GunslingerKit).prototype_armed()).is_true()
 	# Off the row it is not.
-	_p(2).global_position = _region().campfire(&"citadel_garrison").global_position
+	_p(2).global_position = _region().spawn_marker(&"citadel_garrison_fire").global_position
 	assert_bool((_p(2).active_kit() as GunslingerKit).prototype_armed()).is_false()
 
 
@@ -317,8 +322,9 @@ func test_a_poop_in_the_citadel_is_counted_and_brings_horace_to_the_next_rest() 
 	_region().loot_director().spawn(PickupRules.Kind.POOP, _p().global_position + Vector2(240, 0))
 	assert_int(_gs.data.poops_dropped).is_equal(2)
 	assert_array(stamps).has_size(1)
-	_region().rest_at(_region().campfire(&"citadel_garrison"))
-	assert_bool(OverQuota.horace_at(_gs.data, &"citadel_garrison")).is_true()
+	await _go(WorldMap.CAMP, &"camp_fire")
+	_region().rest_at(_region().campfire(&"camp"))
+	assert_bool(OverQuota.horace_at(_gs.data, &"camp")).is_true()
 
 
 # --- source scans: no single-player assumption in the Slice 4 folders ---

@@ -438,15 +438,16 @@ func test_a_reload_brings_every_cluster_back() -> void:
 	assert_int(_cluster(&"2").living_members().size()).is_equal(5)
 
 
-## Veto 2 of chunk 3: a rest clears the session state of its own region only,
-## so resting at camp leaves the field's cleared clusters cleared.
-func test_resting_at_camp_leaves_field_clusters_cleared() -> void:
+## Rule change (user, 26 Dec 2026): a rest in camp counts for every region, so
+## it brings the field's cleared clusters back.
+func test_resting_at_camp_brings_field_clusters_back() -> void:
 	_field()
 	_clear(&"1")
 	_router.travel_to_campfire(&"camp")
 	_region().rest_at(_region().campfire(&"camp"))
 	_enter(&"west_entry")
-	assert_bool(_cluster(&"1").is_cleared()).is_true()
+	assert_bool(_cluster(&"1").is_cleared()).is_false()
+	assert_int(_cluster(&"1").living_members().size()).is_equal(3)
 
 
 func test_a_wipe_in_the_field_after_resting_there_brings_clusters_back() -> void:

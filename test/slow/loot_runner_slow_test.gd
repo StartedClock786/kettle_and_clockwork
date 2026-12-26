@@ -239,14 +239,17 @@ func test_after_escaping_he_stays_gone_across_leaving_and_coming_back_until_a_re
 	_enter(&"west_entry")
 	assert_object(_runner()).is_null()
 	assert_array(_runner_nodes()).is_empty()
-	# A rest at camp does not bring back the field's Runner (chunk 3, veto 2).
-	_router.go_to(WorldMap.CAMP, &"east_entry")
-	_region().rest_at(_region().campfire(&"camp"))
-	_enter(&"west_entry")
-	assert_object(_runner()).is_null()
 	_rest_in_field()
 	assert_object(_runner()).is_not_null()
 	assert_bool(_gs.is_runner_escaped(WorldMap.TEST_FIELD)).is_false()
+	# A rest in camp brings him back too (user, 26 Dec 2026).
+	_gs.runner_escaped[WorldMap.TEST_FIELD] = true
+	_enter(&"west_entry")
+	assert_object(_runner()).is_null()
+	_router.go_to(WorldMap.CAMP, &"east_entry")
+	_region().rest_at(_region().campfire(&"camp"))
+	_enter(&"west_entry")
+	assert_object(_runner()).is_not_null()
 
 
 func test_he_never_wakes_a_cluster_even_fleeing_through_it_or_dying_in_it() -> void:
