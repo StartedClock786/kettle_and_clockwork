@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Stage_offer"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"agnes"
+short_text = "Agnes Tenon has been building the Bridge-Keeper's Toll House on Floodgate Wharf for nine years."
+
+[sub_resource type="Resource" id="Stage_fetch"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"crown_delivered"
+target_count = 3
+short_text = "Let three soldiers chase you to the Toll House: the Digger follows footsteps, the Shooter keeps his distance, the Heavy gives up if you get too far ahead."
+
+[sub_resource type="Resource" id="Stage_posts"]
+script = ExtResource("2_stage")
+objective = 7
+target_id = &"toll_posts_down"
+target_count = 4
+short_text = "Inside the Toll House, let the soldiers hit the four posts. Your own hits do nothing."
+
+[sub_resource type="Resource" id="Stage_return"]
+script = ExtResource("2_stage")
+objective = 0
+target_id = &"agnes"
+short_text = "The Toll House is down. Talk to Agnes at the door that is left."
+
+[resource]
+script = ExtResource("1_def")
+quest_id = &"quest_structurally_unsound"
+display_name = "Structurally Unsound"
+stages = Array[ExtResource("2_stage")]([SubResource("Stage_offer"), SubResource("Stage_fetch"), SubResource("Stage_posts"), SubResource("Stage_return")])

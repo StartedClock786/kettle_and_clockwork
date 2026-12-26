@@ -27,7 +27,7 @@ func after_test() -> void:
 
 
 func test_the_list_names_every_slice4_quest() -> void:
-	assert_int(_panel.quest_list.item_count).is_equal(12)
+	assert_int(_panel.quest_list.item_count).is_equal(13)
 	for i: int in TuningPanel.SLICE4_QUESTS.size():
 		var def: QuestDef = _gs.quests.def(TuningPanel.SLICE4_QUESTS[i])
 		assert_object(def).is_not_null()

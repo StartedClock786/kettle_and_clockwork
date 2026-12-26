@@ -14,6 +14,10 @@ extends Enemy
 
 var burrow: BurrowCycle
 
+## Slice 4.5 (*Structurally Unsound*): true while he only follows and does not
+## burst up, however near his target is.
+var hold_burst: bool = false
+
 var _anim: float = 0.0
 
 
@@ -41,7 +45,8 @@ func step(delta: float) -> void:
 	var in_reach: bool = false
 	if target != null:
 		_to_target = target.global_position - global_position
-		in_reach = _to_target.length() <= stats.surface_trigger_distance
+		in_reach = not hold_burst \
+				and _to_target.length() <= stats.surface_trigger_distance
 	burrow.tick(delta, in_reach)
 
 	var motion := Vector2.ZERO

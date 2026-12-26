@@ -114,6 +114,11 @@ func stall_level(merchant: String) -> int:
 	return data.stall_level(StringName(merchant))
 
 
+## The level every Campfire shares, 1 to 3 (Slice 4.5).
+func campfire_level() -> int:
+	return data.campfire_level
+
+
 ## True once a shop's one-off is bought (Slice 4.5, [BrassGoods]): a gag item,
 ## or the lasting upgrade [param region_id] sells. A keeper's sales line asks
 ## this: [code]if owns("eel_licensed")[/code].

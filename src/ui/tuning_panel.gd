@@ -474,6 +474,7 @@ const SLICE4_QUESTS: Array[StringName] = [
 	&"quest_kill_34", &"quest_death_and_taxes", &"quest_heritage_tour", &"quest_light_tax",
 	&"quest_en_garde", &"quest_skeleton_closet", &"quest_overtime",
 	&"quest_small_favour_1", &"quest_over_quota",
+	&"quest_structurally_unsound",
 ]
 
 

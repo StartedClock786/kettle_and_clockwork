@@ -90,6 +90,10 @@ func before_test() -> void:
 func after_test() -> void:
 	SaveStoreTestHelper.remove_tree(_dir)
 	Tuning.load_all()
+	# These tests load hundreds of scenes without letting a frame pass. One
+	# frame between tests frees them and empties the engine's message queue,
+	# which otherwise fills up over the file and aborts the run.
+	await get_tree().process_frame
 
 
 # --- world helpers ---

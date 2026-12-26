@@ -138,6 +138,32 @@ static func slice4() -> Array[TuningParam]:
 	out.append_array(_slice4_light_tax())
 	out.append_array(_slice4_en_garde())
 	out.append_array(_slice4_skeleton_closet())
+	out.append_array(_slice4_5_structurally_unsound())
+	return out
+
+
+## Slice 4.5 chunk 6: *Structurally Unsound* (in quest_minigame_tuning.tres).
+static func _slice4_5_structurally_unsound() -> Array[TuningParam]:
+	var group: String = "Structurally Unsound"
+	var out: Array[TuningParam] = []
+	for row: Array in [
+			["digger_lose_distance", 50.0, 1500.0, 10.0],
+			["shooter_lose_distance", 50.0, 1500.0, 10.0],
+			["heavy_lose_distance", 50.0, 1500.0, 10.0],
+			["crown_wake_radius", 0.0, 600.0, 10.0],
+			["footstep_still_time", 0.0, 5.0, 0.05],
+			["crown_arrive_radius", 20.0, 600.0, 5.0],
+			["crown_respawn_time", 0.0, 60.0, 0.5],
+			["house_respawn_time", 0.0, 60.0, 0.5],
+			["post_margin", 0.0, 200.0, 2.0],
+			["debris_interval", 0.1, 10.0, 0.1],
+			["debris_telegraph", 0.1, 5.0, 0.05],
+			["debris_radius", 5.0, 200.0, 1.0],
+			["debris_damage", 0.0, 100.0, 1.0],
+			["collapse_time", 1.0, 60.0, 0.5]]:
+		out.append(TuningParam.of("quest_minigames", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float).in_group(group))
+	out.append(TuningParam.of("quest_minigames", "post_bullets", 1.0, 20.0, 1.0, true).in_group(group))
 	return out
 
 

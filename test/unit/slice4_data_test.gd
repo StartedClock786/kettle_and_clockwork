@@ -267,7 +267,7 @@ func test_the_camp_resident_catalog_is_valid_and_complete() -> void:
 	var cat: CampResidentCatalog = _tuning.camp_residents
 	assert_array(Array(cat.validate())).is_empty()
 	assert_array(cat.ids()).contains_exactly([&"ivy", &"hero_34", &"mortimer", &"florian",
-		&"ame1_intern", &"horace", &"gus_lantern", &"bell_hammer", &"the_refund"])
+		&"ame1_intern", &"horace", &"gus_lantern", &"bell_hammer", &"the_refund", &"agnes"])
 
 
 func test_resident_conditions_and_phases() -> void:

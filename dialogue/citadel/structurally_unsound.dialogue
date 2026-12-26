@@ -1,0 +1,79 @@
+# Structurally Unsound (Slice 4.5 plan chunk 6; Side Quests doc, Citadel Side
+# Quest 11). Stage indices of quest_structurally_unsound: 0 Agnes outside the
+# Toll House, 1 fetching the three soldiers, 2 the four posts inside, 3 Agnes
+# at the door that is left (the form).
+# Slapstick demolition with a craftswoman's pride. The Brute, the Gunslinger
+# and the Vampire react (the later heroes' lines come with their slices).
+# This file sets only the choice: Agnes joining the camp is the quest's data.
+
+~ agnes
+if quest_stage("quest_structurally_unsound") < 0
+	Agnes: It was a shed. It was meant to be a shed. Then an inspector wanted a second door, in case of a first one.
+	Agnes: Every inspector adds something. I can't leave till it's finished, and it can't be finished while there's inspectors.
+	Agnes: *She unrolls her contract and taps the last line with a pencil.* "This contract ends upon completion, or should the Crown itself destroy the works."
+	Agnes: Now. I couldn't possibly ask you to bring the Crown round.
+	if active_hero == "brute"
+		Brute: I break houses. *He punches it. A red stamp slams onto the wall: VANDALISM: NOT PERMITTED.*
+		Brute: ...House has a stamp.
+		Agnes: Bless you for trying, love.
+	elif active_hero == "gunslinger"
+		Gunslinger: So we don't lay a finger on it. We just stand in front of it and be ourselves.
+		Agnes: I've heard you're good at that.
+	elif active_hero == "vampire"
+		Vampire: Fourteen doors, and nobody has ever invited me in.
+		Agnes: Come in, love.
+		Vampire: *Touched:* ...Thank you.
+	=> END
+if quest_stage("quest_structurally_unsound") == 1
+	if counter("crown_delivered") == 0
+		Agnes: Three of them, standing about the Wharf. I couldn't possibly say where.
+	else
+		Agnes: I've {{counter("crown_delivered")}} in the hall, wiping their boots. It's three to a demolition.
+	Agnes: The digging one follows footsteps, so keep walking. The one with the gun won't come close. The big one's slow, and he sulks if you run off.
+	=> END
+if quest_stage("quest_structurally_unsound") == 2
+	Agnes: Four posts, and the Crown's inside with them. I'd stand near a post, if I were you. And then I wouldn't.
+	=> END
+Agnes: *One door is left standing in its frame, perfectly straight. It was the first one she ever made.*
+Agnes: *She walks up to it, opens it, steps through, and closes it behind her.*
+Agnes: Finished.
+if active_hero == "brute"
+	Brute: I didn't touch it. *He is very proud of this.*
+elif active_hero == "gunslinger"
+	Gunslinger: Nine years up. Ninety seconds down. Nice door, though.
+elif active_hero == "vampire"
+	Vampire: Two centuries behind bars, and I never thought to have the guards do the demolition.
+Bridge-Keeper: Nine years I've stood outside that house. Now there's no inside to not be in.
+Agnes: There's a form. There's always a form. Cause of demolition?
+- Act of Crown => agnes_crown
+- Draught => agnes_draught
+
+~ agnes_crown
+do choose("quest_structurally_unsound", "act_of_crown", ["act_of_crown", "draught"])
+Agnes: *A clerk stamps it, reads it, and starts writing the Crown a fine.*
+=> agnes_leaves
+
+~ agnes_draught
+do choose("quest_structurally_unsound", "draught", ["act_of_crown", "draught"])
+Agnes: Fourteen doors. There *was* a draught.
+=> agnes_leaves
+
+~ agnes_leaves
+Agnes: *She lifts the door out of its frame and tucks it under one arm.* You'll have a camp, I expect. Camps want a carpenter.
+=> END
+
+~ agnes_door
+if active_hero == "brute"
+	Brute: *He knocks. The whole frame moves an inch.*
+	Agnes: It's open, love. It's *very* open.
+elif active_hero == "gunslinger"
+	Gunslinger: Anybody home?
+	Agnes: There's no home. There's a door.
+elif active_hero == "vampire"
+	Vampire: May I come in?
+	Agnes: Every time, love.
+if campfire_level() < 3
+	Agnes: That fire of yours wants seeing to. I can do that for brass.
+else
+	Agnes: Fire's finished. I don't say that often.
+=> END
