@@ -164,3 +164,51 @@ func test_vampire_claw_and_dash_show_their_poses() -> void:
 		p.step(DT, Vector2.LEFT, Vector2.LEFT, i == 0)
 		seen[p.hero_sprite.animation] = true
 	assert_bool(seen.has(&"dash_left")).override_failure_message(str(seen.keys())).is_true()
+
+
+# --- every hero, every state (Slice 5 chunk 2) ---
+
+const DIRS: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]
+
+
+func test_every_pose_has_its_own_art_in_all_four_directions() -> void:
+	var poses: Dictionary = {
+		&"brute": [&"walk", &"punch"], &"vampire": [&"walk", &"dash", &"claw"],
+		&"gunslinger": [&"walk", &"dash", &"shoot"],
+	}
+	for id: StringName in poses:
+		for pose: StringName in poses[id]:
+			for dir: Vector2 in DIRS:
+				var anim: String = "%s_%s" % [pose, HeroSprite.facing_for(dir)]
+				assert_bool(ArtCatalog.has_strip(id, StringName(anim))).override_failure_message(
+					"%s has no %s" % [id, anim]).is_true()
+
+
+func test_no_hero_falls_back_to_a_circle_in_any_state() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(RIG)
+	var p: Player = runner.scene() as Player
+	for id: StringName in [&"brute", &"gunslinger", &"vampire"]:
+		var other: StringName = &"brute" if id != &"brute" else &"vampire"
+		p.setup_party([id, other] as Array[StringName])
+		for dir: Vector2 in DIRS:
+			# Stand, walk, attack, skill, dash: 25 ticks each.
+			for state: int in 5:
+				for i: int in 25:
+					var on: bool = i < 2
+					p.step(DT, dir if state in [1, 4] else Vector2.ZERO, dir,
+						state == 4 and on, false, state == 2 and on, state == 3 and on)
+					assert_bool(p.hero_sprite.is_shown()).override_failure_message(
+						"%s, state %d, %s" % [id, state, dir]).is_true()
+
+
+func test_the_gunslingers_dash_shows_its_pose_in_every_direction() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(RIG)
+	var p: Player = runner.scene() as Player
+	p.setup_party([&"gunslinger", &"brute"] as Array[StringName])
+	for dir: Vector2 in DIRS:
+		var want := StringName("dash_%s" % HeroSprite.facing_for(dir))
+		var seen: bool = false
+		for i: int in 240:
+			p.step(DT, dir, dir, i % 60 == 0)
+			seen = seen or p.hero_sprite.animation == want
+		assert_bool(seen).override_failure_message(String(want)).is_true()

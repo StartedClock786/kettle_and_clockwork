@@ -31,8 +31,9 @@ extends HeroKit
 ## they never run out. A tap still fires Fan Volley on its cooldown. Off the
 ## row, or once the stage is over, they are gone.
 
-## How far the drawn revolver reaches, in world px.
-const MUZZLE: float = 58.0
+## How far from belt height the drawn revolver's muzzle is in each pose, in
+## world px.
+const MUZZLES: Dictionary = {&"right": 58.0, &"left": 58.0, &"down": 14.0, &"up": 74.0}
 const PROJECTILE_SCENE: String = "res://scenes/projectile.tscn"
 
 ## A bullet was fired (basic shot or one bullet of a volley).
@@ -225,7 +226,13 @@ func _world() -> Node:
 	return parent if parent != null else self
 
 
+## How far along [member shot_dir] the muzzle flash is drawn.
+func muzzle() -> float:
+	if player == null or not player.hero_sprite.is_shown():
+		return 14.0
+	return MUZZLES[ActorSprite.facing_for(shot_dir)]
+
+
 func _draw() -> void:
 	if _flash > 0.0:
-		var out: float = MUZZLE if player != null and player.hero_sprite.is_shown() else 14.0
-		draw_circle(shot_dir * out + BulletLook.lift(), 5.0, Color(1.0, 0.95, 0.6, 0.9))
+		draw_circle(shot_dir * muzzle() + BulletLook.lift(), 5.0, Color(1.0, 0.95, 0.6, 0.9))

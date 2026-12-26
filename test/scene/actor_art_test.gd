@@ -249,6 +249,51 @@ func test_a_shot_a_volley_and_a_flare_hold_the_shooting_pose() -> void:
 		assert_str(p.hero_sprite.animation).is_equal("walk_right")
 
 
+## Slice 5 chunk 2: every way of shooting, by the button, in every direction.
+func test_a_tap_a_volley_and_a_held_flare_shoot_in_all_directions() -> void:
+	ArtCatalog.reset()
+	var p: Player = _gunslinger()
+	var kit: GunslingerKit = p.active_kit() as GunslingerKit
+	kit.upgrades = UpgradeState.new()
+	var fired: Array[String] = []
+	kit.shot_fired.connect(func(_b: Projectile) -> void: fired.append("shot"))
+	kit.volley_fired.connect(func(_d: Vector2) -> void: fired.append("volley"))
+	for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]:
+		var want: String = "shoot_%s" % ActorSprite.facing_for(dir)
+		for skill: bool in [false, true]:
+			kit.cancel()
+			p.party.active_slot().attack_cd.remaining = 0.0
+			p.party.active_slot().skill_cd.remaining = 0.0
+			fired.clear()
+			kit.step(DT, dir, false, false)
+			kit.step(DT, dir, not skill, skill)
+			assert_bool(fired.has("volley" if skill else "shot")).is_true()
+			p.update_sprite()
+			assert_str(p.hero_sprite.animation).is_equal(want)
+			assert_bool(p.hero_sprite.flip_h).is_false()
+		kit.cancel()
+		kit.fire_flare(dir)
+		p.update_sprite()
+		assert_str(p.hero_sprite.animation).is_equal(want)
+
+
+## The flash sits on the drawn muzzle: close by when he aims at the viewer.
+func test_the_muzzle_flash_is_where_the_revolver_ends() -> void:
+	var p: Player = _gunslinger()
+	var kit: GunslingerKit = p.active_kit() as GunslingerKit
+	for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]:
+		kit.shot_dir = dir
+		assert_float(kit.muzzle()).is_equal(
+			GunslingerKit.MUZZLES[ActorSprite.facing_for(dir)])
+	kit.shot_dir = Vector2.DOWN
+	# Above the ground line, not under his boots.
+	assert_float(kit.muzzle()).is_less(Tuning.art.bullet_lift)
+	ArtCatalog.set_placeholders(true)
+	p.hero_sprite.set_art(p.hero_sprite.art_id)
+	kit.shot_dir = Vector2.RIGHT
+	assert_float(kit.muzzle()).is_equal(14.0)
+
+
 func test_swapping_out_ends_the_shooting_pose() -> void:
 	var p: Player = _gunslinger()
 	var kit: GunslingerKit = p.active_kit() as GunslingerKit

@@ -19,6 +19,13 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   Brute: his gauntlet would change arms); `"folder"` is where it goes
   (`enemies`, `people`, `props`, `fx`; heroes by default). Slices named `x_...`
   or listed in `"unused"` are not copied.
+- `hero_poses.py`: puts the heroes' missing poses (the Gunslinger's shots up and
+  down and his dashes, the Vampire's dashes up and down) and fixed walks together
+  from the user's sheets, and writes them to `source/` as `gunslinger_moves.png`,
+  `vampire_moves.png`, `vampire_walk_fixed.png` and `brute_walk_fixed.png`. Run it
+  **before** `build_art.py`, and only after changing it. To use a painted sheet
+  instead, save it under the same name with the same layout and take its line out
+  of `SHEETS` in the script.
 - `ground_tiles.py` with `wharf_ground.json`: ground. Evens out the light and
   makes variants fit beside each other. Look at the `_repeat.png` previews.
 - `leaky_ledger.py`: builds the tavern's front from pieces of `wharf_kit.png`.

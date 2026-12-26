@@ -69,8 +69,6 @@ const TABLE: Dictionary = {
 			&"claw_left": [1, 96, 1.0, false],
 		},
 	},
-	# Slice 5 chunk 1, the test piece. Chunk 2 adds his other shooting poses,
-	# his back and his dash.
 	&"gunslinger": {
 		"path": "res://assets/heroes/gunslinger/gunslinger_", "view": FOUR, "head": 48,
 		"base": &"walk_down",
@@ -80,8 +78,14 @@ const TABLE: Dictionary = {
 			&"walk_right": [3, 64, WALK_FPS, true],
 			&"walk_left": [3, 64, WALK_FPS, true],
 			&"idle_down": [1, 64, 1.0, true],
+			&"shoot_down": [1, 96, 1.0, false],
+			&"shoot_up": [1, 96, 1.0, false],
 			&"shoot_right": [1, 96, 1.0, false],
 			&"shoot_left": [1, 96, 1.0, false],
+			&"dash_down": [1, 96, 1.0, false],
+			&"dash_up": [1, 96, 1.0, false],
+			&"dash_right": [1, 96, 1.0, false],
+			&"dash_left": [1, 96, 1.0, false],
 		},
 	},
 	&"walker": {
