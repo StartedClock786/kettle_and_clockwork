@@ -43,6 +43,8 @@ var dialogue_resource: DialogueResource = null
 ## [code][dialogue_file, title][/code] to run instead, or an empty Array for
 ## this NPC's own. Null for none.
 var talk_override: Object = null
+## True when the last talk ran [member talk_override]'s lines, not this NPC's.
+var talk_was_overridden: bool = false
 ## The box running this NPC's conversation now, or null.
 var box: DialogueBox = null
 var talk_bubble: TalkBubble
@@ -100,7 +102,8 @@ func interact(player: Player) -> DialogueBox:
 	var resource: DialogueResource = dialogue_resource
 	var swapped: Array = talk_override.call(&"override_talk", ctx) as Array \
 			if talk_override != null else []
-	if swapped.size() == 2:
+	talk_was_overridden = swapped.size() == 2
+	if talk_was_overridden:
 		resource = load(String(swapped[0])) as DialogueResource
 		title = String(swapped[1])
 	elif resource == null:

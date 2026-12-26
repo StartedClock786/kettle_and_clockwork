@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://src/world/vampire_camp_spot.gd" id="23_vampire"]
 [ext_resource type="Script" path="res://src/camp/camp_residents.gd" id="24_residents"]
 [ext_resource type="Script" path="res://src/camp/notice_post.gd" id="25_post"]
+[ext_resource type="Script" path="res://src/camp/curiosities_shelf.gd" id="26_shelf"]
 
 [node name="CampHub" type="Node2D"]
 y_sort_enabled = true
@@ -41,6 +42,10 @@ script = ExtResource("23_vampire")
 [node name="NoticePost" type="Node2D" parent="."]
 position = Vector2(320, 400)
 script = ExtResource("25_post")
+
+[node name="CuriositiesShelf" type="Node2D" parent="."]
+position = Vector2(1060, 190)
+script = ExtResource("26_shelf")
 
 [node name="CampResidents" type="Node2D" parent="."]
 y_sort_enabled = true

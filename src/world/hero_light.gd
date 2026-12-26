@@ -31,7 +31,16 @@ func refresh() -> void:
 	var tuning: Node = get_node_or_null(^"/root/Tuning")
 	var t: DayNightTuning = tuning.get(&"day_night") as DayNightTuning if tuning != null else null
 	var r: float = t.hero_light_radius if t != null else 220.0
+	if _candle_lit(region):
+		r = Tuning.economy.candle_radius
 	texture_scale = maxf(r, 1.0) * 2.0 / TEXTURE_SIZE
+
+
+## True while an Untaxed Candle burns (Slice 4.5 plan section 4.6): until the
+## next rest, for every player.
+func _candle_lit(region: Region) -> bool:
+	return region != null and region.game_state != null \
+			and (region.game_state.data as SaveData).until_rest.has(ConsumableRules.CANDLE)
 
 
 ## A soft radial falloff, white in the middle, gone at the edge.

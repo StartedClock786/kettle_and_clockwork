@@ -283,8 +283,8 @@ func max_hp_for(base: float) -> float:
 		data.until_rest.has(ConsumableRules.SOUP), e.soup_share)
 
 
-## Owns [param region_id]'s Certificate of Health, unpaid (chunk 5's shop
-## takes the brass first). Saves. False for a region that sells none, or
+## Owns [param region_id]'s Certificate of Health, unpaid (F1; the shop goes
+## through [method buy_good]). Saves. False for a region that sells none, or
 ## when it is owned already.
 func give_certificate(region_id: StringName) -> bool:
 	if not SaveData.UPGRADE_REGIONS.has(region_id) or data.health_certificates.has(region_id):
@@ -299,6 +299,39 @@ func give_certificate(region_id: StringName) -> bool:
 func use_until_rest(id: StringName) -> bool:
 	if not ConsumableRules.use(data.until_rest, id):
 		return false
+	save()
+	return true
+
+
+## The Brass Coins [param id] costs ([BrassGoods]).
+func good_price(id: StringName) -> int:
+	return economy().good_price(id)
+
+
+## The state of [param id]'s row in a shop of [param region_id].
+func good_state(id: StringName, region_id: StringName) -> ShopRules.RowState:
+	return BrassGoods.row_state(data, id, region_id, economy().tonic_max, good_price(id))
+
+
+## Buys one [param id] in [param region_id] with Brass Coins, and saves.
+## False, changing nothing, when it is not offered, sold out or too dear.
+func buy_good(id: StringName, region_id: StringName) -> bool:
+	if good_state(id, region_id) != ShopRules.RowState.AVAILABLE:
+		return false
+	data.wallet.spend({Wallet.COINS: good_price(id)})
+	BrassGoods.give(data, id, region_id, economy().tonic_max)
+	refresh_purse()
+	wallet_changed.emit()
+	save()
+	return true
+
+
+## The Smelling Salts were used by either player. Saves. False when none are
+## carried.
+func take_salts() -> bool:
+	if data.salts <= 0:
+		return false
+	data.salts -= 1
 	save()
 	return true
 

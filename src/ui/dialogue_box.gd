@@ -40,6 +40,10 @@ var selected: int = 0
 ## False lets a test drive [method step] alone.
 var auto_step: bool = true
 
+## True when the conversation ran to its end, false when something else
+## closed the box.
+var ran_out: bool = false
+
 var _loading: bool = false
 var _closed: bool = false
 var _name_label: Label
@@ -230,6 +234,7 @@ func close() -> void:
 
 func _fetch(next_id: String) -> void:
 	if next_id in ["", DMConstants.ID_END, DMConstants.ID_END_CONVERSATION, DMConstants.ID_NULL]:
+		ran_out = true
 		close()
 		return
 	_loading = true
@@ -241,6 +246,7 @@ func _fetch(next_id: String) -> void:
 	if _closed:
 		return
 	if next == null:
+		ran_out = true
 		close()
 		return
 	line = next

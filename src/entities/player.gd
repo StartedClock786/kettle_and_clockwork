@@ -31,6 +31,8 @@ const HERO_COLORS: Dictionary = {
 	&"gunslinger": Color(0.30, 0.75, 0.80),
 	&"vampire": Color(0.60, 0.20, 0.45),
 }
+## Stamped over a hero the Smelling Salts lift.
+const SALTS_STAMP: String = "REVIVED. FEE PENDING."
 const FALLBACK_COLOR: Color = Color(0.7, 0.7, 0.7)
 
 @export var player_index: int = 1
@@ -424,6 +426,26 @@ func drink_tonic() -> bool:
 	return true
 
 
+## Smelling Salts (Slice 4.5 plan section 4.6): when the party's last
+## standing hero has just gone down and a bottle is carried, it is used and
+## that hero gets up instead of the party wiping. Nothing hears of a wipe, so
+## no fight resets. True when it happened.
+func use_salts() -> bool:
+	var gs: Node = _game_state()
+	if gs == null or not ConsumableRules.salts_trigger((gs.data as SaveData).salts,
+			party.standing_count()) or not gs.take_salts():
+		return false
+	_cancel_kits()
+	party.revive_active(Tuning.economy.salts_heal, Tuning.economy.salts_safety)
+	var region: Region = Region.of(self)
+	if region != null:
+		region.add_child(WorldStamp.create(SALTS_STAMP, global_position + Vector2(0, -64),
+			1.6, WorldStamp.COLOR_GREEN))
+	refresh_hud()
+	queue_redraw()
+	return true
+
+
 ## Banked Embers (Slice 4.5 plan section 4.4): heals every standing hero of
 ## the party for one tick, [param fraction] of max HP in all over
 ## [param seconds]. [param given] (hero id -> HP already given) is updated
@@ -733,6 +755,8 @@ func _on_party_swapped(from_index: int, to_index: int) -> void:
 
 
 func _on_party_wiped() -> void:
+	if use_salts():
+		return
 	respawn()
 	if wipe_fade != null:
 		wipe_fade.play()
