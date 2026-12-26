@@ -113,7 +113,7 @@ func test_each_gag_has_its_own_prop_prompt_and_stamp() -> void:
 	# three tables can't slip against the shops).
 	var expected: Dictionary = {
 		&"eel_mongers_shack": ["Licence Form", "Fill in", "EEL AT LARGE"],
-		&"wick_and_wax": ["Candle", "Blow out", "DARKNESS TAX: 1 COPPER"],
+		&"wick_and_wax": ["Candle", "Blow out", "DARKNESS TAX: 1 BRASS"],
 		&"teeth_pulled": ["Tooth Jar", "Inspect", "PAID IN FULL"],
 		&"recruiting_office": ["Poster", "Open", "TERMS: FOREVER"],
 		&"laundry_of_grievances": ["Mangle", "Turn", "PRESSED, UNREAD"],
