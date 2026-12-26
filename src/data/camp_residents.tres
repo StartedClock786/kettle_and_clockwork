@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CampResidentCatalog" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="CampResidentCatalog" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/data/camp_resident_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://src/data/camp_resident_def.gd" id="2_def"]
@@ -84,6 +84,15 @@ requires_flags = Array[StringName]([&"receipts_complete"])
 phase = 2
 note = "A refund clerk stamps REFUNDED and leaves a framed cheque for 0 coppers on the camp's notice post."
 
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("2_def")
+resident_id = &"agnes"
+display_name = "Agnes Tenon"
+requires_quests_done = Array[StringName]([&"quest_structurally_unsound"])
+requires_flags = Array[StringName]([])
+phase = 2
+note = "The Camp Builder, behind her own door: knock, and she sells the Campfire levels for Brass Coins."
+
 [resource]
 script = ExtResource("1_cat")
-residents = Array[ExtResource("2_def")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8")])
+residents = Array[ExtResource("2_def")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8"), SubResource("e9")])

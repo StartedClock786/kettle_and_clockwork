@@ -23,6 +23,7 @@ const SPOTS: Dictionary = {
 	&"gus_lantern": Vector2(864, 262),
 	&"bell_hammer": Vector2(200, 300),
 	&"the_refund": Vector2(320, 400),
+	&"agnes": Vector2(780, 610),
 }
 const SCRIPTS: Dictionary = {
 	&"ivy": preload("res://src/camp/ivy_resident.gd"),
@@ -33,6 +34,7 @@ const SCRIPTS: Dictionary = {
 	&"horace": preload("res://src/camp/horace_resident.gd"),
 	&"gus_lantern": preload("res://src/camp/gus_lantern_resident.gd"),
 	&"bell_hammer": preload("res://src/camp/bell_hammer_resident.gd"),
+	&"agnes": preload("res://src/camp/agnes_resident.gd"),
 }
 const REFUND: StringName = &"the_refund"
 

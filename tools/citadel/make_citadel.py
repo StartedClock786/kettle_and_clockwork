@@ -1069,11 +1069,16 @@ INTERIOR_EXTRAS["pompington_manor"] = [
     ("LordPompington", "res://src/quests/citadel/gala_guest.gd", (120, 130), [("kind", "0")]),
     ("DuchessVelveteen", "res://src/quests/citadel/gala_guest.gd", (392, 130), [("kind", "1")]),
 ]
+# Slice 4.5 chunk 6 (Structurally Unsound): the four posts in the Toll House.
+INTERIOR_EXTRAS["toll_house"] = [
+    ("TollHouseWorks", "res://src/quests/citadel/toll_house_works.gd", (0, 0), []),
+]
 # Extras under src/quests/ that are plain Node2Ds, not Area2Ds.
 NODE2D_EXTRAS = {"res://src/quests/citadel/pending_hall.gd",
                  "res://src/quests/citadel/gala_ballroom.gd",
                  "res://src/quests/citadel/light_tax_handover.gd",
-                 "res://src/quests/citadel/en_garde_arena.gd"}
+                 "res://src/quests/citadel/en_garde_arena.gd",
+                 "res://src/quests/citadel/toll_house_works.gd"}
 for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
     INTERIOR_EXTRAS[_iid] = [
         ("ShopKeeper", "res://src/npcs/shop_keeper.gd", KEEPER_SPOT, [
@@ -1113,6 +1118,12 @@ INTERIOR_EXTRAS["wick_and_wax"].append(
 # Slice 4.5 chunk 5 (plan section 4.6): the soup pot hangs beside the Mess
 # Hall's door, clear of the way in. Not a layout point, like Nell.
 SOUP_POT_OFFSET = (120, 8)
+# Slice 4.5 chunk 6 (Structurally Unsound): Agnes beside the Toll House's
+# door, the three soldiers' posts and her timber (the same points as
+# src/quests/citadel/structurally_unsound.gd). Not layout points.
+AGNES = (10370, 7300)
+CROWN_SOLDIERS = [(9560, 7400), (9900, 7700), (10200, 7640)]
+TIMBER = [(10010, 7590), (10110, 7480), (10240, 7420), (9960, 7440)]
 
 
 def landing_rect(did):
@@ -1497,11 +1508,13 @@ class Scene:
 # En Garde, En Gaol's, the same size with the same door bars (its arena node
 # and people are INTERIOR_EXTRAS).
 ARENA_INTERIORS = {"impound_vault": (24, 16), "tax_arena": (24, 16)}
+# Slice 4.5 chunk 6: rooms as big as an arena, without door bars.
+BIG_INTERIORS = {"toll_house": (24, 16)}
 VAULT_GUARD_SPAWNS = [(160, 160), (608, 160), (160, 320), (608, 320)]
 
 
 def write_interior(iid, name, did):
-    cols, rows = ARENA_INTERIORS.get(iid, (16, 10))
+    cols, rows = {**ARENA_INTERIORS, **BIG_INTERIORS}.get(iid, (16, 10))
     cx = cols * 16
     bottom = rows * 32
     sc = Scene()
@@ -1896,6 +1909,17 @@ def write_citadel(lay):
     assert solid_floor_px(*pot) and district_at(*pot) == "garrison_steps", pot
     sc.node("SoupPot", "Area2D", ".", [("position", vec(pot)),
             ("script", E(R("Script", "res://src/world/soup_pot.gd")))])
+
+    # Slice 4.5 chunk 6: the Toll House's front and the chase to it; Agnes.
+    toll = next(d[3] for d in lay.doors if d[0] == "toll_house")
+    for q in [AGNES] + CROWN_SOLDIERS + TIMBER:
+        assert solid_floor_px(*q) and district_at(*q) == "wharf", q
+    for q in CROWN_SOLDIERS:
+        assert min(math.dist(q, m) for m in CLUSTER_MEMBERS) >= 400, q
+    sc.node("TollHouseSite", "Node2D", ".", [("position", vec(toll)),
+            ("script", E(R("Script", "res://src/quests/citadel/toll_house_site.gd")))])
+    sc.node("Agnes", "Area2D", ".", [("position", vec(AGNES)),
+            ("script", E(R("Script", "res://src/quests/citadel/agnes.gd")))])
 
     sc.node("PlayerRig", None, ".", [("position", vec(CAMP_GATE_SPAWN))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", E(panel))])

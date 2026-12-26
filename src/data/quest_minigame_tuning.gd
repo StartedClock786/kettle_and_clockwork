@@ -64,3 +64,30 @@ extends Resource
 @export var waltz_beat: float = 0.75
 @export var waltz_window: float = 0.15
 @export var waltz_hits: int = 8
+
+@export_group("Structurally Unsound")
+## How far ahead a hero may get before each soldier gives up.
+@export var digger_lose_distance: float = 420.0
+@export var shooter_lose_distance: float = 480.0
+@export var heavy_lose_distance: float = 260.0
+## A soldier at his post notices a hero this close.
+@export var crown_wake_radius: float = 200.0
+## The Digger bursts up once his hero has stood still this long.
+@export var footstep_still_time: float = 0.35
+## This close to the Toll House's door, a soldier goes in.
+@export var crown_arrive_radius: float = 170.0
+## A beaten soldier is back at his post after this long.
+@export var crown_respawn_time: float = 4.0
+## One beaten inside is replaced after this long.
+@export var house_respawn_time: float = 2.0
+## How near to a post a burst or a slam still counts.
+@export var post_margin: float = 24.0
+## The roof coming down: a piece every so often, its shadow first.
+@export var debris_interval: float = 1.2
+@export var debris_telegraph: float = 0.9
+@export var debris_radius: float = 36.0
+@export var debris_damage: float = 8.0
+## Seconds to run out once the last post falls.
+@export var collapse_time: float = 8.0
+## Bullets the second post takes.
+@export var post_bullets: int = 3

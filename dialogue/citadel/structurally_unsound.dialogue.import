@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://cl63iv0alhlc6"
+path="res://.godot/imported/structurally_unsound.dialogue-8e837d5ab3687257b449ff984a969ed0.tres"
+
+[deps]
+
+source_file="res://dialogue/citadel/structurally_unsound.dialogue"
+dest_files=["res://.godot/imported/structurally_unsound.dialogue-8e837d5ab3687257b449ff984a969ed0.tres"]
+
+[params]
+
+defaults=true

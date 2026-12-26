@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## calls the hours, and the #34 hero's number in words.
 
 const IDS: Array[StringName] = [&"ivy", &"hero_34", &"mortimer", &"florian",
-	&"ame1_intern", &"horace", &"gus_lantern", &"bell_hammer", &"the_refund"]
+	&"ame1_intern", &"horace", &"gus_lantern", &"bell_hammer", &"the_refund", &"agnes"]
 
 
 func _catalog() -> CampResidentCatalog:
@@ -109,9 +109,9 @@ func test_everyone_at_once_by_day_and_by_night() -> void:
 	for id: StringName in IDS:
 		_satisfy(data, _def(id))
 	assert_array(ResidentRules.present_ids(_catalog(), data, DayPhase.DAY)).contains_exactly(
-		[&"ivy", &"hero_34", &"florian", &"ame1_intern", &"horace", &"bell_hammer", &"the_refund"])
+		[&"ivy", &"hero_34", &"florian", &"ame1_intern", &"horace", &"bell_hammer", &"the_refund", &"agnes"])
 	assert_array(ResidentRules.present_ids(_catalog(), data, DayPhase.NIGHT)).contains_exactly(
-		[&"ivy", &"hero_34", &"mortimer", &"horace", &"gus_lantern", &"bell_hammer", &"the_refund"])
+		[&"ivy", &"hero_34", &"mortimer", &"horace", &"gus_lantern", &"bell_hammer", &"the_refund", &"agnes"])
 
 
 # --- the city after the boss ---

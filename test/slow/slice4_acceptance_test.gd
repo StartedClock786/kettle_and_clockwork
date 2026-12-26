@@ -24,6 +24,7 @@ extends "res://test/slow/main_path_driver.gd"
 const STARTER_QUESTS: Array[StringName] = [
 	&"quest_kill_34", &"quest_death_and_taxes", &"quest_heritage_tour", &"quest_light_tax",
 	&"quest_small_favour_1", &"quest_over_quota",
+	&"quest_structurally_unsound",
 ]
 const LOCKED_QUESTS: Dictionary = {
 	&"quest_en_garde": &"duelist", &"quest_skeleton_closet": &"necromancer",
@@ -32,7 +33,7 @@ const LOCKED_QUESTS: Dictionary = {
 const FLARE_SPOTS: Array[StringName] = [&"flare_bakers_alley", &"flare_hedge_gate"]
 const CAMP_RESIDENTS: Array[StringName] = [
 	&"ivy", &"hero_34", &"mortimer", &"florian", &"ame1_intern", &"horace", &"gus_lantern",
-	&"bell_hammer", &"the_refund",
+	&"bell_hammer", &"the_refund", &"agnes",
 ]
 ## Quests that belong to the Lab, not to the Citadel.
 const LAB_QUESTS: Array[StringName] = [&"quest_lab_errand", &"quest_lab_stance"]
@@ -97,6 +98,7 @@ func _hundred_percent() -> void:
 	for step: Callable in [
 			_all_poop_tobin_and_a_challenge, _all_kill_34, _all_death_and_taxes,
 			_all_heritage_tour, _all_light_tax, _all_small_favour, _all_over_quota,
+			_all_structurally_unsound,
 			_all_caches, _all_flare_spots, _all_open_is_done,
 			_all_en_garde, _all_skeleton_closet, _all_overtime, _all_later_hero_spots,
 			_all_at_camp, _all_end_state]:
@@ -398,6 +400,35 @@ func _all_open_is_done() -> void:
 
 
 # --- the stand-in heroes ---
+
+## Slice 4.5: the soldiers led in (each put on the doorstep), the posts
+## broken by the soldiers' own attacks, and out through the door.
+func _all_structurally_unsound() -> void:
+	await _city(&"toll_house_door")
+	await _speak(_node("Agnes") as Talkable)
+	var site: TollHouseSite = _node("TollHouseSite") as TollHouseSite
+	await _physics(3)
+	for kind: int in ChaseRules.KIND_COUNT:
+		_p().global_position = StructurallyUnsound.DOOR + Vector2(0, 90)
+		site.soldiers[kind].global_position = StructurallyUnsound.DOOR + Vector2(-60, 60)
+		site.soldiers[kind].dormant = false
+		await _physics(3)
+		assert_bool(StructurallyUnsound.is_delivered(_gs.data, kind)).is_true()
+	await _enter(&"toll_house")
+	var works: TollHouseWorks = _node("TollHouseWorks") as TollHouseWorks
+	await _physics(3)
+	for post: int in HousePosts.COUNT:
+		for kind: int in ChaseRules.KIND_COUNT:
+			for hit: int in 3:
+				if works.posts.fallen == post and works.posts.needs(kind):
+					works.strike(kind, TollHouseWorks.POST_SPOTS[post], 20.0, 0.0)
+	assert_int(_quest_stage(StructurallyUnsound.QUEST)).is_equal(StructurallyUnsound.RETURN_STAGE)
+	await _physics(3)
+	assert_bool(works.is_collapsing()).is_true()
+	await _city(&"toll_house_door")
+	await _speak(_node("Agnes") as Talkable)
+	_assert_done(StructurallyUnsound.QUEST)
+
 
 func _all_en_garde() -> void:
 	assert_bool(_gs.set_standin(&"duelist")).is_true()

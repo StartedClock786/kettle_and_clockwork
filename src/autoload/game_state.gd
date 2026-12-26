@@ -246,6 +246,24 @@ func raise_stall(merchant: StringName) -> bool:
 	return true
 
 
+## The Brass Coins the next Campfire level costs, or 0 at the last level.
+func campfire_price() -> int:
+	var e: EconomyTuning = economy()
+	return CampLevels.next_price(data.campfire_level, e.campfire_2_price, e.campfire_3_price)
+
+
+## Buys the next level of every Campfire with Brass Coins, and saves. False,
+## changing nothing, at the last level or when short.
+func buy_campfire_level() -> bool:
+	if data.campfire_level >= CampLevels.LAST \
+			or not data.wallet.spend({Wallet.COINS: campfire_price()}):
+		return false
+	data.campfire_level = CampLevels.clamped(data.campfire_level + 1)
+	wallet_changed.emit()
+	save()
+	return true
+
+
 ## Debug (F1 panel): one more shared Campfire level, unpaid. Saves. False at
 ## the last level.
 func raise_campfire() -> bool:
