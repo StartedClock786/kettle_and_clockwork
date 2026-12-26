@@ -114,6 +114,15 @@ func stall_level(merchant: String) -> int:
 	return data.stall_level(StringName(merchant))
 
 
+## True once a shop's one-off is bought (Slice 4.5, [BrassGoods]): a gag item,
+## or the lasting upgrade [param region_id] sells. A keeper's sales line asks
+## this: [code]if owns("eel_licensed")[/code].
+func owns(good_id: String, region_id: String = "citadel") -> bool:
+	var id := StringName(good_id)
+	return (BrassGoods.LASTING.has(id) or GagItems.IDS.has(id)) \
+			and BrassGoods.is_sold_out(data, id, StringName(region_id), 0)
+
+
 ## Stamps on the Appointment Slip.
 func stamps() -> int:
 	return data.stamps.size()

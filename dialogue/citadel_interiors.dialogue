@@ -8,6 +8,8 @@
 # Slice 4 chunk 18 (plan section 4.10): nine keepers have a line they say
 # only at night (phase()), after the after-boss line. The nine shops with a
 # gag keep it in dialogue/citadel/shop_secrets.dialogue.
+# Slice 4.5 chunk 5 (plan section 4.6): twelve keepers end on what they sell
+# (owns() once a one-off is bought); their shop opens after the talk.
 
 # --- Floodgate Wharf ---
 
@@ -24,6 +26,7 @@ elif active_hero == "gunslinger"
 	Landlord: The roof's in arrears, love. Has been for years.
 elif active_hero == "vampire"
 	Vampire: Damp, dunned and dreary. How very authentic.
+Landlord: Tonic. It's roof. It's good roof.
 => END
 
 ~ eel_mongers_shack
@@ -39,6 +42,10 @@ elif active_hero == "gunslinger"
 	Eel-Monger: The licence doesn't wriggle off, does it?
 elif active_hero == "vampire"
 	Vampire: I'll pass. I prefer my supper to stay still.
+if owns("eel_licensed")
+	Eel-Monger: How's the eel? No, don't tell me. I'm not licensed to know.
+else
+	Eel-Monger: One eel left that comes with its own licence. It filled in the form itself.
 => END
 
 ~ bargees_flophouse
@@ -73,6 +80,10 @@ elif active_hero == "gunslinger"
 elif active_hero == "vampire"
 	Vampire: I once escaped a hangman's knot. Was it certified?
 	Ropemaker: Clearly not.
+if owns("purse_extension")
+	Ropemaker: That second purse still holding? Course it is. It's got papers.
+else
+	Ropemaker: I can tie a second purse onto your first. Both certified. So's the knot between them.
 => END
 
 # --- Baker's Row ---
@@ -90,6 +101,10 @@ elif active_hero == "gunslinger"
 	Milliner: That's what Exhibit 9 said.
 elif active_hero == "vampire"
 	Vampire: A top hat with a tag. Like a gentleman awaiting trial.
+if owns("exhibit_14b")
+	Milliner: 14B went to a good home. The case is still open.
+else
+	Milliner: 14B's for sale. The tag isn't finished, mind. Nobody knows who's writing it.
 => END
 
 ~ wick_and_wax
@@ -105,6 +120,7 @@ elif active_hero == "gunslinger"
 	Chandler: Darkness, technically. Pay at the counter.
 elif active_hero == "vampire"
 	Vampire: I have lived in the dark for two centuries. I shall not be settling up.
+Chandler: Untaxed candle, under the counter. Burns wider than the law allows. Good until you next sleep.
 => END
 
 ~ one_shoe_cobbler
@@ -122,6 +138,10 @@ elif active_hero == "gunslinger"
 	Cobbler: Nobody needs two feet, says the Tax Office.
 elif active_hero == "vampire"
 	Vampire: My shoes are hand-made in a country that no longer exists.
+if owns("left_shoe")
+	Cobbler: You've had the left one. Now you'll want the right. I don't do pairs.
+else
+	Cobbler: There's one left shoe in the back. It hops when it thinks nobody's looking.
 => END
 
 ~ madame_fortuna
@@ -173,6 +193,10 @@ elif active_hero == "gunslinger"
 elif active_hero == "vampire"
 	Vampire: Does it come with a red?
 	Mess Cook: Only if you cut yourself on the bread.
+if owns("soup_pot")
+	Mess Cook: Pot's out front. One bowl per rest. Regulation says one.
+else
+	Mess Cook: There's a hook outside and no pot on it. Fund the pot and I'll hang it.
 => END
 
 ~ dents_in_and_out
@@ -188,6 +212,10 @@ elif active_hero == "gunslinger"
 	Armourer: Recruits. Makes the armour look experienced.
 elif active_hero == "vampire"
 	Vampire: My armour is a waistcoat. Please keep your hammer away from it.
+if owns("one_dent")
+	Armourer: Look after that dent. It was knocked in by hand.
+else
+	Armourer: I've one dent left to sell. Free, plus handling.
 => END
 
 ~ enlistment_office
@@ -271,6 +299,10 @@ elif active_hero == "gunslinger"
 	Head Notary: Exactly. Exactly!
 elif active_hero == "vampire"
 	Vampire: I also sleep poorly. We should start a club.
+if owns("certificate_of_health")
+	Head Notary: I hereby certify you healthier. Legally, you are.
+else
+	Head Notary: I could certify you healthier. Legally, you would be.
 => END
 
 ~ archive_of_lost_applications
@@ -319,6 +351,10 @@ elif active_hero == "gunslinger"
 	Tea Lady: Makes it official.
 elif active_hero == "vampire"
 	Vampire: At last. Someone in this city takes tea seriously.
+if owns("personal_stamp")
+	Tea Lady: Still got that stamp, dear? Don't point it at the biscuits.
+else
+	Tea Lady: I've a spare stamp, dear. It only says REJECTED. I never had the heart to use it.
 => END
 
 # --- Gilded Heights ---
@@ -336,6 +372,7 @@ elif active_hero == "gunslinger"
 	Parfumier: One hears things about the falls, madame.
 elif active_hero == "vampire"
 	Vampire: A whole bottle, if you please. No. Two.
+Parfumier: Smelling salts! One sniff and the fallen rise. So does the invoice.
 => END
 
 ~ smile_studio
@@ -367,6 +404,10 @@ elif active_hero == "gunslinger"
 	Wigmaker: Has to duck under the Keep gate.
 elif active_hero == "vampire"
 	Vampire: My hair is my own and it is in no bracket.
+if owns("second_best_wig")
+	Wigmaker: The judge asked after his second-best wig. I told him it was adjourned.
+else
+	Wigmaker: A judge's second-best wig. The best one is still sitting. This one sneezes.
 => END
 
 ~ featherstone_salon

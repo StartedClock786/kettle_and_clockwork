@@ -1110,6 +1110,11 @@ INTERIOR_EXTRAS["wick_and_wax"].append(
      [("npc_id", '&"wick_and_wax_keeper"')]))
 
 
+# Slice 4.5 chunk 5 (plan section 4.6): the soup pot hangs beside the Mess
+# Hall's door, clear of the way in. Not a layout point, like Nell.
+SOUP_POT_OFFSET = (120, 8)
+
+
 def landing_rect(did):
     cx, cy = LANDINGS[did]
     return (cx - 560, cy - 160, 1120, 320)
@@ -1884,6 +1889,13 @@ def write_citadel(lay):
             ("walk_path", "PackedVector2Array(%s)" % pts),
             ("falls_voice_path", 'NodePath("../FallsVoice")')])
     sc.node("VampireRescue", "Node2D", ".", [("position", vec(QUAY_SPOT)), ("script", E(rescue))])
+
+    # Slice 4.5 chunk 5: the soup pot in front of the Mess Hall.
+    mess = next(d[3] for d in lay.doors if d[0] == "mess_hall")
+    pot = (mess[0] + SOUP_POT_OFFSET[0], mess[1] + SOUP_POT_OFFSET[1])
+    assert solid_floor_px(*pot) and district_at(*pot) == "garrison_steps", pot
+    sc.node("SoupPot", "Area2D", ".", [("position", vec(pot)),
+            ("script", E(R("Script", "res://src/world/soup_pot.gd")))])
 
     sc.node("PlayerRig", None, ".", [("position", vec(CAMP_GATE_SPAWN))], instance=rig)
     sc.node("TuningPanel", "CanvasLayer", ".", [("script", E(panel))])

@@ -142,6 +142,25 @@ func rest() -> void:
 	_swap_invulnerable_remaining = 0.0
 
 
+## Smelling Salts (Slice 4.5 plan section 4.6): the active hero, just down,
+## gets up at [param fraction] of max HP, untouchable for [param safety]
+## seconds. The partner stays down.
+func revive_active(fraction: float, safety: float) -> void:
+	var slot: HeroSlot = active_slot()
+	slot.dash.cancel()
+	slot.health.heal(slot.health.max_hp * fraction)
+	_swap_invulnerable_remaining = maxf(_swap_invulnerable_remaining, safety)
+
+
+## Heroes of the party still standing.
+func standing_count() -> int:
+	var count: int = 0
+	for slot: HeroSlot in slots:
+		if not slot.is_dead():
+			count += 1
+	return count
+
+
 ## Wipe recovery: a full rest, and the first hero is active again.
 func reset_to_start() -> void:
 	rest()

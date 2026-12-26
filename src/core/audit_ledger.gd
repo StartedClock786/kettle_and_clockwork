@@ -3,7 +3,9 @@ extends RefCounted
 ## The Audit Ledger text (Slice 2 plan section 4.4): one block per region the
 ## save has visited, in first-visit order. Each block is the region's name,
 ## its phase (Plentiful, Thinning, Picked Clean), the Auditor (at large or
-## apprehended) and the Audit Notices approved, as "n of m".
+## apprehended) and the Audit Notices approved, as "n of m". Slice 4.5 (plan
+## section 4.6) adds what the region sells for good, ticked when bought, and
+## under all of them what is carried and what lasts until the next rest.
 ##
 ## It never shows the raw kill count: the phase is the only window onto it.
 ## Pure: callers pass the save, a [LootCurve] holding the live curve values,
@@ -28,8 +30,12 @@ static func lines(data: SaveData, curve: LootCurve, names: Dictionary,
 		var name: String = String(names.get(id, String(id)))
 		out.append_array(region_lines(name, data.region(id), curve,
 			int(notice_totals.get(id, 0))))
+		var for_sale: String = BrassGoods.for_sale_line(data, id)
+		if for_sale != "":
+			out.append(INDENT + for_sale)
 	if out.is_empty():
 		out.append(EMPTY)
+	out.append_array(BrassGoods.carried_lines(data))
 	return out
 
 

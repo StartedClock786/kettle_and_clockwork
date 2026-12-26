@@ -124,3 +124,45 @@ func gag_price(id: StringName) -> int:
 		GagItems.WIG:
 			return gag_wig_price
 	return 0
+
+
+## The price of anything a [BrassShop] sells ([BrassGoods]), or 0 for an
+## unknown one.
+func good_price(id: StringName) -> int:
+	match id:
+		BrassGoods.TONIC:
+			return tonic_price
+		BrassGoods.SALTS:
+			return salts_price
+		BrassGoods.CERTIFICATE:
+			return certificate_price
+		BrassGoods.PURSE:
+			return purse_price
+		BrassGoods.POT:
+			return pot_price
+		BrassGoods.SOUP:
+			return soup_price
+		BrassGoods.CANDLE:
+			return candle_price
+	return gag_price(id)
+
+
+## What a [BrassShop]'s row says [param id] does, with the live values.
+func good_effect(id: StringName) -> String:
+	match id:
+		BrassGoods.TONIC:
+			return "Drink with R: heals %d%% of max HP." % roundi(tonic_heal * 100.0)
+		BrassGoods.SALTS:
+			return "Your last hero down gets up again at %d%% HP. Works by itself." \
+				% roundi(salts_heal * 100.0)
+		BrassGoods.CERTIFICATE:
+			return "+%d%% max HP for every hero, for good." % roundi(certificate_share * 100.0)
+		BrassGoods.PURSE:
+			return "Your purse holds %d more brass, for good." % purse_step
+		BrassGoods.POT:
+			return "Sets up a pot outside. A bowl is %d brass, one per rest." % soup_price
+		BrassGoods.SOUP:
+			return "+%d%% max HP for every hero until you rest." % roundi(soup_share * 100.0)
+		BrassGoods.CANDLE:
+			return "Your light at night reaches further until you rest."
+	return "Does nothing. Stands on the shelf at camp."

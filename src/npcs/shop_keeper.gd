@@ -4,9 +4,12 @@ extends Talkable
 ## Citadel Area Design doc section 7.2): one per shell interior, saying the
 ## shop's gag in a few placeholder lines, with an answer from the active hero.
 ## Every keeper runs its own title (the interior id) of
-## [constant DIALOGUE]. Keepers give and take nothing (section 3 rule 2); a
-## talk is only a TALK event for [member npc_id], which no quest listens to
-## in Slice 3. Slice 4 fills the shops in.
+## [constant DIALOGUE]. The talk gives and takes nothing (section 3 rule 2);
+## it is only a TALK event for [member npc_id], which no quest listens to.
+##
+## Slice 4.5 (plan section 4.6): twelve of them sell something for Brass
+## Coins ([BrassGoods]). Their shop opens when their own talk has run to its
+## end, not after a quest's lines (the Chandler's in *Light Tax*).
 
 const DIALOGUE: String = "res://dialogue/citadel_interiors.dialogue"
 ## The counter in front of the keeper (placeholder), px.
@@ -20,6 +23,34 @@ func _ready() -> void:
 	super._ready()
 	add_to_group(&"shop_keepers")
 	queue_redraw()
+
+
+## What this keeper sells: his interior's goods, or nothing.
+func goods() -> Array[StringName]:
+	return BrassGoods.for_shop(_shop_id())
+
+
+## Opens this keeper's shop on [param player]; null when he sells nothing.
+func open_shop(player: Player) -> BrassShop:
+	var gs: Node = _game_state()
+	var list: Array[StringName] = goods()
+	if gs == null or list.is_empty():
+		return null
+	return BrassShop.open_for(player, WorldMap.scene_name(_shop_id()), list,
+		BrassGoods.region_of(_shop_id()), gs)
+
+
+func _on_finished(player: Player) -> void:
+	var to_the_end: bool = box != null and box.ran_out
+	super._on_finished(player)
+	if to_the_end and not talk_was_overridden and is_instance_valid(player) \
+			and player.is_inside_tree():
+		open_shop(player)
+
+
+func _shop_id() -> StringName:
+	var region: Region = Region.of(self)
+	return region.region_id if region != null else &""
 
 
 func _draw() -> void:

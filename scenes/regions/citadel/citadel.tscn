@@ -1,4 +1,4 @@
-[gd_scene load_steps=70 format=3]
+[gd_scene load_steps=71 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -68,7 +68,8 @@
 [ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="66"]
 [ext_resource type="PackedScene" path="res://scenes/heavy.tscn" id="67"]
 [ext_resource type="PackedScene" path="res://scenes/garlic_censer_monk.tscn" id="68"]
-[ext_resource type="Script" path="res://src/economy/cap_beats.gd" id="69"]
+[ext_resource type="Script" path="res://src/world/soup_pot.gd" id="69"]
+[ext_resource type="Script" path="res://src/economy/cap_beats.gd" id="70"]
 
 [node name="Citadel" type="Node2D"]
 y_sort_enabled = true
@@ -3065,6 +3066,10 @@ falls_voice_path = NodePath("../FallsVoice")
 position = Vector2(3500, 6800)
 script = ExtResource("28")
 
+[node name="SoupPot" type="Area2D" parent="."]
+position = Vector2(2024, 4040)
+script = ExtResource("69")
+
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(5760, 7960)
 
@@ -3075,4 +3080,4 @@ script = ExtResource("6")
 script = ExtResource("7")
 
 [node name="CapBeats" type="Node" parent="."]
-script = ExtResource("69")
+script = ExtResource("70")
