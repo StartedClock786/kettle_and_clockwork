@@ -1,0 +1,190 @@
+class_name ActorSprite
+extends AnimatedSprite2D
+## The pixel-art picture of a hero, an enemy, a person or a prop (Slice 5 plan
+## section 3 item 1), from its [ArtCatalog] entry. Art is drawn at half the
+## world scale (a 16 px art tile = one 32 px world tile), so the node is scaled
+## 2x with Nearest filtering. Its origin is the feet, which is where bodies sit
+## and what Y-sorting uses.
+##
+## It only shows state, it never holds any. Something without art keeps this
+## node hidden, and its owner draws the placeholder instead.
+
+## The art appeared, disappeared or became another figure's: the owner redraws
+## and moves what floats over the head.
+signal art_changed
+
+## Below this speed (world px/s) a figure counts as standing still.
+const MOVING_SPEED: float = 5.0
+## A side view turns round only when the sideways share of the direction is
+## more than this, so walking straight up or down never flickers.
+const FLIP_SHARE: float = 0.1
+const FLASH_SHADER: Shader = preload("res://src/entities/flash.gdshader")
+
+## The catalog id shown now; empty for none.
+var art_id: StringName = &""
+## The direction shown: &"down", &"up", &"right" or &"left" (a side view only
+## uses the last two).
+var facing: StringName = &"down"
+
+var _seen: int = 0
+
+
+func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	scale = Vector2(ArtCatalog.ART_SCALE, ArtCatalog.ART_SCALE)
+	centered = true
+	offset = _offset_for(&"")
+	visible = false
+
+
+func _process(_delta: float) -> void:
+	# The F1 Placeholders switch.
+	if _seen != ArtCatalog.revision:
+		set_art(art_id)
+
+
+## Shows [param id], or hides the node when it has no art.
+func set_art(id: StringName) -> void:
+	if id == art_id and _seen == ArtCatalog.revision:
+		return
+	art_id = id
+	_seen = ArtCatalog.revision
+	visible = ArtCatalog.shown(id)
+	if visible:
+		if is_side_view() and facing != &"left":
+			facing = &"right"
+		sprite_frames = ArtCatalog.frames_for(id)
+		offset = _offset_for(id)
+		_play_walk(false)
+	else:
+		sprite_frames = null
+	art_changed.emit()
+
+
+## True while the art is shown (whether or not its owner is hidden).
+func is_shown() -> bool:
+	return visible and sprite_frames != null
+
+
+func is_side_view() -> bool:
+	return ArtCatalog.entry(art_id).get("view", ArtCatalog.FOUR) == ArtCatalog.SIDE
+
+
+## Which of the 4 drawn directions [param dir] is closest to.
+static func facing_for(dir: Vector2, fallback: StringName = &"down") -> StringName:
+	if dir.is_zero_approx():
+		return fallback
+	if absf(dir.x) > absf(dir.y):
+		return &"right" if dir.x > 0.0 else &"left"
+	return &"down" if dir.y > 0.0 else &"up"
+
+
+## The direction this figure shows when it looks along [param dir].
+func turned(dir: Vector2) -> StringName:
+	if not is_side_view():
+		return facing_for(dir, facing)
+	if absf(dir.x) <= dir.length() * FLIP_SHARE:
+		return facing
+	return &"right" if dir.x > 0.0 else &"left"
+
+
+## Picks the animation for this tick from the body's motion. [param velocity]
+## is in px/s. [param pose] names a held action pose (&"punch", &"claw",
+## &"dash") shown while it lasts, facing [param pose_dir]; empty means walk or
+## stand. A pose without art falls back to walking.
+func update_pose(velocity: Vector2, pose: StringName = &"", pose_dir: Vector2 = Vector2.ZERO) -> void:
+	if not is_shown():
+		return
+	var moving: bool = velocity.length() > MOVING_SPEED
+	if moving:
+		facing = turned(velocity)
+	if pose != &"" and show_pose(pose, pose_dir):
+		return
+	_play_walk(moving)
+
+
+## Like [method update_pose] for a figure that knows where it looks: it does
+## not turn round when it is knocked back.
+func show_state(look: Vector2, moving: bool, pose: StringName = &"") -> void:
+	if not is_shown():
+		return
+	facing = turned(look)
+	if pose != &"" and show_pose(pose, look):
+		return
+	_play_walk(moving)
+
+
+## Shows [param pose] facing [param dir]. Returns false when there is no art
+## for it.
+func show_pose(pose: StringName, dir: Vector2) -> bool:
+	var to: StringName = turned(dir)
+	var anim: StringName = _strip_for(pose, to)
+	if anim == &"":
+		return false
+	facing = to
+	_set_flip(anim)
+	if animation != anim or (not is_playing() and sprite_frames.get_animation_loop(anim)):
+		play(anim)
+	return true
+
+
+## Mixes the picture toward [param color] by [param amount] (0 to 1): the red
+## wind-up warning, which still reads on a dark sprite.
+func set_flash(color: Color, amount: float) -> void:
+	var mat: ShaderMaterial = material as ShaderMaterial
+	if mat == null:
+		if amount <= 0.0:
+			return
+		mat = ShaderMaterial.new()
+		mat.shader = FLASH_SHADER
+		material = mat
+	mat.set_shader_parameter(&"flash_color", color)
+	mat.set_shader_parameter(&"flash_amount", clampf(amount, 0.0, 1.0))
+
+
+func flash_amount() -> float:
+	var mat: ShaderMaterial = material as ShaderMaterial
+	return float(mat.get_shader_parameter(&"flash_amount")) if mat != null else 0.0
+
+
+static func _offset_for(id: StringName) -> Vector2:
+	return Vector2(0.0, ArtCatalog.frame_height(id) / 2.0 - ArtCatalog.feet(id))
+
+
+## The strip for [param pose] facing [param to], or empty.
+func _strip_for(pose: StringName, to: StringName) -> StringName:
+	if is_side_view():
+		return pose if sprite_frames.has_animation(pose) else &""
+	var anim: StringName = StringName("%s_%s" % [pose, to])
+	if sprite_frames.has_animation(anim):
+		return anim
+	if to == &"left":
+		anim = StringName("%s_right" % pose)
+		if sprite_frames.has_animation(anim):
+			return anim
+	return &""
+
+
+## Mirrors a strip that is drawn facing right only.
+func _set_flip(anim: StringName) -> void:
+	flip_h = facing == &"left" and (is_side_view() or String(anim).ends_with("_right"))
+
+
+func _play_walk(moving: bool) -> void:
+	var anim: StringName = _strip_for(&"walk", facing)
+	if not moving:
+		var idle: StringName = _strip_for(&"idle", facing)
+		if idle != &"":
+			anim = idle
+	if anim == &"":
+		return
+	_set_flip(anim)
+	if moving:
+		if animation != anim or not is_playing():
+			play(anim)
+	else:
+		# Standing: one frame, held.
+		if animation != anim:
+			animation = anim
+		stop()
+		frame = 0

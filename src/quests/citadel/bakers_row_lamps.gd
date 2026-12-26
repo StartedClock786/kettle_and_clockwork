@@ -154,7 +154,7 @@ func _street_lit() -> void:
 	if region == null:
 		return
 	for p: Player in region.players():
-		last_stamp = WorldStamp.create(LIT_TEXT, p.global_position + Vector2(0, -64), 2.0,
+		last_stamp = WorldStamp.create(LIT_TEXT, p.mark_at(64.0, 24.0), 2.0,
 			WorldStamp.COLOR_GREEN)
 		region.add_child(last_stamp)
 

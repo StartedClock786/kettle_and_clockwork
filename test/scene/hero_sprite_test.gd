@@ -20,10 +20,10 @@ func _sprite(id: StringName) -> HeroSprite:
 # --- art files ---
 
 func test_every_strip_loads_with_the_listed_frames() -> void:
-	for id: StringName in HeroSprite.ART:
+	for id: StringName in ArtCatalog.entries:
 		var frames: SpriteFrames = HeroSprite.build_frames(id)
-		for anim: StringName in HeroSprite.ART[id]:
-			var spec: Array = HeroSprite.ART[id][anim]
+		for anim: StringName in ArtCatalog.entry(id)["anims"]:
+			var spec: Array = ArtCatalog.entry(id)["anims"][anim]
 			assert_bool(frames.has_animation(anim)).override_failure_message(
 				"%s has no %s" % [id, anim]).is_true()
 			assert_int(frames.get_frame_count(anim)).is_equal(int(spec[0]))

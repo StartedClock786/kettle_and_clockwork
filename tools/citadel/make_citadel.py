@@ -143,6 +143,30 @@ def build_floor():
 FLOOR = build_floor()
 
 
+def tiles_px(x, y, w, h):
+    """The tiles a px rect touches."""
+    x0, y0 = x // TILE, y // TILE
+    return (x0, y0, -(-(x + w) // TILE) - x0, -(-(y + h) // TILE) - y0)
+
+
+# Slice 5 (plan section 4.4): what the Wharf's ground is painted with, by
+# material, in tiles; a later area covers an earlier one. Looks only: floor and
+# walls stay decided by WALKABLE. A material without tiles in ArtCatalog.TILES
+# is not drawn yet. Edges and walls come with the tiles themselves (chunk 4).
+WHARF_GROUND = [
+    ("mud", (WALKABLE[0][0], WALKABLE[0][1], RIVER_X0 - WALKABLE[0][0], WALKABLE[0][3])),
+    ("mud", (360, BRIDGE_ROWS[0], 20, BRIDGE_ROWS[1])),
+    ("wet_mud", tiles_px(1500, 7300, 1000, 600)),
+    ("planks", (WALKABLE[0][0], 197, RIVER_X0 - WALKABLE[0][0], 8)),
+    ("stone", (STAIR_TILES[0], 197, STAIR_TILES[1], 253 - 197)),
+    ("stone", tiles_px(5760 - 560, 7600 - 160, 1120, 320)),
+    ("shallow", (99, 197, 2, 15)),
+    ("shallow", (99, 210, RIVER_X0 - 99, 2)),
+    ("deep", (RIVER_X0, 197, 360 - RIVER_X0, 253 - 197)),
+    ("bridge", (175, 210, 10, 2)),
+]
+
+
 def is_floor_px(x, y):
     tx, ty = int(x // TILE), int(y // TILE)
     if not (0 <= tx < COLS and 0 <= ty < ROWS):
@@ -1568,6 +1592,11 @@ def write_interior(iid, name, did):
     open(path, "w").write(sc.text())
 
 
+# Slice 5: containers whose children stand in the world, so a hero can walk
+# behind them.
+YSORT = [("y_sort_enabled", "true")]
+
+
 def rect2i(r):
     return "Rect2i(%d, %d, %d, %d)" % r
 
@@ -1613,6 +1642,10 @@ def write_citadel(lay):
         ("wall_rects", walls), ("walkable_rects", walk)])
     sc.node("Ground", "TileMapLayer", ".", [("z_index", "-1")])
     write_scenery(sc, E(scenery))
+    sc.node("WharfArt", "TileMapLayer", ".", [("z_index", "-1"),
+            ("script", E(R("Script", "res://src/world/ground_art.gd"))),
+            ("areas", "Array[Rect2i]([%s])" % ", ".join(rect2i(r) for _, r in WHARF_GROUND)),
+            ("materials", "PackedStringArray(%s)" % ", ".join('"%s"' % m for m, _ in WHARF_GROUND))])
 
     sc.node("Districts", "Node2D", ".")
     for did, name, rect, tint in DISTRICTS:
@@ -1676,21 +1709,21 @@ def write_citadel(lay):
         sc.node("Spawn", "Marker2D", "CarriageStops/" + n, [("position", vec((0, 72))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_stop"' % sid)])
 
-    sc.node("Shortcuts", "Node2D", ".")
+    sc.node("Shortcuts", "Node2D", ".", YSORT)
     for node, flag, kind, label, path in SHORTCUTS:
-        sc.node(node, "Node2D", "Shortcuts", [("script", E(shortcut)), ("flag_id", '&"%s"' % flag),
+        sc.node(node, "Node2D", "Shortcuts", YSORT + [("script", E(shortcut)), ("flag_id", '&"%s"' % flag),
                 ("kind", str(kind)), ("sign_text", '"Operated from above."'),
                 ("label", gd_str(label))])
         pts = ", ".join("%s, %s" % (f(x), f(y)) for x, y in path)
         sc.node("Path", "Line2D", "Shortcuts/" + node, [("points", "PackedVector2Array(%s)" % pts)])
 
-    sc.node("Landmarks", "Node2D", ".")
+    sc.node("Landmarks", "Node2D", ".", YSORT)
     for node, label, look, p in LANDMARKS:
         sc.node(node, "Node2D", "Landmarks", [("position", vec(p)), ("script", E(clandmark)),
                 ("landmark_id", '&"%s"' % re.sub(r"(?<!^)(?=[A-Z])", "_", node).lower()),
                 ("label", gd_str(label)), ("look", str(LOOKS[look]))])
 
-    sc.node("Signposts", "Node2D", ".")
+    sc.node("Signposts", "Node2D", ".", YSORT)
     for node, p, text in SIGNPOSTS:
         sc.node(node, "Node2D", "Signposts", [("position", vec(p)), ("script", E(sign)),
                 ("text", gd_str(text))])
@@ -1834,7 +1867,7 @@ def write_citadel(lay):
                 'NodePath("../%s")' % b for b, _, _ in HEDGE_BRAZIERS)))
         sc.node(pascal(sid), "Area2D", ".", props, groups=["hero_standin"] if standin else None)
     for node, flag, label, sign_text, path in SPOT_SHORTCUTS:
-        sc.node(node, "Node2D", "Shortcuts", [("script", E(shortcut)), ("flag_id", '&"%s"' % flag),
+        sc.node(node, "Node2D", "Shortcuts", YSORT + [("script", E(shortcut)), ("flag_id", '&"%s"' % flag),
                 ("kind", "1"), ("sign_text", gd_str(sign_text)), ("label", gd_str(label)),
                 ("opens_from_top", "false")])
         pts = ", ".join("%s, %s" % (f(x), f(y)) for x, y in path)
@@ -1844,7 +1877,7 @@ def write_citadel(lay):
             ("stalls", "PackedVector2Array(%s)" % ", ".join(
                 "%s, %s" % (f(x), f(y)) for x, y in MARKET_STALLS))])
 
-    sc.node("Doors", "Node2D", ".")
+    sc.node("Doors", "Node2D", ".", YSORT)
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):
         n = pascal(iid)
         sc.node(n + "Door", "Area2D", "Doors", [("position", vec(p)), ("script", E(gate)),
@@ -1853,7 +1886,7 @@ def write_citadel(lay):
         sc.node(n + "Spawn", "Marker2D", "Doors", [("position", vec((p[0], p[1] + DOOR_SPAWN_OFFSET))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_door"' % iid)])
 
-    sc.node("Caches", "Node2D", ".")
+    sc.node("Caches", "Node2D", ".", YSORT)
     for cid, did, p, note in lay.caches + NEW_CACHES:
         sc.node(pascal(cid), "Node2D", "Caches", [("position", vec(p)), ("script", E(cache)),
                 ("cache_id", '&"%s"' % cid), ("note", gd_str(note))])
@@ -1981,7 +2014,7 @@ def write_combat(sc, E):
         else:
             members(parent, g.centre, g.members)
 
-    sc.node("AuditPosts", "Node2D", ".")
+    sc.node("AuditPosts", "Node2D", ".", YSORT)
     for name, ch, p in AUDIT_POSTS:
         sc.node(name, "Node2D", "AuditPosts", [("position", vec(p)), ("script", audit),
                 ("challenge_id", '&"%s"' % ch)])

@@ -35,6 +35,9 @@ const PROMPT: String = "Talk"
 @export var draw_body: bool = true
 @export var body_color: Color = Color(0.55, 0.6, 0.45)
 
+## Slice 5: its [ArtCatalog] id; empty for a placeholder.
+@export var art_id: StringName = &""
+
 ## A compiled dialogue to run instead of loading [member dialogue_file]
 ## (tests and NPCs built in code).
 var dialogue_resource: DialogueResource = null
@@ -48,6 +51,7 @@ var talk_was_overridden: bool = false
 ## The box running this NPC's conversation now, or null.
 var box: DialogueBox = null
 var talk_bubble: TalkBubble
+var body_sprite: ActorSprite
 var _prompt: Label
 
 
@@ -64,6 +68,9 @@ func _ready() -> void:
 		circle.radius = 20.0
 		shape.shape = circle
 		add_child(shape)
+	body_sprite = ActorSprite.new()
+	body_sprite.name = "BodySprite"
+	add_child(body_sprite)
 	talk_bubble = TalkBubble.new()
 	add_child(talk_bubble)
 	_prompt = Label.new()
@@ -71,10 +78,23 @@ func _ready() -> void:
 	_prompt.text = PROMPT
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.custom_minimum_size = Vector2(60, 0)
-	_prompt.position = Vector2(-30, -44)
 	_prompt.add_theme_font_size_override(&"font_size", 11)
 	_prompt.hide()
 	add_child(_prompt)
+	body_sprite.art_changed.connect(_place_marks)
+	body_sprite.set_art(art_id)
+	_place_marks()
+
+
+## How high over the feet something floats ([method ArtCatalog.mark_height]).
+func mark_height(today: float, gap: float) -> float:
+	return ArtCatalog.mark_height(art_id, today, gap)
+
+
+func _place_marks() -> void:
+	_prompt.position = Vector2(-30.0, -mark_height(44.0, 22.0))
+	talk_bubble.position.y = -mark_height(-TalkBubble.OFFSET.y, 18.0)
+	queue_redraw()
 
 
 ## True while a conversation with this NPC runs.
@@ -185,8 +205,9 @@ func _draw() -> void:
 		return
 	# Placeholder: a person-shaped blob with a hat.
 	draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(12, 5)), Color(0, 0, 0, 0.3))
-	draw_circle(Vector2(0, -10), 10.0, body_color)
-	draw_rect(Rect2(-9, -26, 18, 6), body_color.darkened(0.4))
+	if not body_sprite.is_shown():
+		draw_circle(Vector2(0, -10), 10.0, body_color)
+		draw_rect(Rect2(-9, -26, 18, 6), body_color.darkened(0.4))
 
 
 static func _ellipse(center: Vector2, radii: Vector2) -> PackedVector2Array:

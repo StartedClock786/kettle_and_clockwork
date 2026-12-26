@@ -66,6 +66,7 @@ static func extra_from(tuning: Object) -> Dictionary:
 		"ame1": tuning.get(&"ame1"),
 		"brassbottom": tuning.get(&"brassbottom"),
 		"economy": tuning.get(&"economy"),
+		"art": tuning.get(&"art"),
 		"upgrades": tuning.get(&"upgrades"),
 	}
 
@@ -73,13 +74,29 @@ static func extra_from(tuning: Object) -> Dictionary:
 ## Every panel value: the Slice 1 values ([method slice1]), then the Slice 2
 ## values ([method slice2]), then the Slice 3 values ([method slice3]), then
 ## the Slice 4 values ([method slice4]), then the Slice 4.5 values
-## ([method slice4_5]).
+## ([method slice4_5]), then the Slice 5 values ([method slice5]).
 static func all() -> Array[TuningParam]:
 	var out: Array[TuningParam] = slice1()
 	out.append_array(slice2())
 	out.append_array(slice3())
 	out.append_array(slice4())
 	out.append_array(slice4_5())
+	out.append_array(slice5())
+	return out
+
+
+## The Slice 5 values (plan section 4.9): every value of art_tuning.tres, keys
+## "art/<field>".
+static func slice5() -> Array[TuningParam]:
+	var out: Array[TuningParam] = []
+	for row: Array in [
+			["bullet_lift", 0.0, 100.0, 1.0],
+			["shoot_pose_time", 0.0, 1.0, 0.01],
+			["behind_alpha", 0.0, 1.0, 0.05],
+			["shield_arc_radius", 10.0, 60.0, 1.0],
+			["effect_shape_alpha", 0.0, 1.0, 0.05]]:
+		out.append(TuningParam.of("art", row[0] as String, row[1] as float,
+			row[2] as float, row[3] as float).in_group("Art"))
 	return out
 
 
@@ -759,7 +776,7 @@ static func _target(param: TuningParam, globals: GlobalTuning, heroes: Dictionar
 		return heroes.get(StringName(param.hero_id)) as Object
 	match param.source:
 		"loot", "runner", "garlic", "citizens", "tax_collector", "day_night", "flare", \
-				"quest_minigames", "ame1", "brassbottom", "economy":
+				"quest_minigames", "ame1", "brassbottom", "economy", "art":
 			return extra.get(param.source) as Object
 		"enemy":
 			var stats: Dictionary = extra.get("enemies", {}) as Dictionary
@@ -826,6 +843,7 @@ static func print_text(globals: GlobalTuning, matchups: MatchupTable,
 		extra.get("brassbottom") as Object)
 	_append_block(lines, "[economy_tuning.tres]", "economy", "",
 		extra.get("economy") as Object)
+	_append_block(lines, "[art_tuning.tres]", "art", "", extra.get("art") as Object)
 	var catalog: UpgradeCatalog = extra.get("upgrades") as UpgradeCatalog
 	if catalog != null:
 		for id: String in MOVE_COSTS:

@@ -43,6 +43,8 @@ var hero_spots: HeroSpotCatalog
 var camp_residents: CampResidentCatalog
 ## Slice 4.5: Brass Coins, prices and perks (section 4).
 var economy: EconomyTuning
+## Slice 5: how the art is shown (section 4.9).
+var art: ArtTuning
 
 
 func _ready() -> void:
@@ -77,6 +79,7 @@ func load_all() -> void:
 	hero_spots = _load_copy(DATA_DIR + "hero_spot_catalog.tres") as HeroSpotCatalog
 	camp_residents = _load_copy(DATA_DIR + "camp_residents.tres") as CampResidentCatalog
 	economy = _load_copy(DATA_DIR + "economy_tuning.tres") as EconomyTuning
+	art = _load_copy(DATA_DIR + "art_tuning.tres") as ArtTuning
 
 
 func hero(id: StringName) -> HeroStats:

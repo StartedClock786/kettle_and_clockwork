@@ -245,4 +245,7 @@ func _draw() -> void:
 		for i: int in 3:
 			var p: Vector2 = Vector2(0, -34) + Vector2.from_angle(spin + TAU * i / 3.0) * Vector2(14, 4)
 			draw_circle(p, 2.5, Color(1.0, 0.95, 0.4))
-	_draw_bleed(Vector2(0, -30))
+
+
+func _draw_overhead(on: CanvasItem) -> void:
+	_draw_bleed(on, Vector2(0, -46))

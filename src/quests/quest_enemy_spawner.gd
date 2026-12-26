@@ -96,7 +96,7 @@ func _on_died(e: Enemy) -> void:
 	if gs != null and bool(gs.call(&"give_key_item", loot_item)):
 		var region: Region = Region.of(self)
 		if region != null and loot_label != "":
-			last_stamp = WorldStamp.create(loot_label, e.global_position + Vector2(0, -40), 1.6,
+			last_stamp = WorldStamp.create(loot_label, e.global_position + Vector2(0, -e.mark_height(40.0, 24.0)), 1.6,
 				WorldStamp.COLOR_GREEN)
 			region.add_child(last_stamp)
 

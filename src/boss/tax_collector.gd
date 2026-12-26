@@ -426,4 +426,7 @@ func _draw() -> void:
 				Color(0.5, 0.4, 0.3, 0.6), 3.0)
 	else:
 		draw_arc(Vector2.ZERO, 26.0, fa - half, fa + half, 24, LEDGER_COLOR, 6.0)
-	_draw_bleed(Vector2(0, -10))
+
+
+func _draw_overhead(on: CanvasItem) -> void:
+	_draw_bleed(on, Vector2(0, -26))

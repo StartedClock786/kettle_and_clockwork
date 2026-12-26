@@ -197,7 +197,7 @@ func holder_node() -> Node2D:
 func stamp_player(p: Player) -> bool:
 	if p == null or not due.stamp(p.player_index, p.active_hero_id()):
 		return false
-	_show(DUE_TEXT, p.global_position + Vector2(0, -64), WorldStamp.COLOR_RED)
+	_show(DUE_TEXT, p.mark_at(64.0, 24.0), WorldStamp.COLOR_RED)
 	tagged.emit(p)
 	return true
 
@@ -440,4 +440,7 @@ func _draw() -> void:
 	if holder != null and not dormant:
 		draw_string(ThemeDB.fallback_font, holder.global_position - global_position
 			+ Vector2(-16, -36), DUE_TEXT, HORIZONTAL_ALIGNMENT_CENTER, 32, 12, DUE_COLOR)
-	_draw_bleed(Vector2(0, -24))
+
+
+func _draw_overhead(on: CanvasItem) -> void:
+	_draw_bleed(on, Vector2(0, -40))

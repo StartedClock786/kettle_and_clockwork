@@ -143,7 +143,9 @@ func _finish() -> void:
 func _draw() -> void:
 	if done:
 		return
-	var tail: Vector2 = _trail_from - global_position
+	BulletLook.draw_shadow(self)
+	var at: Vector2 = BulletLook.lift()
+	var tail: Vector2 = at + _trail_from - global_position
 	var color: Color = GARLIC_COLOR if garlic else COLOR
-	draw_line(tail, Vector2.ZERO, Color(color, 0.6), 2.0)
-	draw_circle(Vector2.ZERO, RADIUS, color)
+	draw_line(tail, at, Color(color, 0.6), 2.0)
+	draw_circle(at, RADIUS, color)

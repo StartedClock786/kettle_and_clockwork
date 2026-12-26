@@ -16,6 +16,8 @@ const GLOW_COLOR: Color = Color(1.0, 0.85, 0.3)
 var brain: ShooterBrain
 
 var _drawn_glow: bool = false
+## Seconds the shooting pose is still held (looks only).
+var _shoot_pose_left: float = 0.0
 
 
 func _init() -> void:
@@ -92,23 +94,49 @@ func _on_glow_started(aim_point: Vector2) -> void:
 func _on_fired(aim_point: Vector2) -> void:
 	if alive:
 		fire_at(aim_point)
+		_shoot_pose_left = Tuning.art.shoot_pose_time
 	queue_redraw()
+
+
+func art_id() -> StringName:
+	return _own_art(Shooter, &"shooter")
 
 
 func _body_color() -> Color:
 	return Color(0.8, 0.6, 0.3)
 
 
+## Aiming while he glows, then the shot for a moment.
+func _sprite_pose() -> StringName:
+	if brain != null and brain.is_glowing():
+		return &"aim"
+	return &"shoot" if _shoot_pose_left > 0.0 else &""
+
+
+func update_sprite(delta: float = 0.0) -> void:
+	_shoot_pose_left = maxf(_shoot_pose_left - delta, 0.0)
+	super.update_sprite(delta)
+
+
 func _draw() -> void:
-	if brain == null:
-		super._draw()
-		return
-	_drawn_glow = brain.is_glowing()
-	# The base draws the shadow and body; the melee cycle never leaves CHASE.
+	_drawn_glow = brain != null and brain.is_glowing()
 	super._draw()
+
+
+func _draw_body() -> void:
+	super._draw_body()
 	# The gun barrel.
 	draw_line(Vector2.ZERO, facing * 18.0, Color(0.25, 0.2, 0.15), 4.0)
 	if _drawn_glow:
 		var t: float = brain.glow_progress()
 		draw_circle(Vector2.ZERO, 12.0 + 4.0 * t, Color(GLOW_COLOR, 0.25 + 0.5 * t))
 		draw_circle(facing * 18.0, 3.0 + 3.0 * t, Color(GLOW_COLOR, 0.6 + 0.4 * t))
+
+
+## A sprite's glow is at the gun's muzzle, where the bullet is drawn.
+func _draw_overhead(on: CanvasItem) -> void:
+	super._draw_overhead(on)
+	if shows_art() and brain != null and brain.is_glowing():
+		var t: float = brain.glow_progress()
+		on.draw_circle(facing * 18.0 + BulletLook.lift(), 4.0 + 5.0 * t,
+			Color(GLOW_COLOR, 0.5 + 0.5 * t))

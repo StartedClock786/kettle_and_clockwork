@@ -87,6 +87,18 @@ a finished Slice 4 save continues. That save, `test/fixtures/slice4_save_v3.json
 was written by Slice 4's own build (`e17604e`) at the end of its 100% run; do
 not edit it by hand.
 
+## Art (Slice 5)
+
+Headless Godot draws nothing, so whether art looks good is judged in the
+running game. What the tests check: every `ArtCatalog` entry against its files
+(`art_catalog_test.gd`), what the sprites show, with stand-in pictures made in
+memory (`test/fixtures/test_art.gd`, `actor_art_test.gd`), and that a scripted
+fight per enemy type is identical, tick for tick, with art and without
+(`test/slow/art_changes_nothing_test.gd`). A test that swaps the table with
+`ArtCatalog.use` must call `ArtCatalog.reset()` in `after_test`: the table is
+static and would leak into the next suite. The Python art scripts have their
+own tests: `python3 tools/sprites/test_tools.py`.
+
 ## Layout
 
 - `test/unit/`: pure-logic tests (`src/core/`).
