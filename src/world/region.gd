@@ -541,6 +541,9 @@ func rest_at(fire: Campfire, wake: StringName = &"") -> void:
 	clear_quest_enemies()
 	if game_state != null:
 		game_state.rest_at(fire.campfire_id, region_id)
+		for p: Player in players():
+			p.sync_max_hp()  # soup ends with a rest
+			p.refresh_hud()
 	HoraceGiver.sync(fire)  # Over Quota: he may have arrived with this rest
 	for ch: AuditChallenge in challenges():
 		ch.after_rest()

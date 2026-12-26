@@ -29,12 +29,23 @@ var dash_fraction: float = 0.0
 var swap_ready: bool = true
 var swap_fraction: float = 0.0
 
+## Tonics carried (Slice 4.5 plan section 2, row 14): the pip shows only
+## while there is at least one. Its fraction is the gap between two drinks.
+var tonics: int = 0
+var tonic_ready: bool = true
+var tonic_fraction: float = 0.0
+
 ## The opportunity cue: the partner portrait flashes while this is true.
 var cue: bool = false
 
 
-static func from_party(party: PartyState, p_cue: bool = false) -> HudModel:
+static func from_party(party: PartyState, p_cue: bool = false, p_tonics: int = 0,
+		belt: TonicBelt = null) -> HudModel:
 	var m := HudModel.new()
+	m.tonics = maxi(p_tonics, 0)
+	if belt != null:
+		m.tonic_ready = belt.wait <= 0.0
+		m.tonic_fraction = _fraction(belt.wait, belt.gap)
 	if party == null:
 		return m
 	var active: HeroSlot = party.active_slot()
@@ -62,6 +73,11 @@ static func from_party(party: PartyState, p_cue: bool = false) -> HudModel:
 
 	m.cue = p_cue
 	return m
+
+
+## True while the tonic pip is drawn.
+func shows_tonics() -> bool:
+	return tonics > 0
 
 
 static func _fraction(value: float, total: float) -> float:

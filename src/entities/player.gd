@@ -87,6 +87,9 @@ var talk_bubble: TalkBubble
 ## dash, attack or use its skill.
 var carrying: Node = null
 var carry_mult: float = 1.0
+## Slice 4.5 (plan section 4.6): this player's gap between two tonics. The
+## tonics themselves are one save-wide stack in the GameState.
+var tonic_belt := TonicBelt.new()
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -162,6 +165,7 @@ func setup_party(ids: Array[StringName]) -> void:
 func slot_for(id: StringName) -> HeroSlot:
 	if not roster_slots.has(id):
 		roster_slots[id] = HeroSlot.new(Tuning.hero(id))
+		sync_max_hp()
 	return roster_slots[id] as HeroSlot
 
 
@@ -237,7 +241,7 @@ func update_sprite() -> void:
 ## Redraws this player's HUD from the party (no-op without a HUD).
 func refresh_hud() -> void:
 	if hud_view != null and party != null:
-		hud_view.refresh(party)
+		hud_view.refresh(party, tonics_carried(), tonic_belt)
 
 
 ## The active hero's kit, or null if that hero has none yet.
@@ -372,6 +376,52 @@ func heal_active_fraction(fraction: float) -> float:
 	var healed: float = hp.heal(hp.max_hp * fraction)
 	refresh_hud()
 	return healed
+
+
+## The save this player plays on: its region's GameState, else the autoload
+## (null outside a tree).
+func _game_state() -> Node:
+	var region: Region = Region.of(self)
+	if region != null and region.game_state != null:
+		return region.game_state
+	return get_node_or_null(^"/root/GameState") if is_inside_tree() else null
+
+
+## Tonics on the save-wide belt.
+func tonics_carried() -> int:
+	var gs: Node = _game_state()
+	return (gs.data as SaveData).tonics if gs != null else 0
+
+
+## Gives every hero of this player, benched ones too, the max HP of the save:
+## the hero's own plus certificates and soup (Slice 4.5 plan section 4.6).
+func sync_max_hp() -> void:
+	var gs: Node = _game_state()
+	if gs == null:
+		return
+	for id: StringName in roster_slots:
+		var slot: HeroSlot = roster_slots[id] as HeroSlot
+		slot.health.set_max(gs.max_hp_for(slot.stats.max_hp))
+
+
+## Drinks a tonic (Slice 4.5 plan section 4.6): heals the active hero at
+## once, whatever it is doing. Refused without a word, keeping the tonic, at
+## full HP, within the gap after the last one, in a menu or a talk, while
+## carrying something, and with none left. True when one was drunk.
+func drink_tonic() -> bool:
+	var gs: Node = _game_state()
+	if gs == null or party == null or has_modal() or is_carrying():
+		return false
+	Tuning.economy.apply_to_belt(tonic_belt)
+	var hp: Health = party.active_slot().health
+	var amount: float = tonic_belt.drink(tonics_carried(), hp.current, hp.max_hp)
+	if amount <= 0.0 or not gs.take_tonic():
+		return false
+	hp.heal(amount)
+	DamageNumber.spawn_text(self, global_position + Vector2(0, -24),
+		"+%d%%" % roundi(tonic_belt.heal * 100.0), DamageCalc.TINT_BUFF)
+	refresh_hud()
+	return true
 
 
 ## Banked Embers (Slice 4.5 plan section 4.4): heals every standing hero of
@@ -515,18 +565,23 @@ func _physics_process(delta: float) -> void:
 	var skill_held: bool = Input.is_action_pressed(InputSetup.action(prefix, "skill"))
 	if Input.is_action_just_pressed(InputSetup.action(prefix, "interact")):
 		try_interact()
-	step(delta, move_input, aim_input, dash_pressed, swap_pressed, attack_held, skill_held)
+	var tonic_pressed: bool = Input.is_action_just_pressed(InputSetup.action(prefix, "tonic"))
+	step(delta, move_input, aim_input, dash_pressed, swap_pressed, attack_held, skill_held,
+		tonic_pressed)
 
 
 ## One tick of player logic. [param move_input] and [param aim_input] are raw
 ## direction inputs (any length); [param dash_pressed] and [param swap_pressed]
 ## are true on the tick the button was pressed. [param attack_held] and
 ## [param skill_held] are button levels (held this tick); the kit finds the
-## presses and releases itself.
+## presses and releases itself. [param tonic_pressed] drinks a tonic (after a
+## swap on the same tick).
 func step(delta: float, move_input: Vector2, aim_input: Vector2,
 		dash_pressed: bool, swap_pressed: bool = false,
-		attack_held: bool = false, skill_held: bool = false) -> void:
+		attack_held: bool = false, skill_held: bool = false,
+		tonic_pressed: bool = false) -> void:
 	_sync_tuning()
+	tonic_belt.step(delta)
 	var carries: bool = is_carrying()
 	if carries:
 		dash_pressed = false
@@ -535,6 +590,8 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	aim_state.update(move_input, aim_input)
 	if swap_pressed:
 		party.request_swap()
+	if tonic_pressed:
+		drink_tonic()
 	if skill_held and not _skill_was_held:
 		skill_pressed.emit()
 	_skill_was_held = skill_held
@@ -622,8 +679,9 @@ func _show_garlic() -> void:
 		garlic_icons.show_effects(garlic_effects())
 
 
-## Party values that come from live tuning.
+## Party values that come from live tuning, and max HP from the save.
 func _sync_tuning() -> void:
+	sync_max_hp()
 	party.swap_cooldown_time = Tuning.globals.swap_cooldown
 	party.swap_invulnerability_time = Tuning.globals.swap_invulnerability
 	# Dash values follow the live hero stats (F1 edits apply to the next dash).
