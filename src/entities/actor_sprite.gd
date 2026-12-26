@@ -1,9 +1,9 @@
 class_name ActorSprite
 extends AnimatedSprite2D
-## The pixel-art picture of a hero, an enemy, a person or a prop (Slice 5 plan
-## section 3 item 1), from its [ArtCatalog] entry. Art is drawn at half the
-## world scale (a 16 px art tile = one 32 px world tile), so the node is scaled
-## 2x with Nearest filtering. Its origin is the feet, which is where bodies sit
+## The picture of a hero, an enemy, a person or a prop (Slice 5 plan
+## section 3 item 1), from its [ArtCatalog] entry. Art is high-res (several
+## picture px to a world px), so the node is scaled down and filtered smoothly.
+## Its origin is the feet, which is where bodies sit
 ## and what Y-sorting uses.
 ##
 ## It only shows state, it never holds any. Something without art keeps this
@@ -30,8 +30,8 @@ var _seen: int = 0
 
 
 func _init() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	scale = Vector2(ArtCatalog.ART_SCALE, ArtCatalog.ART_SCALE)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	scale = Vector2.ONE * ArtCatalog.draw_scale(&"")
 	centered = true
 	offset = _offset_for(&"")
 	visible = false
@@ -54,6 +54,7 @@ func set_art(id: StringName) -> void:
 		if is_side_view() and facing != &"left":
 			facing = &"right"
 		sprite_frames = ArtCatalog.frames_for(id)
+		scale = Vector2.ONE * ArtCatalog.draw_scale(id)
 		offset = _offset_for(id)
 		_play_walk(false)
 	else:
@@ -148,7 +149,8 @@ func flash_amount() -> float:
 
 
 static func _offset_for(id: StringName) -> Vector2:
-	return Vector2(0.0, ArtCatalog.frame_height(id) / 2.0 - ArtCatalog.feet(id))
+	return Vector2(0.0, (ArtCatalog.frame_height(id) / 2.0 - ArtCatalog.feet(id))
+		* ArtCatalog.detail(id))
 
 
 ## The strip for [param pose] facing [param to], or empty.

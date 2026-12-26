@@ -8,7 +8,7 @@ func after_test() -> void:
 
 
 ## Section 5: every entry is checked from the table.
-func test_every_entry_has_its_files_in_the_listed_size_and_hard_pixels() -> void:
+func test_every_entry_has_its_files_in_the_listed_size_standing_on_the_ground() -> void:
 	for id: StringName in ArtCatalog.entries:
 		assert_bool(ArtCatalog.has_art(id)).override_failure_message("%s has no art" % id).is_true()
 		var anims: Dictionary = ArtCatalog.entry(id)["anims"]
@@ -19,18 +19,15 @@ func test_every_entry_has_its_files_in_the_listed_size_and_hard_pixels() -> void
 			var width: int = anims[anim][1]
 			var image: Image = ArtCatalog.strip(id, anim).get_image()
 			assert_vector(Vector2(image.get_size())).override_failure_message(what).is_equal(
-				Vector2(frames * width, ArtCatalog.frame_height(id)))
-			var soft: int = 0
+				Vector2(frames * width, ArtCatalog.frame_height(id)) * ArtCatalog.detail(id))
+			# Something solid in the last art px over the ground line, in every frame.
+			var d: int = ArtCatalog.detail(id)
 			var stands: Array[bool] = []
 			stands.resize(frames)
-			for y: int in image.get_height():
+			for y: int in range((ArtCatalog.feet(id) - 1) * d, ArtCatalog.feet(id) * d):
 				for x: int in image.get_width():
-					var a: float = image.get_pixel(x, y).a
-					if a > 0.0 and a < 1.0:
-						soft += 1
-					if a > 0.0 and y == ArtCatalog.feet(id) - 1:
-						stands[x / width] = true
-			assert_int(soft).override_failure_message("%s: half-clear pixels" % what).is_equal(0)
+					if image.get_pixel(x, y).a > 0.5:
+						stands[x / (width * d)] = true
 			assert_bool(stands.has(false)).override_failure_message(
 				"%s: a frame does not touch the ground line" % what).is_false()
 
@@ -54,7 +51,7 @@ func test_another_missing_strip_is_left_out() -> void:
 
 
 func test_mark_height_is_todays_without_art_and_over_the_head_with_it() -> void:
-	assert_float(ArtCatalog.mark_height(&"gunslinger", 24.0, 8.0)).is_equal(24.0)
+	assert_float(ArtCatalog.mark_height(&"nobody", 24.0, 8.0)).is_equal(24.0)
 	assert_float(ArtCatalog.mark_height(&"", 24.0, 8.0)).is_equal(24.0)
 	assert_float(ArtCatalog.mark_height(&"brute", 24.0, 8.0)).is_equal(46.0 * 2.0 + 8.0)
 	ArtCatalog.set_placeholders(true)
@@ -111,3 +108,18 @@ func test_ground_variants_are_fixed_by_place_and_evenly_mixed() -> void:
 		assert_int(n).is_between(780, 1020)
 	assert_int(same_as_left).is_between(780, 1020)
 	assert_int(GroundArt.variant_at(Vector2i(-7, -3), 4)).is_between(0, 3)
+
+
+func test_every_ground_material_is_whole_in_its_atlas() -> void:
+	assert_array(ArtCatalog.TILES.keys()).contains_exactly_in_any_order([&"mud", &"planks"])
+	var taken: Dictionary = {}
+	for m: StringName in ArtCatalog.TILES:
+		var spec: Dictionary = ArtCatalog.TILES[m]
+		var image: Image = (load(spec["atlas"]) as Texture2D).get_image()
+		var area := Rect2i(0, spec["row"], spec["variants"] * spec["span"], spec["span"])
+		assert_bool(Rect2i(Vector2i.ZERO, image.get_size() / ArtCatalog.CELL_PX).encloses(area)).is_true()
+		for y: int in range(area.position.y, area.end.y):
+			assert_bool(taken.has(y)).is_false()
+			taken[y] = true
+			for x: int in area.size.x:
+				assert_float(image.get_pixel(x * ArtCatalog.CELL_PX + 32, y * ArtCatalog.CELL_PX + 32).a).is_equal(1.0)

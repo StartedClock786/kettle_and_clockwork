@@ -250,6 +250,9 @@ func update_sprite() -> void:
 	elif kit is VampireKit and (kit as VampireKit).is_clawing():
 		pose = &"claw"
 		pose_dir = (kit as VampireKit).claw_dir
+	elif kit is GunslingerKit and (kit as GunslingerKit).is_shooting():
+		pose = &"shoot"
+		pose_dir = (kit as GunslingerKit).shot_dir
 	elif party.active_slot().dash.is_dashing():
 		# Any hero with dash art shows it during the normal dash too.
 		pose = &"dash"

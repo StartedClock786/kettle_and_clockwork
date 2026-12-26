@@ -16,12 +16,18 @@ extends RefCounted
 ## - "anims": name -> [frame count, frame width, fps, loops].
 ## - optional "height" (64) and "feet" (60): frame height, and the art px from
 ##   its top down to the ground line.
+## - optional "detail": picture px in one art px, if not [constant DETAIL].
 ## - optional "shadow": the ground shadow's radii in world px.
 ## - optional "textures": animation name -> Texture2D, in place of files
 ##   (tests).
 
-## Art px to world px.
+## Art px to world px. Sizes in the table are art px.
 const ART_SCALE: float = 2.0
+## Picture px in one art px: the art is high-res, so a full HD window still
+## shows every one of them.
+const DETAIL: int = 4
+## Picture px along one 32 px floor cell in a ground atlas.
+const CELL_PX: int = 64
 const WALK_FPS: float = 8.0
 const SIDE: StringName = &"side"
 const FOUR: StringName = &"four"
@@ -34,11 +40,11 @@ const TABLE: Dictionary = {
 		"path": "res://assets/heroes/brute/brute_", "view": FOUR, "head": 46,
 		"base": &"walk_down",
 		"anims": {
-			&"walk_down": [3, 64, WALK_FPS, true],
-			&"walk_up": [3, 64, WALK_FPS, true],
-			&"walk_right": [3, 64, WALK_FPS, true],
-			&"walk_left": [3, 64, WALK_FPS, true],
-			&"idle_down": [1, 64, 1.0, true],
+			&"walk_down": [3, 80, WALK_FPS, true],
+			&"walk_up": [3, 80, WALK_FPS, true],
+			&"walk_right": [3, 80, WALK_FPS, true],
+			&"walk_left": [3, 80, WALK_FPS, true],
+			&"idle_down": [1, 80, 1.0, true],
 			&"punch_down": [1, 96, 1.0, false],
 			&"punch_up": [1, 96, 1.0, false],
 			&"punch_right": [1, 96, 1.0, false],
@@ -63,12 +69,49 @@ const TABLE: Dictionary = {
 			&"claw_left": [1, 96, 1.0, false],
 		},
 	},
+	# Slice 5 chunk 1, the test piece. Chunk 2 adds his other shooting poses,
+	# his back and his dash.
+	&"gunslinger": {
+		"path": "res://assets/heroes/gunslinger/gunslinger_", "view": FOUR, "head": 48,
+		"base": &"walk_down",
+		"anims": {
+			&"walk_down": [3, 64, WALK_FPS, true],
+			&"walk_up": [3, 64, WALK_FPS, true],
+			&"walk_right": [3, 64, WALK_FPS, true],
+			&"walk_left": [3, 64, WALK_FPS, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"shoot_right": [1, 96, 1.0, false],
+			&"shoot_left": [1, 96, 1.0, false],
+		},
+	},
+	&"walker": {
+		"path": "res://assets/enemies/walker/walker_", "view": SIDE, "head": 44,
+		"base": &"walk",
+		"anims": {
+			&"walk": [3, 64, WALK_FPS, true],
+			&"windup": [1, 64, 1.0, false],
+			&"strike": [1, 96, 1.0, false],
+		},
+	},
+	# A wall-side front stands on the line at the top of its door's trigger and
+	# is painted 16 art px further down, past the door: the roof stays below
+	# Baker's Row, and a hero in the doorway is in front of it.
+	&"leaky_ledger_front": {
+		"path": "res://assets/props/leaky_ledger_front/leaky_ledger_front_",
+		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
+		"anims": {&"idle": [1, 112, 1.0, true]},
+	},
 }
 
 ## Ground materials ([GroundArt]): material -> {"atlas": the PNG
-## tools/sprites/tile_cleanup.py wrote, "row": its row there, "variants": how
-## many tiles are in that row}. Empty until the first tiles are painted.
-const TILES: Dictionary = {}
+## tools/sprites/ground_tiles.py wrote, "row": where its band starts there, in
+## cells, "variants": how many pictures lie side by side, "span": how many cells
+## wide and high one picture is}. Optional "texture": a Texture2D in place of
+## the file (tests). A material whose atlas is missing is left out.
+const TILES: Dictionary = {
+	&"mud": {"atlas": "res://assets/tiles/wharf.png", "row": 0, "variants": 4, "span": 3},
+	&"planks": {"atlas": "res://assets/tiles/wharf.png", "row": 3, "variants": 4, "span": 2},
+}
 
 ## The tables in use. Tests swap them with [method use] and put them back with
 ## [method reset].
@@ -148,6 +191,15 @@ static func frame_height(id: StringName) -> int:
 	return entry(id).get("height", FRAME_HEIGHT)
 
 
+static func detail(id: StringName) -> int:
+	return entry(id).get("detail", DETAIL)
+
+
+## Picture px to world px, for the node that draws [param id].
+static func draw_scale(id: StringName) -> float:
+	return ART_SCALE / detail(id)
+
+
 static func feet(id: StringName) -> int:
 	return entry(id).get("feet", FEET)
 
@@ -174,6 +226,7 @@ static func build_frames(id: StringName) -> SpriteFrames:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = sheet
 			atlas.region = Rect2(i * int(spec[1]), 0, int(spec[1]), frame_height(id))
+			atlas.region = Rect2(atlas.region.position * detail(id), atlas.region.size * detail(id))
 			out.add_frame(anim, atlas)
 	return out
 

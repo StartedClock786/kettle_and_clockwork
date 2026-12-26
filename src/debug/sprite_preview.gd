@@ -35,6 +35,7 @@ func _ready() -> void:
 		sprite.sprite_frames = frames
 		sprite.visible = true
 		sprite.position = at
+		sprite.scale = Vector2.ONE * ArtCatalog.draw_scale(id)
 		sprite.offset = ActorSprite._offset_for(id)
 		add_child(sprite)
 		sprite.play(anim)

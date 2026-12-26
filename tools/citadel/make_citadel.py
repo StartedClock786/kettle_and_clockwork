@@ -938,6 +938,11 @@ DRAWBRIDGE = (11168, 7392)
 BRIDGE_KEEPER = (10650, 7400)
 BRIAR_SIGN = (12100, 7392)
 DOOR_SPAWN_OFFSET = 64
+DOOR_SIZE = (48, 32)
+# Slice 5: buildings with a front (plan sections 2 row 9 and 4.5): interior id
+# -> width in world px. The front is solid from the retaining wall down to the
+# top of the door's trigger, and stands on that line.
+FRONTS = {"leaky_ledger": 224}
 
 # --- the Vampire rescue quest (chunk 18; quest doc sections 2, 4 and 6) ---
 # The falls cover the alcove behind them, from the wall row above the Wharf
@@ -1196,6 +1201,12 @@ class Layout:
 def check(p, what):
     if not is_floor_px(*p):
         sys.exit("%s at %s is not on floor" % (what, p))
+
+
+def front_rect(iid, p):
+    """The solid ground of the front of the door at p, in world px."""
+    top = WALKABLE[0][1] * TILE
+    return (p[0] - FRONTS[iid] // 2, top, FRONTS[iid], p[1] - DOOR_SIZE[1] // 2 - top)
 
 
 def door_ok(p, layout):
@@ -1877,12 +1888,23 @@ def write_citadel(lay):
             ("stalls", "PackedVector2Array(%s)" % ", ".join(
                 "%s, %s" % (f(x), f(y)) for x, y in MARKET_STALLS))])
 
+    sc.node("Fronts", "Node2D", ".", YSORT)
+    prop = E(R("Script", "res://src/world/art_prop.gd"))
+    for iid, name, did, p in lay.doors:
+        if iid in FRONTS:
+            x, y, w, h = front_rect(iid, p)
+            sc.node(pascal(iid) + "Front", "Node2D", "Fronts", [
+                ("position", vec((p[0], y + h))), ("script", prop),
+                ("art_id", '&"%s_front"' % iid),
+                ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h))])
+
     sc.node("Doors", "Node2D", ".", YSORT)
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):
         n = pascal(iid)
         sc.node(n + "Door", "Area2D", "Doors", [("position", vec(p)), ("script", E(gate)),
                 ("target_scene", '&"%s"' % iid), ("target_spawn", '&"door"'),
-                ("size", vec((48, 32))), ("label", gd_str(name))])
+                ("size", vec(DOOR_SIZE)), ("label", gd_str(name))]
+                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS else []))
         sc.node(n + "Spawn", "Marker2D", "Doors", [("position", vec((p[0], p[1] + DOOR_SPAWN_OFFSET))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_door"' % iid)])
 

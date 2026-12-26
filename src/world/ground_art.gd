@@ -6,10 +6,10 @@ extends TileMapLayer
 ##
 ## It is a list of areas in tiles, each of one material; a later area covers an
 ## earlier one. A material without tiles in [ArtCatalog] is left out, so the
-## greybox shows through. Which variant a tile gets depends only on where it
-## is, so the ground is the same every time.
+## greybox shows through. One painted picture covers several cells; which
+## variant lies where depends only on the place, so the ground is the same every
+## time.
 
-const ART_TILE: int = 16
 
 @export var areas: Array[Rect2i] = []
 ## The material of each area (same length).
@@ -20,8 +20,8 @@ var _seen: int = 0
 
 func _ready() -> void:
 	collision_enabled = false
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	scale = Vector2(ArtCatalog.ART_SCALE, ArtCatalog.ART_SCALE)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	scale = Vector2.ONE * (float(Region.TILE) / ArtCatalog.CELL_PX)
 	rebuild()
 
 
@@ -38,24 +38,29 @@ func rebuild() -> void:
 	if ArtCatalog.placeholders or ArtCatalog.tiles.is_empty():
 		return
 	var tiles := TileSet.new()
-	tiles.tile_size = Vector2i(ART_TILE, ART_TILE)
+	var cell_px: Vector2i = Vector2i.ONE * ArtCatalog.CELL_PX
+	tiles.tile_size = cell_px
 	# Atlas path -> source id.
 	var sources: Dictionary = {}
 	for material_id: StringName in ArtCatalog.tiles:
 		var spec: Dictionary = ArtCatalog.tiles[material_id]
 		var path: String = spec["atlas"]
 		if not sources.has(path):
-			if not ResourceLoader.exists(path, "Texture2D"):
+			if not spec.has("texture") and not ResourceLoader.exists(path, "Texture2D"):
 				continue
 			var source := TileSetAtlasSource.new()
-			source.texture = load(path) as Texture2D
-			source.texture_region_size = Vector2i(ART_TILE, ART_TILE)
+			source.texture = spec.get("texture", null) as Texture2D
+			if source.texture == null:
+				source.texture = load(path) as Texture2D
+			source.texture_region_size = cell_px
 			sources[path] = tiles.add_source(source)
 		var atlas: TileSetAtlasSource = tiles.get_source(sources[path]) as TileSetAtlasSource
-		for i: int in int(spec["variants"]):
-			var at := Vector2i(i, int(spec["row"]))
-			if not atlas.has_tile(at):
-				atlas.create_tile(at)
+		var span: int = spec.get("span", 1)
+		for y: int in span:
+			for x: int in int(spec["variants"]) * span:
+				var at := Vector2i(x, int(spec["row"]) + y)
+				if not atlas.has_tile(at):
+					atlas.create_tile(at)
 	tile_set = tiles
 	for i: int in areas.size():
 		_lay(areas[i], StringName(materials[i]), sources)
@@ -66,11 +71,13 @@ func _lay(area: Rect2i, material_id: StringName, sources: Dictionary) -> void:
 	if spec.is_empty() or not sources.has(spec["atlas"]):
 		return
 	var source: int = sources[spec["atlas"]]
+	var span: int = spec.get("span", 1)
 	for y: int in range(area.position.y, area.end.y):
 		for x: int in range(area.position.x, area.end.x):
 			var cell := Vector2i(x, y)
-			set_cell(cell, source, Vector2i(variant_at(cell, int(spec["variants"])),
-				int(spec["row"])))
+			var inside := Vector2i(posmod(x, span), posmod(y, span))
+			var variant: int = variant_at((cell - inside) / span, int(spec["variants"]))
+			set_cell(cell, source, Vector2i(variant * span, int(spec["row"])) + inside)
 
 
 ## Which of [param count] variants lies at [param cell]: scattered, but always

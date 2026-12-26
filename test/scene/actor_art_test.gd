@@ -211,11 +211,62 @@ func test_a_person_without_art_keeps_todays_heights() -> void:
 
 
 func test_swapping_to_a_hero_without_art_lowers_the_bubble() -> void:
+	var table: Dictionary = TestArt.entries()
+	table.erase(&"gunslinger")
+	ArtCatalog.use(table)
 	var p: Player = _rig()
 	assert_float(p.speech_bubble.position.y).is_equal(-(46.0 * 2.0 + 16.0))
 	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)
 	assert_str(p.active_hero_id()).is_equal("gunslinger")
 	assert_vector(p.speech_bubble.position).is_equal(SpeechBubble.OFFSET)
+
+
+# --- the Gunslinger's shooting pose (chunk 1) ---
+
+func _gunslinger() -> Player:
+	var p: Player = _rig()
+	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)
+	assert_str(p.active_hero_id()).is_equal("gunslinger")
+	return p
+
+
+func test_a_shot_a_volley_and_a_flare_hold_the_shooting_pose() -> void:
+	var p: Player = _gunslinger()
+	var kit: GunslingerKit = p.active_kit() as GunslingerKit
+	var ticks: int = roundi(Tuning.art.shoot_pose_time / DT)
+	for fire: Callable in [kit.fire_shot, kit.fire_volley, kit.fire_flare]:
+		fire.call(Vector2.LEFT)
+		p.update_sprite()
+		assert_str(p.hero_sprite.animation).is_equal("shoot_right")
+		assert_bool(p.hero_sprite.flip_h).is_true()
+		for i: int in ticks - 1:
+			p.step(DT, Vector2.ZERO, Vector2.ZERO, false)
+		assert_bool(kit.is_shooting()).is_true()
+		for i: int in 2:
+			p.step(DT, Vector2.ZERO, Vector2.ZERO, false)
+		assert_bool(kit.is_shooting()).is_false()
+		p.update_sprite()
+		assert_str(p.hero_sprite.animation).is_equal("walk_right")
+
+
+func test_swapping_out_ends_the_shooting_pose() -> void:
+	var p: Player = _gunslinger()
+	var kit: GunslingerKit = p.active_kit() as GunslingerKit
+	kit.fire_shot(Vector2.RIGHT)
+	kit.cancel()
+	assert_bool(kit.is_shooting()).is_false()
+
+
+# --- a door on a painted front (chunk 1) ---
+
+func test_a_doors_name_is_over_the_roof_only_while_its_front_shows() -> void:
+	var gate: RegionGate = auto_free(RegionGate.new())
+	gate.size = Vector2(48, 32)
+	assert_float(gate.label_height()).is_equal(22.0)
+	gate.front_art = &"front"
+	assert_float(gate.label_height()).is_equal(22.0 + 64.0 * 2.0)
+	ArtCatalog.set_placeholders(true)
+	assert_float(gate.label_height()).is_equal(22.0)
 
 
 # --- props ---
@@ -274,15 +325,30 @@ func test_a_prop_shows_the_state_it_is_told() -> void:
 
 # --- ground ---
 
+func test_a_ground_picture_lies_whole_over_its_cells() -> void:
+	ArtCatalog.use({}, TestArt.tiles({&"mud": 3}))
+	var g: GroundArt = auto_free(GroundArt.new())
+	g.areas = [Rect2i(-3, 0, 12, 6)] as Array[Rect2i]
+	g.materials = PackedStringArray(["mud"])
+	add_child(g)
+	for by: int in 2:
+		for bx: int in range(-1, 3):
+			var first: Vector2i = g.get_cell_atlas_coords(Vector2i(bx * 3, by * 3))
+			assert_int(first.x % 3).is_equal(0)
+			for y: int in 3:
+				for x: int in 3:
+					assert_vector(g.get_cell_atlas_coords(Vector2i(bx * 3 + x, by * 3 + y))) \
+						.is_equal(first + Vector2i(x, y))
+
+
 func test_ground_art_lays_its_areas_without_collision() -> void:
-	ArtCatalog.use({}, {&"mud": {"atlas": PlaceholderTileset.TEXTURE_PATH, "row": 0, "variants": 2},
-		&"planks": {"atlas": PlaceholderTileset.TEXTURE_PATH, "row": 1, "variants": 1}})
+	ArtCatalog.use({}, TestArt.tiles({&"mud": 3, &"planks": 2}))
 	var g: GroundArt = auto_free(GroundArt.new())
 	g.areas = [Rect2i(0, 0, 6, 4), Rect2i(1, 1, 2, 2), Rect2i(9, 9, 2, 2)] as Array[Rect2i]
 	g.materials = PackedStringArray(["mud", "planks", "not_painted_yet"])
 	add_child(g)
 	assert_int(g.get_used_cells().size()).is_equal(24)
-	assert_int(g.get_cell_atlas_coords(Vector2i(2, 2)).y).is_equal(1)
+	assert_int(g.get_cell_atlas_coords(Vector2i(2, 2)).y).is_equal(3)
 	assert_int(g.get_cell_atlas_coords(Vector2i(0, 0)).y).is_equal(0)
 	assert_int(g.tile_set.get_physics_layers_count()).is_equal(0)
 	assert_bool(g.collision_enabled).is_false()
