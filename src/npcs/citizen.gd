@@ -40,6 +40,8 @@ var brain: CitizenBrain
 var district: District = null
 var sleeping: bool = false
 var bubble: SpeechBubble
+## Its art, by [member citizen_id] (Slice 5); hidden while it has none.
+var body_sprite: ActorSprite
 
 var _drawn_scatter: bool = false
 
@@ -55,9 +57,14 @@ func _ready() -> void:
 	circle.radius = BODY_RADIUS
 	shape.shape = circle
 	add_child(shape)
+	body_sprite = ActorSprite.new()
+	body_sprite.name = "BodySprite"
+	add_child(body_sprite)
 	bubble = SpeechBubble.new()
 	add_child(bubble)
-	bubble.position = BUBBLE_OFFSET
+	body_sprite.art_changed.connect(_place_marks)
+	body_sprite.set_art(citizen_id)
+	_place_marks()
 	setup()
 
 
@@ -79,6 +86,16 @@ func setup() -> void:
 		points.append(at)
 	brain = CitizenBrain.new(area, points, spread_seed)
 	brain.configure(Tuning.citizens)
+
+
+func _process(_delta: float) -> void:
+	if not sleeping:
+		body_sprite.update_pose(velocity)
+
+
+func _place_marks() -> void:
+	bubble.position = Vector2(0.0, -ArtCatalog.mark_height(citizen_id, -BUBBLE_OFFSET.y, 16.0))
+	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -195,9 +212,11 @@ func _draw() -> void:
 		var a: float = TAU * float(i) / 20.0
 		shadow.append(Vector2(cos(a) * 10.0, sin(a) * 4.5 + 7.0))
 	draw_colored_polygon(shadow, Color(0, 0, 0, 0.3))
-	draw_circle(Vector2(0, -4), BODY_RADIUS, body_color)
-	# A flat cap (placeholder).
-	draw_rect(Rect2(-7, -15, 14, 4), body_color.darkened(0.4))
+	if not body_sprite.is_shown():
+		draw_circle(Vector2(0, -4), BODY_RADIUS, body_color)
+		# A flat cap (placeholder).
+		draw_rect(Rect2(-7, -15, 14, 4), body_color.darkened(0.4))
 	if _drawn_scatter:
-		draw_line(Vector2(0, -32), Vector2(0, -24), ALARM_COLOR, 3.0)
-		draw_circle(Vector2(0, -20), 1.8, ALARM_COLOR)
+		var at := Vector2(0.0, -ArtCatalog.mark_height(citizen_id, 20.0, 8.0))
+		draw_line(at + Vector2(0, -12), at + Vector2(0, -4), ALARM_COLOR, 3.0)
+		draw_circle(at, 1.8, ALARM_COLOR)

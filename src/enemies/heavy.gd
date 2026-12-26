@@ -124,45 +124,76 @@ func _on_slam_ended() -> void:
 
 func _on_stagger_started(interrupted: bool) -> void:
 	_hitbox.deactivate()
-	DamageNumber.spawn_text(self, global_position + Vector2(0, -40), STAGGER_TEXT, STAGGER_COLOR)
+	DamageNumber.spawn_text(self, global_position + Vector2(0, -mark_height(40.0, 24.0)), STAGGER_TEXT, STAGGER_COLOR)
 	staggered.emit(interrupted)
 	queue_redraw()
+
+
+func art_id() -> StringName:
+	return _own_art(Heavy, &"heavy")
 
 
 func _body_color() -> Color:
 	return Color(0.55, 0.4, 0.35)
 
 
+func _sprite_pose() -> StringName:
+	if heavy == null:
+		return &""
+	match heavy.state:
+		HeavyCycle.State.WINDUP:
+			return &"windup"
+		HeavyCycle.State.SLAM:
+			return &"slam"
+		HeavyCycle.State.STAGGER:
+			return &"stagger"
+	return &""
+
+
+func _windup_share() -> float:
+	if heavy == null or heavy.state != HeavyCycle.State.WINDUP:
+		return 0.0
+	return 0.4 + 0.6 * heavy.windup_progress()
+
+
 func _draw() -> void:
 	if heavy == null:
 		return
 	_drawn_heavy_state = int(heavy.state)
-	var shadow := PackedVector2Array()
-	for i: int in 24:
-		var a: float = TAU * float(i) / 24.0
-		shadow.append(Vector2(cos(a) * 20.0, sin(a) * 9.0 + 11.0))
-	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
+	_draw_ground()
+	if not shows_art():
+		_draw_body()
 
-	var color: Color = _body_color()
+
+func _draw_ground() -> void:
+	_draw_shadow(Vector2(20.0, 9.0), 11.0)
 	var at: Vector2 = facing * stats.slam_offset
 	match heavy.state:
 		HeavyCycle.State.WINDUP:
-			# Red flash plus the red circle on the ground, filling in.
+			# The red circle on the ground, filling in.
 			var t: float = heavy.windup_progress()
-			color = color.lerp(Color(1.0, 0.1, 0.1), 0.4 + 0.6 * t)
 			draw_circle(at, stats.slam_radius, Color(1.0, 0.1, 0.1, 0.15 + 0.25 * t))
 			draw_arc(at, stats.slam_radius, 0.0, TAU, 40, Color(1.0, 0.15, 0.1, 0.9), 2.0)
 			draw_circle(at, stats.slam_radius * t, Color(1.0, 0.1, 0.1, 0.25))
 		HeavyCycle.State.SLAM:
 			draw_circle(at, stats.slam_radius, Color(1.0, 0.9, 0.2, 0.6))
-		HeavyCycle.State.STAGGER:
-			color = color.lerp(Color(0.6, 0.7, 0.9), 0.5)
+
+
+func _draw_body() -> void:
+	var color: Color = _body_color().lerp(WINDUP_COLOR, _windup_share())
+	if heavy.state == HeavyCycle.State.STAGGER:
+		color = color.lerp(Color(0.6, 0.7, 0.9), 0.5)
 	draw_circle(Vector2.ZERO, BODY_RADIUS, color)
 	draw_line(Vector2.ZERO, facing * 22.0, Color.WHITE, 3.0)
+
+
+## The placeholder shows only stars and bleed drops; a sprite every mark.
+func _draw_overhead(on: CanvasItem) -> void:
+	if heavy == null:
+		return
+	if shows_art():
+		super._draw_overhead(on)
+	else:
+		_draw_bleed(on, Vector2(0, -22))
 	if heavy.state == HeavyCycle.State.STAGGER:
-		# Three little stars circling the head.
-		var spin: float = heavy.stagger_remaining() * 6.0
-		for i: int in 3:
-			var p: Vector2 = Vector2(0, -24) + Vector2.from_angle(spin + TAU * i / 3.0) * Vector2(12, 4)
-			draw_circle(p, 2.5, Color(1.0, 0.95, 0.4))
-	_draw_bleed(Vector2(0, -6))
+		_draw_stars(on, Vector2(0.0, -mark_height(24.0, 2.0)), heavy.stagger_remaining() * 6.0)

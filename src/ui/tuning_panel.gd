@@ -40,6 +40,7 @@ var sliders: Dictionary = {}
 var value_labels: Dictionary = {}
 var print_button: Button
 var kill_count_field: SpinBox
+var placeholders_button: Button
 var set_kill_count_button: Button
 var add_core_button: Button
 var add_brass_scrap_button: Button
@@ -196,6 +197,17 @@ func _on_slider_changed(value: float, param: TuningParam) -> void:
 ## The live Slice 2 resources (loot, Runner, challenges).
 func _extra() -> Dictionary:
 	return TuningParams.extra_from(Tuning)
+
+
+## Slice 5: shows the placeholder shapes again, or the art.
+func toggle_placeholders() -> bool:
+	ArtCatalog.set_placeholders(not ArtCatalog.placeholders)
+	placeholders_button.text = placeholders_text()
+	return ArtCatalog.placeholders
+
+
+static func placeholders_text() -> String:
+	return "Placeholders: %s" % ("on" if ArtCatalog.placeholders else "off")
 
 
 # --- debug buttons (Slice 2 plan section 4.9) ---
@@ -679,6 +691,9 @@ func _build() -> void:
 			section = this_section
 			list.add_child(_header(section))
 		list.add_child(_build_row(p))
+
+	placeholders_button = _button(placeholders_text(), func() -> void: toggle_placeholders())
+	list.add_child(placeholders_button)
 
 	list.add_child(_header("Debug"))
 	var kill_row := HBoxContainer.new()

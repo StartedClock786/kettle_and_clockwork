@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ArtTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/art_tuning.gd" id="1_a"]
+
+[resource]
+script = ExtResource("1_a")
+bullet_lift = 36.0
+shoot_pose_time = 0.15
+behind_alpha = 0.6
+shield_arc_radius = 28.0
+effect_shape_alpha = 0.5

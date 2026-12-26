@@ -102,29 +102,62 @@ func _on_burrowed() -> void:
 	_hitbox.deactivate()
 
 
+func art_id() -> StringName:
+	return _own_art(Digger, &"digger")
+
+
 func _body_color() -> Color:
 	return Color(0.62, 0.45, 0.28)
+
+
+## The mound until he is up; the strike while it lasts.
+func _sprite_pose() -> StringName:
+	if burrow == null or not burrow.is_exposed():
+		return &"mound"
+	return &"strike" if burrow.is_striking() else &"surfaced"
+
+
+func _windup_share() -> float:
+	if burrow == null or burrow.state != BurrowCycle.State.TELEGRAPH:
+		return 0.0
+	var flash: float = 0.5 + 0.5 * sin(_anim * TAU * 6.0)
+	return 0.4 + 0.6 * burrow.telegraph_progress() * flash
 
 
 func _draw() -> void:
 	if burrow == null or not alive:
 		return
-	var reach: Vector2 = facing * stats.hitbox_reach
+	if shows_art():
+		_draw_zones()
+		return
 	match burrow.state:
 		BurrowCycle.State.BURROWED:
 			_draw_mound(Color(0.42, 0.3, 0.18), 1.0 + 0.08 * sin(_anim * TAU * 2.0))
 		BurrowCycle.State.TELEGRAPH:
 			# The red wind-up flash, on the mound, plus the danger zone.
-			var t: float = burrow.telegraph_progress()
-			var flash: float = 0.5 + 0.5 * sin(_anim * TAU * 6.0)
-			_draw_mound(Color(0.42, 0.3, 0.18).lerp(Color(1.0, 0.1, 0.1), 0.4 + 0.6 * t * flash), 1.15)
-			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.1, 0.1, 0.2 + 0.25 * t))
+			_draw_mound(Color(0.42, 0.3, 0.18).lerp(WINDUP_COLOR, _windup_share()), 1.15)
+			_draw_zones()
 		BurrowCycle.State.SURFACED:
 			_draw_mound(Color(0.35, 0.25, 0.15), 1.25)
-			if burrow.is_striking():
-				draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
+			_draw_zones()
 			draw_circle(Vector2(0, -4), 10.0, _body_color())
 			draw_line(Vector2(0, -4), Vector2(0, -4) + facing * 14.0, Color.WHITE, 2.0)
+
+
+## Where the pop-up strike lands: a warning, then the strike.
+func _draw_zones() -> void:
+	var reach: Vector2 = facing * stats.hitbox_reach
+	if burrow.state == BurrowCycle.State.TELEGRAPH:
+		draw_circle(reach, stats.hitbox_radius,
+			Color(1.0, 0.1, 0.1, 0.2 + 0.25 * burrow.telegraph_progress()))
+	elif burrow.is_striking():
+		draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
+
+
+## The placeholder never had marks over it; a sprite has them while he is up.
+func _draw_overhead(on: CanvasItem) -> void:
+	if shows_art() and burrow != null and (burrow.is_exposed() or is_pending()):
+		super._draw_overhead(on)
 
 
 ## A flat dirt mound, scaled by [param size].

@@ -44,6 +44,13 @@ const MILITIA_PENDING_TEXT: String = "Ow. Ow. I'm pending."
 const STAND_TEXT: String = "Ow."
 const PENDING_COLOR: Color = Color(0.62, 0.62, 0.66)
 
+## The wind-up warning over a sprite, and how much of it at most (Slice 5): all
+## red would hide the drawing.
+const WINDUP_COLOR: Color = Color(1.0, 0.1, 0.1)
+const WINDUP_FLASH: float = 0.75
+## A sprite's scarf sits this share of the way up to its head.
+const NECK_SHARE: float = 0.72
+
 ## Every quest enemy (Slice 4) is in this group.
 const QUEST_ENEMY_GROUP: StringName = &"quest_enemies"
 
@@ -148,6 +155,10 @@ var _knockback_remaining: float = 0.0
 var _to_target: Vector2 = Vector2.ZERO
 var _drawn_state: int = -1
 
+## Its art, or null when this type has none ([method art_id]).
+var body_sprite: ActorSprite = null
+var overhead: EnemyOverhead = null
+
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _hurtbox: Hurtbox = $Hurtbox
 
@@ -180,6 +191,7 @@ func _ready() -> void:
 		garlic_source = GarlicSource.new(garlic)
 		garlic_source.carrier = self
 		add_child(garlic_source)
+	_add_art()
 
 
 func _physics_process(delta: float) -> void:
@@ -259,7 +271,7 @@ func start_leash() -> void:
 		queue_redraw()
 	_cancel_actions()
 	_hurtbox.set_deferred("monitorable", false)
-	DamageNumber.spawn_text(self, global_position + Vector2(0, -24), LEASH_TEXT, LEASH_COLOR)
+	DamageNumber.spawn_text(self, number_at(), LEASH_TEXT, LEASH_COLOR)
 	leashed.emit(self)
 
 
@@ -412,7 +424,7 @@ func tick_bleed(delta: float) -> void:
 	last_hit_finisher = false
 	last_hit_chain = 0
 	health.damage(result.final_damage)
-	DamageNumber.spawn(self, global_position + Vector2(0, -24), result.final_damage, BLEED_COLOR)
+	DamageNumber.spawn(self, number_at(), result.final_damage, BLEED_COLOR)
 	damaged.emit(result)
 	if health.is_dead():
 		_reach_zero()
@@ -534,11 +546,10 @@ func receive_hit(hitbox: Hitbox) -> void:
 		absorb = 1.0 if breaking else _shield_absorb()
 	var result: DamageResult = DamageCalc.resolve(hitbox.damage, mult, absorb)
 	health.damage(result.final_damage)
-	var number_at: Vector2 = global_position + Vector2(0, -24)
 	if breaking and front_hit:
-		DamageNumber.spawn_text(self, number_at, BREAK_TEXT, BREAK_COLOR)
+		DamageNumber.spawn_text(self, number_at(), BREAK_TEXT, BREAK_COLOR)
 	else:
-		DamageNumber.spawn(self, number_at, result.final_damage, result.tint)
+		DamageNumber.spawn(self, number_at(), result.final_damage, result.tint)
 	damaged.emit(result)
 	_alert_citizens()
 	if health.is_dead():
@@ -618,7 +629,7 @@ func go_pending(zone: PendingZone) -> void:
 	scare_left = 0.0
 	target = null
 	_cancel_actions()
-	DamageNumber.spawn_text(self, global_position + Vector2(0, -24),
+	DamageNumber.spawn_text(self, number_at(),
 		MILITIA_PENDING_TEXT if (militia or scarf) else PENDING_TEXT, PENDING_COLOR)
 	queue_redraw()
 	went_pending.emit(self)
@@ -662,7 +673,7 @@ func stand_up() -> void:
 		pending.cancel()
 	health.current = PendingState.stand_hp(health.max_hp, Tuning.quest_minigames.pending_stand_hp)
 	dormant = false
-	DamageNumber.spawn_text(self, global_position + Vector2(0, -24), STAND_TEXT, PENDING_COLOR)
+	DamageNumber.spawn_text(self, number_at(), STAND_TEXT, PENDING_COLOR)
 	queue_redraw()
 	stood_up.emit(self)
 
@@ -740,59 +751,171 @@ func _body_color() -> Color:
 	return Color(0.7, 0.7, 0.7)
 
 
+# --- art (Slice 5 plan section 3) ---
+
+## The [ArtCatalog] id of this enemy's sprite, or empty for a placeholder. A
+## type with art returns [method _own_art]; a subclass of it stays a
+## placeholder until it says otherwise.
+func art_id() -> StringName:
+	return &""
+
+
+## [param id] for exactly the type [param type], empty for its subclasses.
+func _own_art(type: Script, id: StringName) -> StringName:
+	return id if get_script() == type else &""
+
+
+## True while its art is shown instead of the placeholder.
+func shows_art() -> bool:
+	return body_sprite != null and body_sprite.is_shown()
+
+
+## How high over its origin something floats: see [method
+## ArtCatalog.mark_height].
+func mark_height(today: float, gap: float) -> float:
+	return ArtCatalog.mark_height(art_id(), today, gap)
+
+
+## Where its damage numbers appear (world).
+func number_at() -> Vector2:
+	return global_position + Vector2(0.0, -mark_height(24.0, 26.0))
+
+
+func _add_art() -> void:
+	if art_id() != &"":
+		body_sprite = ActorSprite.new()
+		body_sprite.name = "BodySprite"
+		add_child(body_sprite)
+		body_sprite.art_changed.connect(queue_redraw)
+		body_sprite.set_art(art_id())
+	overhead = EnemyOverhead.new()
+	add_child(overhead)
+	set_process(body_sprite != null)
+
+
+func _process(delta: float) -> void:
+	if shows_art() and alive and not sleeping:
+		update_sprite(delta)
+
+
+## Shows this moment's pose. Reads the enemy's state and changes none of it.
+func update_sprite(_delta: float = 0.0) -> void:
+	if not shows_art():
+		return
+	if is_pending():
+		# Slumped: the standing sprite on its side, greyed.
+		body_sprite.show_state(facing, false)
+		var side: float = -1.0 if body_sprite.facing == &"left" else 1.0
+		body_sprite.rotation = side * PI / 2.0
+		# Lying centred on its spot, where hits still find it.
+		body_sprite.position.x = -side * mark_height(0.0, 0.0) / 2.0
+		body_sprite.modulate = PENDING_COLOR
+		body_sprite.set_flash(WINDUP_COLOR, 0.0)
+		return
+	body_sprite.rotation = 0.0
+	body_sprite.position = Vector2.ZERO
+	body_sprite.modulate = Color.WHITE
+	body_sprite.show_state(facing, velocity.length() > ActorSprite.MOVING_SPEED, _sprite_pose())
+	body_sprite.set_flash(WINDUP_COLOR, _windup_share() * WINDUP_FLASH)
+
+
+## The held pose for its state now; empty to walk or stand.
+func _sprite_pose() -> StringName:
+	match cycle.state:
+		MeleeCycle.State.WINDUP:
+			return &"windup"
+		MeleeCycle.State.STRIKE:
+			return &"strike"
+	return &""
+
+
+## How red it is now: 0 outside a wind-up, up to 1 at its end.
+func _windup_share() -> float:
+	if cycle.state != MeleeCycle.State.WINDUP:
+		return 0.0
+	return 0.4 + 0.6 * cycle.windup_progress()
+
+
+# --- drawing: ground (under the sprite), body (without art only), overhead
+# (over the sprite, by [EnemyOverhead]) ---
+
 func _draw() -> void:
 	if cycle == null:
 		return
 	_drawn_state = int(cycle.state)
-	var shadow := PackedVector2Array()
-	var shadow_scale: float = _shadow_scale()
-	for i: int in 24:
-		var a: float = TAU * float(i) / 24.0
-		shadow.append(Vector2(cos(a) * 13.0, sin(a) * 6.0 + 7.0) * shadow_scale)
-	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
+	_draw_ground()
+	if not shows_art():
+		_draw_body()
 
-	var color: Color = _body_color()
+
+## The shadow and the danger zones.
+func _draw_ground() -> void:
+	_draw_shadow(Vector2(13.0, 6.0) * _shadow_scale(), 7.0 * _shadow_scale())
 	var reach: Vector2 = facing * stats.hitbox_reach
 	match cycle.state:
 		MeleeCycle.State.WINDUP:
-			# Red wind-up flash plus the danger zone, growing more opaque.
-			var t: float = cycle.windup_progress()
-			color = color.lerp(Color(1.0, 0.1, 0.1), 0.4 + 0.6 * t)
-			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.1, 0.1, 0.2 + 0.25 * t))
+			# The danger zone, growing more opaque.
+			draw_circle(reach, stats.hitbox_radius,
+				Color(1.0, 0.1, 0.1, 0.2 + 0.25 * cycle.windup_progress()))
 		MeleeCycle.State.STRIKE:
 			draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
+
+
+## A placeholder's shadow ([param radii], [param y] below the origin), or a
+## sprite's under its feet.
+func _draw_shadow(radii: Vector2, y: float) -> void:
+	var at := Vector2(0.0, y)
+	if shows_art():
+		radii = ArtCatalog.shadow(art_id())
+		at = Vector2.ZERO
+	draw_colored_polygon(BulletLook.ellipse(at, radii), Color(0, 0, 0, 0.35))
+
+
+## The placeholder body.
+func _draw_body() -> void:
 	var lift: Vector2 = _body_offset()
 	if is_pending():
-		_draw_pending(lift)
+		draw_colored_polygon(_flat_body(lift + Vector2(0, 4)), PENDING_COLOR)
 		return
-	draw_circle(lift, 10.0, color)
+	draw_circle(lift, 10.0, _body_color().lerp(WINDUP_COLOR, _windup_share()))
 	draw_line(lift, lift + facing * 14.0, Color.WHITE, 2.0)
+
+
+## Everything over the body, drawn on [param on] (the [EnemyOverhead]).
+func _draw_overhead(on: CanvasItem) -> void:
+	if cycle == null:
+		return
+	var lift: Vector2 = _body_offset()
+	if is_pending():
+		_draw_pending(on, lift)
+		return
 	if militia or scarf:
-		_draw_scarf(lift)
+		_draw_scarf(on, lift)
 	if nameplate != "":
-		draw_string(ThemeDB.fallback_font, lift + Vector2(-30, -22), nameplate,
-			HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color(0.95, 0.9, 0.8))
-	_draw_bleed(lift)
+		on.draw_string(ThemeDB.fallback_font, lift + Vector2(-30, -mark_height(22.0, 14.0)),
+			nameplate, HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color(0.95, 0.9, 0.8))
+	_draw_bleed(on, lift + Vector2(0.0, -mark_height(16.0, 6.0)))
 
 
 ## The Zealot Militia's scarf (placeholder): a red band round the neck with
 ## a tail.
-func _draw_scarf(lift: Vector2) -> void:
-	draw_line(lift + Vector2(-8, 4), lift + Vector2(8, 4), MILITIA_SCARF, 3.0)
-	draw_line(lift + Vector2(6, 4), lift + Vector2(9, 11), MILITIA_SCARF, 2.5)
+func _draw_scarf(on: CanvasItem, lift: Vector2) -> void:
+	var neck: Vector2 = lift + Vector2(0.0, 4.0 - mark_height(0.0, 0.0) * NECK_SHARE)
+	on.draw_line(neck + Vector2(-8, 0), neck + Vector2(8, 0), MILITIA_SCARF, 3.0)
+	on.draw_line(neck + Vector2(6, 0), neck + Vector2(9, 7), MILITIA_SCARF, 2.5)
 
 
-## Slumped "Pending" (placeholder): a grey body flat on the ground, its
-## scarf, the word and how long until it stands.
-func _draw_pending(lift: Vector2) -> void:
-	draw_colored_polygon(_flat_body(lift + Vector2(0, 4)), PENDING_COLOR)
+## Over a "Pending" slump: its scarf, the word and how long until it stands.
+func _draw_pending(on: CanvasItem, lift: Vector2) -> void:
 	if militia or scarf:
-		draw_line(lift + Vector2(-2, 0), lift + Vector2(4, 8), MILITIA_SCARF, 3.0)
-	draw_string(ThemeDB.fallback_font, lift + Vector2(-30, -14), "Pending",
+		on.draw_line(lift + Vector2(-2, 0), lift + Vector2(4, 8), MILITIA_SCARF, 3.0)
+	# A sprite on its side is thicker than the flat placeholder.
+	var up: Vector2 = lift + Vector2(0.0, -24.0 if shows_art() else 0.0)
+	on.draw_string(ThemeDB.fallback_font, up + Vector2(-30, -14), "Pending",
 		HORIZONTAL_ALIGNMENT_CENTER, 60, 9, Color(0.9, 0.9, 0.95))
 	var total: float = maxf(Tuning.quest_minigames.pending_time, 0.01)
 	var left: float = clampf(pending.time_left / total, 0.0, 1.0)
-	draw_rect(Rect2(lift + Vector2(-12, -8), Vector2(24.0 * left, 2)), Color(0.9, 0.9, 0.95, 0.8))
+	on.draw_rect(Rect2(up + Vector2(-12, -8), Vector2(24.0 * left, 2)), Color(0.9, 0.9, 0.95, 0.8))
 
 
 static func _flat_body(at: Vector2) -> PackedVector2Array:
@@ -803,9 +926,15 @@ static func _flat_body(at: Vector2) -> PackedVector2Array:
 	return out
 
 
-## One red drop per bleed stack over the head (placeholder).
-func _draw_bleed(lift: Vector2) -> void:
+## One red drop per bleed stack in a row at [param at] (placeholder).
+func _draw_bleed(on: CanvasItem, at: Vector2) -> void:
 	_drawn_bleed = bleed_stacks()
 	for i: int in _drawn_bleed:
-		var at: Vector2 = lift + Vector2(-6.0 + 6.0 * float(i), -16.0)
-		draw_circle(at, 2.5, BLEED_COLOR)
+		on.draw_circle(at + Vector2(-6.0 + 6.0 * float(i), 0.0), 2.5, BLEED_COLOR)
+
+
+## Three little stars circling at [param at], turned by [param spin].
+func _draw_stars(on: CanvasItem, at: Vector2, spin: float) -> void:
+	for i: int in 3:
+		on.draw_circle(at + Vector2.from_angle(spin + TAU * i / 3.0) * Vector2(12, 4), 2.5,
+			Color(1.0, 0.95, 0.4))

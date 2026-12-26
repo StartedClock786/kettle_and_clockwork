@@ -215,7 +215,7 @@ func tick_patches(delta: float) -> void:
 			t -= PATCH_TICK
 			var amount: float = dps * PATCH_TICK
 			p.take_damage(amount)
-			DamageNumber.spawn(p, p.global_position + Vector2(0, -24), amount, PATCH_EDGE)
+			DamageNumber.spawn(p, p.mark_at(24.0, 8.0), amount, PATCH_EDGE)
 		_patch_time[p] = maxf(t, 0.0)
 
 

@@ -1,0 +1,167 @@
+extends GdUnitTestSuite
+## Slice 5 chunk 0 (plan section 5): art changes nothing in play. The same
+## scripted fight per enemy type, once with stand-in art and once with
+## placeholders, must give the same positions, hits, damage and drops, tick
+## for tick. Also: the Citadel's painted-ground layer and its Y-sorting.
+
+const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
+const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
+const DT: float = 1.0 / 60.0
+const TICKS: int = 260
+const AT := Vector2(1500, 640)
+
+var _dir: String
+var _gs: Node
+var _router: Node
+var _host: Node2D
+
+
+func before_test() -> void:
+	_dir = create_temp_dir("art_%d" % Time.get_ticks_usec())
+
+
+func after_test() -> void:
+	ArtCatalog.reset()
+	Tuning.load_all()
+	SaveStoreTestHelper.remove_tree(_dir)
+
+
+func _start(sub: String) -> void:
+	_gs = auto_free(GAME_STATE.new())
+	_gs.configure(SaveStore.new(_dir.path_join(sub)))
+	for setter: StringName in [&"set_rng", &"set_coin_rng"]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 4242
+		_gs.call(setter, rng)
+	add_child(_gs)
+	_host = auto_free(Node2D.new())
+	add_child(_host)
+	_router = auto_free(SCENE_ROUTER.new())
+	_router.configure(_gs, _host)
+	add_child(_router)
+	_gs.new_game()
+	_router.start_game()
+
+
+## One fight; returns what happened. The Brute punches, then the Gunslinger
+## shoots, always straight at the enemy.
+func _fight(scene: String, sub: String) -> Dictionary:
+	_start(sub)
+	_router.go_to(WorldMap.TEST_FIELD, &"field_fire")
+	var region: Region = _router.current_region()
+	# Only these two: the field's own enemies stay out of it.
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.free()
+	region.loot_director().auto_step = false
+	var p: Player = region.player(1)
+	p.set_physics_process(false)
+	p.global_position = AT
+	var e: Enemy = (load("res://scenes/%s.tscn" % scene) as PackedScene).instantiate() as Enemy
+	region.add_child(e)
+	e.set_physics_process(false)
+	e.global_position = AT + Vector2(40, 10)
+	e.health = Health.new(5000.0)
+	var log: Array = []
+	var poses: Dictionary = {}
+	# The Runner is out of a punch's reach at once.
+	var swap_at: int = 10 if e is LootRunner else 130
+	e.damaged.connect(func(r: DamageResult) -> void: log.append(["hit", r.final_damage]))
+	p.hurt.connect(func(amount: float) -> void: log.append(["hurt", amount]))
+	for i: int in TICKS:
+		await get_tree().physics_frame
+		p.party.active_slot().health.heal_full()
+		var aim: Vector2 = (e.global_position - p.global_position).normalized()
+		p.step(DT, Vector2.ZERO, aim, false, i == swap_at, i % 30 < 15)
+		if e is LootRunner:
+			e.tick_bleed(DT)
+			e.step(DT)
+		else:
+			e.process_tick(DT)
+		log.append([e.global_position, e.facing, p.global_position])
+		if e.shows_art():
+			e.update_sprite(DT)
+			poses[e.body_sprite.animation] = true
+	e.health.damage(e.health.current)
+	e.call(&"_die")
+	for drop: Pickup in region.loot_director().pickups():
+		log.append(["drop", drop.kind, drop.amount])
+	var out: Dictionary = {"log": log, "art": e.body_sprite.is_shown(), "poses": poses}
+	# The whole scene goes, or its hero would stand in the next fight.
+	_host.free()
+	_router.free()
+	_gs.free()
+	await get_tree().physics_frame
+	return out
+
+
+@warning_ignore("unused_parameter")
+func test_a_fight_is_the_same_with_art_and_without(scene: String, strike: String,
+		test_parameters := [["walker", "strike"], ["digger", "strike"], ["shooter", "shoot"],
+		["shielded", "strike"], ["heavy", "slam"], ["loot_runner", "walk"]]) -> void:
+	ArtCatalog.use(TestArt.entries())
+	var with_art: Dictionary = await _fight(scene, "on")
+	ArtCatalog.use({})
+	var without: Dictionary = await _fight(scene, "off")
+	assert_bool(with_art.art).is_true()
+	assert_bool(without.art).is_false()
+	# It was a real fight, and the sprite showed it.
+	var a: Array = with_art.log
+	var b: Array = without.log
+	assert_int(a.filter(func(l: Array) -> bool: return l[0] is String and l[0] == "hit").size()) \
+		.is_greater(0)
+	assert_bool(with_art.poses.keys().any(func(n: StringName) -> bool:
+		return String(n).begins_with(strike))).override_failure_message(
+		"%s showed only %s" % [scene, with_art.poses.keys()]).is_true()
+	assert_int(a.size()).is_equal(b.size())
+	for i: int in mini(a.size(), b.size()):
+		if a[i] != b[i]:
+			fail("%s: entry %d differs: %s with art, %s without" % [scene, i, str(a[i]), str(b[i])])
+			return
+
+
+# --- the Citadel ---
+
+func test_the_wharfs_ground_art_has_no_say_in_the_floor() -> void:
+	_start("citadel")
+	var tiles: Dictionary = {}
+	for m: String in ["mud", "wet_mud", "planks", "stone", "shallow", "deep", "bridge"]:
+		tiles[StringName(m)] = {"atlas": PlaceholderTileset.TEXTURE_PATH, "row": 0, "variants": 1}
+	ArtCatalog.use(ArtCatalog.TABLE, tiles)
+	_router.go_to(&"citadel", &"camp_gate")
+	var region: Region = _router.current_region()
+	var art: GroundArt = region.get_node(^"WharfArt") as GroundArt
+	assert_int(art.areas.size()).is_equal(art.materials.size())
+	assert_bool(art.collision_enabled).is_false()
+	assert_int(art.tile_set.get_physics_layers_count()).is_equal(0)
+	var used: Rect2i = art.get_used_rect()
+	# The Wharf, the strip beyond the drawbridge and the camp road; nothing
+	# above its retaining wall.
+	assert_bool(Rect2i(0, 197, 381, 57).encloses(used)).override_failure_message(str(used)).is_true()
+	var floor_now: Array = region.ground.get_used_cells()
+	var bare: int = 0
+	for cell: Vector2i in floor_now:
+		if cell.y >= 197 and region.ground.get_cell_atlas_coords(cell) == PlaceholderTileset.FLOOR \
+				and art.get_cell_source_id(cell) < 0:
+			bare += 1
+	assert_int(bare).override_failure_message("%d floor tiles unpainted" % bare).is_equal(0)
+
+
+func test_things_a_hero_can_walk_behind_are_y_sorted() -> void:
+	_start("sorted")
+	_router.go_to(&"citadel", &"camp_gate")
+	var region: Region = _router.current_region()
+	for n: String in ["Doors", "Signposts", "Landmarks", "Caches", "Shortcuts", "AuditPosts"]:
+		var box: Node2D = region.get_node(NodePath(n)) as Node2D
+		assert_bool(box.y_sort_enabled).override_failure_message(n).is_true()
+	for s: Node in region.get_node(^"Shortcuts").get_children():
+		assert_bool((s as Node2D).y_sort_enabled).is_true()
+
+
+func test_the_empty_catalog_loads_the_wharf() -> void:
+	ArtCatalog.use({})
+	_start("empty")
+	_router.go_to(&"citadel", &"camp_gate")
+	var region: Region = _router.current_region()
+	assert_object(region.player(1)).is_not_null()
+	assert_bool(region.player(1).hero_sprite.visible).is_false()
+	assert_int((region.get_node(^"WharfArt") as GroundArt).get_used_cells().size()).is_equal(0)

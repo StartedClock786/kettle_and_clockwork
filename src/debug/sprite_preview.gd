@@ -1,5 +1,5 @@
 extends Node2D
-## Art check: plays every hero animation side by side on a 32 px floor grid,
+## Art check: plays every [ArtCatalog] animation side by side on a 32 px floor grid,
 ## at the same 2x scale the game uses, so sizes can be judged against tiles.
 ## Open scenes/debug/sprite_preview.tscn and press F6. Not part of the game.
 ## Starts zoomed out to show everything; Z toggles the game's real zoom, and
@@ -20,20 +20,22 @@ func _ready() -> void:
 	_camera.position = Vector2(960.0, 540.0)
 	add_child(_camera)
 	var cells: Array = []
-	for id: StringName in HeroSprite.ART:
-		for anim: StringName in HeroSprite.ART[id]:
-			cells.append([id, anim])
+	for id: StringName in ArtCatalog.entries:
+		for anim: StringName in ArtCatalog.entry(id)["anims"]:
+			if ArtCatalog.has_strip(id, anim):
+				cells.append([id, anim])
 	for i: int in cells.size():
 		var id: StringName = cells[i][0]
 		var anim: StringName = cells[i][1]
 		var at: Vector2 = ORIGIN + Vector2(i % PER_ROW, i / PER_ROW) * CELL
-		var sprite := HeroSprite.new()
-		var frames: SpriteFrames = HeroSprite.build_frames(id)
+		var sprite := ActorSprite.new()
+		var frames: SpriteFrames = ArtCatalog.build_frames(id)
 		for a: StringName in frames.get_animation_names():
 			frames.set_animation_loop(a, true)
 		sprite.sprite_frames = frames
 		sprite.visible = true
 		sprite.position = at
+		sprite.offset = ActorSprite._offset_for(id)
 		add_child(sprite)
 		sprite.play(anim)
 		var label := Label.new()

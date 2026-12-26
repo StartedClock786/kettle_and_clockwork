@@ -1,0 +1,292 @@
+extends GdUnitTestSuite
+## Slice 5 chunk 0: figures, props and ground with stand-in art ([TestArt]).
+## What the pictures do; that they change nothing in play is
+## test/slow/art_changes_nothing_test.gd.
+
+const RIG: String = "res://scenes/player_rig.tscn"
+const DT: float = 1.0 / 60.0
+## Every enemy scene -> the art id it may use ("" = stays a placeholder).
+const ENEMIES: Dictionary = {
+	"walker": &"walker", "digger": &"digger", "shooter": &"shooter",
+	"shielded": &"shielded", "heavy": &"heavy", "loot_runner": &"loot_runner",
+	"lamp_warden": &"", "garlic_censer_monk": &"", "brother_pungent": &"",
+	"pungent_acolyte": &"", "brass_shield_guard": &"", "clockwork_sentry": &"",
+	"tithe_twin": &"", "flyer": &"", "training_dummy": &"", "tax_collector": &"",
+	"ame1": &"", "sir_brassbottom": &"",
+}
+
+
+func before_test() -> void:
+	ArtCatalog.use(TestArt.entries())
+
+
+func after_test() -> void:
+	ArtCatalog.reset()
+	Tuning.load_all()
+
+
+func _enemy(scene: String) -> Enemy:
+	var e: Enemy = auto_free((load("res://scenes/%s.tscn" % scene) as PackedScene).instantiate())
+	add_child(e)
+	e.set_physics_process(false)
+	return e
+
+
+func _rig(at: Vector2 = Vector2.ZERO) -> Player:
+	var p: Player = auto_free((load(RIG) as PackedScene).instantiate())
+	add_child(p)
+	p.set_physics_process(false)
+	p.global_position = at
+	return p
+
+
+# --- who has art ---
+
+func test_only_the_six_types_show_art_and_their_subclasses_stay_placeholders() -> void:
+	for scene: String in ENEMIES:
+		var e: Enemy = _enemy(scene)
+		assert_str(e.art_id()).override_failure_message(scene).is_equal(ENEMIES[scene])
+		assert_bool(e.shows_art()).override_failure_message(scene).is_equal(ENEMIES[scene] != &"")
+
+
+func test_an_empty_catalog_shows_only_placeholders_and_todays_heights() -> void:
+	ArtCatalog.use({})
+	for scene: String in ENEMIES:
+		var e: Enemy = _enemy(scene)
+		assert_bool(e.shows_art()).override_failure_message(scene).is_false()
+		assert_vector(e.number_at()).is_equal(Vector2(0, -24))
+	var p: Player = _rig()
+	assert_bool(p.hero_sprite.visible).is_false()
+	assert_vector(p.speech_bubble.position).is_equal(SpeechBubble.OFFSET)
+	assert_vector(p.talk_bubble.position).is_equal(TalkBubble.OFFSET)
+	assert_vector(p.garlic_icons.position).is_equal(Vector2.ZERO)
+
+
+func test_the_placeholders_switch_goes_there_and_back_on_live_figures() -> void:
+	var panel: TuningPanel = auto_free(TuningPanel.new())
+	add_child(panel)
+	var w: Enemy = _enemy("walker")
+	var p: Player = _rig()
+	assert_str(panel.placeholders_button.text).is_equal("Placeholders: off")
+	panel.placeholders_button.pressed.emit()
+	assert_str(panel.placeholders_button.text).is_equal("Placeholders: on")
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(w.shows_art()).is_false()
+	assert_bool(p.hero_sprite.visible).is_false()
+	assert_vector(p.speech_bubble.position).is_equal(SpeechBubble.OFFSET)
+	panel.placeholders_button.pressed.emit()
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(w.shows_art()).is_true()
+	assert_bool(p.hero_sprite.visible).is_true()
+	assert_float(p.speech_bubble.position.y).is_equal(-(46.0 * 2.0 + 16.0))
+
+
+# --- the sprite ---
+
+func test_a_side_view_flips_and_never_flickers_when_moving_straight_up() -> void:
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"walker")
+	s.show_state(Vector2.LEFT, true)
+	assert_bool(s.flip_h).is_true()
+	for x: float in [0.01, -0.01, 0.0, 0.05]:
+		s.show_state(Vector2(x, -1), true)
+		assert_bool(s.flip_h).is_true()
+	s.show_state(Vector2(1, -1), true)
+	assert_bool(s.flip_h).is_false()
+	assert_str(s.animation).is_equal("walk")
+
+
+func test_a_four_way_figure_without_a_left_strip_flips_the_right_one() -> void:
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"shielded")
+	s.show_state(Vector2.LEFT, false, &"windup")
+	assert_str(s.animation).is_equal("windup_right")
+	assert_bool(s.flip_h).is_true()
+	s.show_state(Vector2.UP, false, &"windup")
+	assert_str(s.animation).is_equal("windup_up")
+	assert_bool(s.flip_h).is_false()
+
+
+func test_the_walkers_windup_poses_and_flashes_red() -> void:
+	var w: Enemy = _enemy("walker")
+	w.update_sprite()
+	assert_float(w.body_sprite.flash_amount()).is_equal(0.0)
+	w.cycle.tick(0.001, true)
+	w.cycle.tick(w.stats.windup * 0.5, true)
+	assert_int(w.cycle.state).is_equal(MeleeCycle.State.WINDUP)
+	w.update_sprite()
+	assert_str(w.body_sprite.animation).is_equal("windup")
+	assert_float(w.body_sprite.flash_amount()).is_between(0.4, 0.75)
+	w.cycle.reset()
+	w.update_sprite()
+	assert_float(w.body_sprite.flash_amount()).is_equal(0.0)
+
+
+func test_a_pending_enemy_lies_on_its_side_and_stands_up_again() -> void:
+	var w: Enemy = _enemy("walker")
+	w.pending = PendingState.new()
+	w.pending.start(3.0)
+	w.update_sprite()
+	assert_float(absf(w.body_sprite.rotation)).is_equal_approx(PI / 2.0, 0.001)
+	assert_that(w.body_sprite.modulate).is_equal(Enemy.PENDING_COLOR)
+	assert_float(w.body_sprite.position.x).is_equal(-float(TestArt.HEAD))
+	w.pending.cancel()
+	w.update_sprite()
+	assert_float(w.body_sprite.rotation).is_equal(0.0)
+	assert_vector(w.body_sprite.position).is_equal(Vector2.ZERO)
+	assert_that(w.body_sprite.modulate).is_equal(Color.WHITE)
+
+
+# --- the shield ---
+
+func test_shield_and_body_can_point_different_ways() -> void:
+	var s: Shielded = _enemy("shielded") as Shielded
+	s.facing = Vector2.DOWN
+	s.shield.facing = Vector2.LEFT
+	s.update_sprite()
+	assert_str(s.body_sprite.facing).is_equal("down")
+	assert_str(s.shield_sprite.facing).is_equal("left")
+	assert_str(s.shield_sprite.animation).is_equal("whole_right")
+	assert_bool(s.shield_sprite.flip_h).is_true()
+	s.shield.break_shield(6.0)
+	s.update_sprite()
+	assert_str(s.shield_sprite.animation).is_equal("broken_right")
+
+
+func test_a_shield_held_away_from_the_viewer_is_behind_the_body() -> void:
+	var s: Shielded = _enemy("shielded") as Shielded
+	for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.UP]:
+		s.shield.facing = dir
+		s.update_sprite()
+		s.update_sprite()
+		assert_bool(s.shield_sprite.get_index() < s.body_sprite.get_index()).is_equal(
+			dir == Vector2.UP)
+		assert_int(s.overhead.get_index()).is_greater(s.shield_sprite.get_index())
+		assert_int(s.overhead.get_index()).is_greater(s.body_sprite.get_index())
+
+
+# --- over the head ---
+
+func test_marks_sit_above_a_tall_sprite_and_are_drawn_after_it() -> void:
+	var head: float = TestArt.HEAD * ArtCatalog.ART_SCALE
+	for scene: String in ["walker", "digger", "shooter", "shielded", "heavy", "loot_runner"]:
+		var e: Enemy = _enemy(scene)
+		assert_float(-e.number_at().y).override_failure_message(scene).is_greater(head)
+		assert_int(e.overhead.get_index()).is_greater(e.body_sprite.get_index())
+
+
+func test_talk_prompt_and_citizens_bubble_follow_the_head() -> void:
+	var head: float = TestArt.HEAD * ArtCatalog.ART_SCALE
+	var t: Talkable = auto_free(Talkable.new())
+	t.art_id = &"person"
+	add_child(t)
+	assert_bool(t.body_sprite.is_shown()).is_true()
+	assert_float(-t._prompt.position.y).is_greater(head)
+	assert_float(-t.talk_bubble.position.y).is_greater(head)
+	var c: Citizen = auto_free(Citizen.new())
+	c.citizen_id = &"person"
+	add_child(c)
+	c.set_physics_process(false)
+	assert_float(-c.bubble.position.y).is_greater(head)
+	c.velocity = Vector2(-50, 0)
+	c._process(DT)
+	assert_str(c.body_sprite.animation).is_equal("walk")
+	assert_bool(c.body_sprite.flip_h).is_true()
+	c.velocity = Vector2.ZERO
+	c._process(DT)
+	assert_str(c.body_sprite.animation).is_equal("idle")
+
+
+func test_a_person_without_art_keeps_todays_heights() -> void:
+	var t: Talkable = auto_free(Talkable.new())
+	add_child(t)
+	assert_bool(t.body_sprite.is_shown()).is_false()
+	assert_vector(t._prompt.position).is_equal(Vector2(-30, -44))
+	assert_vector(t.talk_bubble.position).is_equal(TalkBubble.OFFSET)
+	var c: Citizen = auto_free(Citizen.new())
+	add_child(c)
+	assert_vector(c.bubble.position).is_equal(Citizen.BUBBLE_OFFSET)
+
+
+func test_swapping_to_a_hero_without_art_lowers_the_bubble() -> void:
+	var p: Player = _rig()
+	assert_float(p.speech_bubble.position.y).is_equal(-(46.0 * 2.0 + 16.0))
+	p.step(DT, Vector2.ZERO, Vector2.ZERO, false, true)
+	assert_str(p.active_hero_id()).is_equal("gunslinger")
+	assert_vector(p.speech_bubble.position).is_equal(SpeechBubble.OFFSET)
+
+
+# --- props ---
+
+func _prop(fades: bool, footprint: Rect2 = Rect2()) -> ArtProp:
+	var prop: ArtProp = auto_free(ArtProp.new())
+	prop.art_id = &"front"
+	prop.fades = fades
+	prop.footprint = footprint
+	add_child(prop)
+	prop.global_position = Vector2(500, 500)
+	return prop
+
+
+func test_a_prop_goes_see_through_for_either_player_and_back() -> void:
+	var prop: ArtProp = _prop(true)
+	var p1: Player = _rig(Vector2(500, 700))
+	var p2: Player = _rig(Vector2(900, 480))
+	prop.update_fade()
+	assert_float(prop.picture.modulate.a).is_equal(1.0)
+	for p: Player in [p1, p2]:
+		var was: Vector2 = p.global_position
+		p.global_position = Vector2(520, 460)
+		prop.update_fade()
+		assert_float(prop.picture.modulate.a).is_equal_approx(0.6, 0.001)
+		p.global_position = was
+		prop.update_fade()
+		assert_float(prop.picture.modulate.a).is_equal(1.0)
+
+
+func test_a_prop_that_does_not_fade_stays_solid_to_look_at() -> void:
+	var prop: ArtProp = _prop(false)
+	_rig(Vector2(520, 460))
+	prop.update_fade()
+	assert_float(prop.picture.modulate.a).is_equal(1.0)
+
+
+func test_a_props_footprint_is_there_with_and_without_art() -> void:
+	for table: Dictionary in [TestArt.entries(), {}]:
+		ArtCatalog.use(table)
+		var prop: ArtProp = _prop(false, Rect2(-100, -64, 200, 64))
+		assert_int(prop.body.collision_layer).is_equal(CollisionLayers.WORLD)
+		var shape: CollisionShape2D = prop.body.get_child(0) as CollisionShape2D
+		assert_vector((shape.shape as RectangleShape2D).size).is_equal(Vector2(200, 64))
+		assert_vector(shape.position).is_equal(Vector2(0, -32))
+		prop.update_fade()
+	assert_object(_prop(false).body).is_null()
+
+
+func test_a_prop_shows_the_state_it_is_told() -> void:
+	var prop: ArtProp = _prop(false)
+	assert_str(prop.picture.animation).is_equal("idle")
+	prop.state = &"open"
+	assert_str(prop.picture.animation).is_equal("open")
+
+
+# --- ground ---
+
+func test_ground_art_lays_its_areas_without_collision() -> void:
+	ArtCatalog.use({}, {&"mud": {"atlas": PlaceholderTileset.TEXTURE_PATH, "row": 0, "variants": 2},
+		&"planks": {"atlas": PlaceholderTileset.TEXTURE_PATH, "row": 1, "variants": 1}})
+	var g: GroundArt = auto_free(GroundArt.new())
+	g.areas = [Rect2i(0, 0, 6, 4), Rect2i(1, 1, 2, 2), Rect2i(9, 9, 2, 2)] as Array[Rect2i]
+	g.materials = PackedStringArray(["mud", "planks", "not_painted_yet"])
+	add_child(g)
+	assert_int(g.get_used_cells().size()).is_equal(24)
+	assert_int(g.get_cell_atlas_coords(Vector2i(2, 2)).y).is_equal(1)
+	assert_int(g.get_cell_atlas_coords(Vector2i(0, 0)).y).is_equal(0)
+	assert_int(g.tile_set.get_physics_layers_count()).is_equal(0)
+	assert_bool(g.collision_enabled).is_false()
+	assert_float(g.tile_set.tile_size.x * g.scale.x).is_equal(32.0)
+	ArtCatalog.set_placeholders(true)
+	g.rebuild()
+	assert_int(g.get_used_cells().size()).is_equal(0)

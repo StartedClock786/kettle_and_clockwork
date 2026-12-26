@@ -123,6 +123,8 @@ func _ready() -> void:
 	add_child(speech_bubble)
 	talk_bubble = TalkBubble.new()
 	add_child(talk_bubble)
+	hero_sprite.art_changed.connect(_place_marks)
+	_place_marks()
 	var hud: CanvasLayer = get_node_or_null("HUD") as CanvasLayer
 	if hud != null:
 		# The HUD goes in first so the wipe fade draws over it.
@@ -209,6 +211,25 @@ func down_heroes() -> Array[StringName]:
 		if (roster_slots[id] as HeroSlot).is_dead():
 			out.append(id)
 	return out
+
+
+## How high over the feet something floats: over the drawn head, or
+## [param today] for a hero without art ([method ArtCatalog.mark_height]).
+func mark_height(today: float, gap: float) -> float:
+	return ArtCatalog.mark_height(hero_sprite.art_id if hero_sprite != null else &"", today, gap)
+
+
+## [method mark_height] as a point in the world.
+func mark_at(today: float, gap: float) -> Vector2:
+	return global_position + Vector2(0.0, -mark_height(today, gap))
+
+
+## Puts what hangs over the head at the active hero's height.
+func _place_marks() -> void:
+	garlic_icons.position.y = -GarlicIcons.HEIGHT - mark_height(-GarlicIcons.HEIGHT, 10.0)
+	speech_bubble.position.y = -mark_height(-SpeechBubble.OFFSET.y, 16.0)
+	talk_bubble.position.y = -mark_height(-TalkBubble.OFFSET.y, 18.0)
+	queue_redraw()
 
 
 ## Shows the active hero's art and picks its pose from the current motion and
@@ -353,7 +374,7 @@ func receive_hit(hitbox: Hitbox) -> void:
 		garlic.bullet_hit(hero, Tuning.garlic)
 		_show_garlic()
 	var result: DamageResult = DamageCalc.resolve(raw, mult)
-	var number_at: Vector2 = global_position + Vector2(0, -24)
+	var number_at: Vector2 = mark_at(24.0, 8.0)
 	take_damage(result.final_damage, through_dash)
 	DamageNumber.spawn(self, number_at, result.final_damage, result.tint)
 
@@ -420,7 +441,7 @@ func drink_tonic() -> bool:
 	if amount <= 0.0 or not gs.take_tonic():
 		return false
 	hp.heal(amount)
-	DamageNumber.spawn_text(self, global_position + Vector2(0, -24),
+	DamageNumber.spawn_text(self, mark_at(24.0, 8.0),
 		"+%d%%" % roundi(tonic_belt.heal * 100.0), DamageCalc.TINT_BUFF)
 	refresh_hud()
 	return true
@@ -439,7 +460,7 @@ func use_salts() -> bool:
 	party.revive_active(Tuning.economy.salts_heal, Tuning.economy.salts_safety)
 	var region: Region = Region.of(self)
 	if region != null:
-		region.add_child(WorldStamp.create(SALTS_STAMP, global_position + Vector2(0, -64),
+		region.add_child(WorldStamp.create(SALTS_STAMP, mark_at(64.0, 24.0),
 			1.6, WorldStamp.COLOR_GREEN))
 	refresh_hud()
 	queue_redraw()

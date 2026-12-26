@@ -141,6 +141,15 @@ func _player_positions() -> Array[Vector2]:
 	return out
 
 
+func art_id() -> StringName:
+	return _own_art(LootRunner, &"loot_runner")
+
+
+## Running, or a stumble he stands still for.
+func _sprite_pose() -> StringName:
+	return &"stumble" if brain != null and brain.is_stumbling() else &""
+
+
 func _body_color() -> Color:
 	return SUIT_COLOR
 
@@ -148,12 +157,13 @@ func _body_color() -> Color:
 func _draw() -> void:
 	if brain == null:
 		return
+	_draw_shadow(Vector2(12.0, 5.0), 8.0)
+	if not shows_art():
+		_draw_body()
+
+
+func _draw_body() -> void:
 	# Placeholder: a grey-suited clerk with a briefcase.
-	var shadow := PackedVector2Array()
-	for i: int in 20:
-		var a: float = TAU * float(i) / 20.0
-		shadow.append(Vector2(cos(a) * 12.0, sin(a) * 5.0 + 8.0))
-	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
 	var stumbling: bool = brain.is_stumbling()
 	var lean: Vector2 = Vector2(0, 4) if stumbling else Vector2.ZERO
 	draw_circle(lean, 9.0, SUIT_COLOR)
@@ -164,9 +174,16 @@ func _draw() -> void:
 		# Panting: two sweat drops.
 		draw_circle(Vector2(-9, -16), 2.0, Color(0.6, 0.8, 1.0))
 		draw_circle(Vector2(9, -18), 2.0, Color(0.6, 0.8, 1.0))
+
+
+func _draw_overhead(on: CanvasItem) -> void:
+	if brain == null:
+		return
+	if shows_art():
+		super._draw_overhead(on)
 	if glint:
 		var t: float = _glint_time / GLINT_PERIOD
 		var r: float = 3.0 + 4.0 * sin(t * PI)
-		var at := Vector2(10, -20)
-		draw_line(at - Vector2(r, 0), at + Vector2(r, 0), GLINT_COLOR, 2.0)
-		draw_line(at - Vector2(0, r), at + Vector2(0, r), GLINT_COLOR, 2.0)
+		var at := Vector2(10, -mark_height(20.0, 6.0))
+		on.draw_line(at - Vector2(r, 0), at + Vector2(r, 0), GLINT_COLOR, 2.0)
+		on.draw_line(at - Vector2(0, r), at + Vector2(0, r), GLINT_COLOR, 2.0)

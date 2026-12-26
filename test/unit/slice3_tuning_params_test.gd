@@ -75,9 +75,10 @@ func test_slice1_and_slice2_keys_are_unchanged_and_come_first() -> void:
 	var keys: Array[String] = TuningParams.keys()
 	var earlier: int = TuningParams.slice1().size() + TuningParams.slice2().size()
 	# Slice 4 values come after the Slice 3 ones (plan section 4.11),
-	# and the Slice 4.5 ones after those.
+	# and the Slice 4.5 and Slice 5 ones after those.
 	assert_int(keys.size()).is_equal(earlier + TuningParams.slice3().size()
-		+ TuningParams.slice4().size() + TuningParams.slice4_5().size())
+		+ TuningParams.slice4().size() + TuningParams.slice4_5().size()
+		+ TuningParams.slice5().size())
 	assert_str(keys[earlier]).is_equal("vampire/move_speed")
 
 

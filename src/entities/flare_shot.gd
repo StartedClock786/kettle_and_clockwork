@@ -107,5 +107,7 @@ func _touches_wall() -> bool:
 func _draw() -> void:
 	if done:
 		return
-	draw_circle(Vector2.ZERO, 5.0, Color(1.0, 0.55, 0.15))
-	draw_line(Vector2.ZERO, -dir * 14.0, Color(1.0, 0.8, 0.3, 0.7), 3.0)
+	BulletLook.draw_shadow(self)
+	var at: Vector2 = BulletLook.lift()
+	draw_circle(at, 5.0, Color(1.0, 0.55, 0.15))
+	draw_line(at, at - dir * 14.0, Color(1.0, 0.8, 0.3, 0.7), 3.0)

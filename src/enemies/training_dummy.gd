@@ -39,6 +39,11 @@ func _body_color() -> Color:
 	return Color(0.78, 0.66, 0.42)
 
 
+## It shows no marks.
+func _draw_overhead(_on: CanvasItem) -> void:
+	pass
+
+
 func _draw() -> void:
 	# Placeholder: a straw post with a cross-bar.
 	draw_colored_polygon(_ellipse(13.0, 6.0, Vector2(0, 7)), Color(0, 0, 0, 0.35))

@@ -15,6 +15,12 @@ What it does, per sheet:
   5. Locks all of a character's sprites to one shared palette (default 32 colours).
   6. Places each sprite in a fixed-size frame with the feet at the same anchor
      point, and writes Godot-ready strips (one row, `hframes` = frame count).
+  7. With "mirror": true on a character, writes every `<anim>_left` strip by
+     flipping its `<anim>_right`, frame by frame. A left strip that is also
+     drawn is an error. Not for the Brute: his gauntlet would change arms.
+
+A character's "folder" (e.g. "enemies", "people", "props", "fx") puts it in
+out/<folder>/<name>/ instead of out/<name>/.
 
 Usage:
   python3 sprite_cleanup.py sprites.json out/
@@ -197,6 +203,16 @@ def place(spr, frame_w, frame_h, anchor_y, mode):
     return frame, clipped, (w, h)
 
 
+def mirror_left(anims, name):
+    """Adds a flipped <x>_left for every <x>_right. Each frame is flipped on
+    its own, so their order and the feet's place stay the same."""
+    for anim in [a for a in anims if a.endswith("_right")]:
+        left = anim[:-len("_right")] + "_left"
+        if left in anims:
+            sys.exit(f"{name}: {left} is drawn and would also be mirrored")
+        anims[left] = [f[:, ::-1].copy() for f in anims[anim]]
+
+
 def checker(w, h, s=4):
     yy, xx = np.mgrid[0:h, 0:w]
     c = np.where(((yy // s) + (xx // s)) % 2, 70, 90).astype(np.uint8)
@@ -225,7 +241,7 @@ def main(cfg_path, out_dir):
     for char in cfg["characters"]:
         name = char["name"]
         target = char["target_height"]
-        cdir = out_dir / name
+        cdir = out_dir / char.get("folder", "") / name
         (cdir / "frames").mkdir(parents=True, exist_ok=True)
         raw = []   # (anim, index, sprite_small, frame_w, frame_h, mode)
         for sheet in char["sheets"]:
@@ -279,6 +295,8 @@ def main(cfg_path, out_dir):
             Image.fromarray(frame).save(cdir / "frames" / f"{name}_{anim}_{n}.png")
             if clipped:
                 report.append(f"  WARNING {anim}_{n}: sprite {size} cut off by {fw}x{fh} frame")
+        if char.get("mirror"):
+            mirror_left(anims, name)
         strips = []
         for anim, frames in anims.items():
             strip = np.concatenate(frames, axis=1)
@@ -286,7 +304,7 @@ def main(cfg_path, out_dir):
             strips.append((anim, strip))
             report.append(f"  {name}_{anim}.png  {len(frames)} frames of "
                           f"{frames[0].shape[1]}x{frames[0].shape[0]}")
-        preview(strips).save(out_dir / f"{name}_preview.png")
+        preview(strips).save(cdir.parent / f"{name}_preview.png")
     (out_dir / "report.txt").write_text("\n".join(report) + "\n")
     print("\n".join(report))
 

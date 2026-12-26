@@ -78,7 +78,7 @@ func seven_bubble() -> SpeechBubble:
 	if b == null:
 		b = SpeechBubble.new()
 		add_child(b)
-		b.position = Vector2(0, -50)
+		b.position = Vector2(0, -mark_height(50.0, 16.0))
 	return b
 
 
