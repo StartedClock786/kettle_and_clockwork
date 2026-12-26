@@ -25,16 +25,10 @@ Reference: `gunslinger_walk.png`
 ## gunslinger_moves.png, vampire_moves.png, vampire_walk_fixed.png, brute_walk_fixed.png
 
 Not generated: `hero_poses.py` puts them together from the sheets in this folder
-(Slice 5 chunk 2). To replace one with a painted sheet, keep the name and layout.
-Prompts for that (proposed, not used yet):
-
-`gunslinger_moves.png`, reference `gunslinger_walk.png` and `gunslinger_shoot.png`:
-
-> The same gunslinger as in the reference, unchanged in every detail, same size and style. Sprite sheet, 2 rows of 3 full-body frames. Row 1: standing relaxed facing the viewer, revolver lowered; facing the viewer, arm stretched toward the viewer, aiming the revolver down the screen; seen from behind, arm stretched away from the viewer, aiming the revolver up the screen. Row 2, sprinting low with the coat flying behind: toward the viewer; away from the viewer; to the right. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No muzzle flash, no bullet, no text, no ground shadow.
-
-`vampire_moves.png`, reference `vampire_walk.png` and `vampire_directions.png`:
-
-> The same vampire woman as in the reference, unchanged in every detail, with her hair bow, same size and style. Sprite sheet, 4 rows. Row 1, 3 frames: standing facing the viewer; lunging toward the viewer, hair and skirt flying up behind her, dark red streaks behind; lunging away from the viewer, seen from behind, dark red streaks behind. Row 2, 2 frames: lunging right; lunging left. Row 3, 2 frames: claw swipe with a red arc toward the viewer; away from the viewer. Row 4, 2 frames: claw swipe to the right; to the left. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow.
+(Slice 5 chunk 2). The painted sheets that may replace them, with their prompts
+(`gunslinger_actions.png`, `vampire_dash.png`, `brute_walk_2.png`), are in the
+Project's Slice 5 Art Prompts doc; their layouts differ, so `sprites.json` changes
+with them.
 
 ## walker.png
 
