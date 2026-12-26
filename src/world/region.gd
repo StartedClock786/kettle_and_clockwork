@@ -60,6 +60,7 @@ var _leaving: bool = false
 ## Its districts, collected once in [method _ready] (they never change).
 var _districts: Array[District] = []
 var _districts_ready: bool = false
+var _camp_doors: Array[CampDoor] = []
 ## Visited districts without a GameState (a region opened on its own).
 var _visited_local: Array[StringName] = []
 ## The phase without a GameState (a region opened on its own).
@@ -91,6 +92,9 @@ func _ready() -> void:
 	_apply_camera_limits()
 	if is_combat_region and game_state != null:
 		game_state.region(region_id)  # visiting creates the saved RegionState
+	if region_id == WorldMap.CAMP and game_state != null:
+		for gate: RegionGate in gates():
+			CampDoor.aim(gate, game_state.data as SaveData)
 	for gate: RegionGate in gates():
 		gate.entered_by.connect(_on_gate_entered.bind(gate))
 	for p: Player in players():
@@ -105,6 +109,7 @@ func _ready() -> void:
 	quest_director.name = "QuestDirector"
 	add_child(quest_director)
 	quest_director.wire(self, game_state)
+	_camp_doors = camp_doors()
 	_districts = districts()
 	_districts_ready = true
 	_setup_day_night()
@@ -259,6 +264,26 @@ func gates() -> Array[RegionGate]:
 	return out
 
 
+## The kettles that lead to camp, in scene order (camp's own is not one).
+func camp_doors() -> Array[CampDoor]:
+	var out: Array[CampDoor] = []
+	for g: RegionGate in gates():
+		if g is CampDoor and (g as CampDoor).door_id != &"":
+			out.append(g as CampDoor)
+	return out
+
+
+## The kettle in [param district] nearest to [param at], or null.
+func nearest_camp_door(at: Vector2, district: District) -> CampDoor:
+	var best: CampDoor = null
+	for door: CampDoor in _camp_doors:
+		if district.contains(door.global_position) and (best == null
+				or at.distance_squared_to(door.global_position)
+				< at.distance_squared_to(best.global_position)):
+			best = door
+	return best
+
+
 ## Carriage stops placed here (Slice 3 section 4.9), in scene order.
 func carriage_stops() -> Array[CarriageStop]:
 	var out: Array[CarriageStop] = []
@@ -331,8 +356,13 @@ func track_districts() -> void:
 		return
 	for p: Player in players():
 		for d: District in _districts:
-			if d.contains(p.global_position) and not is_district_visited(d.district_id):
+			if not d.contains(p.global_position):
+				continue
+			if not is_district_visited(d.district_id):
 				visit_district(d.district_id)
+			var door: CampDoor = nearest_camp_door(p.global_position, d)
+			if door != null and game_state != null:
+				game_state.near_camp_door = WorldMap.camp_door_spawn(door.door_id)
 
 
 ## What this region's map shows now (Slice 3 section 4.10): its districts
@@ -351,6 +381,8 @@ func map_model() -> MapModel:
 		if c.campfire_id != &"":
 			m.add_campfire(c.campfire_id, c.display_name(), c.global_position,
 				discovered.has(c.campfire_id))
+	for door: CampDoor in camp_doors():
+		m.add_campfire(door.door_id, "To Camp", door.global_position, true)
 	for s: CarriageStop in carriage_stops():
 		m.add_stop(s.stop_id, s.display_name(), s.global_position, s.is_unlocked())
 	for sc: TravelShortcut in shortcuts():
@@ -619,6 +651,10 @@ func _on_gate_entered(_player: Player, gate: RegionGate) -> void:
 	if router == null or _leaving:
 		return
 	_leaving = true
+	if gate is CampDoor and (gate as CampDoor).door_id != &"":
+		_remember_way_in(WorldMap.camp_door_spawn((gate as CampDoor).door_id))
+	elif gate.target_scene == WorldMap.CAMP and region_id == WorldMap.CITADEL:
+		_remember_way_in(WorldMap.CITADEL_ENTRY_SPAWN)
 	router.go_to.call_deferred(gate.target_scene, gate.target_spawn)
 
 
@@ -634,6 +670,8 @@ func travel_by_carriage(from_id: StringName, to_id: StringName) -> bool:
 	if not net.can_travel(from_id, to_id):
 		return false
 	_leaving = true
+	if to_id == WorldMap.CAMP_STOP:
+		_remember_way_in(WorldMap.CARRIAGE_STOPS[from_id][1])
 	router.travel_to_stop.call_deferred(to_id)
 	return true
 
@@ -661,7 +699,14 @@ func _on_player_wiped() -> void:
 	if router == null or _leaving:
 		return
 	_leaving = true
+	if game_state != null:
+		_remember_way_in(game_state.near_camp_door)
 	router.respawn_after_wipe.call_deferred()
+
+
+func _remember_way_in(spawn: StringName) -> void:
+	if game_state != null:
+		CampDoor.remember(game_state.data as SaveData, spawn)
 
 
 ## Lets the region take gates and wipes again (the router calls this when it

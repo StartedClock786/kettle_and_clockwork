@@ -196,7 +196,12 @@ func _speak(npc: Talkable, pick: int = 0) -> void:
 
 ## Rests at the Campfire [param id] through its menu, waking at [param phase].
 func _rest(id: StringName, phase: StringName) -> void:
-	var fire: Campfire = _region().campfire(id)
+	# The Citadel has no Campfire: rest in camp, then come back by the kettle.
+	var kettle: bool = WorldMap.CAMP_DOORS.has(id)
+	if kettle:
+		_router.go_to(WorldMap.CAMP, &"camp_fire")
+	var fire_id: StringName = WorldMap.CAMP_CAMPFIRE if kettle else id
+	var fire: Campfire = _region().campfire(fire_id)
 	_p().global_position = fire.global_position + Vector2(0, 24)
 	await _physics(3)
 	assert_bool(_p().try_interact()).is_true()
@@ -211,7 +216,9 @@ func _rest(id: StringName, phase: StringName) -> void:
 	if _p().has_modal():
 		_p().modal.call(&"close")
 	assert_str(String(_gs.phase())).is_equal(String(phase))
-	assert_str(String(_gs.data.respawn_campfire)).is_equal(String(id))
+	assert_str(String(_gs.data.respawn_campfire)).is_equal(String(fire_id))
+	if kettle:
+		_router.go_to(WorldMap.camp_door_scene(id), WorldMap.camp_door_spawn(id))
 	await _physics(3)
 
 

@@ -34,7 +34,7 @@ def build(here, assets, out):
     sprite_cleanup.main(here / "sprites.json", out)
     ground_tiles.make(here / "wharf_ground.json", out / "wharf.png", out)
     pictures = {"leaky_ledger_front": leaky_ledger.build(here / "source" / "wharf_kit.png")}
-    pictures.update(camp_art.build(here / "source" / "wharf_kit.png"))
+    pictures.update(camp_art.build())
 
     for char in characters:
         name, folder = char["name"], char.get("folder", "")

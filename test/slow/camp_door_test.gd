@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## The painted Campfire and the camp round it (user, 26 Dec 2026).
+## The painted Campfire and the kettles that lead to camp, where the only
+## bonfire is (user, 26 Dec 2026).
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -11,7 +12,7 @@ var _router: Node
 
 func before_test() -> void:
 	Tuning.load_all()
-	_dir = create_temp_dir("camp_site_%d" % Time.get_ticks_usec())
+	_dir = create_temp_dir("camp_door_%d" % Time.get_ticks_usec())
 	_gs = auto_free(GAME_STATE.new())
 	_gs.configure(SaveStore.new(_dir))
 	add_child(_gs)
@@ -78,27 +79,45 @@ func test_it_lights_the_ground_only_at_night() -> void:
 	assert_bool(fire.light.enabled).is_true()
 
 
-func test_a_camp_has_a_solid_tent_and_the_hub_fire_has_none() -> void:
-	assert_object(_fire(&"camp").get_node_or_null(^"CampSite")).is_null()
-	var fire: Campfire = _fire(&"citadel_west_docks")
-	var site: CampSite = fire.get_node(^"CampSite") as CampSite
-	assert_int(site.get_child_count()).is_equal(3)
-	var tent: ArtProp = site.get_node(^"CampTent") as ArtProp
-	assert_object(tent.body).is_not_null()
-	# Nobody arrives inside it, and the fire can be reached.
-	var ground := Rect2(tent.position + tent.footprint.position, tent.footprint.size).grow(16.0)
-	assert_bool(ground.has_point(Vector2.ZERO)).is_false()
-	assert_bool(ground.has_point(Vector2(-50, 0))).is_false()
-	assert_bool(ground.has_point(HoraceGiver.OFFSET)).is_false()
+func _back_door() -> CampDoor:
+	return (_router.current_region() as Region).get_node(^"KettleDoor") as CampDoor
 
 
-func test_a_new_camp_can_be_rested_at_and_is_where_a_wipe_returns() -> void:
-	var fire: Campfire = _fire(&"citadel_bakers_row")
-	var r: Region = Region.of(fire)
-	fire.interact(r.player(1))
-	assert_bool(_gs.data.campfires_discovered.has(&"citadel_bakers_row")).is_true()
-	r.rest_at(fire)
+func test_the_citadel_has_kettles_and_no_campfire() -> void:
+	var r: Region = _router.go_to(WorldMap.CITADEL, &"citadel_wharf_fire") as Region
+	assert_array(r.campfires()).is_empty()
+	assert_int(r.camp_doors().size()).is_equal(WorldMap.CAMP_DOORS.size())
+	for door: CampDoor in r.camp_doors():
+		assert_str(String(door.target_scene)).is_equal("camp")
+		assert_object(r.spawn_marker(WorldMap.camp_door_spawn(door.door_id))).is_not_null()
+		assert_object(door.kettle.body).is_not_null()
+
+
+func test_every_way_out_of_camp_is_where_the_party_came_in() -> void:
 	_router.go_to(WorldMap.CAMP, &"camp_fire")
-	var back: Region = _router.respawn_after_wipe()
-	assert_str(String(back.region_id)).is_equal("citadel")
-	assert_vector(back.player(1).global_position).is_equal(Vector2(6200, 5850))
+	assert_str(String(_back_door().target_spawn)).is_equal("camp_gate")
+	for spawn: StringName in WorldMap.camp_exits():
+		CampDoor.remember(_gs.data, spawn)
+		var camp: Region = _router.go_to(WorldMap.CAMP, &"camp_fire") as Region
+		for gate: RegionGate in camp.gates():
+			assert_str(String(gate.target_spawn)).is_equal(String(spawn))
+			assert_str(String(gate.target_scene)).is_equal(String(WorldMap.camp_exits()[spawn][0]))
+
+
+func test_a_rest_in_camp_resets_every_region() -> void:
+	_gs.clear_cluster(&"citadel", &"x", false)
+	_gs.escape_runner(&"citadel")
+	var fire: Campfire = _fire(&"camp")
+	Region.of(fire).rest_at(fire)
+	assert_bool(_gs.is_cluster_cleared(&"citadel", &"x")).is_false()
+	assert_bool(_gs.is_runner_escaped(&"citadel")).is_false()
+
+
+func test_horace_from_an_older_saves_campfire_waits_in_camp() -> void:
+	_gs.data.set_flag(OverQuota.at_flag(&"citadel_garrison"), true)
+	assert_object(HoraceGiver.sync(_fire(&"camp"))).is_not_null()
+
+
+func test_an_older_save_resting_in_the_citadel_starts_in_camp() -> void:
+	_gs.data.respawn_campfire = &"citadel_garrison"
+	assert_str(String((_router.start_game() as Region).region_id)).is_equal("camp")

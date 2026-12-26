@@ -207,24 +207,27 @@ STOPS = [  # stop id, district, position, coachman, display name
     ("citadel_outer_ward", "outer_ward", (5270, 1550), "Sextus", "The Outer Ward"),
     ("citadel_keep", "keep", (6400, 600), "Septimus", "The Keep"),
 ]
-CAMPFIRES = [  # id, position, display name
-    ("citadel_wharf", (6250, 7600), "Wharf Campfire"),
-    ("citadel_garrison", (6250, 4700), "Garrison Campfire"),
-    ("citadel_bureau", (6250, 3600), "Bureau Campfire"),
-    ("citadel_gilded", (6250, 2500), "Gilded Campfire"),
-    ("citadel_outer_ward", (6250, 1550), "Outer Ward Campfire"),
+CAMP_DOORS = [  # id, position, display name
+    ("citadel_wharf", (6250, 7600), "Wharf Kettle"),
+    ("citadel_garrison", (6250, 4700), "Garrison Kettle"),
+    ("citadel_bureau", (6250, 3600), "Bureau Kettle"),
+    ("citadel_gilded", (6250, 2500), "Gilded Kettle"),
+    ("citadel_outer_ward", (6250, 1550), "Outer Ward Kettle"),
 ]
-# More camps (user, 26 Dec 2026): the two districts that had none, and both far
+# The giant kettles that lead to the Camp Hub, where the only bonfire is (user,
+# 26 Dec 2026). They stand where the Campfires were, and in these places more:
+# the two districts that had none, and both far
 # ends of the Wharf, which is 9 screens wide. They are checked after everything
 # else is placed and are no input to it, so no door, citizen or cache moves.
-MORE_CAMPFIRES = [
-    ("citadel_bakers_row", (6250, 5850), "Baker's Row Campfire"),
-    ("citadel_keep", (6730, 310), "Keep Campfire"),
-    ("citadel_west_docks", (3300, 7520), "West Docks Campfire"),
-    ("citadel_drawbridge", (9850, 7700), "Drawbridge Campfire"),
+MORE_CAMP_DOORS = [
+    ("citadel_bakers_row", (6250, 5850), "Baker's Row Kettle"),
+    ("citadel_keep", (6730, 270), "Keep Kettle"),
+    ("citadel_west_docks", (3300, 7520), "West Docks Kettle"),
+    ("citadel_drawbridge", (9850, 7700), "Drawbridge Kettle"),
 ]
-ALL_CAMPFIRES = CAMPFIRES + MORE_CAMPFIRES
-CAMP_BOX = (-140, -130, 270, 60)   # the ground a camp takes, from its fire
+ALL_CAMP_DOORS = CAMP_DOORS + MORE_CAMP_DOORS
+CAMP_BOX = (-110, -130, 110, 110)  # the ground a kettle and its step take
+DOOR_STEP = 56                     # its spawn, below the doorway
 
 # --- shortcuts (doc 2.1): node, flag, kind (0 funicular, 1 lift), label, path top -> bottom ---
 SHORTCUTS = [
@@ -656,7 +659,7 @@ GARLIC_KIND = {"W": 1, "H": 1, "Sh": 2}   # GarlicRules.Kind: RING 1, BULLETS 2
 SPACING = 400          # member to member between groups, and to patrol paths
 STAIR_CLEAR = 400      # patrol paths from the Grand Stair and every landing
 DOOR_CLEAR = 250       # doors and their spawns from every cluster member
-REST_CLEAR = 250       # Campfires and carriage stops from every cluster member
+REST_CLEAR = 250       # kettles and carriage stops from every cluster member
 MEMBER_GRID = 48       # members stand on a 48 px grid round their centre
 
 # Aggro ignores walls, so no member and no patrol path stands within the
@@ -922,7 +925,7 @@ def combat_problems(groups):
                 if math.dist(p, q) <= 320:
                     out.append("%s within 320 px of %s" % (name, g.gid))
     clusters = [g for g in groups if g.kind == "cluster"]
-    rest = [(sid, p) for sid, _, p, _, _ in STOPS] + [(fid, p) for fid, p, _ in ALL_CAMPFIRES]
+    rest = [(sid, p) for sid, _, p, _, _ in STOPS] + [(fid, p) for fid, p, _ in ALL_CAMP_DOORS]
     for rid, p in rest:
         for g in clusters:
             for _, q in g.members:
@@ -1224,13 +1227,13 @@ def check_camps(lay):
     """Every camp stands whole on solid floor of one district, clear of the
     stair, and the later ones clear of all that was placed and every patrol."""
     x0, y0, x1, y1 = CAMP_BOX
-    for fid, (x, y), _ in ALL_CAMPFIRES:
+    for fid, (x, y), _ in ALL_CAMP_DOORS:
         for px in range(x + x0, x + x1 + 1, 16):
             for py in range(y + y0, y + y1 + 1, 16):
                 assert solid_floor_px(px, py), "%s: no floor at %r" % (fid, (px, py))
                 assert district_at(px, py) == district_at(x, y), fid
         assert x + x0 >= STAIR_X + 128 + 120 or x + x1 <= STAIR_X - 128 - 120, fid
-    for fid, (x, y), _ in MORE_CAMPFIRES:
+    for fid, (x, y), _ in MORE_CAMP_DOORS:
         for q in lay.pois:
             assert not (x + x0 - 60 <= q[0] <= x + x1 + 60 and y + y0 - 60 <= q[1] <= y + y1 + 60), \
                 "%s: too close to %r" % (fid, q)
@@ -1288,7 +1291,7 @@ def plan():
     for sid, did, p, first, name in STOPS:
         check(p, sid)
         lay.add(p); lay.add((p[0], p[1] + 36)); lay.add((p[0] + 104, p[1] + 24))
-    for fid, p, _ in CAMPFIRES:
+    for fid, p, _ in CAMP_DOORS:
         check(p, fid)
         lay.add(p)
     for _, _, _, _, path in SHORTCUTS:
@@ -1647,7 +1650,7 @@ def write_citadel(lay):
     R = lambda k, p: sc.res(k, p)
     region = R("Script", "res://src/world/region.gd")
     rig = R("PackedScene", "res://scenes/player_rig.tscn")
-    fire = R("PackedScene", "res://scenes/campfire.tscn")
+    kettle = R("Script", "res://src/world/camp_door.gd")
     spawn = R("Script", "res://src/world/spawn_marker.gd")
     gate = R("Script", "res://src/world/region_gate.gd")
     panel = R("Script", "res://src/ui/tuning_panel.gd")
@@ -1732,12 +1735,13 @@ def write_citadel(lay):
     sc.node("BriarSign", "Node2D", ".", [("position", vec(BRIAR_SIGN)), ("script", E(sign)),
             ("text", gd_str("WHISPERING BRIAR — Closed for audit. Reopening soon."))])
 
-    sc.node("Campfires", "Node2D", ".", [("y_sort_enabled", "true")])
-    for fid, p, _ in ALL_CAMPFIRES:
+    sc.node("CampDoors", "Node2D", ".", [("y_sort_enabled", "true")])
+    for fid, p, _ in ALL_CAMP_DOORS:
         n = pascal(fid)
-        sc.node(n, None, "Campfires", [("position", vec(p)), ("campfire_id", '&"%s"' % fid),
-                ("camp", "true")], instance=fire)
-        sc.node(n + "Spawn", "Marker2D", "Campfires", [("position", vec((p[0] - 50, p[1]))),
+        sc.node(n, "Area2D", "CampDoors", [("position", vec(p)), ("script", E(kettle)),
+                ("door_id", '&"%s"' % fid)])
+        # The marker ids are the old Campfires' (tests and F1 use them).
+        sc.node(n + "Spawn", "Marker2D", "CampDoors", [("position", vec((p[0], p[1] + DOOR_STEP))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_fire"' % fid)])
 
     sc.node("CarriageStops", "Node2D", ".", [("y_sort_enabled", "true")])
@@ -2143,8 +2147,8 @@ def write_world_map(lay):
     first = replace_block("\t# BEGIN citadel interiors" + parts[1], "citadel interiors", scenes)
     second = replace_block("\t# BEGIN citadel interiors" + parts[2], "citadel interiors", names)
     s = parts[0] + first + second
-    s = replace_block(s, "citadel campfires", "".join(
-        '\t&"%s": [CITADEL, &"%s_fire", %s],\n' % (fid, fid, gd_str(name)) for fid, _, name in ALL_CAMPFIRES))
+    s = replace_block(s, "citadel camp doors", "".join(
+        '\t&"%s": [CITADEL, &"%s_fire", %s],\n' % (fid, fid, gd_str(name)) for fid, _, name in ALL_CAMP_DOORS))
     s = replace_block(s, "citadel stops", "".join(
         '\t&"%s": [CITADEL, &"%s_stop", %s],\n' % (sid, sid, gd_str(name)) for sid, _, _, _, name in STOPS))
     s = replace_block(s, "citadel districts", "".join(

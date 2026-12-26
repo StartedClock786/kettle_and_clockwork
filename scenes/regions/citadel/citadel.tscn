@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/campfire.tscn" id="3"]
+[ext_resource type="Script" path="res://src/world/camp_door.gd" id="3"]
 [ext_resource type="Script" path="res://src/world/spawn_marker.gd" id="4"]
 [ext_resource type="Script" path="res://src/world/region_gate.gd" id="5"]
 [ext_resource type="Script" path="res://src/ui/tuning_panel.gd" id="6"]
@@ -236,96 +236,96 @@ position = Vector2(12100, 7392)
 script = ExtResource("18")
 text = "WHISPERING BRIAR — Closed for audit. Reopening soon."
 
-[node name="Campfires" type="Node2D" parent="."]
+[node name="CampDoors" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="CitadelWharf" parent="Campfires" instance=ExtResource("3")]
+[node name="CitadelWharf" type="Area2D" parent="CampDoors"]
 position = Vector2(6250, 7600)
-campfire_id = &"citadel_wharf"
-camp = true
+script = ExtResource("3")
+door_id = &"citadel_wharf"
 
-[node name="CitadelWharfSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(6200, 7600)
+[node name="CitadelWharfSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(6250, 7656)
 script = ExtResource("4")
 spawn_id = &"citadel_wharf_fire"
 
-[node name="CitadelGarrison" parent="Campfires" instance=ExtResource("3")]
+[node name="CitadelGarrison" type="Area2D" parent="CampDoors"]
 position = Vector2(6250, 4700)
-campfire_id = &"citadel_garrison"
-camp = true
+script = ExtResource("3")
+door_id = &"citadel_garrison"
 
-[node name="CitadelGarrisonSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(6200, 4700)
+[node name="CitadelGarrisonSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(6250, 4756)
 script = ExtResource("4")
 spawn_id = &"citadel_garrison_fire"
 
-[node name="CitadelBureau" parent="Campfires" instance=ExtResource("3")]
+[node name="CitadelBureau" type="Area2D" parent="CampDoors"]
 position = Vector2(6250, 3600)
-campfire_id = &"citadel_bureau"
-camp = true
+script = ExtResource("3")
+door_id = &"citadel_bureau"
 
-[node name="CitadelBureauSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(6200, 3600)
+[node name="CitadelBureauSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(6250, 3656)
 script = ExtResource("4")
 spawn_id = &"citadel_bureau_fire"
 
-[node name="CitadelGilded" parent="Campfires" instance=ExtResource("3")]
+[node name="CitadelGilded" type="Area2D" parent="CampDoors"]
 position = Vector2(6250, 2500)
-campfire_id = &"citadel_gilded"
-camp = true
+script = ExtResource("3")
+door_id = &"citadel_gilded"
 
-[node name="CitadelGildedSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(6200, 2500)
+[node name="CitadelGildedSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(6250, 2556)
 script = ExtResource("4")
 spawn_id = &"citadel_gilded_fire"
 
-[node name="CitadelOuterWard" parent="Campfires" instance=ExtResource("3")]
+[node name="CitadelOuterWard" type="Area2D" parent="CampDoors"]
 position = Vector2(6250, 1550)
-campfire_id = &"citadel_outer_ward"
-camp = true
+script = ExtResource("3")
+door_id = &"citadel_outer_ward"
 
-[node name="CitadelOuterWardSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(6200, 1550)
+[node name="CitadelOuterWardSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(6250, 1606)
 script = ExtResource("4")
 spawn_id = &"citadel_outer_ward_fire"
 
-[node name="CitadelBakersRow" parent="Campfires" instance=ExtResource("3")]
+[node name="CitadelBakersRow" type="Area2D" parent="CampDoors"]
 position = Vector2(6250, 5850)
-campfire_id = &"citadel_bakers_row"
-camp = true
+script = ExtResource("3")
+door_id = &"citadel_bakers_row"
 
-[node name="CitadelBakersRowSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(6200, 5850)
+[node name="CitadelBakersRowSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(6250, 5906)
 script = ExtResource("4")
 spawn_id = &"citadel_bakers_row_fire"
 
-[node name="CitadelKeep" parent="Campfires" instance=ExtResource("3")]
-position = Vector2(6730, 310)
-campfire_id = &"citadel_keep"
-camp = true
+[node name="CitadelKeep" type="Area2D" parent="CampDoors"]
+position = Vector2(6730, 270)
+script = ExtResource("3")
+door_id = &"citadel_keep"
 
-[node name="CitadelKeepSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(6680, 310)
+[node name="CitadelKeepSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(6730, 326)
 script = ExtResource("4")
 spawn_id = &"citadel_keep_fire"
 
-[node name="CitadelWestDocks" parent="Campfires" instance=ExtResource("3")]
+[node name="CitadelWestDocks" type="Area2D" parent="CampDoors"]
 position = Vector2(3300, 7520)
-campfire_id = &"citadel_west_docks"
-camp = true
+script = ExtResource("3")
+door_id = &"citadel_west_docks"
 
-[node name="CitadelWestDocksSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(3250, 7520)
+[node name="CitadelWestDocksSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(3300, 7576)
 script = ExtResource("4")
 spawn_id = &"citadel_west_docks_fire"
 
-[node name="CitadelDrawbridge" parent="Campfires" instance=ExtResource("3")]
+[node name="CitadelDrawbridge" type="Area2D" parent="CampDoors"]
 position = Vector2(9850, 7700)
-campfire_id = &"citadel_drawbridge"
-camp = true
+script = ExtResource("3")
+door_id = &"citadel_drawbridge"
 
-[node name="CitadelDrawbridgeSpawn" type="Marker2D" parent="Campfires"]
-position = Vector2(9800, 7700)
+[node name="CitadelDrawbridgeSpawn" type="Marker2D" parent="CampDoors"]
+position = Vector2(9850, 7756)
 script = ExtResource("4")
 spawn_id = &"citadel_drawbridge_fire"
 

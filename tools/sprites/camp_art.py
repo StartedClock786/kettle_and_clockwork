@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 """
-camp_art.py - the pictures of a camp: the fire's stones and logs, its flame
-(6 frames) and the tent are painted here; the crates and barrels are cut from
-source/wharf_kit.png. Sizes are picture px (4 to an art px, 2 to a world px).
+camp_art.py - paints the camp's pictures: the fire's stones and logs, its flame
+(6 frames) and the giant kettle whose door leads to camp (6 frames). Sizes are
+picture px (4 to an art px, 2 to a world px).
 """
 import math
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from sprite_cleanup import shrink_soft
-
 SS = 3                       # drawn this much larger, then shrunk
 OUTLINE = (24, 17, 14, 255)
 FLAME_FRAMES = 6
-CRATES, BARRELS = (12, 645, 120, 746), (145, 655, 253, 741)
 
 
 class Canvas:
@@ -149,63 +146,103 @@ def flame():
     return strip
 
 
-def tent():
-    """A patched canvas tent, seen from the front. 384 x 256; ground at y 240."""
-    c = Canvas(384, 256)
-    for peg, eave in (((14, 236), (70, 160)), ((370, 236), (314, 160))):
-        c.line([peg, eave], 3.5, (92, 74, 50, 255))
-        c.line([(peg[0], peg[1] - 12), peg], 6)
-    # Ridge pole, back slope, then the two front flaps round a dark opening.
-    c.shape([(186, 10), (198, 10), (198, 60), (186, 60)], (150, 98, 56), (92, 58, 36), 3)
-    c.shape([(192, 30), (352, 234), (32, 234)], (40, 28, 26), (20, 15, 16), 4)
-    c.shape([(140, 232), (150, 212), (232, 212), (244, 232)], (134, 62, 48), (84, 36, 34), 3, 20, 5)
-    c.shape([(154, 216), (158, 202), (196, 202), (200, 216)], (206, 192, 160), (150, 134, 104), 3)
-    left = [(192, 26), (184, 92), (162, 160), (112, 236), (28, 236), (62, 176), (120, 100)]
-    right = [(384 - x, y) for x, y in left]
-    c.shape(left, (196, 172, 126), (122, 98, 68), 4, 16, 21)
-    c.shape(right, (178, 154, 112), (104, 82, 58), 4, 16, 22)
-    fold = (92, 72, 50, 255)
-    for pts in ([(180, 60), (142, 140), (76, 226)], [(186, 74), (158, 146), (100, 224)]):
-        c.line(pts, 2.5, fold)
-        c.line([(384 - x, y) for x, y in pts], 2.5, fold)
-    # Rolled-back edges tied with red cord.
-    for s in (1, -1):
-        def at(x, y):
-            return (x, y) if s == 1 else (384 - x, y)
-        c.line([at(162, 160), at(148, 154)], 7, (150, 48, 40, 255))
-        # A patch with stitches.
-        patch = [at(84, 186), at(112, 176), at(122, 200), at(94, 212)] if s == 1 else \
-                [(262, 124), (288, 134), (280, 160), (254, 148)]
-        c.shape(patch, (112, 116, 92) if s == 1 else (134, 70, 52),
-                (82, 86, 68) if s == 1 else (100, 50, 40), 2.5, 24, 30 + s)
-        for (ax, ay), (bx, by) in zip(patch, patch[1:] + patch[:1]):
-            mx, my = (ax + bx) / 2, (ay + by) / 2
-            n = math.hypot(bx - ax, by - ay)
-            nx, ny = -(by - ay) / n * 4, (bx - ax) / n * 4
-            c.line([(mx - nx, my - ny), (mx + nx, my + ny)], 1.8, (226, 210, 170, 255))
-    # A brass lantern on the pole.
-    c.line([(192, 34), (192, 58)], 3)
-    c.shape([(182, 58), (202, 58), (206, 86), (178, 86)], (255, 226, 128), (244, 150, 44), 3.5)
-    c.shape([(176, 86), (208, 86), (206, 93), (178, 93)], (206, 156, 66), (134, 92, 36), 3)
-    c.shape([(180, 58), (192, 48), (204, 58)], (206, 156, 66), (134, 92, 36), 3)
-    return c.done()
-
-
-def prop(kit, box, size=(128, 128), ground=120):
-    """A piece of the kit standing on the ground line, its loose specks gone."""
-    crop = kit[box[1]:box[3], box[0]:box[2]]
-    piece = Image.fromarray(shrink_soft(crop, 1.0))
-    solid = piece.getchannel("A").point(lambda a: 255 if a > 100 else 0)
-    core = solid.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(9))
-    piece.putalpha(ImageChops.multiply(piece.getchannel("A"), core))
-    piece = piece.crop(piece.getchannel("A").point(lambda a: 255 if a > 128 else 0).getbbox())
-    out = Image.new("RGBA", size)
-    out.paste(piece, ((size[0] - piece.width) // 2, ground - piece.height))
+def soft(size, points, colour, blur):
+    """A blurred polygon, for shine and shade."""
+    layer = Image.new("L", (size[0] * SS, size[1] * SS))
+    ImageDraw.Draw(layer).polygon([(x * SS, y * SS) for x, y in points], fill=colour[3])
+    out = Image.new("RGBA", layer.size, colour[:3] + (0,))
+    out.putalpha(layer.filter(ImageFilter.GaussianBlur(blur * SS)))
     return out
 
 
-def build(kit_path):
+def oval(cx, cy, rx, ry, n=48, start=0.0, end=1.0):
+    return [(cx + rx * math.cos(math.tau * (start + (end - start) * i / n)),
+             cy + ry * math.sin(math.tau * (start + (end - start) * i / n))) for i in range(n + 1)]
+
+
+KETTLE = (416, 384)          # one frame; the ground line is at y 360
+KETTLE_FRAMES = 6
+
+
+def kettle_body():
+    """A giant copper kettle with a round door in its side: the way to camp."""
+    c = Canvas(*KETTLE)
+    copper, dark = (214, 128, 74), (104, 50, 34)
+    brass, brass_dark = (226, 178, 84), (128, 84, 34)
+    # The handle over the top, and the spout.
+    c.line(oval(196, 118, 104, 92, 40, 0.5, 1.0), 25)
+    c.line(oval(196, 118, 104, 92, 40, 0.5, 1.0), 18, (112, 70, 44, 255))
+    c.line(oval(196, 115, 102, 90, 40, 0.56, 0.8), 5, (176, 118, 74, 255))
+    c.shape([(308, 262), (344, 214), (358, 150), (392, 138), (404, 152), (384, 178), (374, 250),
+             (330, 316)], copper, dark, 4, 14, 3)
+    c.shape([(352, 152), (394, 132), (408, 150), (366, 170)], brass, brass_dark, 4)
+    # Feet, then the round body.
+    for x in (92, 300):
+        c.shape([(x - 22, 330), (x + 22, 330), (x + 16, 360), (x - 16, 360)], brass, brass_dark, 4)
+    body = [(196 + 150 * math.copysign(abs(math.cos(t)) ** 0.85, math.cos(t)),
+             234 + 112 * math.copysign(abs(math.sin(t)) ** 0.85, math.sin(t)))
+            for t in (math.tau * i / 72 for i in range(72))]
+    c.shape(body, copper, dark, 5, 16, 7)
+    mask = Image.new("L", c.img.size)
+    ImageDraw.Draw(mask).polygon([(x * SS, y * SS) for x, y in body], fill=255)
+    mask = mask.filter(ImageFilter.MinFilter(9))
+    for layer in (soft(KETTLE, oval(330, 270, 60, 110), (60, 24, 24, 150), 22),
+                  soft(KETTLE, oval(112, 178, 30, 44), (255, 214, 160, 190), 13),
+                  soft(KETTLE, oval(104, 168, 8, 20), (255, 246, 224, 230), 4),
+                  soft(KETTLE, oval(150, 330, 110, 10), (70, 110, 96, 120), 9)):
+        layer.putalpha(ImageChops.multiply(layer.getchannel("A"), mask))
+        c.img.alpha_composite(layer)
+    # A riveted band, the lid and its knob.
+    c.line(oval(196, 160, 118, 22, 40, 0.02, 0.48), 15)
+    c.line(oval(196, 160, 118, 22, 40, 0.02, 0.48), 10, brass + (255,))
+    for x, y in oval(196, 160, 116, 22, 10, 0.05, 0.45):
+        c.shape(oval(x, y, 3.4, 3.4, 10), (255, 232, 160), brass_dark, 1.5)
+    c.shape(oval(196, 132, 76, 26), copper, dark, 4, 12, 9)
+    c.shape(oval(196, 122, 58, 18), (232, 152, 96), (150, 80, 48), 3, 10, 10)
+    c.shape(oval(196, 98, 15, 14), brass, brass_dark, 4)
+    # The door: warm light inside, a brass ring, one half swung open.
+    c.shape(oval(196, 290, 62, 66)[:], brass, brass_dark, 5)
+    hole = oval(196, 292, 49, 54)
+    c.shape(hole, (255, 206, 104), (212, 96, 32), 4)
+    glow = soft(KETTLE, oval(196, 316, 26, 26), (255, 246, 196, 230), 12)
+    c.img.alpha_composite(glow)
+    c.shape([(147, 262), (118, 252), (112, 268), (110, 316), (118, 338), (150, 330)],
+            (122, 76, 46), (70, 42, 28), 4, 26, 12)
+    c.line([(114, 280), (147, 284)], 5, (54, 50, 52, 255))
+    c.line([(113, 312), (148, 312)], 5, (54, 50, 52, 255))
+    for x, y in oval(196, 290, 55.5, 60, 12)[:-1]:
+        c.shape(oval(x, y, 3.6, 3.6, 10), (255, 236, 170), brass_dark, 1.5)
+    # The doorstep, down to the ground line.
+    c.shape([(146, 342), (246, 342), (262, 360), (130, 360)], (150, 142, 130), (84, 78, 72), 4, 30, 14)
+    # A pressure gauge.
+    c.shape(oval(290, 236, 21, 21), brass, brass_dark, 4)
+    c.shape(oval(290, 236, 14, 14), (246, 238, 214), (206, 194, 164), 2)
+    c.line([(290, 236), (298, 227)], 3, (170, 40, 30, 255))
+    return c.done()
+
+
+def kettle():
+    """The kettle with steam from its spout, 6 frames."""
+    w, h = KETTLE
+    body = kettle_body()
+    strip = Image.new("RGBA", (w * KETTLE_FRAMES, h))
+    for f in range(KETTLE_FRAMES):
+        steam = Canvas(w, h)
+        for k in range(4):
+            u = (f / KETTLE_FRAMES + k) / 4
+            r = 7 + 17 * u
+            x = 390 - 26 * u + 7 * math.sin(u * 7 + k)
+            puff = blob(min(x, w - r - 4), 126 - 100 * u, r, r * 0.85, 60 + k, 12, 0.1)
+            steam.shape(puff, (250, 248, 240), (206, 206, 204), 0)
+        cloud = steam.done()
+        fade = np.asarray(cloud, float).copy()
+        fade[:, :, 3] *= np.clip((np.arange(h) - 4) / 110, 0, 0.85)[:, None]
+        frame = body.copy()
+        frame.alpha_composite(Image.fromarray(np.round(fade).astype("uint8"), "RGBA"))
+        strip.paste(frame, (w * f, 0))
+    return strip
+
+
+def build():
     """Prop name -> its picture."""
-    kit = np.asarray(Image.open(kit_path).convert("RGBA"))
-    return {"campfire_base": base(), "campfire_flame": flame(), "camp_tent": tent(),
-            "camp_crates": prop(kit, CRATES), "camp_barrels": prop(kit, BARRELS)}
+    return {"campfire_base": base(), "campfire_flame": flame(), "camp_kettle": kettle()}

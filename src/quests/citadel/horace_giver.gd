@@ -34,6 +34,11 @@ static func sync(fire: Campfire) -> HoraceGiver:
 	if region != null and region.game_state != null:
 		data = region.game_state.get(&"data") as SaveData
 	var want: bool = OverQuota.horace_at(data, fire.campfire_id)
+	# An older save's Campfire may be gone: he waits in camp then.
+	var waits_at: StringName = OverQuota.waiting_campfire(data)
+	if fire.campfire_id == WorldMap.CAMP_CAMPFIRE and waits_at != &"" \
+			and not WorldMap.has_campfire(waits_at):
+		want = OverQuota.horace_at(data, waits_at)
 	if want and existing == null:
 		existing = HoraceGiver.new()
 		existing.name = NODE_NAME

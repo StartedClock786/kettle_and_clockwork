@@ -101,7 +101,8 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
 		"anims": {&"idle": [1, 112, 1.0, true]},
 	},
-	# A camp ([Campfire], [CampSite]), painted by tools/sprites/camp_art.py. The
+	# The camp's fire ([Campfire]) and the kettle that leads there ([CampDoor]),
+	# painted by tools/sprites/camp_art.py. The
 	# flame is a picture of its own: it alone grows with the Campfire level.
 	&"campfire_base": {
 		"path": "res://assets/props/campfire_base/campfire_base_",
@@ -113,20 +114,10 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 40, "base": &"idle", "height": 48, "feet": 46,
 		"anims": {&"idle": [6, 40, 10.0, true]},
 	},
-	&"camp_tent": {
-		"path": "res://assets/props/camp_tent/camp_tent_",
-		"view": SIDE, "head": 58, "base": &"idle", "height": 64, "feet": 60,
-		"anims": {&"idle": [1, 96, 1.0, true]},
-	},
-	&"camp_crates": {
-		"path": "res://assets/props/camp_crates/camp_crates_",
-		"view": SIDE, "head": 26, "base": &"idle", "height": 32, "feet": 30,
-		"anims": {&"idle": [1, 32, 1.0, true]},
-	},
-	&"camp_barrels": {
-		"path": "res://assets/props/camp_barrels/camp_barrels_",
-		"view": SIDE, "head": 22, "base": &"idle", "height": 32, "feet": 30,
-		"anims": {&"idle": [1, 32, 1.0, true]},
+	&"camp_kettle": {
+		"path": "res://assets/props/camp_kettle/camp_kettle_",
+		"view": SIDE, "head": 84, "base": &"idle", "height": 96, "feet": 90,
+		"anims": {&"idle": [6, 104, 6.0, true]},
 	},
 }
 

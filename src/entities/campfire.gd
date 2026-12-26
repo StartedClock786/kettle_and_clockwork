@@ -23,15 +23,12 @@ extends Area2D
 ##
 ## It is painted ([ArtCatalog] campfire_base and campfire_flame; without art
 ## the placeholder is drawn) and lights the ground round it outdoors at night.
-## With [member camp] a tent, crates and barrels stand round it ([CampSite]).
+## Regions reach the Camp Hub's fire through a [CampDoor].
 
 signal rested(player: Player)
 
 ## The id in the save and in [WorldMap] (&"camp", &"field"). Empty = stub.
 @export var campfire_id: StringName = &""
-## True for a camp out in a region: tent, crates and barrels round the fire.
-## The Camp Hub's fire has none, it stands among the hub's own things.
-@export var camp: bool = false
 
 ## How much larger the flame is drawn per Campfire level above the first.
 const FLAME_STEP: float = 0.35
@@ -54,12 +51,6 @@ func _ready() -> void:
 	collision_mask = 0
 	add_to_group(&"interactables")
 	_make_pictures()
-	if camp:
-		# Each thing in the camp sorts by its own ground line.
-		y_sort_enabled = true
-		var site := CampSite.new()
-		site.name = "CampSite"
-		add_child(site)
 	# Slice 4 (Over Quota): Horace waits here once he has arrived.
 	_sync_horace.call_deferred()
 

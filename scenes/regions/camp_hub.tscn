@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1_region"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2_rig"]
@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://src/camp/camp_residents.gd" id="24_residents"]
 [ext_resource type="Script" path="res://src/camp/notice_post.gd" id="25_post"]
 [ext_resource type="Script" path="res://src/camp/curiosities_shelf.gd" id="26_shelf"]
+[ext_resource type="Script" path="res://src/world/camp_door.gd" id="27_kettle"]
 
 [node name="CampHub" type="Node2D"]
 y_sort_enabled = true
@@ -71,6 +72,15 @@ label = "Gilded Citadel"
 position = Vector2(1136, 400)
 script = ExtResource("4_spawn")
 spawn_id = &"east_entry"
+
+[node name="KettleDoor" type="Area2D" parent="."]
+position = Vector2(1100, 620)
+script = ExtResource("27_kettle")
+
+[node name="KettleSpawn" type="Marker2D" parent="."]
+position = Vector2(1094, 676)
+script = ExtResource("4_spawn")
+spawn_id = &"camp_kettle"
 
 [node name="CarriageStop" type="Node2D" parent="."]
 position = Vector2(320, 560)

@@ -244,28 +244,18 @@ func test_every_district_has_its_carriage_stop_and_a_whipple() -> void:
 			.is_less(r.carriage_stop(STOPS[i - 1][0]).global_position.y)
 
 
-## Rule change (user, 26 Dec 2026): nine camps, where the doc had five. Every
-## district has one on its landing, and the Wharf one near each far end.
-func test_nine_campfires_and_every_stop_sits_on_the_grand_stairs_landings() -> void:
+## Rule change (user, 26 Dec 2026): no Campfires here, but nine kettles that
+## lead to camp: one in every district, and one near each far end of the Wharf.
+func test_nine_kettles_and_every_stop_sits_on_the_grand_stairs_landings() -> void:
 	var r: Region = _citadel()
-	assert_int(r.campfires().size()).is_equal(9)
-	var off_landing: Array[String] = []
-	for fire: Campfire in r.campfires():
-		assert_bool(WorldMap.has_campfire(fire.campfire_id)).is_true()
-		assert_str(String(WorldMap.campfire_scene(fire.campfire_id))).is_equal("citadel")
-		assert_object(r.spawn_marker(WorldMap.campfire_spawn(fire.campfire_id))).is_not_null()
-		assert_bool(fire.camp).is_true()
-		var centre: float = 6400.0 if fire.campfire_id == &"citadel_keep" else 5760.0
-		if absf(fire.global_position.x - centre) > 560.0:
-			off_landing.append(String(fire.campfire_id))
-	assert_array(off_landing).contains_exactly_in_any_order(
-		["citadel_west_docks", "citadel_drawbridge"])
+	assert_array(r.campfires()).is_empty()
+	assert_int(r.camp_doors().size()).is_equal(9)
 	for stop: CarriageStop in r.carriage_stops():
 		var centre: float = 6400.0 if stop.stop_id == &"citadel_keep" else 5760.0
 		assert_float(absf(stop.global_position.x - centre)).is_less_equal(560.0)
 	var districts: Array[String] = []
-	for fire: Campfire in r.campfires():
-		districts.append(String(_district_of(fire.global_position)))
+	for door: CampDoor in r.camp_doors():
+		districts.append(String(_district_of(door.global_position)))
 	districts.sort()
 	assert_array(districts).is_equal(["bakers_row", "bureau_terrace", "garrison_steps",
 		"gilded_heights", "keep", "outer_ward", "wharf", "wharf", "wharf"])
@@ -275,12 +265,12 @@ func test_every_campfire_and_stop_is_reachable_on_foot_from_the_camp_gate() -> v
 	var r: Region = _citadel()
 	var shut: PackedByteArray = _reachable(false)
 	var open: PackedByteArray = _reachable(true)
-	for fire: Campfire in r.campfires():
-		assert_bool(_reached(shut, fire.global_position)) \
-			.override_failure_message(String(fire.campfire_id)) \
-			.is_equal(fire.campfire_id != &"citadel_keep")
-		assert_bool(_reached(open, fire.global_position)) \
-			.override_failure_message(String(fire.campfire_id)).is_true()
+	for door: CampDoor in r.camp_doors():
+		assert_bool(_reached(shut, door.global_position)) \
+			.override_failure_message(String(door.door_id)) \
+			.is_equal(door.door_id != &"citadel_keep")
+		assert_bool(_reached(open, door.global_position)) \
+			.override_failure_message(String(door.door_id)).is_true()
 	for stop: CarriageStop in r.carriage_stops():
 		var at: Vector2 = r.spawn_marker(stop.spawn_id()).global_position
 		var in_keep: bool = stop.stop_id == &"citadel_keep"
@@ -288,9 +278,9 @@ func test_every_campfire_and_stop_is_reachable_on_foot_from_the_camp_gate() -> v
 			.is_equal(not in_keep)
 		assert_bool(_reached(open, at)).override_failure_message(String(stop.stop_id)).is_true()
 	# The Great Tally Works' door is in the Keep, behind the Tax Office gate.
-	var door: Vector2 = (r.get_node("TallyWorksDoor") as Node2D).global_position
-	assert_bool(_reached(shut, door)).is_false()
-	assert_bool(_reached(open, door)).is_true()
+	var works: Vector2 = (r.get_node("TallyWorksDoor") as Node2D).global_position
+	assert_bool(_reached(shut, works)).is_false()
+	assert_bool(_reached(open, works)).is_true()
 	# The far side of the raised bridge is not.
 	assert_bool(_reached(open, (r.get_node("BriarSign") as Node2D).global_position)).is_false()
 

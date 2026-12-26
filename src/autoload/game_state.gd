@@ -54,6 +54,9 @@ var embers_given: Dictionary = {}
 ## Player index -> index of the active hero, carried with [member party_hp]
 ## across scene changes.
 var party_active: Dictionary = {}
+## The spawn marker of the kettle ([CampDoor]) in the district the party was in
+## last: where a wipe, also one indoors, lets it out of camp again.
+var near_camp_door: StringName = &""
 ## Player index -> Array[StringName], the party of players other than 1
 ## (Slice 3 section 3 rule 8: party selection is per player). Player 1's
 ## party is saved in [member SaveData.party]. Kept across rests; cleared by
@@ -649,6 +652,7 @@ func wire_dialogue(ctx: DialogueContext) -> void:
 ## Clears every session-only value (as after a rest or a fresh start).
 func reset_session() -> void:
 	parties.clear()
+	near_camp_door = &""
 	embers_given.clear()
 	party_hp.clear()
 	party_active.clear()
@@ -958,6 +962,8 @@ func discover_campfire(campfire_id: StringName) -> bool:
 ## (everyone is healed), then saves. Slice 2 plan section 4.1. Slice 4.5
 ## section 4.4: every Campfire's Banked Embers glow again, and at Campfire
 ## level 3 an empty tonic belt gets one. Soup and candle end (section 4.6).
+## A rest in camp counts for every region: they have no Campfire of their own
+## (user, 26 Dec 2026).
 func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 	data.discover_campfire(campfire_id)
 	data.respawn_campfire = campfire_id
@@ -966,6 +972,10 @@ func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 	embers_given.clear()
 	data.until_rest.clear()
 	data.tonics = CampLevels.tonics_after_rest(data.campfire_level, data.tonics)
+	if region_id == WorldMap.CAMP:
+		clusters_cleared.clear()
+		runner_escaped.clear()
+		challenges_failed.clear()
 	clusters_cleared.erase(region_id)
 	runner_escaped.erase(region_id)
 	var keep: Array[StringName] = []
@@ -973,7 +983,11 @@ func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 		if _challenge_region(id) != region_id:
 			keep.append(id)
 	challenges_failed = keep
-	OverQuota.arrive(data, region_id, campfire_id)
+	if region_id == WorldMap.CAMP:
+		for id: StringName in WorldMap.SCENES:
+			OverQuota.arrive(data, id, campfire_id)
+	else:
+		OverQuota.arrive(data, region_id, campfire_id)
 	save()
 
 
