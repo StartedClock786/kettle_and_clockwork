@@ -16,12 +16,15 @@ var is_int: bool = false
 var hero_id: String = ""
 ## "" (a GlobalTuning field, a matchup or a hero field), "loot", "runner", "garlic",
 ## "citizens", "tax_collector", "day_night", "flare", "quest_minigames", "ame1", "brassbottom" (Slice 4), "economy" (Slice 4.5),
-## "challenge" or "enemy".
+## "challenge", "enemy" or "upgrade".
 var source: String = ""
 ## The [EnemyStats] id when [member source] is "enemy" (Slice 3).
 var enemy_id: String = ""
 ## The ChallengeDef id when [member source] is "challenge".
 var challenge_id: String = ""
+## The [UpgradeDef] id when [member source] is "upgrade" (Slice 4.5); the
+## [member field] is then "cost:<wallet id>".
+var upgrade_id: String = ""
 ## Panel heading; "" = the Slice 1 headings.
 var group: String = ""
 
@@ -73,6 +76,16 @@ static func challenge(p_challenge_id: String, p_field: String, p_min: float, p_m
 		p_min, p_max, p_step)
 	p.source = "challenge"
 	p.challenge_id = p_challenge_id
+	return p
+
+
+## A parameter for what the merchant upgrade [param p_upgrade_id] costs in
+## [param p_resource] (a wallet id): a whole number, at least 1.
+static func upgrade_cost(p_upgrade_id: String, p_resource: String, p_max: float) -> TuningParam:
+	var p := TuningParam.new("upgrade/%s/cost:%s" % [p_upgrade_id, p_resource],
+		"cost:" + p_resource, 1.0, p_max, 1.0, "", true)
+	p.source = "upgrade"
+	p.upgrade_id = p_upgrade_id
 	return p
 
 

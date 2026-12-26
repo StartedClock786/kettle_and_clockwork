@@ -74,10 +74,18 @@ one at a time.
 ## Acceptance runs
 
 `test/slow/main_path_driver.gd` holds the scripted player and the steps of the
-main path (it has no test of its own). `slice4_acceptance_test.gd` extends it:
+main path, and `test/slow/placed_driver.gd`, on top of it, what the runs do by
+placement: talks, rests, purchases, single blows (neither has a test of its
+own). `slice4_acceptance_test.gd` extends them:
 the main path with the starters, the same quitting and continuing at every
 quest stage, and with the Vampire followed by 100%. About 25 minutes on the
 2-core cloud machine. `slice3_acceptance_test.gd` keeps the Slice 2 save test.
+
+`slice4_5_acceptance_test.gd` (under a minute) uses the placed driver: one clear
+of the Citadel buys the whole Citadel list, quitting after every purchase, and
+a finished Slice 4 save continues. That save, `test/fixtures/slice4_save_v3.json`,
+was written by Slice 4's own build (`e17604e`) at the end of its 100% run; do
+not edit it by hand.
 
 ## Layout
 

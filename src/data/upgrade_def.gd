@@ -28,11 +28,13 @@ extends Resource
 @export var effects: Array[StatModDef] = []
 
 
+## The spec shares this cost, not a copy, so a price moved on the F1 panel
+## counts at once (Slice 4.5 plan section 4.8).
 func to_spec() -> UpgradeSpec:
 	var mods: Array[StatMod] = []
 	for e: StatModDef in effects:
 		mods.append(e.to_mod())
-	var spec := UpgradeSpec.new(id, cost.duplicate(), mods, requires, optional)
+	var spec := UpgradeSpec.new(id, cost, mods, requires, optional)
 	spec.merchant = merchant
 	spec.display_name = display_name
 	spec.requires_also = requires_also.duplicate()
