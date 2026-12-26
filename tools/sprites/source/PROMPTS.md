@@ -22,6 +22,14 @@ Reference: `gunslinger_walk.png`
 
 > The same gunslinger as in the reference, unchanged in every detail, same size and style. Sprite sheet, 1 row of 2 full-body frames. Frame 1: standing relaxed, facing the viewer, revolver lowered. Frame 2: side view facing right, arm stretched straight out, aiming the revolver to the right. Light from the upper left. Transparent background, wide empty gap between the frames. No muzzle flash, no bullet, no smoke, no text, no ground shadow.
 
+## gunslinger_moves.png, vampire_moves.png, vampire_walk_fixed.png, brute_walk_fixed.png
+
+Not generated: `hero_poses.py` puts them together from the sheets in this folder
+(Slice 5 chunk 2). The painted sheets that may replace them, with their prompts
+(`gunslinger_actions.png`, `vampire_dash.png`, `brute_walk_2.png`), are in the
+Project's Slice 5 Art Prompts doc; their layouts differ, so `sprites.json` changes
+with them.
+
 ## walker.png
 
 Reference: `vampire_directions.png`, `brute_directions.png`

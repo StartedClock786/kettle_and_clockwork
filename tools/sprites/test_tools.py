@@ -13,6 +13,7 @@ from PIL import Image
 
 import build_art
 import ground_tiles
+import hero_poses
 import sprite_cleanup
 
 HERE = Path(__file__).resolve().parent
@@ -92,6 +93,28 @@ class SpriteCleanup(unittest.TestCase):
     def test_a_drawn_left_is_never_overwritten(self):
         _, res = self.make(["walk_right", "walk_left"])
         self.assertIn("walk_left is drawn", res.stderr)
+
+
+class HeroPoses(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        made = hero_poses.make(hero_poses.SOURCE)
+        for name in hero_poses.SHEETS:
+            with Image.open(hero_poses.SOURCE / name) as there:
+                self.assertEqual(there.size, made[name].size, name)
+                d = np.abs(np.asarray(there).astype(int) - np.asarray(made[name]).astype(int))
+                self.assertLess(d.mean(), 0.5, name)
+
+    def test_her_shadow_goes_and_a_boot_as_dark_as_it_stays(self):
+        a = np.zeros((120, 120, 4), np.uint8)
+        y, x = np.mgrid[0:120, 0:120]
+        a[((x - 60) / 50) ** 2 + ((y - 106) / 9) ** 2 <= 1] = (36, 32, 44, 255)
+        a[10:110, 48:72] = (8, 4, 10, 255)           # the outline
+        a[12:108, 50:70] = (38, 34, 42, 255)         # the boot
+        out = np.asarray(hero_poses.off_the_ground(Image.fromarray(a)))
+        self.assertEqual(out[106, 20, 3], 0)
+        self.assertEqual(out[106, 100, 3], 0)
+        self.assertEqual(out[106, 60, 3], 255)
+        self.assertEqual(out[109, 60, 3], 255)
 
 
 class BuildArt(unittest.TestCase):

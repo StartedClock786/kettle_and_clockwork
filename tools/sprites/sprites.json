@@ -26,7 +26,7 @@
       ],
       "sheets": [
         {
-          "file": "source/brute_walk.png",
+          "file": "source/brute_walk_fixed.png",
           "ref": [
             0,
             0
@@ -35,8 +35,10 @@
             "walk_down",
             "walk_up",
             "walk_right",
-            "walk_left"
-          ]
+            "walk_left",
+            "idle_down"
+          ],
+          "remove_shadow": false
         },
         {
           "file": "source/brute_attack.png",
@@ -45,7 +47,7 @@
             0
           ],
           "rows": [
-            "idle_down",
+            "x_idle_down",
             [
               "attack_windup",
               "attack_punch_right"
@@ -80,7 +82,8 @@
               "punch_left",
               "x_step_left"
             ]
-          ]
+          ],
+          "shadow_tolerance": 16
         }
       ],
       "detail": 4,
@@ -117,7 +120,7 @@
       ],
       "sheets": [
         {
-          "file": "source/vampire_walk.png",
+          "file": "source/vampire_walk_fixed.png",
           "ref": [
             0,
             0
@@ -127,7 +130,8 @@
             "walk_up",
             "walk_right",
             "walk_left"
-          ]
+          ],
+          "remove_shadow": false
         },
         {
           "file": "source/vampire_attack.png",
@@ -148,64 +152,28 @@
           ]
         },
         {
-          "file": "source/vampire_directions.png",
+          "file": "source/vampire_moves.png",
           "ref": [
             0,
             0
           ],
-          "cuts": [
-            [
-              240,
-              377,
-              510,
-              745
-            ],
-            [
-              240,
-              377,
-              508,
-              745
-            ],
-            [
-              235,
-              372,
-              507,
-              741
-            ],
-            [
-              243,
-              381,
-              517,
-              734
-            ]
-          ],
+          "remove_shadow": false,
           "rows": [
             [
-              "x_w0",
-              "x_w1",
-              "x_w2",
+              "x_ref",
               "dash_down",
-              "claw_down"
+              "dash_up"
             ],
             [
-              "x_w0",
-              "x_w1",
-              "x_w2",
-              "dash_up",
+              "dash_right",
+              "dash_left"
+            ],
+            [
+              "claw_down",
               "claw_up"
             ],
             [
-              "x_w0",
-              "x_w1",
-              "x_w2",
-              "dash_right",
-              "claw_right"
-            ],
-            [
-              "x_w0",
-              "x_w1",
-              "x_w2",
-              "dash_left",
+              "claw_right",
               "claw_left"
             ]
           ]
@@ -231,7 +199,12 @@
       "anchor_y": 60,
       "mirror": true,
       "attack_anims": [
-        "shoot_right"
+        "shoot_right",
+        "shoot_down",
+        "shoot_up",
+        "dash_down",
+        "dash_up",
+        "dash_right"
       ],
       "sheets": [
         {
@@ -260,6 +233,26 @@
             ]
           ],
           "remove_shadow": false
+        },
+        {
+          "file": "source/gunslinger_moves.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "x_ref",
+              "shoot_down",
+              "shoot_up"
+            ],
+            [
+              "dash_down",
+              "dash_up",
+              "dash_right"
+            ]
+          ]
         }
       ],
       "detail": 4
