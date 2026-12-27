@@ -48,8 +48,6 @@ const PENDING_COLOR: Color = Color(0.62, 0.62, 0.66)
 ## red would hide the drawing.
 const WINDUP_COLOR: Color = Color(1.0, 0.1, 0.1)
 const WINDUP_FLASH: float = 0.75
-## A sprite's scarf sits this share of the way up to its head.
-const NECK_SHARE: float = 0.72
 
 ## Every quest enemy (Slice 4) is in this group.
 const QUEST_ENEMY_GROUP: StringName = &"quest_enemies"
@@ -806,9 +804,10 @@ func update_sprite(_delta: float = 0.0) -> void:
 		# Slumped: the standing sprite on its side, greyed.
 		body_sprite.show_state(facing, false)
 		var side: float = -1.0 if body_sprite.facing == &"left" else 1.0
-		body_sprite.rotation = side * PI / 2.0
-		# Lying centred on its spot, where hits still find it.
-		body_sprite.position.x = -side * mark_height(0.0, 0.0) / 2.0
+		if _slumps_over():
+			body_sprite.rotation = side * PI / 2.0
+			# Lying centred on its spot, where hits still find it.
+			body_sprite.position.x = -side * mark_height(0.0, 0.0) / 2.0
 		body_sprite.modulate = PENDING_COLOR
 		body_sprite.set_flash(WINDUP_COLOR, 0.0)
 		return
@@ -817,6 +816,11 @@ func update_sprite(_delta: float = 0.0) -> void:
 	body_sprite.modulate = Color.WHITE
 	body_sprite.show_state(facing, velocity.length() > ActorSprite.MOVING_SPEED, _sprite_pose())
 	body_sprite.set_flash(WINDUP_COLOR, _windup_share() * WINDUP_FLASH)
+
+
+## False for a figure that cannot lie on its side while "Pending".
+func _slumps_over() -> bool:
+	return true
 
 
 ## The held pose for its state now; empty to walk or stand.
@@ -889,7 +893,7 @@ func _draw_overhead(on: CanvasItem) -> void:
 	if is_pending():
 		_draw_pending(on, lift)
 		return
-	if militia or scarf:
+	if _needs_scarf():
 		_draw_scarf(on, lift)
 	if nameplate != "":
 		on.draw_string(ThemeDB.fallback_font, lift + Vector2(-30, -mark_height(22.0, 14.0)),
@@ -897,17 +901,22 @@ func _draw_overhead(on: CanvasItem) -> void:
 	_draw_bleed(on, lift + Vector2(0.0, -mark_height(16.0, 6.0)))
 
 
+## True for militia without art: the sprites wear a painted scarf.
+func _needs_scarf() -> bool:
+	return (militia or scarf) and not shows_art()
+
+
 ## The Zealot Militia's scarf (placeholder): a red band round the neck with
 ## a tail.
 func _draw_scarf(on: CanvasItem, lift: Vector2) -> void:
-	var neck: Vector2 = lift + Vector2(0.0, 4.0 - mark_height(0.0, 0.0) * NECK_SHARE)
+	var neck: Vector2 = lift + Vector2(0.0, 4.0)
 	on.draw_line(neck + Vector2(-8, 0), neck + Vector2(8, 0), MILITIA_SCARF, 3.0)
 	on.draw_line(neck + Vector2(6, 0), neck + Vector2(9, 7), MILITIA_SCARF, 2.5)
 
 
 ## Over a "Pending" slump: its scarf, the word and how long until it stands.
 func _draw_pending(on: CanvasItem, lift: Vector2) -> void:
-	if militia or scarf:
+	if _needs_scarf():
 		on.draw_line(lift + Vector2(-2, 0), lift + Vector2(4, 8), MILITIA_SCARF, 3.0)
 	# A sprite on its side is thicker than the flat placeholder.
 	var up: Vector2 = lift + Vector2(0.0, -24.0 if shows_art() else 0.0)

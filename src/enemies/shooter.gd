@@ -12,6 +12,11 @@ extends Enemy
 signal shot(bullet: EnemyBullet)
 
 const GLOW_COLOR: Color = Color(1.0, 0.85, 0.3)
+## Where the drawn musket ends while he aims, from his feet (px).
+const MUZZLES: Dictionary = {
+	&"right": Vector2(58, -64), &"left": Vector2(-58, -64),
+	&"down": Vector2(24, -58), &"up": Vector2(-24, -76),
+}
 
 var brain: ShooterBrain
 
@@ -133,10 +138,10 @@ func _draw_body() -> void:
 		draw_circle(facing * 18.0, 3.0 + 3.0 * t, Color(GLOW_COLOR, 0.6 + 0.4 * t))
 
 
-## A sprite's glow is at the gun's muzzle, where the bullet is drawn.
+## A sprite's glow is at the drawn musket's muzzle.
 func _draw_overhead(on: CanvasItem) -> void:
 	super._draw_overhead(on)
 	if shows_art() and brain != null and brain.is_glowing():
 		var t: float = brain.glow_progress()
-		on.draw_circle(facing * 18.0 + BulletLook.lift(), 4.0 + 5.0 * t,
+		on.draw_circle(MUZZLES[body_sprite.facing], 4.0 + 5.0 * t,
 			Color(GLOW_COLOR, 0.5 + 0.5 * t))
