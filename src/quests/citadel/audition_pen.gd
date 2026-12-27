@@ -47,6 +47,7 @@ static func guards(p_kind: int) -> Array:
 
 func _ready() -> void:
 	add_to_group(&"audition_pens")
+	add_to_group(Guide.PLACES)
 	candidate = get_node_or_null(^"Candidate") as AuditionCandidate
 	if candidate == null:
 		candidate = AuditionCandidate.new()
@@ -58,6 +59,14 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	refresh()
+
+
+## The Guide leads to the pen while its candidate still has to audition, also
+## before it is freed.
+func guide_place(id: StringName) -> Node2D:
+	if id != OverQuota.CANDIDATE_IDS[kind] or not OverQuota.candidate_shows(_data(), kind):
+		return null
+	return self
 
 
 ## The spawners placed now (tests).

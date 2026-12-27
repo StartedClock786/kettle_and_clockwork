@@ -2,18 +2,55 @@
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_problem"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"dimble"
+district = &"garrison_steps"
 
 [sub_resource type="Resource" id="Stage_problem"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"dimble"
 short_text = "Headsman Dimble at the scaffold has a problem with an inspector."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_problem")])
+guide_phase = 0
+
+[sub_resource type="Resource" id="Goal_props_1"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"cabbage"
+district = &"outer_ward"
+done_item = &"cabbage"
+
+[sub_resource type="Resource" id="Goal_props_2"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"raspberry_jam"
+district = &"garrison_steps"
+done_item = &"raspberry_jam"
+
+[sub_resource type="Resource" id="Goal_props_3"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"trapdoor_key"
+district = &"outer_ward"
+done_item = &"trapdoor_key"
 
 [sub_resource type="Resource" id="Stage_props"]
 script = ExtResource("2_stage")
 objective = 6
 target_items = Array[StringName]([&"cabbage", &"raspberry_jam", &"trapdoor_key"])
 short_text = "Find a head-sized cabbage (Outer Ward kitchens), raspberry jam (the Evidence Yard) and the trapdoor key (a Clockwork Sentry, Outer Ward battlements)."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_props_1"), SubResource("Goal_props_2"), SubResource("Goal_props_3")])
+
+[sub_resource type="Resource" id="Goal_show"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"scaffold"
+district = &"garrison_steps"
 
 [sub_resource type="Resource" id="Stage_show"]
 script = ExtResource("2_stage")
@@ -23,13 +60,24 @@ target_count = 4
 short_text = "Stage the execution at the scaffold. Only while Crackwell reads her clipboard."
 take_items = Array[StringName]([&"cabbage", &"raspberry_jam", &"trapdoor_key"])
 reward_stamp = &"off_with_his_head"
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_show")])
+guide_phase = 0
+
+[sub_resource type="Resource" id="Goal_certificate"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"dimble"
+district = &"garrison_steps"
 
 [sub_resource type="Resource" id="Stage_certificate"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"dimble"
-short_text = "Dimble fainted. Bring him round and fill in the certificate."
+short_text = "Dimble fainted. Talk to him at the scaffold and fill in the certificate."
 reward_cores = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_certificate")])
+guide_phase = 0
 
 [resource]
 script = ExtResource("1_def")

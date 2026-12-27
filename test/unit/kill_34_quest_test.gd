@@ -13,9 +13,9 @@ const QUEST: StringName = &"quest_kill_34"
 const STAGES: Array = [
 	[&"nell", "A girl with a lunch pail waits at the barracks gate every evening."],
 	[&"barracks_roster", "Nell's father, Tobin Ashe, hasn't come home. Check the roster in the Barracks."],
-	[&"infirmary_orderly", "The roster says \"Status: pending\". Ask at the Infirmary."],
-	[&"lost_found_helmet", "Nobody at the Infirmary. Try the Lost & Found."],
-	[&"quartermaster", "Take the helmet to the Quartermaster's."],
+	[&"infirmary_orderly", "The roster says \"Status: pending\". Ask the orderly at the Infirmary, Garrison Steps."],
+	[&"lost_found_helmet", "He isn't at the Infirmary. Look through the Lost & Found, Garrison Steps."],
+	[&"quartermaster", "Take the helmet to the Quartermaster, Garrison Steps."],
 	[&"nell", "Go back to Nell at the barracks gate. She waits in the evening."],
 ]
 

@@ -5,7 +5,8 @@ extends Resource
 ## move, so the live scene says where [member node] is.
 ##
 ## A step may have several goals (three props, three stamps). A goal that is
-## finished ([method is_done]) is left out.
+## finished ([method is_done]), or whose turn has not come, is left out
+## ([method is_open]).
 
 ## The scene it is in ([constant WorldMap.SCENES]).
 @export var scene: StringName = &""
@@ -26,6 +27,15 @@ extends Resource
 ## Bit [member done_bit] of this saved counter is set.
 @export var done_mask: StringName = &""
 @export var done_bit: int = 0
+## The saved counter [member count_id] is at [member count_done] or more.
+@export var count_id: StringName = &""
+@export var count_done: int = 0
+
+@export_group("Only from")
+## ... and only once that counter is at this.
+@export var count_from: int = 0
+## Only once all these key items are held.
+@export var after_items: Array[StringName] = []
 
 @export_group("")
 ## While this quest is active, its own current step is the goal instead (the
@@ -42,7 +52,20 @@ func is_done(data: SaveData) -> bool:
 		for source: StringName in data.stamps:
 			if StampBook.canonical(source) == done_stamp:
 				return true
+	if count_id != &"" and data.counter(count_id) >= count_done:
+		return true
 	return done_mask != &"" and (data.counter(done_mask) & (1 << done_bit)) != 0
+
+
+## True while there is something to do here: its turn has come and it is not
+## finished.
+func is_open(data: SaveData) -> bool:
+	if count_id != &"" and data.counter(count_id) < count_from:
+		return false
+	for item: StringName in after_items:
+		if not data.key_items.has(item):
+			return false
+	return not is_done(data)
 
 
 ## What is wrong with this goal in a step of [param mode], or "" when it is
@@ -54,6 +77,8 @@ func problem(mode: QuestStageDef.GuideMode) -> String:
 		return "goal in unknown district '%s'" % district
 	if done_bit < 0:
 		return "goal with a negative bit"
+	if count_id != &"" and (count_from < 0 or count_done <= count_from):
+		return "goal with an empty count range"
 	match mode:
 		QuestStageDef.GuideMode.SPOT:
 			if node == &"":

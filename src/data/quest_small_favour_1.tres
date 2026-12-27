@@ -3,16 +3,55 @@
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
 
 [sub_resource type="Resource" id="Cond"]
 script = ExtResource("3_cond")
 phase = 1
+
+[sub_resource type="Resource" id="Goal_favour"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"ambrose"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_favour"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"ambrose"
 short_text = "A very polite gentleman with a grandfather clock on his back wants a small favour (the Baker's Row market, by day)."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_favour")])
+guide_phase = 0
+
+[sub_resource type="Resource" id="Goal_pebbles_1"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"bakers_row"
+done_item = &"pebble_1"
+
+[sub_resource type="Resource" id="Goal_pebbles_2"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"bakers_row"
+done_item = &"pebble_2"
+
+[sub_resource type="Resource" id="Goal_pebbles_3"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"wharf"
+done_item = &"pebble_3"
+
+[sub_resource type="Resource" id="Goal_pebbles_4"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"wharf"
+done_item = &"pebble_4"
+
+[sub_resource type="Resource" id="Goal_pebbles_5"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"bakers_row"
+after_items = Array[StringName]([&"pebble_1", &"pebble_2", &"pebble_3", &"pebble_4"])
 
 [sub_resource type="Resource" id="Stage_pebbles"]
 script = ExtResource("2_stage")
@@ -20,6 +59,14 @@ objective = 7
 target_id = &"pebbles_shown"
 target_count = 4
 short_text = "Ambrose needs a pebble. Not too round, not too flat. Look in Baker's Row and on the Wharf, and show him what you find."
+guide_mode = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_pebbles_1"), SubResource("Goal_pebbles_2"), SubResource("Goal_pebbles_3"), SubResource("Goal_pebbles_4"), SubResource("Goal_pebbles_5")])
+
+[sub_resource type="Resource" id="Goal_keepsake"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"ambrose"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_keepsake"]
 script = ExtResource("2_stage")
@@ -28,6 +75,8 @@ target_id = &"ambrose"
 short_text = "Ambrose has his pebble. Say goodbye to him in the Baker's Row market."
 set_flags = Array[StringName]([&"ambrose_part1_done"])
 give_items = Array[StringName]([&"average_pebble"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_keepsake")])
+guide_phase = 0
 
 [resource]
 script = ExtResource("1_def")

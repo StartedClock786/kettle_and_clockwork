@@ -3,23 +3,47 @@
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
 
 [sub_resource type="Resource" id="Cond"]
 script = ExtResource("3_cond")
 heroes = Array[StringName]([&"necromancer"])
 phase = 2
 
+[sub_resource type="Resource" id="Goal_knock"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"mortimer"
+district = &"gilded_heights"
+
 [sub_resource type="Resource" id="Stage_knock"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"mortimer"
 short_text = "On Gala nights, something knocks inside an old wardrobe at Pompington Manor's back gate (Gilded Heights)."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_knock")])
+guide_phase = 1
+
+[sub_resource type="Resource" id="Goal_gala"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"manor_front"
+district = &"gilded_heights"
 
 [sub_resource type="Resource" id="Stage_gala"]
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"mortimer_at_gala"
 short_text = "Get Great-Grandpa Mortimer into the Gala: dress him up past the footmen, or carry him in, wardrobe and all."
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_gala")])
+guide_phase = 1
+
+[sub_resource type="Resource" id="Goal_reunion"]
+script = ExtResource("4_goal")
+scene = &"pompington_manor"
+node = &"mortimer_gala"
+district = &"gilded_heights"
 
 [sub_resource type="Resource" id="Stage_reunion"]
 script = ExtResource("2_stage")
@@ -27,6 +51,7 @@ objective = 0
 target_id = &"mortimer_gala"
 short_text = "Mortimer is at the Gala. Find him in the Pompington Manor ballroom."
 give_items = Array[StringName]([&"dinner_bell"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_reunion")])
 
 [resource]
 script = ExtResource("1_def")

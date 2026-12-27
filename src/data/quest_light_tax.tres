@@ -3,22 +3,58 @@
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
 
 [sub_resource type="Resource" id="Cond"]
 script = ExtResource("3_cond")
 upgrades_owned = Array[StringName]([&"gs_ricochet_2", &"gs_ricochet_3", &"gs_heavy_rounds", &"gs_wide_volley"])
+
+[sub_resource type="Resource" id="Goal_offer"]
+script = ExtResource("4_goal")
+scene = &"camp"
+node = &"gus"
 
 [sub_resource type="Resource" id="Stage_offer"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"gus"
 short_text = "Gus has made everything he knows. The Lamplighters once had a flare round; the Citadel confiscated the formula."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_offer")])
+
+[sub_resource type="Resource" id="Goal_pieces_1"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"old_hettie"
+district = &"bakers_row"
+done_item = &"hettie_flint"
+
+[sub_resource type="Resource" id="Goal_pieces_2"]
+script = ExtResource("4_goal")
+scene = &"wick_and_wax"
+node = &"wick_and_wax_keeper"
+district = &"bakers_row"
+done_item = &"brass_casings"
+
+[sub_resource type="Resource" id="Goal_pieces_3"]
+script = ExtResource("4_goal")
+scene = &"customs_house"
+node = &"customs_clerk"
+district = &"wharf"
+done_item = &"confiscated_formula"
 
 [sub_resource type="Resource" id="Stage_pieces"]
 script = ExtResource("2_stage")
 objective = 6
 target_items = Array[StringName]([&"hettie_flint", &"brass_casings", &"confiscated_formula"])
 short_text = "After dark, find the formula's pieces: Old Hettie's flint (Baker's Row), brass casings (Wick & Wax), the confiscated formula (the Half-Sunk Customs House)."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_pieces_1"), SubResource("Goal_pieces_2"), SubResource("Goal_pieces_3")])
+guide_phase = 1
+
+[sub_resource type="Resource" id="Goal_bench"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"gus_bench"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_bench"]
 script = ExtResource("2_stage")
@@ -26,6 +62,73 @@ objective = 0
 target_id = &"gus_bench"
 short_text = "Bring the pieces to Gus's travelling bench on Baker's Row, at night. Bring the Gunslinger."
 take_items = Array[StringName]([&"hettie_flint", &"brass_casings", &"confiscated_formula"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_bench")])
+guide_phase = 1
+guide_hero = &"gunslinger"
+
+[sub_resource type="Resource" id="Goal_lamps_1"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"row_lamp_0"
+district = &"bakers_row"
+done_mask = &"lamp_row_mask"
+done_bit = 0
+
+[sub_resource type="Resource" id="Goal_lamps_2"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"row_lamp_1"
+district = &"bakers_row"
+done_mask = &"lamp_row_mask"
+done_bit = 1
+
+[sub_resource type="Resource" id="Goal_lamps_3"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"row_lamp_2"
+district = &"bakers_row"
+done_mask = &"lamp_row_mask"
+done_bit = 2
+
+[sub_resource type="Resource" id="Goal_lamps_4"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"row_lamp_3"
+district = &"bakers_row"
+done_mask = &"lamp_row_mask"
+done_bit = 3
+
+[sub_resource type="Resource" id="Goal_lamps_5"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"row_lamp_4"
+district = &"bakers_row"
+done_mask = &"lamp_row_mask"
+done_bit = 4
+
+[sub_resource type="Resource" id="Goal_lamps_6"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"row_lamp_5"
+district = &"bakers_row"
+done_mask = &"lamp_row_mask"
+done_bit = 5
+
+[sub_resource type="Resource" id="Goal_lamps_7"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"row_lamp_6"
+district = &"bakers_row"
+done_mask = &"lamp_row_mask"
+done_bit = 6
+
+[sub_resource type="Resource" id="Goal_lamps_8"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"row_lamp_7"
+district = &"bakers_row"
+done_mask = &"lamp_row_mask"
+done_bit = 7
 
 [sub_resource type="Resource" id="Stage_lamps"]
 script = ExtResource("2_stage")
@@ -35,12 +138,20 @@ target_count = 8
 short_text = "Light all 8 lamp-posts of Baker's Row with the prototype flares (hold E). Lamp Wardens snuff them."
 set_flags = Array[StringName]([&"bakers_row_lit"])
 give_items = Array[StringName]([&"lamplighters_formula"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_lamps_1"), SubResource("Goal_lamps_2"), SubResource("Goal_lamps_3"), SubResource("Goal_lamps_4"), SubResource("Goal_lamps_5"), SubResource("Goal_lamps_6"), SubResource("Goal_lamps_7"), SubResource("Goal_lamps_8")])
+guide_hero = &"gunslinger"
+
+[sub_resource type="Resource" id="Goal_shelf"]
+script = ExtResource("4_goal")
+scene = &"camp"
+node = &"gus"
 
 [sub_resource type="Resource" id="Stage_shelf"]
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"upgrade_gs_flare_round"
-short_text = "Baker's Row is lit. Gus has the formula on his bench: buy the Flare Round from him."
+short_text = "Baker's Row is lit. Buy the Flare Round from Gus at camp."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_shelf")])
 
 [resource]
 script = ExtResource("1_def")

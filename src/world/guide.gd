@@ -7,6 +7,11 @@ extends RefCounted
 ## nothing in the quests or in play changes.
 
 const CARRIAGE: String = "Carriage: %s"
+## Nodes that stand for goals which are nobody to talk to (the scaffold, the
+## lamps, a soldier to be chased by). Their [code]guide_place(id)[/code]
+## returns the [Node2D] to go to now, or null when [code]id[/code] is not
+## theirs or there is nothing to do there.
+const PLACES: StringName = &"guide_places"
 
 
 ## The answer to one press.
@@ -104,33 +109,80 @@ static func _find(out: Lead, lines: PackedStringArray, player: Player, region: R
 ## The person or thing with [param id] in [param region] that is there now, or
 ## null.
 static func find_goal(region: Region, id: StringName) -> Node2D:
-	if id == &"":
-		return null
+	return find_goals(region, [id] as Array[StringName]).get(id) as Node2D
+
+
+## [method find_goal] for several ids at once (id -> node; an id that is not
+## there now is left out): the region is searched once, however many there are.
+static func find_goals(region: Region, ids: Array[StringName]) -> Dictionary:
+	var out: Dictionary = {}
+	var left: Array[StringName] = []
+	for id: StringName in ids:
+		if id == &"" or left.has(id):
+			continue
+		var place: Node2D = _place(region, id)
+		if place != null:
+			out[id] = place
+		else:
+			left.append(id)
+	if left.is_empty():
+		return out
 	for node: Node in region.find_children("*", "Area2D", true, false):
-		var found: bool = false
+		var id: StringName = &""
 		if node is Talkable:
 			# Whoever has left (Ivy) is no longer one to talk to.
-			found = (node as Talkable).npc_id == id and node.is_in_group(&"interactables")
+			if node.is_in_group(&"interactables"):
+				id = (node as Talkable).npc_id
 		elif node is QuestArea:
-			found = (node as QuestArea).area_id == id
+			id = (node as QuestArea).area_id
 		elif node is QuestProp:
-			found = (node as QuestProp).item_id == id
-		if found and _is_there(node as Node2D):
-			return node as Node2D
-	return region.cluster(id)
+			id = (node as QuestProp).item_id
+		if left.has(id) and not out.has(id) and _is_there(node as Node2D):
+			out[id] = node
+	for id: StringName in left:
+		if not out.has(id):
+			var c: EncounterCluster = region.cluster(id)
+			if c != null:
+				out[id] = c
+	return out
+
+
+## What one of the [constant PLACES] in [param region] has for [param id] now,
+## or null.
+static func _place(region: Region, id: StringName) -> Node2D:
+	for node: Node in region.get_tree().get_nodes_in_group(PLACES):
+		if not region.is_ancestor_of(node):
+			continue
+		var found: Node2D = node.call(&"guide_place", id) as Node2D
+		if found != null and _is_there(found):
+			return found
+	return null
+
+
+## Where to stand for [param node]: its [code]guide_point()[/code] when it has
+## one (the man behind the falls is met in front of them), else where it is.
+static func point_of(node: Node2D) -> Vector2:
+	if node.has_method(&"guide_point"):
+		return node.call(&"guide_point") as Vector2
+	return node.global_position
 
 
 static func _goals(region: Region, targets: Array[GuideRules.Target]) -> Array[Spot]:
 	var out: Array[Spot] = []
+	var ids: Array[StringName] = []
+	for t: GuideRules.Target in targets:
+		if t.stage.guide_mode != QuestStageDef.GuideMode.AREA:
+			ids.append(t.goal.node)
+	var found: Dictionary = find_goals(region, ids)
 	for t: GuideRules.Target in targets:
 		if t.stage.guide_mode == QuestStageDef.GuideMode.AREA:
 			for d: District in region.districts():
 				if d.district_id == t.goal.district:
 					out.append(Spot.new(_middle_of(region, d), t.stage, d))
 			continue
-		var node: Node2D = find_goal(region, t.goal.node)
+		var node: Node2D = found.get(t.goal.node) as Node2D
 		if node != null:
-			out.append(Spot.new(node.global_position, t.stage))
+			out.append(Spot.new(point_of(node), t.stage))
 	return out
 
 

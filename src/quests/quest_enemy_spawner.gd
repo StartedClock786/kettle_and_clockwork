@@ -37,6 +37,7 @@ var last_stamp: WorldStamp = null
 
 func _ready() -> void:
 	add_to_group(&"quest_enemy_spawners")
+	add_to_group(Guide.PLACES)
 
 
 func _physics_process(_delta: float) -> void:
@@ -54,6 +55,15 @@ func wants_enemy() -> bool:
 	if not qs.is_active(quest_id):
 		return false
 	return stage < 0 or qs.stage(quest_id) == stage
+
+
+## The Guide leads to whoever carries [member loot_item], wherever he is.
+func guide_place(id: StringName) -> Node2D:
+	if loot_item == &"" or id != loot_item or not wants_enemy():
+		return null
+	if enemy != null and is_instance_valid(enemy) and enemy.alive:
+		return enemy
+	return self
 
 
 ## Places the enemy when it is wanted and missing; takes it away when it

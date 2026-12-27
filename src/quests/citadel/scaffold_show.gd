@@ -56,6 +56,8 @@ const SPOT_OFFSETS: Dictionary = {
 const BALCONY := Vector2(190, -150)
 ## The block, where the certificate hangs (local).
 const BLOCK := Vector2(52, -14)
+## What the Guide calls the scaffold.
+const GUIDE_ID: StringName = &"scaffold"
 ## A player this close to the scaffold is on the stage (the gag).
 const STAGE_RADIUS: float = 160.0
 
@@ -72,6 +74,7 @@ var _heard: Array[Player] = []
 
 func _ready() -> void:
 	add_to_group(&"scaffold_show")
+	add_to_group(Guide.PLACES)
 	for action: StringName in ClipboardWatch.ACTIONS:
 		var spot := ScaffoldSpot.new()
 		spot.name = "Spot" + String(action).capitalize()
@@ -82,6 +85,11 @@ func _ready() -> void:
 	add_child(bubble)
 	bubble.position = BALCONY + Vector2(0, -50)
 	_sync_watch()
+
+
+## The Guide leads to the scaffold, never to one of its spots.
+func guide_place(id: StringName) -> Node2D:
+	return self if id == GUIDE_ID else null
 
 
 ## The spot for [param action].

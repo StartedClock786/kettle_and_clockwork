@@ -13,8 +13,8 @@ const QUEST: StringName = &"quest_collateral"
 const STAGES: Array = [
 	[&"edmund", "Edmund the baker has a loaf for someone at the Collateral Ward."],
 	[&"ward_matron", "Take Edmund's loaf to the Collateral Ward. Ask the Matron for Ivy."],
-	[&"ivy", "Ivy works the intake window at the Ward."],
-	[&"edmund", "Go back to Edmund's bakery."],
+	[&"ivy", "Talk to Ivy at the intake window in the Collateral Ward."],
+	[&"edmund", "Go back to Edmund outside his bakery on Baker's Row. He's there by day."],
 ]
 
 var _data: SaveData

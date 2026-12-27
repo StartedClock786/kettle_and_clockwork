@@ -78,7 +78,7 @@ func test_a_stamp_first_issues_the_slip() -> void:
 	assert_array(_data.key_items).is_equal([StampBook.SLIP])
 	assert_int(_stage()).is_equal(1)
 	assert_array(_rules.errand_lines()).is_equal([
-		"The Appointment: Have the Appointment Slip stamped by three offices in the city.",
+		"The Appointment: Get three stamps on the Appointment Slip. Try Baker's Row, Garrison Steps and Bureau Terrace.",
 		"Key items: Appointment Slip"])
 
 

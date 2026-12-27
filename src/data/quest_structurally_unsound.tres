@@ -2,12 +2,44 @@
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_offer"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"agnes"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_offer"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"agnes"
 short_text = "Agnes Tenon has been building the Bridge-Keeper's Toll House on Floodgate Wharf for nine years."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_offer")])
+
+[sub_resource type="Resource" id="Goal_fetch_1"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"crown_digger"
+district = &"wharf"
+done_mask = &"crown_delivered_mask"
+done_bit = 0
+
+[sub_resource type="Resource" id="Goal_fetch_2"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"crown_shooter"
+district = &"wharf"
+done_mask = &"crown_delivered_mask"
+done_bit = 1
+
+[sub_resource type="Resource" id="Goal_fetch_3"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"crown_heavy"
+district = &"wharf"
+done_mask = &"crown_delivered_mask"
+done_bit = 2
 
 [sub_resource type="Resource" id="Stage_fetch"]
 script = ExtResource("2_stage")
@@ -15,6 +47,12 @@ objective = 7
 target_id = &"crown_delivered"
 target_count = 3
 short_text = "Let three soldiers chase you to the Toll House: the Digger follows footsteps, the Shooter keeps his distance, the Heavy gives up if you get too far ahead."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_fetch_1"), SubResource("Goal_fetch_2"), SubResource("Goal_fetch_3")])
+
+[sub_resource type="Resource" id="Goal_posts"]
+script = ExtResource("4_goal")
+scene = &"toll_house"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_posts"]
 script = ExtResource("2_stage")
@@ -22,12 +60,21 @@ objective = 7
 target_id = &"toll_posts_down"
 target_count = 4
 short_text = "Inside the Toll House, let the soldiers hit the four posts. Your own hits do nothing."
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_posts")])
+
+[sub_resource type="Resource" id="Goal_return"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"agnes"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_return"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"agnes"
 short_text = "The Toll House is down. Talk to Agnes at the door that is left."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_return")])
 
 [resource]
 script = ExtResource("1_def")

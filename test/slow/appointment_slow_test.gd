@@ -139,7 +139,7 @@ func test_the_clerks_first_talk_issues_the_slip() -> void:
 	assert_array(_gs.data.key_items).is_equal([StampBook.SLIP])
 	assert_array(_on_disk().key_items).is_equal([StampBook.SLIP])
 	assert_array(_menu_errands()).is_equal([
-		"The Appointment: Have the Appointment Slip stamped by three offices in the city.",
+		"The Appointment: Get three stamps on the Appointment Slip. Try Baker's Row, Garrison Steps and Bureau Terrace.",
 		"Key items: Appointment Slip"])
 	assert_bool(_gate().is_open()).is_false()
 
