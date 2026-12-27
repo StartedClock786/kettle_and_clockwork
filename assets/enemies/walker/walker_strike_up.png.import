@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xi8a80e00jt3"
-path="res://.godot/imported/walker_walk.png-e81bd23ca0c04248ed3f9c5b6bf5a8e1.ctex"
+uid="uid://ca4jgcwwq5c74"
+path="res://.godot/imported/walker_strike_up.png-8c71590851503f97d665e0518787d326.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/walker/walker_walk.png"
-dest_files=["res://.godot/imported/walker_walk.png-e81bd23ca0c04248ed3f9c5b6bf5a8e1.ctex"]
+source_file="res://assets/enemies/walker/walker_strike_up.png"
+dest_files=["res://.godot/imported/walker_strike_up.png-8c71590851503f97d665e0518787d326.ctex"]
 
 [params]
 

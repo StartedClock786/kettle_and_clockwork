@@ -50,6 +50,44 @@ Reference: the 24-figure sheet, `walker.png`
 
 The bottom row repeats the top one; kept by the user. Play order by picture: 2, 3, 1, 5, 6, 4.
 
+## walker_attack.png
+
+Reference: `walker.png`, `walker_walk_right.png`
+
+> The same militiaman as in the references, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Row 1: exact side view facing right. Row 2: exact side view facing left, so the club arm is the far one, partly hidden behind his body. In each row: frame 1 standing still, club held low; frame 2 club raised high behind his head; frame 3 club swung down in front of him, in the direction he is facing. The club is always in his right hand; his left hand is always empty. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Row 2 is not used: its wind-up has the club in the other hand. Left is row 1 flipped (proposed).
+
+## walker_attack_b.png
+
+Reference: `walker_attack.png`, `walker.png`
+
+> The same militiaman as in the references, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Row 1: exact front view. Row 2: exact back view, no face visible. In each row: frame 1 standing still, club held low; frame 2 club raised high above his head; frame 3 the strike. The strike in row 1 comes straight down toward the viewer: the club is strongly foreshortened, its thick end large and low in the middle of the picture. The strike in row 2 goes straight ahead, away from the viewer: arm stretched forward and up, only the end of the club showing above his right shoulder. The club never points to the left or right in frame 3. The club is always in his right hand. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+## walker_walk_down_painted.png, walker_walk_down.png
+
+Reference: `walker_attack_b.png`
+
+> The same militiaman as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. The club is in his right hand, held low, and does not hide the feet. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Picture 4 repeated picture 1. `walk_legs.py` gives it mirrored legs and writes `walker_walk_down.png`; the painted one is the original.
+
+## walker_walk_up_painted.png, walker_walk_up.png
+
+Reference: `walker_attack_b.png`
+
+> The same militiaman as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, walking straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. The club is in his right hand, held low, and does not hide the feet. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Pictures 1 and 6 had the wrong foot; repaired in the same way.
+
+## walker_walk_left.png
+
+Reference: `walker_walk_right.png`, `walker_attack.png`
+
+> The same militiaman as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the left. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. The club is in his right hand, held low, and does not hide the feet. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Not used: the club is in his left hand in pictures 1, 2, 4 and 5 and in his right hand in 3 and 6. Left is `walker_walk_right.png` flipped (proposed).
+
 ## digger.png
 
 Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)

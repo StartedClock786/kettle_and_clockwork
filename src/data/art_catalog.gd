@@ -88,14 +88,24 @@ const TABLE: Dictionary = {
 			&"dash_left": [1, 96, 1.0, false],
 		},
 	},
+	# His left is his right side flipped: on the painted left sheets the club
+	# changes hands from picture to picture.
 	&"walker": {
-		"path": "res://assets/enemies/walker/walker_", "view": SIDE, "head": 44,
-		"base": &"walk",
+		"path": "res://assets/enemies/walker/walker_", "view": FOUR, "head": 44,
+		"base": &"walk_down",
 		"anims": {
-			&"walk": [6, 64, WALK_FPS, true],
-			&"idle": [1, 64, 1.0, true],
-			&"windup": [1, 64, 1.0, false],
-			&"strike": [1, 96, 1.0, false],
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [6, 64, WALK_FPS, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"windup_down": [1, 96, 1.0, false],
+			&"windup_up": [1, 96, 1.0, false],
+			&"windup_right": [1, 96, 1.0, false],
+			&"strike_down": [1, 96, 1.0, false],
+			&"strike_up": [1, 96, 1.0, false],
+			&"strike_right": [1, 96, 1.0, false],
 		},
 	},
 	# His hole is on his spot, so the ground line runs through its middle.

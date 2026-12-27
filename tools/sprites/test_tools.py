@@ -137,7 +137,7 @@ class BuildArt(unittest.TestCase):
             shutil.copy(HERE / "sprites.json", here)
             with self.assertRaises(SystemExit) as stop:
                 build_art.build(here, Path(tmp) / "assets", Path(tmp) / "out")
-            self.assertIn("walker.png", str(stop.exception))
+            self.assertIn("walker_attack.png", str(stop.exception))
             self.assertFalse((Path(tmp) / "assets").exists())
 
 
