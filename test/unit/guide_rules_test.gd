@@ -224,6 +224,56 @@ func test_a_stamp_quest_that_must_wait_does_not_hide_the_others() -> void:
 	assert_str(String(answer.targets[0].goal.district)).is_equal("wharf")
 
 
+## The real quests, with [param quest] at step [param i] and followed.
+func _real_at(quest: StringName, i: int) -> QuestRules:
+	_data.quests = {quest: {"stage": i, "done": false}}
+	_data.quest_followed = quest
+	return QuestRules.new(_data, _real_quests())
+
+
+func _districts(a: GuideRules.Answer) -> Array[String]:
+	var out: Array[String] = []
+	for t: GuideRules.Target in a.targets:
+		out.append(String(t.goal.district))
+	return out
+
+
+func test_at_night_only_stamps_whose_giver_is_there_are_led_to() -> void:
+	var rules: QuestRules = _real_at(StampBook.QUEST, 1)
+	var a: GuideRules.Answer = GuideRules.answer(rules, PARTY, WorldMap.CITADEL, &"wharf")
+	assert_array(_districts(a)).is_equal(["bakers_row", "garrison_steps", "bureau_terrace"])
+	_data.time_phase = DayPhase.NIGHT
+	# Edmund and Dimble are gone, Pendleworth waits day and night: standing in
+	# Edmund's street is not being there.
+	a = GuideRules.answer(rules, PARTY, WorldMap.CITADEL, &"bakers_row")
+	assert_int(a.kind).is_equal(Kind.GOAL)
+	assert_array(_districts(a)).is_equal(["bureau_terrace"])
+	assert_str(a.text).is_empty()
+
+
+func test_at_night_with_only_day_givers_left_it_says_rest_until_day() -> void:
+	var rules: QuestRules = _real_at(StampBook.QUEST, 1)
+	_data.stamps.append(StampBook.PENDING_DECEASED)
+	_data.time_phase = DayPhase.NIGHT
+	var a: GuideRules.Answer = GuideRules.answer(rules, PARTY, WorldMap.CITADEL, &"bakers_row")
+	assert_str(a.text).is_equal("Rest until day.")
+	assert_array(a.doors).is_equal([WorldMap.CAMP])
+	_data.time_phase = DayPhase.DAY
+	a = GuideRules.answer(rules, PARTY, WorldMap.CITADEL, &"bakers_row")
+	assert_int(a.kind).is_equal(Kind.THERE)
+	assert_str(a.text).is_equal("Somewhere around here.")
+
+
+func test_the_quay_asks_for_the_vampire() -> void:
+	var rules: QuestRules = _real_at(VampireRescue.QUEST, VampireRescue.QUAY_STAGE)
+	var a: GuideRules.Answer = GuideRules.answer(rules, PARTY, WorldMap.CITADEL, &"wharf")
+	assert_str(a.text).is_equal("Bring the Vampire.")
+	assert_array(a.doors).is_equal([WorldMap.CAMP])
+	assert_array(QuestLogModel.build(rules, PARTY).rows[0].missing).is_equal(["Bring the Vampire."])
+	a = GuideRules.answer(rules, [&"vampire", &"brute"], WorldMap.CITADEL, &"wharf")
+	assert_int(a.kind).is_equal(Kind.THERE)
+
+
 # --- goals that take turns (chunk 3) ---
 
 func test_a_goal_may_be_open_only_while_a_counter_is_in_its_range() -> void:
