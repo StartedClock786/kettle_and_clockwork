@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cs3nl4belcl24"
-path="res://.godot/imported/walker_windup.png-70a2fafd4267815f1f1e818d63504f21.ctex"
+uid="uid://q6qsc6oqy6eu"
+path="res://.godot/imported/bridge_post_idle.png-0c81a8baa1dda89c1f25b5e90c7204b0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/walker/walker_windup.png"
-dest_files=["res://.godot/imported/walker_windup.png-70a2fafd4267815f1f1e818d63504f21.ctex"]
+source_file="res://assets/props/bridge_post/bridge_post_idle.png"
+dest_files=["res://.godot/imported/bridge_post_idle.png-0c81a8baa1dda89c1f25b5e90c7204b0.ctex"]
 
 [params]
 

@@ -29,6 +29,7 @@ const DETAIL: int = 4
 ## Picture px along one 32 px floor cell in a ground atlas.
 const CELL_PX: int = 64
 const WALK_FPS: float = 8.0
+const WHARF: String = "res://assets/tiles/wharf.png"
 const SIDE: StringName = &"side"
 const FOUR: StringName = &"four"
 const FRAME_HEIGHT: int = 64
@@ -88,14 +89,24 @@ const TABLE: Dictionary = {
 			&"dash_left": [1, 96, 1.0, false],
 		},
 	},
+	# His left is his right side flipped: on the painted left sheets the club
+	# changes hands from picture to picture.
 	&"walker": {
-		"path": "res://assets/enemies/walker/walker_", "view": SIDE, "head": 44,
-		"base": &"walk",
+		"path": "res://assets/enemies/walker/walker_", "view": FOUR, "head": 44,
+		"base": &"walk_down",
 		"anims": {
-			&"walk": [6, 64, WALK_FPS, true],
-			&"idle": [1, 64, 1.0, true],
-			&"windup": [1, 64, 1.0, false],
-			&"strike": [1, 96, 1.0, false],
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [6, 64, WALK_FPS, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"windup_down": [1, 96, 1.0, false],
+			&"windup_up": [1, 96, 1.0, false],
+			&"windup_right": [1, 96, 1.0, false],
+			&"strike_down": [1, 96, 1.0, false],
+			&"strike_up": [1, 96, 1.0, false],
+			&"strike_right": [1, 96, 1.0, false],
 		},
 	},
 	# His hole is on his spot, so the ground line runs through its middle.
@@ -197,6 +208,12 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
 		"anims": {&"idle": [1, 112, 1.0, true]},
 	},
+	# An end post of the Stair Bridge.
+	&"bridge_post": {
+		"path": "res://assets/props/bridge_post/bridge_post_",
+		"view": SIDE, "head": 28, "base": &"idle", "height": 32, "feet": 30,
+		"anims": {&"idle": [1, 16, 1.0, true]},
+	},
 	# The camp's fire ([Campfire]) and the kettle that leads there ([CampDoor]),
 	# painted by tools/sprites/camp_art.py. The
 	# flame is a picture of its own: it alone grows with the Campfire level.
@@ -220,11 +237,25 @@ const TABLE: Dictionary = {
 ## Ground materials ([GroundArt]): material -> {"atlas": the PNG
 ## tools/sprites/ground_tiles.py wrote, "row": where its band starts there, in
 ## cells, "variants": how many pictures lie side by side, "span": how many cells
-## wide and high one picture is}. Optional "texture": a Texture2D in place of
+## wide and high one picture is}. A strip (an edge, a wall, the steps) has a
+## "size" in cells instead of a span. Optional "texture": a Texture2D in place of
 ## the file (tests). A material whose atlas is missing is left out.
 const TILES: Dictionary = {
-	&"mud": {"atlas": "res://assets/tiles/wharf.png", "row": 0, "variants": 4, "span": 3},
-	&"planks": {"atlas": "res://assets/tiles/wharf.png", "row": 3, "variants": 4, "span": 2},
+	&"mud": {"atlas": WHARF, "row": 0, "variants": 4, "span": 3},
+	&"planks": {"atlas": WHARF, "row": 3, "variants": 4, "span": 2},
+	&"wet_mud": {"atlas": WHARF, "row": 5, "variants": 4, "span": 3},
+	&"stone": {"atlas": WHARF, "row": 8, "variants": 3, "span": 3},
+	# The Stair Bridge's deck is the quay's planks.
+	&"bridge": {"atlas": WHARF, "row": 3, "variants": 4, "span": 2},
+	&"wall": {"atlas": WHARF, "row": 11, "variants": 1, "size": Vector2i(4, 1)},
+	&"sea_wall": {"atlas": WHARF, "row": 12, "variants": 1, "size": Vector2i(4, 1)},
+	&"cliff_west": {"atlas": WHARF, "row": 13, "variants": 1, "size": Vector2i(1, 4)},
+	&"quay_edge": {"atlas": WHARF, "row": 17, "variants": 1, "size": Vector2i(8, 1)},
+	&"kerb": {"atlas": WHARF, "row": 18, "variants": 1, "size": Vector2i(8, 1)},
+	&"steps": {"atlas": WHARF, "row": 19, "variants": 1, "size": Vector2i(8, 5)},
+	&"mud_from_west": {"atlas": WHARF, "row": 24, "variants": 1, "size": Vector2i(1, 3)},
+	&"mud_from_east": {"atlas": WHARF, "row": 27, "variants": 1, "size": Vector2i(1, 3)},
+	&"mud_from_north": {"atlas": WHARF, "row": 30, "variants": 1, "size": Vector2i(3, 1)},
 }
 
 ## The tables in use. Tests swap them with [method use] and put them back with
@@ -267,6 +298,11 @@ static func _changed() -> void:
 
 static func entry(id: StringName) -> Dictionary:
 	return entries.get(id, {}) as Dictionary
+
+
+## The cells one picture of a ground material covers.
+static func tile_size(spec: Dictionary) -> Vector2i:
+	return spec.get("size", Vector2i.ONE * int(spec.get("span", 1)))
 
 
 ## True when [param id] is in the table and its base picture is there.

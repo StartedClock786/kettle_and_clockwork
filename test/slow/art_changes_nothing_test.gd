@@ -124,7 +124,7 @@ func test_a_fight_is_the_same_with_art_and_without(scene: String, strike: String
 func test_the_wharfs_ground_art_has_no_say_in_the_floor() -> void:
 	_start("citadel")
 	var tiles: Dictionary = {}
-	for m: String in ["mud", "wet_mud", "planks", "stone", "shallow", "deep", "bridge"]:
+	for m: String in ["mud", "wet_mud", "planks", "stone", "bridge", "steps"]:
 		tiles[StringName(m)] = 1
 	ArtCatalog.use(ArtCatalog.TABLE, TestArt.tiles(tiles))
 	_router.go_to(&"citadel", &"camp_gate")
@@ -134,9 +134,9 @@ func test_the_wharfs_ground_art_has_no_say_in_the_floor() -> void:
 	assert_bool(art.collision_enabled).is_false()
 	assert_int(art.tile_set.get_physics_layers_count()).is_equal(0)
 	var used: Rect2i = art.get_used_rect()
-	# The Wharf, the strip beyond the drawbridge and the camp road; nothing
-	# above its retaining wall.
-	assert_bool(Rect2i(0, 197, 381, 57).encloses(used)).override_failure_message(str(used)).is_true()
+	# The Wharf, the strip beyond the drawbridge and the camp road, and the ways
+	# through its retaining wall; nothing above that.
+	assert_bool(Rect2i(0, 196, 381, 58).encloses(used)).override_failure_message(str(used)).is_true()
 	var floor_now: Array = region.ground.get_used_cells()
 	var bare: int = 0
 	for cell: Vector2i in floor_now:
@@ -146,11 +146,59 @@ func test_the_wharfs_ground_art_has_no_say_in_the_floor() -> void:
 	assert_int(bare).override_failure_message("%d floor tiles unpainted" % bare).is_equal(0)
 
 
+func test_the_wharfs_walls_and_edges_lie_where_they_belong() -> void:
+	_start("edges")
+	_router.go_to(&"citadel", &"camp_gate")
+	var region: Region = _router.current_region()
+	var ground: GroundArt = region.get_node(^"WharfArt") as GroundArt
+	var edges: GroundArt = region.get_node(^"WharfEdges") as GroundArt
+	var wall: GroundArt = region.get_node(^"WharfWall") as GroundArt
+	for layer: GroundArt in [ground, edges, wall]:
+		assert_bool(layer.collision_enabled).is_false()
+		assert_int(layer.tile_set.get_physics_layers_count()).is_equal(0)
+		for m: String in layer.materials:
+			assert_bool(ArtCatalog.TILES.has(StringName(m))).override_failure_message(m).is_true()
+	# The retaining wall is drawn on every wall tile of its row, and only there.
+	for x: int in range(1, 338):
+		var solid: bool = region.ground.get_cell_atlas_coords(Vector2i(x, 196)) != PlaceholderTileset.FLOOR
+		assert_bool(wall.get_cell_source_id(Vector2i(x, 196)) >= 0).override_failure_message(str(x)) \
+			.is_equal(solid)
+	# So is the sea wall.
+	var sea: int = ArtCatalog.TILES[&"sea_wall"]["row"]
+	for x: int in range(1, 338):
+		var solid: bool = region.ground.get_cell_atlas_coords(Vector2i(x, 247)) != PlaceholderTileset.FLOOR
+		assert_bool(edges.get_cell_atlas_coords(Vector2i(x, 247)).y == sea).override_failure_message(str(x)) \
+			.is_equal(solid)
+
+
+func test_the_painted_rivers_are_looks_only_and_make_way_for_the_greybox() -> void:
+	_start("rivers")
+	_router.go_to(&"citadel", &"camp_gate")
+	var rivers: RiverArt = _router.current_region().get_node(^"Rivers") as RiverArt
+	assert_bool(rivers.visible).is_true()
+	assert_array(rivers.find_children("*", "CollisionObject2D", true, false)).is_empty()
+	for i: int in rivers.areas.size():
+		for j: int in range(i + 1, rivers.areas.size()):
+			assert_bool(rivers.areas[i].intersects(rivers.areas[j])).is_false()
+	assert_int(rivers.thing_places.size()).is_equal(rivers.thing_kinds.size())
+	for at: Vector2 in rivers.thing_places:
+		assert_bool(rivers.areas.any(func(r: Rect2) -> bool: return r.has_point(at))) \
+			.override_failure_message(str(at)).is_true()
+	ArtCatalog.set_placeholders(true)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(rivers.visible).is_false()
+	ArtCatalog.set_placeholders(false)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(rivers.visible).is_true()
+
+
 func test_things_a_hero_can_walk_behind_are_y_sorted() -> void:
 	_start("sorted")
 	_router.go_to(&"citadel", &"camp_gate")
 	var region: Region = _router.current_region()
-	for n: String in ["Doors", "Signposts", "Landmarks", "Caches", "Shortcuts", "AuditPosts"]:
+	for n: String in ["Doors", "Signposts", "Landmarks", "Caches", "Shortcuts", "AuditPosts", "WharfProps"]:
 		var box: Node2D = region.get_node(NodePath(n)) as Node2D
 		assert_bool(box.y_sort_enabled).override_failure_message(n).is_true()
 	for s: Node in region.get_node(^"Shortcuts").get_children():
@@ -165,3 +213,6 @@ func test_the_empty_catalog_loads_the_wharf() -> void:
 	assert_object(region.player(1)).is_not_null()
 	assert_bool(region.player(1).hero_sprite.visible).is_false()
 	assert_int((region.get_node(^"WharfArt") as GroundArt).get_used_cells().size()).is_equal(0)
+	assert_int((region.get_node(^"WharfEdges") as GroundArt).get_used_cells().size()).is_equal(0)
+	assert_int((region.get_node(^"WharfWall") as GroundArt).get_used_cells().size()).is_equal(0)
+	assert_bool((region.get_node(^"Rivers") as RiverArt).visible).is_false()
