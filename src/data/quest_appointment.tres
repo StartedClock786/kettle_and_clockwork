@@ -28,4 +28,5 @@ take_items = Array[StringName]([&"appointment_slip"])
 script = ExtResource("1_def")
 quest_id = &"quest_appointment"
 display_name = "The Appointment"
+main = true
 stages = Array[ExtResource("2_stage")]([SubResource("Stage_issue"), SubResource("Stage_stamps"), SubResource("Stage_show")])

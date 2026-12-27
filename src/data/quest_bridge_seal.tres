@@ -21,4 +21,5 @@ take_items = Array[StringName]([&"foreclosure_seal"])
 script = ExtResource("1_def")
 quest_id = &"quest_bridge_seal"
 display_name = "The Foreclosed Bridge"
+main = true
 stages = Array[ExtResource("2_stage")]([SubResource("Stage_seal"), SubResource("Stage_keeper")])

@@ -105,6 +105,10 @@ var purse_extensions: Array[StringName] = []
 var soup_pots: Array[StringName] = []
 ## Gag items bought ([GagItems]).
 var gags_owned: Array[StringName] = []
+## Slice 5.5: the quest the player follows, or empty. An added key, so the
+## version stays 4: a save without it reads as "nothing chosen", and
+## [QuestRules] then picks one.
+var quest_followed: StringName = &""
 
 
 ## The region's saved state, created on first use (that is what makes a

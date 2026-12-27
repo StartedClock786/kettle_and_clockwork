@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GuideTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/guide_tuning.gd" id="1_g"]
+
+[resource]
+script = ExtResource("1_g")
+trail_length = 700.0
+trail_time = 4.0
+step_text_time = 4.0
+near_distance = 160.0
+carriage_hint_distance = 2500.0

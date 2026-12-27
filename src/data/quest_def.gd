@@ -6,6 +6,9 @@ extends Resource
 @export var quest_id: StringName = &""
 @export var display_name: String = ""
 @export var stages: Array[QuestStageDef] = []
+## A main quest: first in the Quest Log, and followed next when the followed
+## quest ends (Slice 5.5 plan section 2 rows 8 and 9).
+@export var main: bool = false
 ## What must hold before the quest can start (Slice 4 plan section 3 rule
 ## 2), or null for none.
 @export var start_conditions: QuestStartConditions = null
@@ -52,6 +55,10 @@ func validate(known_heroes: Array[StringName] = []) -> PackedStringArray:
 		if s.recruit_hero != &"" and not known_heroes.is_empty() \
 				and not known_heroes.has(s.recruit_hero):
 			problems.append("%s: recruits unknown hero '%s'" % [where, s.recruit_hero])
+		for goal: GuideGoal in s.guide_goals:
+			var wrong: String = goal.problem(s.guide_mode) if goal != null else "missing goal"
+			if wrong != "":
+				problems.append("%s: %s" % [where, wrong])
 		if s.objective == QuestStageDef.Objective.COLLECT and not held.has(s.target_id):
 			held.append(s.target_id)
 		if s.objective == QuestStageDef.Objective.HAVE_ALL:

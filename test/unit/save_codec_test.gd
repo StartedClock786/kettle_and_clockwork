@@ -82,7 +82,9 @@ func test_written_file_matches_the_plan_schema() -> void:
 		"time_phase", "caches_opened", "poops_dropped", "counters",
 		# Version 4 (Slice 4.5 section 4.9).
 		"stall_levels", "campfire_level", "tonics", "salts", "until_rest",
-		"health_certificates", "purse_extensions", "soup_pots", "gags_owned"])
+		"health_certificates", "purse_extensions", "soup_pots", "gags_owned",
+		# Slice 5.5 (section 2 row 14), an added key.
+		"quest_followed"])
 	assert_int(d["version"]).is_equal(SaveData.VERSION)
 	assert_array((d["wallet"] as Dictionary).keys()).contains_exactly_in_any_order(
 		["shards", "cores", "coins", "materials"])

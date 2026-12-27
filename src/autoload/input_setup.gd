@@ -13,6 +13,7 @@ const ACTION_SUFFIXES: Array[String] = [
 	"move_left", "move_right", "move_up", "move_down",
 	"aim_left", "aim_right", "aim_up", "aim_down",
 	"attack", "skill", "dash", "interact", "swap", "tonic",
+	"quest_log", "guide",
 ]
 
 ## Default 1P keyboard bindings (suffix -> physical keycode). Plan section 4.1.
@@ -31,6 +32,8 @@ const P1_KEYS: Dictionary = {
 	"interact": KEY_F,
 	"swap": KEY_Q,
 	"tonic": KEY_R,
+	"quest_log": KEY_TAB,
+	"guide": KEY_G,
 }
 
 ## Debug actions: not per player, never part of normal play.

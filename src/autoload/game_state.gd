@@ -630,6 +630,15 @@ func active_hero_for(player: Player) -> StringName:
 	return quests.gate.active_hero(real)
 
 
+## The Quest Log: the player follows [param quest_id] (saved). False when it is
+## not an active quest.
+func follow_quest(quest_id: StringName) -> bool:
+	if not quests.follow(quest_id):
+		return false
+	save()
+	return true
+
+
 ## The Campfire Ledger's Errands page lines.
 func errand_lines() -> Array[String]:
 	return quests.errand_lines()
