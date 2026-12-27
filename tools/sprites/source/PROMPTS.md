@@ -246,6 +246,18 @@ Reference: `wharf_water.png`
 
 For chunk 5, not in the game yet.
 
+## kit_walls_timber.png
+
+Reference: `wharf_kit.png`
+
+> Same art style, outline, shading and level of detail as the reference image. Building blocks for a game: wall pieces only, seen exactly straight on, flat, no perspective. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them. Every block is a full square, completely filled from edge to edge, all exactly the same size. Row 1, dark tarred vertical planks with one horizontal beam along the top edge and one along the bottom edge: left end piece with a thick corner post on its left side; plain middle piece; second middle piece with a few patched boards; right end piece with a thick corner post on its right side. Row 2, the same four pieces in stained cream plaster with dark timber framing. In each row the beams are at the same height in all four blocks, so any block fits seamlessly beside any other. Light from the upper left. Transparent background. No doors, no windows, no roof, no ground, no shadow outside the blocks, no text.
+
+## kit_roofs_slate.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: roof pieces only, the front slope of a roof seen straight on from slightly above, no perspective. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them, all exactly the same size. Row 1, blue-grey slate shingles with a dark wooden ridge beam along the top edge and a straight row of eaves along the bottom edge: left end piece, its left side finished with a wooden edge board and hanging over a little; plain middle piece; second middle piece with missing and patched shingles; right end piece, its right side finished with a wooden edge board. Row 2, the same four pieces in rusty corrugated tin sheets, badly nailed. The sides of the pieces are vertical, not slanted. In each row the ridge, the rows of shingles and the eaves are at the same height in all four blocks, so any block fits seamlessly beside any other. Light from the upper left. Transparent background. No walls, no windows, no chimneys, no ground, no shadow outside the blocks, no text.
+
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not

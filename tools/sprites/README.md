@@ -41,6 +41,9 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   `ArtCatalog.TILES` must say the same. `"rivers"` makes the bed, the deep water,
   the painted bank and the floating things that `src/world/river.gdshader` draws the rivers with;
   their course and banks are in the shader.
+- `house_kit.py` with `houses.json`: puts houses together from building blocks
+  (`kit_*.png`). A new house is a new recipe there, no code; the file's head
+  explains the recipe. `python3 tools/sprites/house_kit.py out/` shows them all.
 - `leaky_ledger.py`: builds the tavern's front from pieces of `wharf_kit.png`.
 - `camp_art.py`: paints the camp's fire and the giant kettle whose door leads
   to camp.

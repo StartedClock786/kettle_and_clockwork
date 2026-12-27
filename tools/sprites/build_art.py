@@ -19,6 +19,7 @@ from PIL import Image
 
 import camp_art
 import ground_tiles
+import house_kit
 import leaky_ledger
 import sprite_cleanup
 
@@ -44,6 +45,9 @@ def build(here, assets, out):
     ground = here / "wharf_ground.json"
     if ground.exists():
         needed += [here / f for f in ground_tiles.sources(json.loads(ground.read_text()))]
+    houses = here / "houses.json"
+    if houses.exists():
+        needed += [here / f for f in house_kit.sources(houses)]
     needed += [here / "source" / n for n in ("wharf_kit.png", "wharf_stairs.png")]
     missing = [p.name for p in needed if not p.exists()]
     if missing:
@@ -53,6 +57,7 @@ def build(here, assets, out):
     rivers = ground_tiles.rivers(here / "wharf_ground.json")
     pictures = {"leaky_ledger_front": leaky_ledger.build(here / "source" / "wharf_kit.png")}
     pictures.update(camp_art.build())
+    pictures.update(house_kit.build(here / "houses.json"))
     pictures["bridge_post"] = bridge_post(here / "source" / "wharf_stairs.png")
 
     for char in characters:

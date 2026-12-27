@@ -13,6 +13,7 @@ from PIL import Image
 
 import build_art
 import ground_tiles
+import house_kit
 import hero_poses
 import sprite_cleanup
 
@@ -139,6 +140,23 @@ class Strips(unittest.TestCase):
                 joint = np.abs(b[:, 0] - b[:, -1]).mean()
                 inside = np.abs(b[:, 1:] - b[:, :-1]).mean((0, 2))
                 self.assertLess(joint, inside.max() * 1.5, name)
+
+
+class Houses(unittest.TestCase):
+    def test_every_recipe_uses_known_blocks_and_builds_a_house_of_its_size(self):
+        kit = house_kit.Kit()
+        for name, house in kit.cfg["houses"].items():
+            for block in sum(house["walls"], []):
+                self.assertIn(block, kit.blocks, name)
+            for block in house["roof"]:
+                self.assertIn(block, kit.roofs, name)
+            for item in house["on"]:
+                self.assertIn(item[0], kit.pieces, name)
+            picture = np.asarray(kit.build(name))
+            self.assertEqual((picture.shape[1], picture.shape[0]), kit.size(name))
+            # No gap between two blocks.
+            middle = picture[-house_kit.BLOCK // 2, house_kit.INSET + 4:-house_kit.INSET - 4, 3]
+            self.assertGreater(middle.min(), 250, name)
 
 
 class BuildArt(unittest.TestCase):

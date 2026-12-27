@@ -68,7 +68,7 @@ func _walk(dir: Vector2, ticks: int) -> void:
 
 
 func test_each_front_fills_the_ground_between_the_wall_and_its_door() -> void:
-	assert_int(_fronts().size()).is_equal(1)
+	assert_int(_fronts().size()).is_equal(4)
 	for front: ArtProp in _fronts():
 		var gate: RegionGate = _door(front)
 		var solid: Rect2 = _solid(front)
@@ -117,12 +117,13 @@ func test_a_hero_is_stopped_by_the_front_beside_the_door() -> void:
 func test_the_door_opens_on_foot_with_and_without_art() -> void:
 	for table: Dictionary in [ArtCatalog.TABLE, _painted()]:
 		ArtCatalog.use(table)
-		_router.go_to(WorldMap.CITADEL, WorldMap.CITADEL_ENTRY_SPAWN)
-		var p: Player = _region().player(1)
-		p.set_physics_process(false)
-		p.global_position = _region().spawn_marker(&"leaky_ledger_door").global_position
-		await _walk(Vector2.UP, 60)
-		assert_str(String(_router.current_scene_id)).is_equal("leaky_ledger")
+		for house: StringName in [&"leaky_ledger", &"bargees_flophouse", &"eel_mongers_shack", &"knot_exactly"]:
+			_router.go_to(WorldMap.CITADEL, WorldMap.CITADEL_ENTRY_SPAWN)
+			var p: Player = _region().player(1)
+			p.set_physics_process(false)
+			p.global_position = _region().spawn_marker(StringName(house + "_door")).global_position
+			await _walk(Vector2.UP, 60)
+			assert_str(String(_router.current_scene_id)).is_equal(String(house))
 
 
 func _painted() -> Dictionary:

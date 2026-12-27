@@ -208,6 +208,22 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
 		"anims": {&"idle": [1, 112, 1.0, true]},
 	},
+	# Put together from building blocks: tools/sprites/houses.json.
+	&"bargees_flophouse_front": {
+		"path": "res://assets/props/bargees_flophouse_front/bargees_flophouse_front_",
+		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	&"eel_mongers_shack_front": {
+		"path": "res://assets/props/eel_mongers_shack_front/eel_mongers_shack_front_",
+		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
+		"anims": {&"idle": [1, 96, 1.0, true]},
+	},
+	&"knot_exactly_front": {
+		"path": "res://assets/props/knot_exactly_front/knot_exactly_front_",
+		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
+		"anims": {&"idle": [1, 96, 1.0, true]},
+	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {
 		"path": "res://assets/props/bridge_post/bridge_post_",

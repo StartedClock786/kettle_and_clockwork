@@ -997,7 +997,7 @@ DOOR_SIZE = (48, 32)
 # Slice 5: buildings with a front (plan sections 2 row 9 and 4.5): interior id
 # -> width in world px. The front is solid from the retaining wall down to the
 # top of the door's trigger, and stands on that line.
-FRONTS = {"leaky_ledger": 224}
+FRONTS = {"leaky_ledger": 224, "bargees_flophouse": 256, "eel_mongers_shack": 192, "knot_exactly": 192}
 
 # --- the Vampire rescue quest (chunk 18; quest doc sections 2, 4 and 6) ---
 # The falls cover the alcove behind them, from the wall row above the Wharf

@@ -1,0 +1,36 @@
+{
+  "sheets": [
+    {"file": "source/kit_walls_timber.png", "kind": "blocks", "rows": [
+      ["tar_left", "tar", "tar_patched", "tar_right"],
+      ["plaster_left", "plaster", "plaster_broken", "plaster_right"]
+    ]},
+    {"file": "source/kit_roofs_slate.png", "kind": "roofs", "rows": [
+      ["slate_left", "slate", "slate_holes", "slate_right"],
+      ["tin_left", "tin", "tin_broken", "tin_right"]
+    ]}
+  ],
+  "pieces": {
+    "door": {"file": "source/wharf_kit.png", "box": [25, 270, 105, 373]},
+    "window": {"file": "source/wharf_kit.png", "box": [417, 284, 464, 350]},
+    "sign": {"file": "source/wharf_kit.png", "box": [818, 283, 929, 349]}
+  },
+  "houses": {
+    "bargees_flophouse": {
+      "walls": [["tar_left", "plaster", "plaster_broken", "tar_right"]],
+      "roof": ["slate_left", "slate_holes", "slate", "slate_right"],
+      "on": [["door", 256, 0, 84], ["window", 44, 48, 32], ["window", 88, 26, 26, "dark"], ["window", 104, 74, 22],
+             ["window", 158, 50, 30, "dark"], ["window", 192, 78, 20], ["window", 330, 46, 28], ["window", 362, 74, 20, "dark"],
+             ["window", 420, 30, 24], ["window", 456, 52, 34, "dark"], ["window", 410, 78, 20], ["sign", 256, 100, 84]]
+    },
+    "eel_mongers_shack": {
+      "walls": [["tar_left", "tar_patched", "tar_right"]],
+      "roof": ["tin_left", "tin_broken", "tin_right"],
+      "on": [["door", 192, 0, 84], ["window", 78, 40, 40]]
+    },
+    "knot_exactly": {
+      "walls": [["plaster_left", "plaster", "plaster_right"]],
+      "roof": ["slate_left", "slate", "slate_right"],
+      "on": [["door", 192, 0, 84], ["window", 66, 40, 40], ["window", 318, 40, 40], ["sign", 192, 100, 84]]
+    }
+  }
+}

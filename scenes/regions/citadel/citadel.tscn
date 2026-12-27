@@ -1027,6 +1027,24 @@ script = ExtResource("33")
 art_id = &"leaky_ledger_front"
 footprint = Rect2(-112, -64, 224, 64)
 
+[node name="EelMongersShackFront" type="Node2D" parent="Fronts"]
+position = Vector2(7024, 6368)
+script = ExtResource("33")
+art_id = &"eel_mongers_shack_front"
+footprint = Rect2(-96, -64, 192, 64)
+
+[node name="BargeesFlophouseFront" type="Node2D" parent="Fronts"]
+position = Vector2(8304, 6368)
+script = ExtResource("33")
+art_id = &"bargees_flophouse_front"
+footprint = Rect2(-128, -64, 256, 64)
+
+[node name="KnotExactlyFront" type="Node2D" parent="Fronts"]
+position = Vector2(10736, 6368)
+script = ExtResource("33")
+art_id = &"knot_exactly_front"
+footprint = Rect2(-96, -64, 192, 64)
+
 [node name="Doors" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -1037,6 +1055,7 @@ target_scene = &"bargees_flophouse"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "The Bargee's Flophouse"
+front_art = &"bargees_flophouse_front"
 
 [node name="BargeesFlophouseSpawn" type="Marker2D" parent="Doors"]
 position = Vector2(8304, 6448)
@@ -1063,6 +1082,7 @@ target_scene = &"eel_mongers_shack"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "Eel-Monger's Shack"
+front_art = &"eel_mongers_shack_front"
 
 [node name="EelMongersShackSpawn" type="Marker2D" parent="Doors"]
 position = Vector2(7024, 6448)
@@ -1076,6 +1096,7 @@ target_scene = &"knot_exactly"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "Knot Exactly"
+front_art = &"knot_exactly_front"
 
 [node name="KnotExactlySpawn" type="Marker2D" parent="Doors"]
 position = Vector2(10736, 6448)
