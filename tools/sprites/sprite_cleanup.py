@@ -24,6 +24,13 @@ What it does, per sheet:
      flipping its `<anim>_right`, frame by frame. A left strip that is also
      drawn is an error. Not for the Brute: his gauntlet would change arms.
 
+  8. With "align": true on a sheet, the frames of one animation are lined up by
+     their upper bodies, so a walk does not jitter sideways with its feet.
+     "anchor" (per row, per picture: [x] or [x, y]) gives the spot it stands on
+     instead, in sheet px, for a picture whose lowest part is not its feet (a
+     hammer on the ground, a hole). "order": {"walk_right": [1, 2, 0]} on a character plays an
+     animation's pictures in another order than the sheet's.
+
 A character's "folder" (e.g. "enemies", "people", "props", "fx") puts it in
 out/<folder>/<name>/ instead of out/<name>/.
 
@@ -207,8 +214,35 @@ def apply_palette(spr, pal_img):
 
 
 # ---------------------------------------------------------------- framing
-def place(spr, frame_w, frame_h, anchor_y, mode, detail=1):
-    """Put sprite in a frame. mode 'feet': feet centre at (w/2, anchor_y).
+def feet_x(spr, detail=1):
+    """The middle of the feet, in px from the picture's left edge."""
+    solid = spr[..., 3] > (0 if detail == 1 else 127)
+    bottom = np.where(solid.any(1))[0][-1] + 1
+    xs = np.where(solid[max(0, bottom - 4 * detail):bottom].any(0))[0]
+    return (xs.min() + xs.max() + 1) / 2
+
+
+def aligned_feet(sprites, detail=1):
+    """One standing spot per picture of an animation: the upper bodies lie on
+    each other, and the feet are in the middle on average."""
+    h = min(s.shape[0] for s in sprites) * 45 // 100
+    w = max(s.shape[1] for s in sprites) * 3
+    rows = np.zeros((len(sprites), h, w), np.float32)
+    for i, s in enumerate(sprites):
+        grey = s[:h, :, :3].mean(2) * 0.5 + 127.0
+        rows[i, :, w // 3:w // 3 + s.shape[1]] = np.where(s[:h, :, 3] > 127, grey, 0)
+    shifts = []
+    reach = w // 6
+    for other in rows:
+        error = [np.abs(rows[0] - np.roll(other, d, 1)).mean() for d in range(-reach, reach + 1)]
+        shifts.append(int(np.argmin(error)) - reach)
+    middle = np.mean([feet_x(s, detail) + d for s, d in zip(sprites, shifts)])
+    return [middle - d for d in shifts]
+
+
+def place(spr, frame_w, frame_h, anchor_y, mode, detail=1, at_x=None):
+    """Put sprite in a frame. mode 'feet': feet centre (or [at_x], px from the
+    picture's left edge) at (w/2, anchor_y).
     mode 'center': bounding box centred in the frame."""
     solid = spr[..., 3] > (0 if detail == 1 else 127)
     ys, xs = np.where(solid)
@@ -217,9 +251,7 @@ def place(spr, frame_w, frame_h, anchor_y, mode, detail=1):
     solid = solid[y0:y1, x0:x1]
     h, w = spr.shape[:2]
     if mode == "feet":
-        foot_rows = solid[max(0, h - 4 * detail):]
-        fx = np.where(foot_rows.any(0))[0]
-        foot_cx = (fx.min() + fx.max() + 1) / 2
+        foot_cx = feet_x(spr, detail) if at_x is None else at_x - x0
         ox, oy = round(frame_w / 2 - foot_cx), anchor_y - h
     else:
         ox, oy = (frame_w - w) // 2, (frame_h - h) // 2
@@ -280,7 +312,8 @@ def main(cfg_path, out_dir):
         target = char["target_height"] * detail
         cdir = out_dir / char.get("folder", "") / name
         (cdir / "frames").mkdir(parents=True, exist_ok=True)
-        raw = []   # (anim, index, sprite_small, frame_w, frame_h, mode)
+        raw = []   # (anim, sprite_small, frame_w, frame_h, mode, at_x, px under the ground line)
+        to_align = {}
         for sheet in char["sheets"]:
             rgba = np.asarray(Image.open(base / sheet["file"]).convert("RGBA"))
             rows = slice_sheet(rgba, sheet.get("cuts"))
@@ -316,26 +349,38 @@ def main(cfg_path, out_dir):
                               char["attack_frame"] if anim in char.get("attack_anims", []) else
                               char["frame"])
                     fw, fh = fw * detail, fh * detail
-                    raw.append([anim, spr, fw, fh, "center" if is_fx else "feet"])
+                    spot = sheet["anchor"][r][i] if "anchor" in sheet else []
+                    at_x = (spot[0] - x0) / scale if spot else None
+                    under = round((y1 - spot[1]) / scale) if len(spot) > 1 else 0
+                    raw.append([anim, spr, fw, fh, "center" if is_fx else "feet", at_x, under])
+                    if sheet.get("align"):
+                        to_align.setdefault(anim, []).append(raw[-1])
+        for group in to_align.values():
+            for one, x in zip(group, aligned_feet([g[1] for g in group], detail)):
+                one[5] = x
         if detail == 1:
             pal = build_palette([r[1] for r in raw], char.get("colours", 32))
             # palette swatch
             cols = np.array(pal.getpalette()[:3 * char.get("colours", 32)], np.uint8).reshape(-1, 3)
             Image.fromarray(np.repeat(np.repeat(cols[None], 16, 0), 16, 1)).save(cdir / f"{name}_palette.png")
         anims = {}
-        for anim, spr, fw, fh, mode in raw:
+        for anim, spr, fw, fh, mode, at_x, under in raw:
             if detail == 1:
                 spr = apply_palette(spr, pal)
             if mode == "center":   # grow fx frames to fit, in 16 px steps
                 ys, xs = (spr[..., 3] > 0).nonzero()
                 h, w = int(np.ptp(ys)) + 1, int(np.ptp(xs)) + 1
                 fw, fh = max(fw, -(-w // (16 * detail)) * 16 * detail), max(fh, -(-h // (16 * detail)) * 16 * detail)
-            frame, clipped, size = place(spr, fw, fh, char["anchor_y"] * detail, mode, detail)
+            frame, clipped, size = place(spr, fw, fh, char["anchor_y"] * detail + under, mode, detail, at_x)
             anims.setdefault(anim, []).append(frame)
             n = len(anims[anim]) - 1
             Image.fromarray(frame).save(cdir / "frames" / f"{name}_{anim}_{n}.png")
             if clipped:
                 report.append(f"  WARNING {anim}_{n}: sprite {size} cut off by {fw}x{fh} frame")
+        for anim, order in char.get("order", {}).items():
+            if sorted(order) != list(range(len(anims[anim]))):
+                sys.exit(f"{name}: order of {anim} does not name each picture once")
+            anims[anim] = [anims[anim][i] for i in order]
         if char.get("mirror"):
             mirror_left(anims, name)
         strips = []

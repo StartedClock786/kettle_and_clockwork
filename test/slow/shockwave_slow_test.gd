@@ -83,7 +83,7 @@ func _labels_near(e: Enemy) -> Array[String]:
 	var out: Array[String] = []
 	for child: Node in get_children():
 		var n: DamageNumber = child as DamageNumber
-		if n != null and n.global_position.distance_to(e.global_position) < 60.0:
+		if n != null and n.global_position.distance_to(e.number_at()) < 60.0:
 			out.append(n.text)
 	return out
 

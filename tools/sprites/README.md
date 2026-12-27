@@ -18,7 +18,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   `"mirror": true` makes the `_left` strips from the `_right` ones (not for the
   Brute: his gauntlet would change arms); `"folder"` is where it goes
   (`enemies`, `people`, `props`, `fx`; heroes by default). Slices named `x_...`
-  or listed in `"unused"` are not copied.
+  or listed in `"unused"` are not copied. For walks, `"align": true` keeps the
+  body from jittering sideways and `"order"` changes the pictures' order;
+  `"anchor"` says where a picture stands when its lowest part is not its feet
+  (the Heavy's hammer, the Digger's hole).
 - `hero_poses.py`: puts the heroes' missing poses (the Gunslinger's shots up and
   down and his dashes, the Vampire's dashes up and down) and fixed walks together
   from the user's sheets, and writes them to `source/` as `gunslinger_moves.png`,
@@ -31,6 +34,11 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `leaky_ledger.py`: builds the tavern's front from pieces of `wharf_kit.png`.
 - `camp_art.py`: paints the camp's fire and the giant kettle whose door leads
   to camp.
+
+Chunk 3's enemies are in with what is painted so far. When a missing sheet
+arrives, add it to `sprites.json` and its strips to `ArtCatalog`: the Shooter's
+and Shielded's walks, the Heavy's walks left, down and up, the Shielded's shield
+(`shielded_shield`), the Walker in 4 directions.
 
 A new animation or material also needs its line in `src/data/art_catalog.gd`. To
 check sizes, open `scenes/debug/sprite_preview.tscn` and press F6.

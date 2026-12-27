@@ -38,7 +38,7 @@ Reference: `vampire_directions.png`, `brute_directions.png`
 
 ## Enemies, Slice 5 chunk 3 (27 Dec 2026)
 
-Not in the game yet: `sprites.json` and `ArtCatalog` have no entries for them. The
+In the game since 27 Dec 2026. The
 prompts are the ones suggested; correct them here if the wording was changed.
 Images still to be made are listed in the Project's Slice 5 Enemy Walking Prompts doc.
 

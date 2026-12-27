@@ -27,6 +27,9 @@ var art_id: StringName = &""
 var facing: StringName = &"down"
 
 var _seen: int = 0
+## The last sideways direction shown, for a figure whose front or back is not
+## drawn yet.
+var _side: StringName = &"right"
 
 
 func _init() -> void:
@@ -153,7 +156,8 @@ static func _offset_for(id: StringName) -> Vector2:
 		* ArtCatalog.detail(id))
 
 
-## The strip for [param pose] facing [param to], or empty.
+## The strip for [param pose] facing [param to], or empty. A pose without a
+## direction in its name (the Digger's mound) is the same from everywhere.
 func _strip_for(pose: StringName, to: StringName) -> StringName:
 	if is_side_view():
 		return pose if sprite_frames.has_animation(pose) else &""
@@ -164,7 +168,7 @@ func _strip_for(pose: StringName, to: StringName) -> StringName:
 		anim = StringName("%s_right" % pose)
 		if sprite_frames.has_animation(anim):
 			return anim
-	return &""
+	return pose if sprite_frames.has_animation(pose) else &""
 
 
 ## Mirrors a strip that is drawn facing right only.
@@ -172,15 +176,23 @@ func _set_flip(anim: StringName) -> void:
 	flip_h = facing == &"left" and (is_side_view() or String(anim).ends_with("_right"))
 
 
+## Walks or stands. Where walking is not drawn, it stands; where neither is
+## (the Heavy from the front), it is seen from the side it last showed.
 func _play_walk(moving: bool) -> void:
+	if facing == &"left" or facing == &"right":
+		_side = facing
 	var anim: StringName = _strip_for(&"walk", facing)
-	if not moving:
+	if not moving or anim == &"":
 		var idle: StringName = _strip_for(&"idle", facing)
 		if idle != &"":
 			anim = idle
 	if anim == &"":
-		return
-	_set_flip(anim)
+		anim = _strip_for(&"walk", _side)
+		if anim == &"":
+			return
+		flip_h = _side == &"left" and String(anim).ends_with("_right")
+	else:
+		_set_flip(anim)
 	if moving:
 		if animation != anim or not is_playing():
 			play(anim)

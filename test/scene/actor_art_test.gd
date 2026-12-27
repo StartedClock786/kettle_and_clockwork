@@ -139,6 +139,98 @@ func test_a_pending_enemy_lies_on_its_side_and_stands_up_again() -> void:
 	assert_that(w.body_sprite.modulate).is_equal(Color.WHITE)
 
 
+# --- the game's own enemy sheets (chunk 3) ---
+
+func test_the_digger_shows_mound_strike_and_rest_in_every_direction() -> void:
+	ArtCatalog.reset()
+	var d: Digger = _enemy("digger") as Digger
+	var sprite: ActorSprite = d.body_sprite
+	d.velocity = Vector2(0, 80)
+	d.update_sprite()
+	assert_str(sprite.animation).is_equal("mound")
+	d.velocity = Vector2.ZERO
+	d.burrow.tick(0.001, true)
+	d.burrow.tick(d.stats.telegraph_time + 0.001, true)
+	assert_bool(d.burrow.is_striking()).is_true()
+	for dir: Array in [[Vector2.DOWN, "down"], [Vector2.UP, "up"], [Vector2.LEFT, "left"], [Vector2.RIGHT, "right"]]:
+		d.facing = dir[0]
+		d.update_sprite()
+		assert_str(sprite.animation).is_equal("strike_" + dir[1])
+		assert_bool(sprite.flip_h).is_false()
+	d.burrow.tick(d.stats.attack_active + 0.001, false)
+	assert_bool(d.burrow.is_exposed()).is_true()
+	d.facing = Vector2.UP
+	d.velocity = Vector2(90, 0)  # knocked back
+	d.update_sprite()
+	assert_str(sprite.animation).is_equal("idle_up")
+
+
+func test_a_pending_digger_stays_upright_in_his_hole() -> void:
+	ArtCatalog.reset()
+	var d: Digger = _enemy("digger") as Digger
+	d.pending = PendingState.new()
+	d.pending.start(3.0)
+	d.update_sprite()
+	assert_float(d.body_sprite.rotation).is_equal(0.0)
+	assert_vector(d.body_sprite.position).is_equal(Vector2.ZERO)
+	assert_that(d.body_sprite.modulate).is_equal(Enemy.PENDING_COLOR)
+	assert_bool(String(d.body_sprite.animation).begins_with("idle_")).is_true()
+
+
+func test_the_loot_runner_runs_stands_and_pants_in_every_direction() -> void:
+	ArtCatalog.reset()
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"loot_runner")
+	for dir: Array in [[Vector2.DOWN, "down"], [Vector2.UP, "up"], [Vector2.LEFT, "left"], [Vector2.RIGHT, "right"]]:
+		s.show_state(dir[0], true)
+		assert_str(s.animation).is_equal("walk_" + dir[1])
+		assert_int(s.sprite_frames.get_frame_count(s.animation)).is_equal(6)
+		assert_bool(s.flip_h).is_false()
+		s.show_state(dir[0], false)
+		assert_str(s.animation).is_equal("idle_" + dir[1])
+		s.show_state(dir[0], false, &"stumble")
+		assert_str(s.animation).is_equal("stumble_" + dir[1])
+
+
+func test_a_walk_that_is_not_drawn_stands_or_is_seen_from_the_side() -> void:
+	var table: Dictionary = TestArt.entries()
+	table[&"stands"] = TestArt._four(&"idle_down", {&"idle": 1})
+	table[&"side_only"] = TestArt._entry(ArtCatalog.FOUR, &"walk_right", {&"walk_right": 6})
+	ArtCatalog.use(table)
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"stands")
+	s.show_state(Vector2.UP, true)
+	assert_str(s.animation).is_equal("idle_up")
+	s.set_art(&"side_only")
+	for step: Array in [[Vector2.LEFT, true], [Vector2.UP, true], [Vector2.DOWN, true], [Vector2.RIGHT, false], [Vector2.DOWN, false]]:
+		s.show_state(step[0], true)
+		assert_str(s.animation).is_equal("walk_right")
+		assert_bool(s.flip_h).is_equal(step[1])
+
+
+func test_only_militia_without_art_get_the_drawn_scarf() -> void:
+	ArtCatalog.reset()
+	var w: Enemy = _enemy("walker")
+	assert_bool(w._needs_scarf()).is_false()
+	w.militia = true
+	assert_bool(w._needs_scarf()).is_false()
+	ArtCatalog.set_placeholders(true)
+	w.body_sprite.set_art(&"walker")
+	assert_bool(w._needs_scarf()).is_true()
+
+
+func test_every_attack_pose_is_drawn_in_every_direction() -> void:
+	ArtCatalog.reset()
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	for figure: Array in [[&"shooter", [&"aim", &"shoot"]], [&"heavy", [&"windup", &"slam", &"stagger"]],
+			[&"shielded", [&"windup", &"strike"]]]:
+		s.set_art(figure[0])
+		for pose: StringName in figure[1]:
+			for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+				assert_bool(s.show_pose(pose, dir)).override_failure_message(
+					"%s %s %s" % [figure[0], pose, dir]).is_true()
+
+
 # --- the shield ---
 
 func test_shield_and_body_can_point_different_ways() -> void:

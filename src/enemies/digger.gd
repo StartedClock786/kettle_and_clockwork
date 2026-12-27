@@ -117,6 +117,11 @@ func _sprite_pose() -> StringName:
 	return &"strike" if burrow.is_striking() else &"surfaced"
 
 
+## He sits in his hole, and the hole cannot tip over.
+func _slumps_over() -> bool:
+	return false
+
+
 func _windup_share() -> float:
 	if burrow == null or burrow.state != BurrowCycle.State.TELEGRAPH:
 		return 0.0
