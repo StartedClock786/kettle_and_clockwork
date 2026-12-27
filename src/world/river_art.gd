@@ -9,6 +9,7 @@ extends Node2D
 const SHADER: Shader = preload("res://src/world/river.gdshader")
 const BED: String = "res://assets/tiles/river_bed.png"
 const DEEP: String = "res://assets/tiles/river_deep.png"
+const BANK: String = "res://assets/tiles/river_bank.png"
 const THINGS: String = "res://assets/tiles/river_things.png"
 ## One floating thing on the sheet, in picture px (2 to a world px).
 const THING_PX: Vector2 = Vector2(192, 112)
@@ -28,7 +29,8 @@ var _sheet: Texture2D
 ## True when the painted rivers replace the greybox water.
 static func painted() -> bool:
 	return not ArtCatalog.placeholders and not ArtCatalog.tiles.is_empty() \
-		and ResourceLoader.exists(BED, "Texture2D") and ResourceLoader.exists(DEEP, "Texture2D")
+		and ResourceLoader.exists(BED, "Texture2D") and ResourceLoader.exists(DEEP, "Texture2D") \
+		and ResourceLoader.exists(BANK, "Texture2D")
 
 
 func _ready() -> void:
@@ -57,6 +59,7 @@ func _refresh() -> void:
 		mat.shader = SHADER
 		mat.set_shader_parameter(&"bed", load(BED))
 		mat.set_shader_parameter(&"deep", load(DEEP))
+		mat.set_shader_parameter(&"bank", load(BANK))
 		material = mat
 		if ResourceLoader.exists(THINGS, "Texture2D"):
 			_sheet = load(THINGS) as Texture2D

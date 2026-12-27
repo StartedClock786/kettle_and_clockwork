@@ -130,6 +130,32 @@ def sources(cfg):
     return river + [s["file"] for s in cfg["sheets"]] + [s["file"] for s in cfg.get("strips", []) if "file" in s]
 
 
+def bank(sheet, spec):
+    """The painted bank (rim, earth edge, foam, shallows, dark water) as one long
+    strip that repeats: the picture and its mirror image. Above the rim it is
+    see-through. In the mirrored half the driftwood ("calm" boxes) is painted
+    over, or every stick would show twice as often."""
+    x, y, w, h = spec["box"]
+    piece = np.asarray(sheet.crop((x, y, x + w, y + h)))[..., :3].astype(np.float32)
+    # The rim: the strongest step from light ground to dark earth.
+    light = nd.gaussian_filter(piece.mean(2), (0.8, 2.0))
+    step_ = light[4:24] - light[7:27]
+    rim = nd.gaussian_filter1d((np.argmax(step_, 0) + 4).astype(np.float32), 2.0)
+    alpha = np.clip(np.arange(h)[:, None] - rim[None] + 1.5, 0, 1)
+    calm = piece.copy()
+    for x0, y0, x1, y1 in spec["calm"]:
+        m = np.zeros((h, w), np.float32)
+        m[y0:y1, x0:x1] = 1
+        m = nd.gaussian_filter(m, 2.0)[..., None]
+        # The same height elsewhere along the bank, where nothing floats.
+        row = np.median(piece[:, 78:138], 1, keepdims=True)
+        drift = nd.gaussian_filter(np.roll(piece, x0 - 78, 1) - row, (1, 2, 0))
+        calm = calm * (1 - m) + (row + drift * 0.7) * m
+    both = np.concatenate([piece, calm[:, ::-1]], 1)
+    both = np.dstack([both, np.concatenate([alpha, alpha[:, ::-1]], 1) * 255])
+    return Image.fromarray(np.clip(both, 0, 255).astype(np.uint8))
+
+
 def rivers(cfg_path):
     """What the river shader is made of: the bed and the deep water, each one
     picture that repeats, and the sheet of floating things."""
@@ -151,6 +177,7 @@ def rivers(cfg_path):
         out["river_" + name] = Image.fromarray(np.clip(tiles[0], 0, 255).astype(np.uint8))
     things = cfg["things"]
     sheet = Image.open(cfg_path.parent / things["file"]).convert("RGBA")
+    out["river_bank"] = bank(sheet, cfg["bank"])
     strip_ = Image.new("RGBA", (192 * len(things["boxes"]), 112))
     for i, (x, y, w, h) in enumerate(things["boxes"]):
         strip_.paste(sheet.crop((x, y, x + w, y + h)), (192 * i + (192 - w) // 2, (112 - h) // 2))

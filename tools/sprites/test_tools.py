@@ -134,7 +134,8 @@ class Strips(unittest.TestCase):
             if name == "river_things":
                 continue
             a = np.asarray(img).astype(int)
-            for b in (a, a.swapaxes(0, 1)):
+            # The bank runs on sideways only.
+            for b in (a,) if name == "river_bank" else (a, a.swapaxes(0, 1)):
                 joint = np.abs(b[:, 0] - b[:, -1]).mean()
                 inside = np.abs(b[:, 1:] - b[:, :-1]).mean((0, 2))
                 self.assertLess(joint, inside.max() * 1.5, name)

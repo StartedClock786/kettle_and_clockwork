@@ -249,7 +249,8 @@ For chunk 5, not in the game yet.
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not
-recorded. The driftwood, lilies, flotsam and weed in the rivers are from `wharf_water.png`. The Leaky Ledger's front is put together from `wharf_kit.png`.
+recorded. The driftwood, lilies, flotsam and weed in the rivers are from `wharf_water.png`, and so is
+the bank on both sides of them (second row, first picture). The Leaky Ledger's front is put together from `wharf_kit.png`.
 
 ## brute_*.png, vampire_*.png
 

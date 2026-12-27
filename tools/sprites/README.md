@@ -38,8 +38,8 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   Also cuts the edges, banks and walls out of long strips (`"strips"`: one repeat
   of each), fades the mud into the wet
   mud, and straightens the painted steps. It prints each band's row in the atlas;
-  `ArtCatalog.TILES` must say the same. `"rivers"` makes the bed, the deep water
-  and the floating things that `src/world/river.gdshader` draws the rivers with;
+  `ArtCatalog.TILES` must say the same. `"rivers"` makes the bed, the deep water,
+  the painted bank and the floating things that `src/world/river.gdshader` draws the rivers with;
   their course and banks are in the shader.
 - `leaky_ledger.py`: builds the tavern's front from pieces of `wharf_kit.png`.
 - `camp_art.py`: paints the camp's fire and the giant kettle whose door leads
