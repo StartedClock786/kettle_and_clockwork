@@ -201,28 +201,29 @@ const TABLE: Dictionary = {
 		},
 	},
 	# A wall-side front stands on the line at the top of its door's trigger and
-	# is painted 16 art px further down, past the door: the roof stays below
-	# Baker's Row, and a hero in the doorway is in front of it.
+	# is painted 16 art px further down, past the door, so a hero in the
+	# doorway is in front of it. The roof reaches 64 world px into Baker's Row;
+	# the front goes see-through while a hero is behind it. Put together from
+	# building blocks: tools/sprites/houses.json.
 	&"leaky_ledger_front": {
 		"path": "res://assets/props/leaky_ledger_front/leaky_ledger_front_",
-		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
-		"anims": {&"idle": [1, 112, 1.0, true]},
+		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
+		"anims": {&"idle": [1, 144, 1.0, true]},
 	},
-	# Put together from building blocks: tools/sprites/houses.json.
 	&"bargees_flophouse_front": {
 		"path": "res://assets/props/bargees_flophouse_front/bargees_flophouse_front_",
-		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
-		"anims": {&"idle": [1, 128, 1.0, true]},
+		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
+		"anims": {&"idle": [1, 192, 1.0, true]},
 	},
 	&"eel_mongers_shack_front": {
 		"path": "res://assets/props/eel_mongers_shack_front/eel_mongers_shack_front_",
-		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
-		"anims": {&"idle": [1, 96, 1.0, true]},
+		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
+		"anims": {&"idle": [1, 144, 1.0, true]},
 	},
 	&"knot_exactly_front": {
 		"path": "res://assets/props/knot_exactly_front/knot_exactly_front_",
-		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
-		"anims": {&"idle": [1, 96, 1.0, true]},
+		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
+		"anims": {&"idle": [1, 144, 1.0, true]},
 	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {

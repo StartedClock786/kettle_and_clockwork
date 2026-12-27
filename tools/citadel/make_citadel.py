@@ -997,7 +997,10 @@ DOOR_SIZE = (48, 32)
 # Slice 5: buildings with a front (plan sections 2 row 9 and 4.5): interior id
 # -> width in world px. The front is solid from the retaining wall down to the
 # top of the door's trigger, and stands on that line.
-FRONTS = {"leaky_ledger": 224, "bargees_flophouse": 256, "eel_mongers_shack": 192, "knot_exactly": 192}
+FRONTS = {"leaky_ledger": 288, "bargees_flophouse": 384, "eel_mongers_shack": 288, "knot_exactly": 288}
+# Doors moved from the spot the layout finds for them, in world px. Knot
+# Exactly's front would stand 64 px in the east river (x 10816 on).
+DOOR_MOVES = {"knot_exactly": (-96, 0)}
 
 # --- the Vampire rescue quest (chunk 18; quest doc sections 2, 4 and 6) ---
 # The falls cover the alcove behind them, from the wall row above the Wharf
@@ -1457,6 +1460,9 @@ def plan():
                 for p in candidates_in_cell(cell, did):
                     if door_ok(p, lay):
                         iid, name, _, _ = todo.pop(0)
+                        if iid in DOOR_MOVES:
+                            p = (p[0] + DOOR_MOVES[iid][0], p[1] + DOOR_MOVES[iid][1])
+                            assert door_ok(p, lay), iid
                         lay.doors.append((iid, name, did, p))
                         lay.add(p)
                         lay.report.append("shell %s -> cell %s" % (iid, cell))
@@ -1985,7 +1991,8 @@ def write_citadel(lay):
             sc.node(pascal(iid) + "Front", "Node2D", "Fronts", [
                 ("position", vec((p[0], y + h))), ("script", prop),
                 ("art_id", '&"%s_front"' % iid),
-                ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h))])
+                ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h)),
+                ("fades", "true")])
 
     sc.node("Doors", "Node2D", ".", YSORT)
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):

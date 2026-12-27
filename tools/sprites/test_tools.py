@@ -160,6 +160,24 @@ class Houses(unittest.TestCase):
             middle = picture[-house_kit.BLOCK // 2, house_kit.INSET + 4:-house_kit.INSET - 4, 3]
             self.assertGreater(middle.min(), 250, name)
 
+    def test_the_ridge_runs_on_from_one_roof_block_to_the_next(self):
+        kit, size = house_kit.Kit(), house_kit.BLOCK
+        for name, house in kit.cfg["houses"].items():
+            wide, high = kit.size(name)
+            roof = np.asarray(kit._whole_roof(house["roof"], wide, high))
+            for x in range(size, wide, size):
+                left, right = house_kit.ridge(roof[:, x - 12:x - 4]), house_kit.ridge(roof[:, x + 4:x + 12])
+                self.assertLessEqual(abs(left - right), 2, (name, x))
+
+    def test_the_quay_doors_are_as_tall_as_the_brute(self):
+        # He is 91 world px tall; one picture px is half a world px.
+        kit = house_kit.Kit()
+        for name in ("leaky_ledger", "bargees_flophouse", "eel_mongers_shack", "knot_exactly"):
+            door = next(p for p in kit.cfg["houses"][name]["on"] if p[0].startswith("door"))
+            art = kit.pieces[door[0]]
+            high = art.shape[0] / art.shape[1] * door[3] * house_kit.BLOCK / 100
+            self.assertGreaterEqual(high / 2, 90, name)
+
 
 class BuildArt(unittest.TestCase):
     def test_it_makes_the_art_that_is_in_the_game(self):

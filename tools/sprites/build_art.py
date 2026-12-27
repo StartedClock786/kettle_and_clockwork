@@ -6,7 +6,7 @@ it where ArtCatalog looks for it.
   python3 tools/sprites/build_art.py [work folder]
 
 Figures: sprites.json (sprite_cleanup.py). Ground: wharf_ground.json
-(ground_tiles.py). The Leaky Ledger: leaky_ledger.py. Camps: camp_art.py. Previews and the report
+(ground_tiles.py). Houses: houses.json (house_kit.py). Camps: camp_art.py. Previews and the report
 stay in the work folder (default: tools/sprites/out). Import the project in
 Godot afterwards (opening the editor does it).
 """
@@ -20,7 +20,6 @@ from PIL import Image
 import camp_art
 import ground_tiles
 import house_kit
-import leaky_ledger
 import sprite_cleanup
 
 HERE = Path(__file__).resolve().parent
@@ -48,15 +47,14 @@ def build(here, assets, out):
     houses = here / "houses.json"
     if houses.exists():
         needed += [here / f for f in house_kit.sources(houses)]
-    needed += [here / "source" / n for n in ("wharf_kit.png", "wharf_stairs.png")]
+    needed += [here / "source" / n for n in ("wharf_stairs.png",)]
     missing = [p.name for p in needed if not p.exists()]
     if missing:
         sys.exit("Missing in %s: %s" % (here / "source", ", ".join(missing)))
     sprite_cleanup.main(here / "sprites.json", out)
     ground_tiles.make(here / "wharf_ground.json", out / "wharf.png", out)
     rivers = ground_tiles.rivers(here / "wharf_ground.json")
-    pictures = {"leaky_ledger_front": leaky_ledger.build(here / "source" / "wharf_kit.png")}
-    pictures.update(camp_art.build())
+    pictures = camp_art.build()
     pictures.update(house_kit.build(here / "houses.json"))
     pictures["bridge_post"] = bridge_post(here / "source" / "wharf_stairs.png")
 

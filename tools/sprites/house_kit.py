@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
 house_kit.py - puts houses together from building blocks (Slice 5, plan
-section 2 row 23). BLOCK is one block's size in picture px: 128 = 2 x 2 floor
-tiles, 192 = 3 x 3. Recipes count in hundredths of a block, so changing BLOCK
+section 2 rows 23 and 25). BLOCK is one block's size in picture px: 192 = 3 x 3
+floor tiles. Recipes count in hundredths of a block, so changing BLOCK
 changes every house.
 
 houses.json holds:
   "sheets"  the block sheets and the names of their pieces, row by row. "blocks"
             fill a whole block, "roofs" too, but their ends and eaves hang over
             a little; "pieces" are laid on top.
+            "cuts": single pieces of an older sheet, each by its box
+            [left, top, right, bottom].
   "houses"  the recipes:
       "walls"  the storeys, the top one first, each a list of blocks
       "roof"   a list of roof blocks, one per block of width ([] = none);
@@ -32,7 +34,7 @@ from PIL import Image
 from sprite_cleanup import shrink_soft, slice_sheet
 
 HERE = Path(__file__).resolve().parent
-BLOCK = 128
+BLOCK = 192
 INSET = BLOCK * 7 // 128    # the walls stand in from the roof's sides
 EAVES = BLOCK * 10 // 128   # the roof hangs over the wall
 SHADE = BLOCK * 20 // 128   # the shadow under the eaves
@@ -44,6 +46,11 @@ def scaled(piece, width, height):
     return Image.fromarray(shrink_soft(piece, by) if by > 1 else piece).resize((width, height), Image.LANCZOS)
 
 
+def ridge(columns):
+    """The first solid row at the edge of a roof block."""
+    return int(np.median((columns[:, :, 3] > 128).argmax(axis=0)))
+
+
 class Kit:
     def __init__(self, config=HERE / "houses.json"):
         config = Path(config)
@@ -52,6 +59,10 @@ class Kit:
         open_ = lambda f: np.asarray(Image.open(config.parent / f).convert("RGBA"))
         for sheet in self.cfg["sheets"]:
             rgba = open_(sheet["file"])
+            if sheet["kind"] == "cuts":
+                for name, (x0, y0, x1, y1) in sheet["boxes"].items():
+                    self.pieces[name] = rgba[y0:y1, x0:x1]
+                continue
             rows = slice_sheet(rgba)
             if [len(r) for r in rows] != [len(r) for r in sheet["rows"]]:
                 sys.exit(f"{sheet['file']}: found {[len(r) for r in rows]} pieces, config lists "
@@ -60,6 +71,7 @@ class Kit:
             for names, boxes in zip(sheet["rows"], rows):
                 for name, (x0, y0, x1, y1) in zip(names, boxes):
                     into[name] = rgba[y0:y1, x0:x1]
+
     def size(self, name):
         house = self.cfg["houses"][name]
         return (len(house["walls"][0]) * BLOCK, (len(house["walls"]) + (1 if house["roof"] else 0)) * BLOCK)
@@ -88,10 +100,8 @@ class Kit:
         level = [p for p in house["on"] if "level" in p]
         for piece in [p for p in house["on"] if p not in level and "above" not in p]:
             self._hang(out, piece, high)
-        for i, block in enumerate(house["roof"]):
-            early = 2 if i else 0
-            late = 0 if i == len(house["roof"]) - 1 else 1
-            self._lay(out, scaled(self._roof(block), BLOCK + early + late, BLOCK + EAVES), i * BLOCK - early, 0)
+        if house["roof"]:
+            out.alpha_composite(self._whole_roof(house["roof"], wide, high))
         for piece in [p for p in house["on"] if p not in level and "above" in p]:
             self._hang(out, piece, high)
         if tilt:
@@ -107,6 +117,31 @@ class Kit:
 
     def _roof(self, name):
         return self.roofs[name[:-1]][:, ::-1] if name.endswith("~") else self.roofs[name]
+
+    def _whole_roof(self, names, wide, high):
+        """The roof blocks side by side. All are shrunk by the same factor (the
+        end blocks are taller, for their posts), and each is slid up or down,
+        column by column, until the ridge meets its neighbour's."""
+        out = Image.new("RGBA", (wide, high))
+        arts = [self._roof(n) for n in names]
+        by = (BLOCK + EAVES) / max(a.shape[0] for a in arts)
+        last = len(arts) - 1
+        placed = []
+        for i, art in enumerate(arts):
+            early, late = 2 if i else 0, 0 if i == last else 1
+            img = np.asarray(scaled(art, BLOCK + early + late, round(art.shape[0] * by)))
+            placed.append((img, i * BLOCK - early, ridge(img[:, :8]) if i else None,
+                           ridge(img[:, -8:]) if i < last else None))
+        line = max([r for p in placed for r in p[2:] if r is not None], default=0)
+        for img, x, left, right in placed:
+            left, right = (right if left is None else left), (left if right is None else right)
+            if left is None:
+                left = right = line
+            slid = np.zeros((img.shape[0] + line, *img.shape[1:]), np.uint8)
+            for c, down in enumerate(np.linspace(line - left, line - right, img.shape[1]).round().astype(int)):
+                slid[down:down + img.shape[0], c] = img[:, c]
+            self._lay(out, Image.fromarray(slid), x, 0)
+        return out
 
     def _hang(self, out, item, high):
         name, x, y, width = item[0], *(v * BLOCK / 100 for v in item[1:4])

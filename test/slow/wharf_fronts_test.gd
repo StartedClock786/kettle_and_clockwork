@@ -1,31 +1,33 @@
 extends GdUnitTestSuite
 ## Slice 5 chunk 1: the building fronts on the Floodgate Wharf (plan sections
-## 2 rows 9 and 10, and 4.5). A front is solid behind its door, the door still
-## works on foot, nothing placed by the layout is inside it, and it stays below
-## Baker's Row. The same with and without art.
+## 2 rows 9, 11 and 25, and 4.5). A front is solid behind its door, the door still
+## works on foot, and nothing placed by the layout is inside it: the same with and
+## without art. Its roof reaches 64 px into Baker's Row, hides nothing placed
+## there, and goes see-through for a hero behind it.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
 const DT: float = 1.0 / 60.0
 ## The bottom of the retaining wall, and the highest a front may reach.
 const WALL_FOOT: float = 6304.0
-const HIGHEST: float = 6272.0
+const HIGHEST: float = 6208.0
 
 var _dir: String
+var _gs: Node
 var _router: Node
 
 
 func before_test() -> void:
 	_dir = create_temp_dir("fronts_%d" % Time.get_ticks_usec())
-	var gs: Node = auto_free(GAME_STATE.new())
-	gs.configure(SaveStore.new(_dir))
-	add_child(gs)
+	_gs = auto_free(GAME_STATE.new())
+	_gs.configure(SaveStore.new(_dir))
+	add_child(_gs)
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
 	_router = auto_free(SCENE_ROUTER.new())
-	_router.configure(gs, host)
+	_router.configure(_gs, host)
 	add_child(_router)
-	gs.new_game()
+	_gs.new_game()
 	_router.start_game()
 	_router.go_to(WorldMap.CITADEL, WorldMap.CITADEL_ENTRY_SPAWN)
 
@@ -80,7 +82,7 @@ func test_each_front_fills_the_ground_between_the_wall_and_its_door() -> void:
 		assert_float(solid.size.x).is_equal(entry["anims"][&"idle"][1] * ArtCatalog.ART_SCALE)
 		assert_float(front.global_position.y - ArtCatalog.feet(front.art_id) * ArtCatalog.ART_SCALE) \
 			.is_greater_equal(HIGHEST)
-		assert_int(ArtCatalog.frame_height(front.art_id)).is_less_equal(64)
+		assert_int(ArtCatalog.frame_height(front.art_id)).is_less_equal(96)
 
 
 func test_nothing_the_layout_placed_is_inside_a_front() -> void:
@@ -97,6 +99,54 @@ func test_nothing_the_layout_placed_is_inside_a_front() -> void:
 				assert_bool(area.has_point((node as Node2D).global_position)) \
 					.override_failure_message(str(node.get_path())).is_false()
 		assert_int(seen).is_greater(200)
+
+
+func test_nothing_on_bakers_row_lies_under_a_roof() -> void:
+	var region: Region = _region()
+	var spots: Array[Node] = get_tree().get_nodes_in_group(&"poi")
+	spots.append_array(region.find_children("*", "Marker2D", true, false))
+	spots.append_array(region.find_children("*", "CharacterBody2D", true, false))
+	for front: ArtProp in _fronts():
+		var solid: Rect2 = _solid(front)
+		var roof := Rect2(solid.position.x, HIGHEST, solid.size.x, WALL_FOOT - HIGHEST)
+		for node: Node in spots:
+			if node is Node2D and region.is_ancestor_of(node):
+				assert_bool(roof.has_point((node as Node2D).global_position)) \
+					.override_failure_message(str(node.get_path())).is_false()
+		# Nor does a patrol walk through it.
+		for c: EncounterCluster in region.clusters():
+			var line: Line2D = c.get_node_or_null(^"Path") as Line2D
+			var path: PackedVector2Array = line.global_transform * line.points if line != null \
+				else PackedVector2Array()
+			for i: int in maxi(path.size() - 1, 0):
+				for step: int in 101:
+					assert_bool(roof.has_point(path[i].lerp(path[i + 1], step / 100.0))) \
+						.override_failure_message(str(c.get_path())).is_false()
+
+
+func test_a_front_goes_see_through_for_either_player_on_bakers_row() -> void:
+	_gs.player_count = 2
+	_gs.new_game()
+	_router.start_game()
+	_router.go_to(WorldMap.CITADEL, WorldMap.CITADEL_ENTRY_SPAWN)
+	for front: ArtProp in _fronts():
+		for index: int in [1, 2]:
+			var p: Player = _region().player(index)
+			p.set_physics_process(false)
+			var was: Vector2 = p.global_position
+			p.global_position = Vector2(front.global_position.x + 60.0, 6240.0)
+			front.update_fade()
+			assert_float(front.picture.modulate.a).is_equal_approx(Tuning.art.behind_alpha, 0.001)
+			# In front of the house nothing is hidden.
+			p.global_position = Vector2(front.global_position.x + 60.0, 6420.0)
+			front.update_fade()
+			assert_float(front.picture.modulate.a).is_equal(1.0)
+			p.global_position = was
+
+
+func test_no_front_stands_in_the_east_river() -> void:
+	for front: ArtProp in _fronts():
+		assert_float(_solid(front).end.x).is_less_equal(10816.0)
 
 
 func test_a_hero_is_stopped_by_the_front_beside_the_door() -> void:

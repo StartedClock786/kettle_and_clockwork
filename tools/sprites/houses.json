@@ -31,14 +31,24 @@
     {"file": "source/kit_signs.png", "kind": "pieces", "rows": [
       ["sign", "board", "crest", "knot"],
       ["eels", "eel_barrel", "ropes", "washing"]
-    ]}
+    ]},
+    {"file": "source/wharf_kit.png", "kind": "cuts", "boxes": {
+      "bucket_a": [1226, 274, 1266, 363], "bucket_b": [1289, 274, 1328, 362]
+    }}
   ],
   "houses": {
+    "leaky_ledger": {
+      "walls": [["tar_left", "tar_patched", "tar_right"]],
+      "roof": ["slate_left", "slate_holes", "slate_right"],
+      "on": [["door_tar", 150, 0, 70], ["window", 62, 34, 36], ["window", 238, 34, 36],
+             ["dormer", 232, 104, 44, "above"], ["bucket_a", 30, 47, 20, "above"], ["bucket_b", 95, 47, 20, "above"],
+             ["bucket_a", 205, 47, 20, "above"], ["bucket_b", 270, 47, 20, "above"], ["sign", 150, 92, 56, "above"]]
+    },
     "bargees_flophouse": {
       "walls": [["tar_left", "plaster", "plaster_broken", "tar_right"]],
       "roof": ["slate_left", "slate_holes", "slate", "slate_right"],
-      "on": [["door_red", 200, 0, 64], ["window_crooked", 36, 34, 32], ["window_dark", 70, 58, 24], ["window", 78, 16, 26],
-             ["window_round", 118, 58, 20], ["window_crooked", 132, 26, 30], ["window", 156, 58, 20],
+      "on": [["door_red", 200, 0, 70], ["window_crooked", 36, 34, 32], ["window_dark", 70, 58, 24], ["window", 78, 16, 26],
+             ["window_round", 118, 58, 20], ["window_crooked", 132, 26, 30], ["window", 153, 58, 20],
              ["window_shut", 252, 56, 26], ["window_crooked", 270, 20, 30, "flip"], ["window_dark", 288, 56, 22],
              ["window", 326, 50, 26], ["window_round", 342, 22, 18], ["window_crooked", 366, 40, 28],
              ["washing", 312, 0, 62], ["dormer", 96, 104, 44, "above"], ["dormer", 300, 104, 44, "above"], ["stovepipe", 364, 120, 24, "above"]]
@@ -52,7 +62,7 @@
     "knot_exactly": {
       "walls": [["plaster_left", "plaster", "plaster_right"]],
       "roof": ["slate_left", "slate", "slate_left~"],
-      "on": [["door_green", 150, 0, 68], ["window", 48, 40, 36], ["ropes", 92, 34, 46], ["ropes", 212, 34, 46], ["knot", 254, 40, 38],
+      "on": [["door_green", 150, 0, 70], ["window", 48, 40, 36], ["ropes", 92, 34, 46], ["ropes", 212, 34, 46], ["knot", 254, 40, 38],
              ["chimney", 58, 137, 26, "above"]]
     },
     "customs_house": {
