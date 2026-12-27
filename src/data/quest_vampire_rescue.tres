@@ -125,6 +125,7 @@ set_flags = Array[StringName]([&"falls_ledge_open"])
 clear_flags = Array[StringName]([&"mill_wheel_stopped"])
 guide_mode = 1
 guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_quay")])
+guide_hero = &"vampire"
 
 [resource]
 script = ExtResource("1_def")

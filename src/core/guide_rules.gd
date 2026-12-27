@@ -34,10 +34,14 @@ const BRING: String = "Bring the %s."
 class Target:
 	var goal: GuideGoal
 	var stage: QuestStageDef
+	## The step whose time of day and hero count: [member stage], or the first
+	## step of a stamp quest that has not started (its giver must be there).
+	var needs: QuestStageDef
 
-	func _init(p_goal: GuideGoal, p_stage: QuestStageDef) -> void:
+	func _init(p_goal: GuideGoal, p_stage: QuestStageDef, p_needs: QuestStageDef = null) -> void:
 		goal = p_goal
 		stage = p_stage
+		needs = p_needs if p_needs != null else p_stage
 
 
 class Answer:
@@ -60,10 +64,10 @@ static func answer(rules: QuestRules, party: Array[StringName], scene: StringNam
 		return out
 	var ready: Array[Target] = []
 	for t: Target in all:
-		if is_ready(rules, t.stage, party):
+		if is_ready(rules, t.needs, party):
 			ready.append(t)
 	if ready.is_empty():
-		out.text = _camp_reason(rules, all[0].stage, party)
+		out.text = _camp_reason(rules, all[0].needs, party)
 		return _towards(out, [WorldMap.CAMP], scene, Kind.BONFIRE)
 	for t: Target in ready:
 		if _is_there(t, scene, district):
@@ -101,8 +105,16 @@ static func open_targets(rules: QuestRules, quest_id: StringName) -> Array[Targe
 					if g != null and g.is_open(rules.data):
 						out.append(Target.new(g, inner))
 				continue
-		out.append(Target.new(goal, stage))
+		out.append(Target.new(goal, stage, _first_step(rules, goal.quest)))
 	return out
+
+
+## The first step of [param quest_id] while that quest has not started, else null.
+static func _first_step(rules: QuestRules, quest_id: StringName) -> QuestStageDef:
+	var d: QuestDef = rules.def(quest_id)
+	if d == null or d.stages.is_empty() or rules.state.is_started(quest_id):
+		return null
+	return d.stages[0]
 
 
 ## True when the phase and the party are what [param stage] needs.
