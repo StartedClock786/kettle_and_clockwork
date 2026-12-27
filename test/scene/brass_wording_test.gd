@@ -9,6 +9,7 @@ const EXTENSIONS: Array[String] = ["gd", "tscn", "tres", "dialogue", "py"]
 const KEEPERS: String = "res://dialogue/citadel_interiors.dialogue"
 const HEROES: Array[String] = ["brute", "gunslinger", "vampire"]
 ## Row 15: the story quests, the kettle spot's line and the Refund's cheque.
+## The art script paints a copper kettle: the metal, not a price.
 const KEEP_COPPER: Array[String] = [
 	"res://dialogue/citadel/collateral.dialogue",
 	"res://dialogue/citadel/death_and_taxes.dialogue",
@@ -21,6 +22,7 @@ const KEEP_COPPER: Array[String] = [
 	"res://src/quests/citadel/en_garde_arena.gd",
 	"res://src/quests/citadel/light_tax.gd",
 	"res://src/world/kettle_spot.gd",
+	"res://tools/sprites/camp_art.py",
 ]
 ## Every keeper line the pass changed, by dialogue title.
 const KEEPER_LINES: Dictionary = {

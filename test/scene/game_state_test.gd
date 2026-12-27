@@ -389,9 +389,13 @@ func test_clear_cluster_keeps_the_cluster_cleared_for_the_session_only() -> void
 	assert_bool(gs.is_cluster_cleared(&"test_field", &"4")).is_false()
 	assert_bool(gs.is_cluster_cleared(&"camp", &"3")).is_false()
 	# A rest in another region keeps it; a rest in its own region ends it.
-	gs.rest_at(&"camp", &"camp")
+	gs.rest_at(&"lab", &"lab")
 	assert_bool(gs.is_cluster_cleared(&"test_field", &"3")).is_true()
 	gs.rest_at(&"field", &"test_field")
+	assert_bool(gs.is_cluster_cleared(&"test_field", &"3")).is_false()
+	# A rest in camp ends it in every region (user, 26 Dec 2026).
+	gs.clear_cluster(&"test_field", &"3")
+	gs.rest_at(&"camp", &"camp")
 	assert_bool(gs.is_cluster_cleared(&"test_field", &"3")).is_false()
 	# Clearing it again after the rest keeps it cleared again (no second pay).
 	gs.clear_cluster(&"test_field", &"3")

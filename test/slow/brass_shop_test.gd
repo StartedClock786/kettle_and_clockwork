@@ -556,7 +556,8 @@ func test_the_shelf_stands_clear_of_camps_other_things() -> void:
 
 func test_the_ledger_page_lists_it_all_and_fits_the_screen() -> void:
 	_start()
-	_go(WorldMap.CITADEL, &"wharf_fire")
+	_go(WorldMap.CITADEL, &"citadel_wharf_fire")  # the page lists visited regions
+	_go(WorldMap.CAMP, &"camp_fire")
 	_gs.data.tonics = 1
 	_gs.data.until_rest.append(BrassGoods.CANDLE)
 	var fire: Campfire = _router.current_region().campfires()[0]

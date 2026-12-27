@@ -298,13 +298,15 @@ func test_failed_challenge_rearms_only_after_a_rest_and_can_then_be_won() -> voi
 	assert_int(_gs.wallet().material(Wallet.WAX_SEAL)).is_equal(1)
 
 
-func test_a_rest_at_camp_does_not_rearm_a_field_challenge() -> void:
+## A rest in camp counts for every region (user, 26 Dec 2026).
+func test_a_rest_at_camp_rearms_a_field_challenge() -> void:
 	_field()
 	_cluster(&"4").aggro()
 	_wait(26.0)
 	_router.travel_to_campfire(&"camp")
-	_region().rest_at(_region().campfire(&"camp"))
 	assert_bool(_gs.is_challenge_failed(C4)).is_true()
+	_region().rest_at(_region().campfire(&"camp"))
+	assert_bool(_gs.is_challenge_failed(C4)).is_false()
 
 
 func test_a_failure_is_not_saved() -> void:

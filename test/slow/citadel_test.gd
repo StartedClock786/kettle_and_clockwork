@@ -285,13 +285,9 @@ func test_every_campfire_and_stop_is_reachable_on_foot_from_the_camp_gate() -> v
 	assert_bool(_reached(open, (r.get_node("BriarSign") as Node2D).global_position)).is_false()
 
 
-func test_the_campfire_menu_and_every_stop_have_the_citadel_map() -> void:
+## The Campfire menu's Map row went with the Citadel's Campfires.
+func test_every_stop_has_the_citadel_map() -> void:
 	var r: Region = _citadel()
-	var fire: Campfire = r.campfires()[0]
-	fire.interact(_p())
-	var menu: CampfireMenu = _p().modal as CampfireMenu
-	assert_array(menu.items()).is_equal(["Rest", "Party", "Map", "Ledger"])
-	menu.close()
 	for stop: CarriageStop in r.carriage_stops():
 		assert_object(stop.map_post()).is_not_null()
 	var model: MapModel = r.map_model()

@@ -147,23 +147,22 @@ func test_the_city_has_the_three_pens_in_their_districts() -> void:
 		assert_bool(pen.candidate.visible).is_false()
 
 
-func test_a_migrated_save_has_horace_at_the_next_citadel_rest_and_the_whole_quest() -> void:
+func test_a_migrated_save_has_horace_at_the_next_rest_in_camp_and_the_whole_quest() -> void:
 	SaveStoreTestHelper.write_raw(_dir.path_join("save_slot_1.json"),
 		FileAccess.get_file_as_string(SLICE3_V2_SAVE))
 	assert_bool(_gs.continue_game()).is_true()
 	_router.start_game()
 	assert_int(_gs.data.poops_dropped).is_equal(1)
-	_router.go_to(WorldMap.CITADEL, &"citadel_garrison_fire")
+	_router.go_to(WorldMap.CAMP, &"camp_fire")
 	await get_tree().process_frame
-	assert_object(_horace(&"citadel_garrison")).is_null()
-	_region().rest_at(_region().campfire(&"citadel_garrison"))
-	var h: HoraceGiver = _horace(&"citadel_garrison")
+	assert_object(_horace(&"camp")).is_null()
+	_region().rest_at(_region().campfire(&"camp"))
+	var h: HoraceGiver = _horace(&"camp")
 	assert_object(h).is_not_null()
 	_quit_and_continue()
-	_router.go_to(WorldMap.CITADEL, &"citadel_garrison_fire")
 	await get_tree().process_frame
 	await get_tree().process_frame
-	h = _horace(&"citadel_garrison")
+	h = _horace(&"camp")
 	assert_object(h).is_not_null()
 	# The invoice.
 	var lines: Array[String] = await _talk(h)
@@ -185,8 +184,10 @@ func test_a_migrated_save_has_horace_at_the_next_citadel_rest_and_the_whole_ques
 		assert_array(_pen(kind).spawners()).is_empty()
 	assert_int(OverQuota.stage(_gs.data)).is_equal(OverQuota.RETURN_STAGE)
 	# The piglets and the sign.
+	_router.go_to(WorldMap.CAMP, &"camp_fire")
 	await get_tree().process_frame
-	h = _horace(&"citadel_garrison")
+	await get_tree().process_frame
+	h = _horace(&"camp")
 	var cores: int = _gs.wallet().cores
 	lines = await _talk(h, 1)
 	assert_bool(_has(lines, "TRAINEE")).is_true()

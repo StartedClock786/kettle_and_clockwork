@@ -258,13 +258,15 @@ func _all_small_favour() -> void:
 	assert_bool(_gs.has_key_item(SmallFavour.KEEPSAKE)).is_true()
 
 
-## Horace came with the first Citadel rest after the first poop.
+## Horace came with the first rest after the first poop: he waits at camp's
+## bonfire (user, 26 Dec 2026).
 func _all_over_quota() -> void:
 	var fire: StringName = OverQuota.waiting_campfire(_gs.data)
-	assert_str(String(fire)).is_not_empty()
-	await _city(WorldMap.campfire_spawn(fire))
+	assert_str(String(fire)).is_equal(String(WorldMap.CAMP_CAMPFIRE))
+	await _camp()
 	await _speak(_horace(fire))
 	assert_bool(OverQuota.auditions_run(_gs.data)).is_true()
+	await _city(&"citadel_garrison_fire")
 	for n: String in ["SheepPen", "MuleYard", "MoleLawn"]:
 		var pen: AuditionPen = _node(n) as AuditionPen
 		_p().global_position = pen.global_position + Vector2(0, 60)
@@ -275,7 +277,7 @@ func _all_over_quota() -> void:
 		assert_bool(OverQuota.is_freed(_gs.data, pen.kind)).override_failure_message(n).is_true()
 		await _speak(pen.candidate)
 		assert_bool(OverQuota.is_auditioned(_gs.data, pen.kind)).override_failure_message(n).is_true()
-	await _physics(2)
+	await _camp()
 	await _speak(_horace(fire))
 	_assert_done(OverQuota.QUEST)
 

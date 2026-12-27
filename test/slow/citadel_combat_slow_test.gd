@@ -318,9 +318,10 @@ func test_a_rest_puts_every_siege_sub_group_back_to_dormant() -> void:
 	c.wake_sub_group(&"C")
 	c.wake_sub_group(&"A")
 	assert_bool(c.is_aggroed()).is_true()
-	var fire: Campfire = r.campfire(&"citadel_outer_ward")
-	_p().global_position = fire.global_position + Vector2(0, 24)
-	r.rest_at(fire)
+	# In by the kettle to camp's bonfire, a rest, and back.
+	var camp: Region = _router.go_to(WorldMap.CAMP, &"camp_fire") as Region
+	camp.rest_at(camp.campfire(&"camp"))
+	r = _router.go_to(WorldMap.CITADEL, &"citadel_outer_ward_fire") as Region
 	c = r.cluster(&"outer_ward_c1")
 	assert_bool(c.is_aggroed()).is_false()
 	assert_bool(c.link.any_awake()).is_false()

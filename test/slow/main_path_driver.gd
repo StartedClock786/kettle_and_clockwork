@@ -11,8 +11,9 @@ extends GdUnitTestSuite
 ## call):
 ##
 ##  1. New Game in camp, on foot through camp's east gate into the Citadel.
-##  2. Primus Whipple's carriage stop at the Wharf landing unlocked; a rest at
-##     the Wharf Campfire.
+##  2. Primus Whipple's carriage stop at the Wharf landing unlocked; a rest.
+##     The only bonfire is in camp (user, 26 Dec 2026): every rest walks in by
+##     the district's giant kettle, rests there and walks back out by camp's.
 ##  3. Slice 4 chunk 8: the three stamp quests stamp the slip, resting on
 ##     the way: *Collateral* (Edmund on Baker's Row, the Matron and Ivy in
 ##     the Collateral Ward, Edmund again), *Pending Deceased* (Pendleworth
@@ -22,7 +23,7 @@ extends GdUnitTestSuite
 ##     first; the trapdoor key from the Clockwork Sentry on the west
 ##     battlements; the show at the scaffold, each action while Crackwell
 ##     reads her clipboard; Dimble's certificate).
-##  4. A rest at the Outer Ward Campfire, Sextus's stop unlocked, then up the
+##  4. A rest by the Outer Ward kettle, Sextus's stop unlocked, then up the
 ##     stair into the gatehouse siege: every wave fought; the Gate Clerk
 ##     takes the slip and the Tax Office gate opens.
 ##  5. Through the gate into the Keep: Septimus's stop unlocked; by carriage
@@ -34,7 +35,7 @@ extends GdUnitTestSuite
 ##     over the stub to the Whispering Briar sign.
 ##
 ## With the Vampire, the whole rescue quest is played the same way before the
-## stamps, and he joins the party at a Campfire.
+## stamps, and he joins the party at the bonfire.
 ##
 ## In a persistence run ([member _quit_between_steps]) the player quits and
 ## continues after every step and, inside a step, as soon as any quest has
@@ -44,8 +45,8 @@ extends GdUnitTestSuite
 ## The fight bot fights whatever is awake within reach of the route (the
 ## hero's own way: punches and the charged Shockwave, shots and the fan,
 ## claws and bites), steps out of telegraphed circles and tags out a badly
-## hurt hero. A wipe is played as a player would: the party is back at the
-## last rested Campfire and the step is tried again (at most three times).
+## hurt hero. A wipe is played as a player would: the party is back at camp's
+## bonfire and the step is tried again (at most three times).
 ## Long stretches run the engine at 600 physics ticks per second with a time
 ## scale of 10, as the chunk 13 and 15 runs do: every tick is still 1/60 s.
 
@@ -213,6 +214,8 @@ func _step_into_the_citadel_on_foot() -> bool:
 		_router.start_game()
 	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.CAMP))
 	assert_array(_p().party_ids()).is_equal([&"brute", &"gunslinger"] as Array[StringName])
+	# Out of camp is always where the party came in; at first the camp gate.
+	var out: StringName = CampDoor.way_back(_gs.data)
 	var gate: RegionGate = _region().get_node("EastGate") as RegionGate
 	var r: Go = await _go(gate.global_position, 60 * 30)
 	if r != Go.SCENE_CHANGED:
@@ -220,7 +223,7 @@ func _step_into_the_citadel_on_foot() -> bool:
 	await _physics(2)
 	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.CITADEL))
 	assert_float(_p().global_position.distance_to(
-		_region().spawn_marker(WorldMap.CITADEL_ENTRY_SPAWN).position_for(1))).is_less(8.0)
+		_region().spawn_marker(out).position_for(1))).is_less(8.0)
 	assert_bool(_gs.data.districts_visited.has(&"wharf")).is_true()
 	return true
 
@@ -333,7 +336,7 @@ func _step_free_the_vampire() -> bool:
 	return true
 
 
-## The Wharf Campfire's Party page: Vampire + Brute (from Vampire +
+## The bonfire's Party page: Vampire + Brute (from Vampire +
 ## Gunslinger: the Gunslinger to the front, out, the Brute in), then a rest.
 func _step_take_him_in_the_party() -> bool:
 	if not await _to_citadel():
@@ -359,7 +362,7 @@ func _step_take_him_in_the_party() -> bool:
 	assert_array(_on_disk().party).is_equal(want)
 	assert_float(_p().slot_for(&"vampire").health.current) \
 		.is_equal(_p().slot_for(&"vampire").health.max_hp)
-	return true
+	return await _out_by_kettle(&"citadel_wharf")
 
 
 ## *Collateral* (Slice 4 chunk 6): Edmund outside his bakery, the Matron
@@ -396,7 +399,7 @@ func _step_collateral() -> bool:
 	return true
 
 
-## *Pending Deceased* (chunk 7), after a rest at the Bureau Campfire:
+## *Pending Deceased* (chunk 7), after a rest by the Bureau kettle:
 ## Pendleworth, the six windows in order, Pendleworth at Window 1.
 func _step_pending_deceased() -> bool:
 	if not await _to_citadel():
@@ -442,7 +445,7 @@ func _step_pending_deceased() -> bool:
 
 
 ## *Off With His Head* (chunk 8): Dimble; the jam (the Evidence Yard
-## fought first); a rest at the Outer Ward Campfire; the cabbage (the
+## fought first); a rest by the Outer Ward kettle; the cabbage (the
 ## Kitchen Garden fought first) and the trapdoor key (the Clockwork
 ## Sentry); a rest; down to the scaffold for the show; Dimble's
 ## certificate.
@@ -585,7 +588,7 @@ func _step_the_tax_collector() -> bool:
 	if not await _to_citadel():
 		return false
 	# Down to the Outer Ward by carriage to rest, and back up.
-	if _gs.data.respawn_campfire != &"citadel_outer_ward" or not _party_full():
+	if _gs.data.respawn_campfire != WorldMap.CAMP_CAMPFIRE or not _party_full():
 		if _in_keep():
 			if not await _travel(&"citadel_keep", "The Outer Ward"):
 				return false
@@ -719,15 +722,15 @@ func _assert_end_state(with_vampire: bool) -> void:
 
 
 ## What the main path changes, without what depends on how the fights went
-## (kills, Shards, HP, which Campfire was last rested at, how many districts
-## a detour touched).
+## (kills, Shards, HP, by which kettle camp was last entered, how many
+## districts a detour touched).
 func _progress(d: SaveData) -> Dictionary:
 	var quests: Dictionary = {}
 	for id: Variant in d.quests:
 		quests[String(id)] = d.quests[id]
 	var flags: Dictionary = {}
 	for id: Variant in d.flags:
-		if d.flags[id]:
+		if d.flags[id] and not String(id).begins_with(CampDoor.FLAG_PREFIX):
 			flags[String(id)] = true
 	var stops: Array = Array(d.carriage_stops_unlocked).map(func(s: StringName) -> String: return String(s))
 	stops.sort()
@@ -1546,7 +1549,8 @@ func _beside(at: Vector2) -> Vector2:
 	return at + Vector2(0, 36)
 
 
-## Walks to the Campfire [param id] and rests there through its menu.
+## In by the kettle [param id], a rest at camp's bonfire through its menu, and
+## back out by camp's kettle to where the party came from.
 func _rest_at(id: StringName) -> bool:
 	var menu: CampfireMenu = await _campfire_menu(id)
 	if menu == null:
@@ -1556,18 +1560,41 @@ func _rest_at(id: StringName) -> bool:
 	menu.choose()  # Wake at: the current phase (Slice 4 section 2)
 	if _p().has_modal():
 		_p().modal.call(&"close")
-	assert_str(String(_gs.data.respawn_campfire)).is_equal(String(id))
+	assert_str(String(_gs.data.respawn_campfire)).is_equal(String(WorldMap.CAMP_CAMPFIRE))
 	assert_bool(_party_full()).is_true()
+	return await _out_by_kettle(id)
+
+
+## Camp's own kettle, on foot: back at the kettle [param id].
+func _out_by_kettle(id: StringName) -> bool:
+	var door: CampDoor = _region().get_node("KettleDoor") as CampDoor
+	if await _go(door.global_position, 60 * 30) != Go.SCENE_CHANGED:
+		_note("could not leave camp by the kettle")
+		return false
+	await _physics(2)
+	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.camp_door_scene(id)))
+	assert_float(_p().global_position.distance_to(
+		_region().spawn_marker(WorldMap.camp_door_spawn(id)).position_for(1))).is_less(8.0)
 	return true
 
 
+## Walks into the kettle [param id] and opens the menu of camp's bonfire.
 func _campfire_menu(id: StringName) -> CampfireMenu:
-	var fire: Campfire = _region().campfire(id)
-	assert_object(fire).override_failure_message(String(id)).is_not_null()
-	if fire == null:
+	var kettle: CampDoor = null
+	for door: CampDoor in _region().camp_doors():
+		if door.door_id == id:
+			kettle = door
+	assert_object(kettle).override_failure_message(String(id)).is_not_null()
+	if kettle == null:
 		return null
-	if await _go(_beside(fire.global_position), 60 * 150) != Go.ARRIVED:
-		_note("could not reach the %s Campfire" % id)
+	if await _go(kettle.global_position, 60 * 150) != Go.SCENE_CHANGED:
+		_note("could not reach the %s kettle" % id)
+		return null
+	await _physics(2)
+	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.CAMP))
+	var fire: Campfire = _region().campfire(WorldMap.CAMP_CAMPFIRE)
+	if await _go(_beside(fire.global_position), 60 * 30) != Go.ARRIVED:
+		_note("could not reach the bonfire")
 		return null
 	await _physics(3)
 	if not _p().try_interact():
