@@ -71,6 +71,10 @@ var notice_card: AuditNoticeCard
 ## The followed quest's new step, at the top of this player's screen (Slice 5.5
 ## section 4.2; null without a HUD).
 var step_text: StepText
+## This player's ribbon of steam in the world, or null (Slice 5.5 section 4.3).
+var guide_trail: GuideTrail
+## What the last press of the Guide found, or null (F2 shows it).
+var last_lead: Guide.Lead
 ## The active hero's pixel-art body (hidden for a hero without art yet, who
 ## keeps the placeholder circle).
 var hero_sprite: HeroSprite
@@ -509,6 +513,34 @@ func open_quest_log() -> QuestLogView:
 	return QuestLogView.open_for(self, _game_state())
 
 
+## The Guide (Slice 5.5 plan section 4.3): a ribbon of steam towards the
+## followed quest's goal, and its step's text for the same time. Pressing again
+## starts it anew from here. With no quest to follow it opens the log. Nothing
+## happens during a talk, a ride or another menu. It never holds the hero.
+func ask_guide() -> Guide.Lead:
+	var gs: Node = _game_state()
+	if gs == null or party == null or has_modal():
+		return null
+	var found: Guide.Lead = Guide.lead(self, gs.get(&"quests") as QuestRules)
+	if found == null:
+		open_quest_log()
+		return null
+	last_lead = found
+	if is_instance_valid(guide_trail):
+		guide_trail.queue_free()
+	guide_trail = null
+	var seconds: float = Tuning.guide.trail_time
+	if found.near:
+		guide_trail = GuideTrail.puff(found.puff, seconds)
+	elif not found.ribbon.is_empty():
+		guide_trail = GuideTrail.ribbon(found.ribbon, seconds)
+	if guide_trail != null:
+		Region.of(self).add_child(guide_trail)
+	if step_text != null:
+		step_text.show_text(found.text, seconds)
+	return found
+
+
 ## The active hero says [param line] in this player's speech bubble for
 ## [param seconds] (a bark or a poop quip).
 func say(line: String, seconds: float) -> void:
@@ -629,6 +661,8 @@ func _physics_process(delta: float) -> void:
 		try_interact()
 	if Input.is_action_just_pressed(InputSetup.action(prefix, "quest_log")):
 		open_quest_log()
+	elif Input.is_action_just_pressed(InputSetup.action(prefix, "guide")):
+		ask_guide()
 	var tonic_pressed: bool = Input.is_action_just_pressed(InputSetup.action(prefix, "tonic"))
 	step(delta, move_input, aim_input, dash_pressed, swap_pressed, attack_held, skill_held,
 		tonic_pressed)

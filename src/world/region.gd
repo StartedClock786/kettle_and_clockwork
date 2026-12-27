@@ -67,6 +67,8 @@ var _visited_local: Array[StringName] = []
 var _phase_local: StringName = DayPhase.DAY
 ## Its night tint (outdoor regions), made in [method _ready].
 var night_look: NightLook = null
+## Where a hero can walk here, made on the first press of the Guide.
+var _guide_grid: GuideGrid = null
 
 @onready var ground: TileMapLayer = $Ground
 
@@ -312,6 +314,22 @@ func districts() -> Array[District]:
 	var out: Array[District] = []
 	_collect(self, out, District)
 	return out
+
+
+## The district [param at] is in, or null.
+func district_at(at: Vector2) -> District:
+	for d: District in districts():
+		if d.contains(at):
+			return d
+	return null
+
+
+## Where a hero can walk here now (Slice 5.5 plan section 3 rule 6).
+func guide_grid() -> GuideGrid:
+	if _guide_grid == null:
+		_guide_grid = GuideGrid.new(self)
+	_guide_grid.refresh()
+	return _guide_grid
 
 
 ## True when the region has a map (Slice 3 section 4.1: the Campfire's Map

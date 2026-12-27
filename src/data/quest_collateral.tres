@@ -1,7 +1,14 @@
-[gd_resource type="Resource" script_class="QuestDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="QuestDef" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_loaf"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"edmund"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_loaf"]
 script = ExtResource("2_stage")
@@ -9,12 +16,27 @@ objective = 0
 target_id = &"edmund"
 short_text = "Edmund the baker has a loaf for someone at the Collateral Ward."
 give_items = Array[StringName]([&"edmunds_loaf"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_loaf")])
+guide_phase = 0
+
+[sub_resource type="Resource" id="Goal_ward"]
+script = ExtResource("4_goal")
+scene = &"collateral_ward"
+node = &"ward_matron"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_ward"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"ward_matron"
 short_text = "Take Edmund's loaf to the Collateral Ward. Ask the Matron for Ivy."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_ward")])
+
+[sub_resource type="Resource" id="Goal_window"]
+script = ExtResource("4_goal")
+scene = &"collateral_ward"
+node = &"ivy"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_window"]
 script = ExtResource("2_stage")
@@ -24,6 +46,13 @@ short_text = "Ivy works the intake window at the Ward."
 set_flags = Array[StringName]([&"ivy_left_ward"])
 take_items = Array[StringName]([&"edmunds_loaf"])
 reward_stamp = &"collateral"
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_window")])
+
+[sub_resource type="Resource" id="Goal_return"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"edmund"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_return"]
 script = ExtResource("2_stage")
@@ -31,6 +60,8 @@ objective = 0
 target_id = &"edmund"
 short_text = "Go back to Edmund's bakery."
 reward_cores = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_return")])
+guide_phase = 0
 
 [resource]
 script = ExtResource("1_def")
