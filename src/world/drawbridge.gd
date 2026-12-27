@@ -175,7 +175,8 @@ func _draw() -> void:
 	# Placeholder: the water it spans, a post at each end, the deck turning
 	# down from standing at the far end to lying across, and the notice.
 	var half: Vector2 = size / 2.0
-	draw_rect(Rect2(-half, size), WATER_COLOR)
+	if not RiverArt.painted():
+		draw_rect(Rect2(-half, size), WATER_COLOR)
 	var post := Vector2(10, 26)
 	for x: float in [-half.x - post.x, half.x]:
 		draw_rect(Rect2(Vector2(x, -half.y - post.y + 8), post), Color(0.55, 0.52, 0.48))

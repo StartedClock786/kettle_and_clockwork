@@ -117,6 +117,30 @@ class HeroPoses(unittest.TestCase):
         self.assertEqual(out[109, 60, 3], 255)
 
 
+class Strips(unittest.TestCase):
+    def test_a_strip_repeats_without_a_seam(self):
+        cfg = json.loads((HERE / "wharf_ground.json").read_text())
+        for spec in cfg["strips"]:
+            if "file" not in spec or "steps" in spec:
+                continue
+            rgba = np.asarray(Image.open(HERE / spec["file"]).convert("RGBA"))
+            band = ground_tiles.strip(rgba, dict(spec, turn=0)).astype(int)
+            joint = np.abs(band[:, 0, :3] - band[:, -1, :3]).mean()
+            inside = np.abs(band[:, 1:, :3] - band[:, :-1, :3]).mean((0, 2))
+            self.assertLess(joint, max(12, np.percentile(inside, 98)), spec["name"])
+
+    def test_the_rivers_textures_repeat(self):
+        for name, img in ground_tiles.rivers(HERE / "wharf_ground.json").items():
+            if name == "river_things":
+                continue
+            a = np.asarray(img).astype(int)
+            # The bank runs on sideways only.
+            for b in (a,) if name == "river_bank" else (a, a.swapaxes(0, 1)):
+                joint = np.abs(b[:, 0] - b[:, -1]).mean()
+                inside = np.abs(b[:, 1:] - b[:, :-1]).mean((0, 2))
+                self.assertLess(joint, inside.max() * 1.5, name)
+
+
 class BuildArt(unittest.TestCase):
     def test_it_makes_the_art_that_is_in_the_game(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -137,7 +161,7 @@ class BuildArt(unittest.TestCase):
             shutil.copy(HERE / "sprites.json", here)
             with self.assertRaises(SystemExit) as stop:
                 build_art.build(here, Path(tmp) / "assets", Path(tmp) / "out")
-            self.assertIn("walker.png", str(stop.exception))
+            self.assertIn("walker_attack.png", str(stop.exception))
             self.assertFalse((Path(tmp) / "assets").exists())
 
 

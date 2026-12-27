@@ -275,27 +275,53 @@
       ],
       "anchor_y": 60,
       "attack_anims": [
-        "strike"
+        "windup_down",
+        "windup_up",
+        "windup_right",
+        "strike_down",
+        "strike_up",
+        "strike_right"
       ],
       "sheets": [
         {
-          "file": "source/walker.png",
+          "file": "source/walker_attack.png",
           "ref": [
             0,
             0
           ],
+          "remove_shadow": false,
           "rows": [
             [
-              "idle",
-              "x_old_step",
-              "x_old_step"
+              "idle_right",
+              "windup_right",
+              "strike_right"
             ],
             [
-              "windup",
-              "strike"
+              "x_left",
+              "x_left",
+              "x_left"
             ]
+          ]
+        },
+        {
+          "file": "source/walker_attack_b.png",
+          "ref": [
+            0,
+            0
           ],
-          "remove_shadow": false
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_down",
+              "windup_down",
+              "strike_down"
+            ],
+            [
+              "idle_up",
+              "windup_up",
+              "strike_up"
+            ]
+          ]
         },
         {
           "file": "source/walker_walk_right.png",
@@ -306,14 +332,40 @@
           "align": true,
           "remove_shadow": false,
           "rows": [
-            "walk",
-            "walk"
+            "walk_right",
+            "walk_right"
+          ]
+        },
+        {
+          "file": "source/walker_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/walker_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_up",
+            "walk_up"
           ]
         }
       ],
       "detail": 4,
       "order": {
-        "walk": [
+        "walk_right": [
           1,
           2,
           0,

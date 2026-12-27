@@ -111,15 +111,22 @@ func test_ground_variants_are_fixed_by_place_and_evenly_mixed() -> void:
 
 
 func test_every_ground_material_is_whole_in_its_atlas() -> void:
-	assert_array(ArtCatalog.TILES.keys()).contains_exactly_in_any_order([&"mud", &"planks"])
+	for m: StringName in [&"mud", &"wet_mud", &"planks", &"stone", &"steps"]:
+		assert_bool(ArtCatalog.TILES.has(m)).override_failure_message(m).is_true()
 	var taken: Dictionary = {}
 	for m: StringName in ArtCatalog.TILES:
+		if m == &"bridge":
+			continue  # the planks again
 		var spec: Dictionary = ArtCatalog.TILES[m]
+		# The mud fades out over the wet mud.
+		var see_through: bool = String(m).begins_with("mud_from_")
+		var size: Vector2i = ArtCatalog.tile_size(spec)
 		var image: Image = (load(spec["atlas"]) as Texture2D).get_image()
-		var area := Rect2i(0, spec["row"], spec["variants"] * spec["span"], spec["span"])
+		var area := Rect2i(0, spec["row"], spec["variants"] * size.x, size.y)
 		assert_bool(Rect2i(Vector2i.ZERO, image.get_size() / ArtCatalog.CELL_PX).encloses(area)).is_true()
 		for y: int in range(area.position.y, area.end.y):
 			assert_bool(taken.has(y)).is_false()
 			taken[y] = true
 			for x: int in area.size.x:
-				assert_float(image.get_pixel(x * ArtCatalog.CELL_PX + 32, y * ArtCatalog.CELL_PX + 32).a).is_equal(1.0)
+				if not see_through:
+					assert_float(image.get_pixel(x * ArtCatalog.CELL_PX + 32, y * ArtCatalog.CELL_PX + 32).a).is_equal(1.0)

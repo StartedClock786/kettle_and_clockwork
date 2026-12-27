@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rjl5lsoqdppd"
-path="res://.godot/imported/walker_idle.png-c11ed3ec0cc2591f395c01a5f0944872.ctex"
+uid="uid://crf574m3gjk2e"
+path="res://.godot/imported/walker_walk_right.png-b9b6564bc2290c86102ee1e99308b11e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/walker/walker_idle.png"
-dest_files=["res://.godot/imported/walker_idle.png-c11ed3ec0cc2591f395c01a5f0944872.ctex"]
+source_file="res://assets/enemies/walker/walker_walk_right.png"
+dest_files=["res://.godot/imported/walker_walk_right.png-b9b6564bc2290c86102ee1e99308b11e.ctex"]
 
 [params]
 

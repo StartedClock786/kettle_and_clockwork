@@ -192,6 +192,21 @@ func test_the_loot_runner_runs_stands_and_pants_in_every_direction() -> void:
 		assert_str(s.animation).is_equal("stumble_" + dir[1])
 
 
+func test_the_walker_walks_in_every_direction_with_his_left_flipped() -> void:
+	ArtCatalog.reset()
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"walker")
+	for dir: Array in [[Vector2.DOWN, "down", false], [Vector2.UP, "up", false],
+			[Vector2.RIGHT, "right", false], [Vector2.LEFT, "right", true]]:
+		s.show_state(dir[0], true)
+		assert_str(s.animation).is_equal("walk_" + dir[1])
+		assert_int(s.sprite_frames.get_frame_count(s.animation)).is_equal(6)
+		assert_bool(s.flip_h).is_equal(dir[2])
+		s.show_state(dir[0], false)
+		assert_str(s.animation).is_equal("idle_" + dir[1])
+		assert_bool(s.flip_h).is_equal(dir[2])
+
+
 func test_a_walk_that_is_not_drawn_stands_or_is_seen_from_the_side() -> void:
 	var table: Dictionary = TestArt.entries()
 	table[&"stands"] = TestArt._four(&"idle_down", {&"idle": 1})
@@ -223,7 +238,7 @@ func test_every_attack_pose_is_drawn_in_every_direction() -> void:
 	ArtCatalog.reset()
 	var s: ActorSprite = auto_free(ActorSprite.new())
 	for figure: Array in [[&"shooter", [&"aim", &"shoot"]], [&"heavy", [&"windup", &"slam", &"stagger"]],
-			[&"shielded", [&"windup", &"strike"]]]:
+			[&"shielded", [&"windup", &"strike"]], [&"walker", [&"windup", &"strike"]]]:
 		s.set_art(figure[0])
 		for pose: StringName in figure[1]:
 			for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
