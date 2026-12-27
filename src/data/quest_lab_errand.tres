@@ -1,13 +1,26 @@
-[gd_resource type="Resource" script_class="QuestDef" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="QuestDef" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_ask"]
+script = ExtResource("4_goal")
+scene = &"lab"
+node = &"lab_clerk"
 
 [sub_resource type="Resource" id="Stage_ask"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"lab_clerk"
 short_text = "Ask the Lab Clerk what he needs."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_ask")])
+
+[sub_resource type="Resource" id="Goal_fetch"]
+script = ExtResource("4_goal")
+scene = &"lab"
+node = &"lab_shelf"
+district = &"lab_yard"
 
 [sub_resource type="Resource" id="Stage_fetch"]
 script = ExtResource("2_stage")
@@ -15,6 +28,12 @@ objective = 1
 target_id = &"lab_shelf"
 short_text = "Fetch the kettle from the Lab's far shelf."
 give_items = Array[StringName]([&"lab_kettle"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_fetch")])
+
+[sub_resource type="Resource" id="Goal_return"]
+script = ExtResource("4_goal")
+scene = &"lab"
+node = &"lab_clerk"
 
 [sub_resource type="Resource" id="Stage_return"]
 script = ExtResource("2_stage")
@@ -24,6 +43,7 @@ short_text = "Bring the kettle to the Lab Clerk."
 set_flags = Array[StringName]([&"lab_errand_done"])
 take_items = Array[StringName]([&"lab_kettle"])
 reward_cores = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_return")])
 
 [resource]
 script = ExtResource("1_def")

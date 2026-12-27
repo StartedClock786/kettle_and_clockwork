@@ -147,14 +147,13 @@ func follow() -> bool:
 	return true
 
 
-## The guide action: follows the selected quest, closes, and says its step.
+## The guide action: follows the selected quest, closes, and starts the Guide.
 func guide() -> void:
 	if not follow():
 		return
 	var who: Player = player
-	var text: String = row().text
 	close()
-	who.show_step(text)
+	who.ask_guide()
 
 
 func close() -> void:

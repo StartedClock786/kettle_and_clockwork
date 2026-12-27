@@ -129,6 +129,14 @@ func lines() -> Array[String]:
 		var quest_line: String = DebugReadout.quests_line(gs.get(&"quests") as QuestRules)
 		if quest_line != "":
 			out.append(quest_line)
+		# Slice 5.5 (section 4.7): the followed quest, its goal and the way there.
+		for p: Player in region.players():
+			var asked: Guide.Lead = p.last_lead
+			var guide_line: String = DebugReadout.guide_line(p.player_index,
+				gs.get(&"quests") as QuestRules, asked.length if asked != null else -1.0,
+				asked.msec if asked != null else -1.0)
+			if guide_line != "":
+				out.append(guide_line)
 		# Slice 3 (section 4.15): the Appointment Slip's stamps (only once
 		# it has one).
 		var stamp_line: String = DebugReadout.stamps_line(StampBook.new(gs.get(&"data") as SaveData))

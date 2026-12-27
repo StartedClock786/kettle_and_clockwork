@@ -66,6 +66,24 @@ static func quests_line(rules: QuestRules) -> String:
 	return "Quests: " + ", ".join(parts)
 
 
+## Slice 5.5 (section 4.7): "Guide P1: quest_collateral to edmund, 1840 px in
+## 2.1 ms": the followed quest, its open goals and, once the Guide was asked,
+## the way it found last and how long that took ([param length] below 0: no
+## way; [param msec] below 0: not asked yet).
+static func guide_line(player_index: int, rules: QuestRules, length: float, msec: float) -> String:
+	if rules == null or rules.followed() == &"":
+		return ""
+	var goals: PackedStringArray = []
+	for t: GuideRules.Target in GuideRules.open_targets(rules, rules.followed()):
+		goals.append(String(t.goal.node if t.goal.node != &"" \
+				else (t.goal.district if t.goal.district != &"" else t.goal.scene)))
+	var line: String = "Guide P%d: %s to %s" % [player_index, rules.followed(),
+		", ".join(goals) if not goals.is_empty() else "(no goal yet)"]
+	if msec >= 0.0:
+		line += (", %d px" % roundi(length) if length >= 0.0 else ", no way") + " in %.1f ms" % msec
+	return line
+
+
 ## Slice 3 (section 4.15): "Stamps: 2/3 (collateral, debug_1)", or
 ## "Stamps: 3/3, appointment kept"; empty while the slip has no stamp and
 ## the appointment is not kept.
