@@ -1,8 +1,8 @@
 # Prompts
 
 Where every source image came from; also the record for Steam's AI disclosure
-(check the current rules before release). The user generated all of them; the
-tool's name is still to be filled in here: *(tool)*.
+(check the current rules before release). The user generated all of them
+with Google Gemini (told to Claude on 27 Dec 2026).
 
 The prompts below are the ones suggested for Slice 5 chunk 1 (26 Dec 2026). If
 the wording was changed when generating, correct it here.
