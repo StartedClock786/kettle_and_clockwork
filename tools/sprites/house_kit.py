@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """
 house_kit.py - puts houses together from building blocks (Slice 5, plan
-section 2 row 23). One block is 128 x 128 picture px = 2 x 2 floor tiles.
+section 2 row 23). BLOCK is one block's size in picture px: 128 = 2 x 2 floor
+tiles, 192 = 3 x 3. Recipes count in hundredths of a block, so changing BLOCK
+changes every house.
 
 houses.json holds:
-  "sheets"  the block sheets: their pieces row by row. "blocks" fill a whole
-            block, "roofs" too, but their ends and eaves hang over a little.
-  "pieces"  single things cut out of a sheet: [left, top, right, bottom]
+  "sheets"  the block sheets and the names of their pieces, row by row. "blocks"
+            fill a whole block, "roofs" too, but their ends and eaves hang over
+            a little; "pieces" are laid on top.
   "houses"  the recipes:
       "walls"  the storeys, the top one first, each a list of blocks
-      "roof"   a list of roof blocks, one per block of width ([] = none)
+      "roof"   a list of roof blocks, one per block of width ([] = none);
+               "~" after a name mirrors it
       "on"     what is laid on top, in this order: [piece, x, y, width], x and y
-               are the middle of its bottom edge in px from the house's bottom
-               left corner (y upward). A 5th value: "dark" puts a light out,
-               "flip" mirrors it.
+               are the middle of its bottom edge, from the house's bottom left
+               corner (y upward). More words: "flip" mirrors it, "level" keeps it
+               upright on a house that leans, "above" lays it over the roof.
+      "tilt"   degrees the house leans to the left
+      "game"   false: a picture only, not in the game yet
 
     python3 tools/sprites/house_kit.py out/      # every house as a picture
 """
@@ -28,9 +33,9 @@ from sprite_cleanup import shrink_soft, slice_sheet
 
 HERE = Path(__file__).resolve().parent
 BLOCK = 128
-INSET = 7        # the walls stand in from the roof's sides by this much
-EAVES = 10       # the roof hangs over the wall by this much
-SHADE = 20       # the shadow under the eaves
+INSET = BLOCK * 7 // 128    # the walls stand in from the roof's sides
+EAVES = BLOCK * 10 // 128   # the roof hangs over the wall
+SHADE = BLOCK * 20 // 128   # the shadow under the eaves
 
 
 def scaled(piece, width, height):
@@ -51,14 +56,10 @@ class Kit:
             if [len(r) for r in rows] != [len(r) for r in sheet["rows"]]:
                 sys.exit(f"{sheet['file']}: found {[len(r) for r in rows]} pieces, config lists "
                          f"{[len(r) for r in sheet['rows']]}")
-            into = self.roofs if sheet["kind"] == "roofs" else self.blocks
+            into = {"roofs": self.roofs, "blocks": self.blocks, "pieces": self.pieces}[sheet["kind"]]
             for names, boxes in zip(sheet["rows"], rows):
                 for name, (x0, y0, x1, y1) in zip(names, boxes):
                     into[name] = rgba[y0:y1, x0:x1]
-        for name, spec in self.cfg["pieces"].items():
-            x0, y0, x1, y1 = spec["box"]
-            self.pieces[name] = open_(spec["file"])[y0:y1, x0:x1]
-
     def size(self, name):
         house = self.cfg["houses"][name]
         return (len(house["walls"][0]) * BLOCK, (len(house["walls"]) + (1 if house["roof"] else 0)) * BLOCK)
@@ -83,29 +84,41 @@ class Kit:
             shade[top:top + EAVES + SHADE, inset:wide - inset, 3] = \
                 (np.linspace(1, 0, EAVES + SHADE)[:, None] * 150).astype(np.uint8)
             out.alpha_composite(Image.fromarray(shade))
-        hung = [p for p in house["on"] if p[0] in self.pieces]
-        for piece in [p for p in hung if p[2] < high - top - EAVES]:
+        tilt = house.get("tilt", 0)
+        level = [p for p in house["on"] if "level" in p]
+        for piece in [p for p in house["on"] if p not in level and "above" not in p]:
             self._hang(out, piece, high)
         for i, block in enumerate(house["roof"]):
-            last = i == len(house["roof"]) - 1
-            self._lay(out, scaled(self.roofs[block], BLOCK + (0 if last else 1), BLOCK + EAVES), i * BLOCK, 0)
-        for piece in [p for p in hung if p[2] >= high - top - EAVES]:
+            early = 2 if i else 0
+            late = 0 if i == len(house["roof"]) - 1 else 1
+            self._lay(out, scaled(self._roof(block), BLOCK + early + late, BLOCK + EAVES), i * BLOCK - early, 0)
+        for piece in [p for p in house["on"] if p not in level and "above" in p]:
+            self._hang(out, piece, high)
+        if tilt:
+            # It leans about the middle of its foot; what sinks in is cut off.
+            small = 1 - abs(tilt) * 0.018
+            out = out.resize((round(wide * small), round(high * small)), Image.LANCZOS)
+            page = Image.new("RGBA", (wide, high))
+            page.paste(out, ((wide - out.width) // 2, high - out.height + round(abs(tilt) * wide * 0.007)))
+            out = page.rotate(tilt, Image.BICUBIC, center=(wide / 2, high))
+        for piece in level:
             self._hang(out, piece, high)
         return out
 
+    def _roof(self, name):
+        return self.roofs[name[:-1]][:, ::-1] if name.endswith("~") else self.roofs[name]
+
     def _hang(self, out, item, high):
-        name, x, y, width = item[:4]
-        art = self.pieces[name]
-        how = item[4:]
-        img = scaled(art, width, round(art.shape[0] * width / art.shape[1]))
-        if "flip" in how:
+        name, x, y, width = item[0], *(v * BLOCK / 100 for v in item[1:4])
+        art = self.pieces[name] if name in self.pieces else self.roofs[name]
+        img = scaled(art, round(width), round(art.shape[0] * width / art.shape[1]))
+        if "flip" in item:
             img = img.transpose(Image.FLIP_LEFT_RIGHT)
-        if "dark" in how:
-            a = np.asarray(img).astype(np.float32)
-            grey = a[..., :3].mean(2, keepdims=True)
-            a[..., :3] = np.where((a[..., :1] > 165) & (a[..., :1] > a[..., 2:3] * 1.6), grey * [0.26, 0.31, 0.37], a[..., :3])
-            img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-        self._lay(out, img, round(x - img.width / 2), high - y - img.height)
+        if name.startswith("door"):
+            # Dark behind the door: some hang askew in their frame.
+            back = Image.new("RGBA", (round(img.width * 0.84), round(img.height * 0.9)), (22, 18, 17, 255))
+            self._lay(out, back, round(x - back.width / 2), high - round(y) - back.height)
+        self._lay(out, img, round(x - img.width / 2), high - round(y) - img.height)
 
     @staticmethod
     def _lay(out, img, x, y):
@@ -116,18 +129,20 @@ class Kit:
 
 def sources(config=HERE / "houses.json"):
     cfg = json.loads(Path(config).read_text())
-    return sorted({s["file"] for s in cfg["sheets"]} | {p["file"] for p in cfg["pieces"].values()})
+    return [s["file"] for s in cfg["sheets"]]
 
 
 def build(config=HERE / "houses.json"):
-    """Every house's picture, by its art id."""
+    """The pictures of the houses that are in the game, by their art id."""
     kit = Kit(config)
-    return {name + "_front": kit.build(name) for name in kit.cfg["houses"]}
+    return {name + "_front": kit.build(name) for name, house in kit.cfg["houses"].items() if house.get("game", True)}
 
 
 if __name__ == "__main__":
     to = Path(sys.argv[1] if len(sys.argv) > 1 else "out")
     to.mkdir(parents=True, exist_ok=True)
-    for art_id, picture in build().items():
-        picture.save(to / f"{art_id}.png")
-        print(art_id, picture.size)
+    kit = Kit()
+    for name in kit.cfg["houses"]:
+        picture = kit.build(name)
+        picture.save(to / f"{name}_front.png")
+        print(name, picture.size)

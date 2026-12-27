@@ -149,11 +149,13 @@ class Houses(unittest.TestCase):
             for block in sum(house["walls"], []):
                 self.assertIn(block, kit.blocks, name)
             for block in house["roof"]:
-                self.assertIn(block, kit.roofs, name)
+                self.assertIn(block.rstrip("~"), kit.roofs, name)
             for item in house["on"]:
-                self.assertIn(item[0], kit.pieces, name)
+                self.assertTrue(item[0] in kit.pieces or item[0] in kit.roofs, item[0])
             picture = np.asarray(kit.build(name))
             self.assertEqual((picture.shape[1], picture.shape[0]), kit.size(name))
+            if house.get("tilt"):
+                continue
             # No gap between two blocks.
             middle = picture[-house_kit.BLOCK // 2, house_kit.INSET + 4:-house_kit.INSET - 4, 3]
             self.assertGreater(middle.min(), 250, name)

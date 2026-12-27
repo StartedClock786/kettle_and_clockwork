@@ -258,6 +258,50 @@ Reference: `wharf_kit.png`, `kit_walls_timber.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: roof pieces only, the front slope of a roof seen straight on from slightly above, no perspective. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them, all exactly the same size. Row 1, blue-grey slate shingles with a dark wooden ridge beam along the top edge and a straight row of eaves along the bottom edge: left end piece, its left side finished with a wooden edge board and hanging over a little; plain middle piece; second middle piece with missing and patched shingles; right end piece, its right side finished with a wooden edge board. Row 2, the same four pieces in rusty corrugated tin sheets, badly nailed. The sides of the pieces are vertical, not slanted. In each row the ridge, the rows of shingles and the eaves are at the same height in all four blocks, so any block fits seamlessly beside any other. Light from the upper left. Transparent background. No walls, no windows, no chimneys, no ground, no shadow outside the blocks, no text.
 
+## carriage.png
+
+Reference: `wharf_props.png`, `brute_directions.png`
+
+> Same art style, outline, shading and level of detail as the reference images. A black lacquered city coach with polished brass trim, brass lamps, dark red curtains and big spoked wheels, with one sturdy brown horse harnessed in front. Exact side view, the horse on the left, facing left. Standing still. The driver's seat is empty. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+Not in the game yet.
+
+## kit_walls_stone.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: wall pieces only, seen exactly straight on, flat, no perspective. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them. Every block is a full square, completely filled from edge to edge, all exactly the same size. Row 1, large old slate grey cut stones: left end piece with big corner stones on its left side; plain middle piece; second middle piece with cracks and a little moss; right end piece with big corner stones on its right side. Row 2, poor crooked walls nailed together from mismatched boards of different colours and patches of rusty tin, with one straight horizontal beam along the top edge: left end piece with a corner post on its left side; middle piece; a different middle piece; right end piece with a corner post on its right side. In each row the joints and beams meet, so any block fits seamlessly beside any other. Light from the upper left. Transparent background. No doors, no windows, no roof, no ground, no shadow outside the blocks, no text.
+
+## kit_roofs_2.png
+
+Reference: `wharf_kit.png`, `kit_roofs_slate.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: roof pieces only, seen straight on from slightly above, no perspective. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them. Row 1, four equal square blocks of an old green copper sheet roof with a ridge along the top edge and straight eaves along the bottom edge: left end piece with a finished left side; plain middle piece; second middle piece with dents and dark streaks; right end piece with a finished right side. The sides are vertical, and any block fits seamlessly beside any other. Row 2: a triangular gable front with dark timber and a blue-grey slate edge, as wide as one block; a small slate dormer with one dark window; a crooked brick chimney; a thin bent tin stovepipe with a little hat. Light from the upper left. Transparent background. No walls, no smoke, no ground, no shadow outside the pieces, no text.
+
+## kit_doors.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: closed doors only, each with its own frame, seen exactly straight on, no perspective. A grid of 8 separate doors, 4 columns and 2 rows, wide empty gaps between them, all the same height and standing on the same line in each row. Row 1: a plain tarred plank door with iron hinges; a neat green-painted door with a brass knob; a dark door in an arched grey stone surround; a crooked door patched with boards and tin. Row 2: a heavy official double door with iron studs; a plain, perfectly straight, well-made light wooden door; a narrow red door that is a little too small; a narrow blue door hanging askew in its frame. Light from the upper left. Transparent background. No wall around the frames, no steps, no ground, no shadow outside the doors, no text.
+
+## kit_windows.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: windows only, each with its own wooden or stone frame, seen exactly straight on, no perspective. A grid of 8 separate windows, 4 columns and 2 rows, wide empty gaps between them. Row 1: a small square window with four panes, warm yellow light inside; the same window, unchanged, dark; a wide window with open wooden shutters, warm light inside; the same window with its shutters closed. Row 2: a tiny crooked window with warm light; a tiny round window, dark; a tall official window in a grey stone frame with closed green shutters; a barred window, dark. Light from the upper left. Transparent background. No wall around the frames, no ground, no glow or shadow outside the windows, no text.
+
+## kit_parts.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`, `kit_walls_stone.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game, seen exactly straight on, no perspective. 8 separate pieces in 2 rows, wide empty gaps between them. Row 1, four long low horizontal strips, each repeating seamlessly from left to right: a thick straight dark timber beam; a low base of rough grey stones for the foot of a wall; a sagging striped cloth awning in faded dark red; a band of wet mud and green algae with a ragged upper edge, to lie over the foot of a wall. Row 2: a small round grey stone pillar with a square top and foot; a thick dark timber post; a tiny crooked wooden staircase going up to the right; a short straight wooden ladder. Light from the upper left. Transparent background. No walls, no doors, no people, no ground, no shadow outside the pieces, no text.
+
+## kit_signs.png
+
+Reference: `wharf_kit.png`, `wharf_props.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Details to hang on or stand against house fronts in a game, seen straight on, no perspective. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them. Row 1: a blank wooden sign hanging from an iron rod; a blank notice board; a blank stone coat of arms; one perfect rope knot in a gilded picture frame. Row 2: a row of dried eels hanging from a wooden rail; a wooden barrel with eel tails poking out; a row of thick rope coils on iron hooks; a washing line with a sock and a shirt. Light from the upper left. Transparent background. No walls, no people, no ground, no shadow outside the pieces, no readable text.
+
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not

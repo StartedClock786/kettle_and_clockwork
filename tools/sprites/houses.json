@@ -4,33 +4,77 @@
       ["tar_left", "tar", "tar_patched", "tar_right"],
       ["plaster_left", "plaster", "plaster_broken", "plaster_right"]
     ]},
+    {"file": "source/kit_walls_stone.png", "kind": "blocks", "rows": [
+      ["stone_left", "stone", "stone_cracked", "stone_right"],
+      ["junk_left", "junk", "junk_2", "junk_right"]
+    ]},
     {"file": "source/kit_roofs_slate.png", "kind": "roofs", "rows": [
       ["slate_left", "slate", "slate_holes", "slate_right"],
       ["tin_left", "tin", "tin_broken", "tin_right"]
+    ]},
+    {"file": "source/kit_roofs_2.png", "kind": "roofs", "rows": [
+      ["copper_left", "copper", "copper_dented", "copper_right"],
+      ["gable", "dormer", "chimney", "stovepipe"]
+    ]},
+    {"file": "source/kit_doors.png", "kind": "pieces", "rows": [
+      ["door_tar", "door_green", "door_arch", "door_patched"],
+      ["door_double", "door_straight", "door_red", "door_askew"]
+    ]},
+    {"file": "source/kit_windows.png", "kind": "pieces", "rows": [
+      ["window", "window_dark", "window_open", "window_shut"],
+      ["window_crooked", "window_round", "window_official", "window_barred"]
+    ]},
+    {"file": "source/kit_parts.png", "kind": "pieces", "rows": [
+      ["beam", "base", "awning", "waterline"],
+      ["pillar", "post", "stairs", "ladder"]
+    ]},
+    {"file": "source/kit_signs.png", "kind": "pieces", "rows": [
+      ["sign", "board", "crest", "knot"],
+      ["eels", "eel_barrel", "ropes", "washing"]
     ]}
   ],
-  "pieces": {
-    "door": {"file": "source/wharf_kit.png", "box": [25, 270, 105, 373]},
-    "window": {"file": "source/wharf_kit.png", "box": [417, 284, 464, 350]},
-    "sign": {"file": "source/wharf_kit.png", "box": [818, 283, 929, 349]}
-  },
   "houses": {
     "bargees_flophouse": {
       "walls": [["tar_left", "plaster", "plaster_broken", "tar_right"]],
       "roof": ["slate_left", "slate_holes", "slate", "slate_right"],
-      "on": [["door", 256, 0, 84], ["window", 44, 48, 32], ["window", 88, 26, 26, "dark"], ["window", 104, 74, 22],
-             ["window", 158, 50, 30, "dark"], ["window", 192, 78, 20], ["window", 330, 46, 28], ["window", 362, 74, 20, "dark"],
-             ["window", 420, 30, 24], ["window", 456, 52, 34, "dark"], ["window", 410, 78, 20], ["sign", 256, 100, 84]]
+      "on": [["door_red", 200, 0, 64], ["window_crooked", 36, 34, 32], ["window_dark", 70, 58, 24], ["window", 78, 16, 26],
+             ["window_round", 118, 58, 20], ["window_crooked", 132, 26, 30], ["window", 156, 58, 20],
+             ["window_shut", 252, 56, 26], ["window_crooked", 270, 20, 30, "flip"], ["window_dark", 288, 56, 22],
+             ["window", 326, 50, 26], ["window_round", 342, 22, 18], ["window_crooked", 366, 40, 28],
+             ["washing", 312, 0, 62], ["dormer", 96, 104, 44, "above"], ["dormer", 300, 104, 44, "above"], ["stovepipe", 364, 120, 24, "above"]]
     },
     "eel_mongers_shack": {
-      "walls": [["tar_left", "tar_patched", "tar_right"]],
+      "walls": [["junk_left", "junk", "junk_right"]],
       "roof": ["tin_left", "tin_broken", "tin_right"],
-      "on": [["door", 192, 0, 84], ["window", 78, 40, 40]]
+      "on": [["door_patched", 150, 0, 70], ["window_crooked", 62, 34, 38], ["eels", 236, 32, 66], ["eel_barrel", 96, 0, 34],
+             ["stovepipe", 246, 120, 26, "above"]]
     },
     "knot_exactly": {
       "walls": [["plaster_left", "plaster", "plaster_right"]],
-      "roof": ["slate_left", "slate", "slate_right"],
-      "on": [["door", 192, 0, 84], ["window", 66, 40, 40], ["window", 318, 40, 40], ["sign", 192, 100, 84]]
+      "roof": ["slate_left", "slate", "slate_left~"],
+      "on": [["door_green", 150, 0, 68], ["window", 48, 40, 36], ["ropes", 92, 34, 46], ["ropes", 212, 34, 46], ["knot", 254, 40, 38],
+             ["chimney", 58, 137, 26, "above"]]
+    },
+    "customs_house": {
+      "game": false,
+      "tilt": 3,
+      "walls": [["stone_left", "stone", "stone_cracked", "stone_right"], ["stone_left", "stone_cracked", "stone", "stone_right"]],
+      "roof": ["copper_left", "copper", "copper_dented", "copper_right"],
+      "on": [["window_official", 52, 122, 44], ["window_official", 122, 122, 44], ["window_official", 278, 122, 44], ["window_official", 348, 122, 44],
+             ["window_official", 60, 26, 44], ["window_barred", 340, 30, 40], ["beam", 50, 92, 101], ["beam", 150, 92, 101], ["beam", 250, 92, 101], ["beam", 350, 92, 101],
+             ["pillar", 146, 0, 33], ["pillar", 254, 0, 33], ["crest", 200, 114, 56],
+             ["door_double", 200, 0, 76, "level"], ["waterline", 50, -8, 101, "level"], ["waterline", 125, -14, 101, "flip", "level"], ["waterline", 278, -14, 101, "level"], ["waterline", 350, -8, 101, "flip", "level"]]
+    },
+    "toll_house": {
+      "game": false,
+      "walls": [["junk_left", "junk_2", "junk", "junk_right"], ["tar_left", "tar_patched", "tar", "tar_right"],
+                ["junk_left", "junk", "junk_2", "junk_right"], ["tar_left", "tar", "tar_patched", "tar_right"]],
+      "roof": ["slate_left", "slate_holes", "slate", "slate_right"],
+      "on": [["beam", 50, 90, 101], ["beam", 150, 90, 101], ["beam", 250, 90, 101], ["beam", 350, 90, 101], ["beam", 50, 190, 101], ["beam", 150, 190, 101], ["beam", 250, 190, 101], ["beam", 350, 190, 101], ["beam", 50, 290, 101], ["beam", 150, 290, 101], ["beam", 250, 290, 101], ["beam", 350, 290, 101],
+             ["door_straight", 200, 0, 68], ["door_askew", 70, 112, 54], ["door_green", 340, 112, 54], ["door_red", 212, 112, 48],
+             ["door_patched", 330, 212, 54], ["door_tar", 128, 212, 54], ["window_round", 232, 236, 30], ["door_red", 60, 312, 54], ["door_askew", 262, 312, 54],
+             ["window_crooked", 160, 326, 34], ["window", 346, 330, 34], ["window_crooked", 66, 32, 38], ["window_dark", 318, 34, 34],
+             ["stairs", 268, 0, 58], ["ladder", 160, 112, 24], ["chimney", 330, 434, 27, "above"]]
     }
   }
 }
