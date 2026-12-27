@@ -12,6 +12,11 @@ extends Resource
 ## [member target_count]).
 enum Objective { TALK, REACH, CLEAR, COLLECT, DEFEAT, FLAG, HAVE_ALL, COUNT }
 
+## How far the Guide helps with this stage (Slice 5.5 plan section 4.4): to the
+## person or thing itself, to the edge of a district, or to the room; never to
+## the solution of a puzzle.
+enum GuideMode { SPOT, AREA, PLACE }
+
 @export var objective: Objective = Objective.TALK
 @export var target_id: StringName = &""
 ## HAVE_ALL only: the key items that must all be held.
@@ -20,6 +25,15 @@ enum Objective { TALK, REACH, CLEAR, COLLECT, DEFEAT, FLAG, HAVE_ALL, COUNT }
 @export var target_count: int = 0
 ## The stage's line on the Campfire Ledger's Errands page.
 @export var short_text: String = ""
+
+@export_group("Guide")
+@export var guide_mode: GuideMode = GuideMode.SPOT
+## Where to go; several when there is more than one thing to do.
+@export var guide_goals: Array[GuideGoal] = []
+## When it can be done.
+@export var guide_phase: DayPhase.Show = DayPhase.Show.BOTH
+## The hero who must be in the party, or empty.
+@export var guide_hero: StringName = &""
 
 @export_group("On complete")
 @export var set_flags: Array[StringName] = []

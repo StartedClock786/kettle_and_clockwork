@@ -410,3 +410,19 @@ func test_clear_cluster_does_not_list_a_cluster_twice_in_the_session() -> void:
 	gs.clear_cluster(&"test_field", &"3")
 	gs.clear_cluster(&"test_field", &"3")
 	assert_array(gs.clusters_cleared[&"test_field"]).contains_exactly([&"3"])
+
+
+# --- the followed quest (Slice 5.5 plan section 2 rows 8 and 14) ---
+
+func test_following_a_quest_is_saved_at_once_and_survives_continue() -> void:
+	var gs: Node = _gs()
+	gs.new_game()
+	gs.quest_event(QuestStageDef.Objective.TALK, &"edmund")
+	assert_str(String(gs.quests.followed())).is_equal("quest_collateral")
+	gs.quest_event(QuestStageDef.Objective.TALK, &"pendleworth")
+	assert_bool(gs.follow_quest(&"quest_pending_deceased")).is_true()
+	assert_str(String(_store().read().data.quest_followed)).is_equal("quest_pending_deceased")
+	assert_bool(gs.follow_quest(&"quest_light_tax")).is_false()
+	var later: Node = _gs()
+	later.continue_game()
+	assert_str(String(later.quests.followed())).is_equal("quest_pending_deceased")

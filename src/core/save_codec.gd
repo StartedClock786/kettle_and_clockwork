@@ -75,6 +75,7 @@ static func to_dict(data: SaveData) -> Dictionary:
 		"purse_extensions": _names_to_strings(data.purse_extensions),
 		"soup_pots": _names_to_strings(data.soup_pots),
 		"gags_owned": _names_to_strings(data.gags_owned),
+		"quest_followed": String(data.quest_followed),
 	}
 
 
@@ -162,6 +163,9 @@ static func _read(root: Dictionary) -> SaveData:
 	_read_slice3(data, root)
 	_read_slice4(data, root)
 	_read_slice4_5(data, root)
+	var followed: Variant = root.get("quest_followed")
+	if followed is String or followed is StringName:
+		data.quest_followed = StringName(followed)
 	return data
 
 

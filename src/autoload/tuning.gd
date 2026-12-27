@@ -45,6 +45,8 @@ var camp_residents: CampResidentCatalog
 var economy: EconomyTuning
 ## Slice 5: how the art is shown (section 4.9).
 var art: ArtTuning
+## Slice 5.5: the Quest Log's step text and the Guide (section 4.7).
+var guide: GuideTuning
 
 
 func _ready() -> void:
@@ -80,6 +82,7 @@ func load_all() -> void:
 	camp_residents = _load_copy(DATA_DIR + "camp_residents.tres") as CampResidentCatalog
 	economy = _load_copy(DATA_DIR + "economy_tuning.tres") as EconomyTuning
 	art = _load_copy(DATA_DIR + "art_tuning.tres") as ArtTuning
+	guide = _load_copy(DATA_DIR + "guide_tuning.tres") as GuideTuning
 
 
 func hero(id: StringName) -> HeroStats:

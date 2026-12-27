@@ -62,6 +62,7 @@ func _init(p_data: SaveData = null, p_defs: Array[QuestDef] = []) -> void:
 	for d: QuestDef in p_defs:
 		if d != null and d.quest_id != &"" and not defs.has(d.quest_id):
 			defs[d.quest_id] = d
+	_settle_followed()
 
 
 func def(quest_id: StringName) -> QuestDef:
@@ -106,6 +107,7 @@ func advance(quest_id: StringName) -> bool:
 	var outer: bool = _running
 	_running = true
 	if state.start(quest_id):
+		_settle_followed()
 		_settle(quest_id)
 	else:
 		_complete(quest_id)
@@ -143,6 +145,36 @@ func set_count(counter_id: StringName, value: int) -> int:
 	data.set_counter(counter_id, value)
 	notify(Objective.COUNT, counter_id)
 	return data.counter(counter_id)
+
+
+# --- the followed quest (Slice 5.5 plan section 2 row 8) ---
+
+## The quest the player follows, or empty while no quest is active.
+func followed() -> StringName:
+	return data.quest_followed if current_stage(data.quest_followed) != null else &""
+
+
+## The player chooses [param quest_id]. False when it is not an active quest.
+func follow(quest_id: StringName) -> bool:
+	if current_stage(quest_id) == null:
+		return false
+	data.quest_followed = quest_id
+	return true
+
+
+## Keeps the followed quest while it is active, so starting another never
+## changes the player's choice. Otherwise the first active main quest is
+## followed, else the one started last, else none.
+func _settle_followed() -> void:
+	if followed() != &"":
+		return
+	data.quest_followed = &""
+	for id: StringName in state.active_ids():
+		if current_stage(id) == null:
+			continue
+		data.quest_followed = id
+		if def(id).main:
+			return
 
 
 ## The flag a flavour choice sets: [code]choice_<quest>_<option>[/code],
@@ -259,6 +291,7 @@ func _complete(quest_id: StringName) -> int:
 	var s: QuestStageDef = d.stages[i]
 	if state.complete_stage(quest_id, d.stages.size()) != i:
 		return 0
+	_settle_followed()
 	_apply(s)
 	stage_completed.emit(quest_id, i)
 	if state.is_done(quest_id):
