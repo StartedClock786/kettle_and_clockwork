@@ -66,14 +66,15 @@
              ["chimney", 58, 137, 26, "above"]]
     },
     "customs_house": {
-      "game": false,
       "tilt": 3,
+      "sunk": true,
       "walls": [["stone_left", "stone", "stone_cracked", "stone_right"], ["stone_left", "stone_cracked", "stone", "stone_right"]],
       "roof": ["copper_left", "copper", "copper_dented", "copper_right"],
       "on": [["window_official", 52, 122, 44], ["window_official", 122, 122, 44], ["window_official", 278, 122, 44], ["window_official", 348, 122, 44],
              ["window_official", 60, 26, 44], ["window_barred", 340, 30, 40], ["beam", 50, 92, 101], ["beam", 150, 92, 101], ["beam", 250, 92, 101], ["beam", 350, 92, 101],
-             ["pillar", 146, 0, 33], ["pillar", 254, 0, 33], ["crest", 200, 114, 56],
-             ["door_double", 200, 0, 76, "level"], ["waterline", 50, -8, 101, "level"], ["waterline", 125, -14, 101, "flip", "level"], ["waterline", 278, -14, 101, "level"], ["waterline", 350, -8, 101, "flip", "level"]]
+             ["pillar", 135, 0, 33], ["pillar", 265, 0, 33], ["crest", 200, 114, 56],
+             ["door_double", 200, 0, 94, "level"], ["waterline", 45, 0, 110, "soft", "level"], ["waterline", 120, -3, 110, "flip", "soft", "level"],
+             ["waterline", 282, -3, 110, "soft", "level"], ["waterline", 355, 0, 110, "flip", "soft", "level"]]
     },
     "toll_house": {
       "game": false,

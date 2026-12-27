@@ -18,7 +18,9 @@ houses.json holds:
       "on"     what is laid on top, in this order: [piece, x, y, width], x and y
                are the middle of its bottom edge, from the house's bottom left
                corner (y upward). More words: "flip" mirrors it, "level" keeps it
-               upright on a house that leans, "above" lays it over the roof.
+               upright on a house that leans, "above" lays it over the roof, "soft"
+               fades its two sides out, so pieces of ground run into each other.
+      "sunk"   true: the foot fades into the ground, except in front of the door
       "tilt"   degrees the house leans to the left
       "game"   false: a picture only, not in the game yet
 
@@ -38,6 +40,7 @@ BLOCK = 192
 INSET = BLOCK * 7 // 128    # the walls stand in from the roof's sides
 EAVES = BLOCK * 10 // 128   # the roof hangs over the wall
 SHADE = BLOCK * 20 // 128   # the shadow under the eaves
+FADE = BLOCK * 14 // 128    # how far a soft edge fades
 
 
 def scaled(piece, width, height):
@@ -113,6 +116,8 @@ class Kit:
             out = page.rotate(tilt, Image.BICUBIC, center=(wide / 2, high))
         for piece in level:
             self._hang(out, piece, high)
+        if house.get("sunk"):
+            out = self._sink(out, [p for p in house["on"] if p[0].startswith("door")])
         return out
 
     def _roof(self, name):
@@ -143,16 +148,32 @@ class Kit:
             self._lay(out, Image.fromarray(slid), x, 0)
         return out
 
+    @staticmethod
+    def _sink(out, doors):
+        img = np.array(out)
+        keep = np.ones(img.shape[:2], np.float32)
+        keep[-FADE:] = np.linspace(1, 0, FADE)[:, None]
+        for _, x, _, width, *_ in doors:
+            half = width * 0.36
+            keep[:, round((x - half) * BLOCK / 100):round((x + half) * BLOCK / 100)] = 1
+        img[:, :, 3] = (img[:, :, 3] * keep).astype(np.uint8)
+        return Image.fromarray(img)
+
     def _hang(self, out, item, high):
         name, x, y, width = item[0], *(v * BLOCK / 100 for v in item[1:4])
         art = self.pieces[name] if name in self.pieces else self.roofs[name]
         img = scaled(art, round(width), round(art.shape[0] * width / art.shape[1]))
         if "flip" in item:
             img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        if "soft" in item:
+            soft = np.array(img)
+            side = np.clip(np.minimum(np.arange(img.width), np.arange(img.width)[::-1]) / FADE, 0, 1)
+            soft[:, :, 3] = (soft[:, :, 3] * side).astype(np.uint8)
+            img = Image.fromarray(soft)
         if name.startswith("door"):
             # Dark behind the door: some hang askew in their frame.
             back = Image.new("RGBA", (round(img.width * 0.84), round(img.height * 0.9)), (22, 18, 17, 255))
-            self._lay(out, back, round(x - back.width / 2), high - round(y) - back.height)
+            self._lay(out, back, round(x - back.width / 2), high - round(y) - back.height - BLOCK // 24)
         self._lay(out, img, round(x - img.width / 2), high - round(y) - img.height)
 
     @staticmethod

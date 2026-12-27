@@ -201,7 +201,7 @@ BRIDGE_POSTS = [(x, y) for y in (6692, 6818) for x in (5608, 5912)]
 # river, the east river. The shader holds their course; it does not overlap.
 RIVER_AREAS = [(3080, 6304, 240, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
 # Driftwood 0, lilies 1, flotsam 2, weed 3. Never by the bridge or the falls.
-RIVER_THINGS = [(3420, 6790, 3), (3860, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
+RIVER_THINGS = [(3420, 6790, 3), (3600, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
                 (5400, 6786, 3), (6180, 6736, 1), (6620, 6780, 0), (7120, 6748, 3), (7580, 6776, 1),
                 (7655, 6756, 1), (8230, 6744, 2), (8760, 6782, 3), (9240, 6750, 0), (9850, 6772, 1),
                 (10330, 6748, 3), (10905, 6520, 1), (10980, 6560, 1), (11390, 6700, 0), (10900, 7080, 3),
@@ -997,7 +997,11 @@ DOOR_SIZE = (48, 32)
 # Slice 5: buildings with a front (plan sections 2 row 9 and 4.5): interior id
 # -> width in world px. The front is solid from the retaining wall down to the
 # top of the door's trigger, and stands on that line.
-FRONTS = {"leaky_ledger": 288, "bargees_flophouse": 384, "eel_mongers_shack": 288, "knot_exactly": 288}
+FRONTS = {"leaky_ledger": 288, "bargees_flophouse": 384, "eel_mongers_shack": 288, "knot_exactly": 288,
+          "customs_house": 384}
+# These stand free, with people walking all round them: solid for so many world
+# px above the door's trigger.
+FREE_FRONTS = {"customs_house": 64}
 # Doors moved from the spot the layout finds for them, in world px. Knot
 # Exactly's front would stand 64 px in the east river (x 10816 on).
 DOOR_MOVES = {"knot_exactly": (-96, 0)}
@@ -1263,8 +1267,9 @@ def check(p, what):
 
 def front_rect(iid, p):
     """The solid ground of the front of the door at p, in world px."""
-    top = WALKABLE[0][1] * TILE
-    return (p[0] - FRONTS[iid] // 2, top, FRONTS[iid], p[1] - DOOR_SIZE[1] // 2 - top)
+    foot = p[1] - DOOR_SIZE[1] // 2
+    top = foot - FREE_FRONTS[iid] if iid in FREE_FRONTS else WALKABLE[0][1] * TILE
+    return (p[0] - FRONTS[iid] // 2, top, FRONTS[iid], foot - top)
 
 
 def check_camps(lay):

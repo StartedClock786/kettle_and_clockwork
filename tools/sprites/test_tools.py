@@ -169,10 +169,10 @@ class Houses(unittest.TestCase):
                 left, right = house_kit.ridge(roof[:, x - 12:x - 4]), house_kit.ridge(roof[:, x + 4:x + 12])
                 self.assertLessEqual(abs(left - right), 2, (name, x))
 
-    def test_the_quay_doors_are_as_tall_as_the_brute(self):
+    def test_the_doors_are_as_tall_as_the_brute(self):
         # He is 91 world px tall; one picture px is half a world px.
         kit = house_kit.Kit()
-        for name in ("leaky_ledger", "bargees_flophouse", "eel_mongers_shack", "knot_exactly"):
+        for name in ("leaky_ledger", "bargees_flophouse", "eel_mongers_shack", "knot_exactly", "customs_house"):
             door = next(p for p in kit.cfg["houses"][name]["on"] if p[0].startswith("door"))
             art = kit.pieces[door[0]]
             high = art.shape[0] / art.shape[1] * door[3] * house_kit.BLOCK / 100

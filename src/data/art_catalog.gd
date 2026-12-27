@@ -225,6 +225,12 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
 		"anims": {&"idle": [1, 144, 1.0, true]},
 	},
+	# Free-standing: two storeys and a roof, so it hides more behind it.
+	&"customs_house_front": {
+		"path": "res://assets/props/customs_house_front/customs_house_front_",
+		"view": SIDE, "head": 128, "base": &"idle", "height": 144, "feet": 128,
+		"anims": {&"idle": [1, 192, 1.0, true]},
+	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {
 		"path": "res://assets/props/bridge_post/bridge_post_",
