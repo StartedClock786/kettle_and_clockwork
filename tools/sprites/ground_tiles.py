@@ -53,35 +53,136 @@ def repeating(tile):
     return tile * m + rolled * (1 - m)
 
 
+def tinted(tile, tint):
+    """[tile] mixed toward a colour: [red, green, blue, share]."""
+    return tile * (1 - tint[3]) + np.array(tint[:3], np.float32) * tint[3]
+
+
+def squares(rgba, row, spec, out):
+    """A material's band: its variants side by side."""
+    side = spec["span"] * CELL
+    tiles = [even_light(cut(rgba, row[i], side), side / 5, spec["even"])
+             for i in spec.get("use", range(len(row)))]
+    mean = np.mean([t.mean((0, 1)) for t in tiles], 0)
+    tiles = [t - t.mean((0, 1)) + mean for t in tiles]
+    if spec["edges"] == "blend":
+        base, m = repeating(tiles[0]), rim_mask(side, 0.22)
+        tiles = [t * m + base * (1 - m) for t in tiles]
+    if "tint" in spec:
+        tiles = [tinted(t, spec["tint"]) for t in tiles]
+    tiles = [np.clip(t * spec.get("light", 1.0), 0, 255).astype(np.uint8) for t in tiles]
+    rng = np.random.default_rng(1)
+    Image.fromarray(np.concatenate([np.concatenate([tiles[i] for i in rng.integers(0, len(tiles), 6)], 1)
+                                    for _ in range(4)])).save(out / f"{spec['name']}_repeat.png")
+    print(f"{spec['name']}: {len(tiles)} variants, {spec['span']} x {spec['span']} cells each")
+    band = np.concatenate(tiles, 1)
+    return np.dstack([band, np.full(band.shape[:2], 255, np.uint8)])
+
+
+def strip(rgba, spec):
+    """One repeat of a long strip: [box] is x, y, width, height on the sheet,
+    [cells] its size in floor cells. "fade" (two heights in the box) lets it run
+    out into nothing; "turn" (quarter turns to the left) and "flip" (upside down)
+    make the other sides of the same edge."""
+    x, y, w, h = spec["box"]
+    piece = rgba[y:y + h, x:x + w].astype(np.float32)
+    # The first columns fade in from what follows the last one: no seam.
+    n = 24
+    t = (np.arange(n) / n)[None, :, None]
+    piece[:, :n] = rgba[y:y + h, x + w:x + w + n] * (1 - t) + piece[:, :n] * t
+    if "fade" in spec:
+        a, b = spec["fade"]
+        piece[..., 3] *= np.clip((b - np.arange(h)) / (b - a), 0, 1)[:, None]
+    else:
+        piece[..., 3] = 255
+    across, down = spec["cells"]
+    img = Image.fromarray(np.clip(piece, 0, 255).astype(np.uint8)).resize((across * CELL, down * CELL), Image.LANCZOS)
+    out = np.asarray(img)
+    if spec.get("flip"):
+        out = out[::-1]
+    return np.rot90(out, spec.get("turn", 0)).copy()
+
+
+def steps(rgba, spec):
+    """The painted flight narrows toward the top. Each step is cut out by itself
+    and brought to the full width, so the flight goes on for ever."""
+    across, down = spec["cells"]
+    x, y, w, h = spec["box"]
+    piece = rgba[y:y + h, x:x + w]
+    high = h / spec["steps"]
+    rows = []
+    for i in range(spec["steps"]):
+        row = piece[round(i * high):round((i + 1) * high)]
+        solid = np.where((row[..., 3] > 250).mean(0) > 0.6)[0]
+        row = row[2:-1, solid[0] + 7:solid[-1] - 6, :3]
+        edge = round((i + 1) * down * CELL / spec["steps"]) - round(i * down * CELL / spec["steps"])
+        rows.append(np.asarray(Image.fromarray(row).resize((across * CELL, edge), Image.LANCZOS)))
+    band = np.concatenate(rows)
+    return np.dstack([band, np.full(band.shape[:2], 255, np.uint8)])
+
+
+def corner(bands, spec):
+    """One cell where two banks meet, from the first cell of each: "outer" has
+    land on both sides, "inner" only where the two overlap."""
+    a, b = (bands[n][:CELL, :CELL].astype(np.float32) for n in spec["of"])
+    if spec["corner"] == "outer":
+        ka, kb = a[..., 3:] / 255, b[..., 3:] / 255
+        alpha = kb + ka * (1 - kb)
+        rgb = (b[..., :3] * kb + a[..., :3] * ka * (1 - kb)) / np.maximum(alpha, 1e-4)
+        out = np.dstack([rgb, alpha * 255])
+    else:
+        out = np.where(a[..., 3:] < b[..., 3:], a, b)
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def fading(band, spec):
+    """The first picture of a square material, fading out over one cell to the
+    left (turned for the other sides), so it ends softly on another one."""
+    side = spec["cells"][1] * CELL
+    tile = np.rot90(band[:side, :side], -spec.get("turn", 0))[:, -CELL:].astype(np.float32)
+    rng = np.random.default_rng(3)
+    ragged = nd.gaussian_filter(rng.standard_normal((side, CELL)), 9, mode="wrap")
+    ragged = ragged / np.abs(ragged).max() * 0.3
+    across = np.linspace(1.15, -0.25, CELL)[None] + ragged * np.sin(np.linspace(0, np.pi, CELL))[None]
+    tile = np.dstack([tile[..., :3], np.clip(across[:, ::1], 0, 1) * 255])
+    return np.rot90(np.clip(tile, 0, 255).astype(np.uint8), spec.get("turn", 0)).copy()
+
+
+def sources(cfg):
+    return [s["file"] for s in cfg["sheets"]] + [s["file"] for s in cfg.get("strips", []) if "file" in s]
+
+
 def make(cfg_path, atlas_path, preview_dir):
-    cfg_path = Path(cfg_path)
+    """The atlas: one band per material, in the config's order, squares first.
+    Prints each band's first row, which ArtCatalog.TILES repeats."""
+    cfg_path, out = Path(cfg_path), Path(preview_dir)
+    out.mkdir(parents=True, exist_ok=True)
     cfg = json.loads(cfg_path.read_text())
-    rgba = np.asarray(Image.open(cfg_path.parent / cfg["file"]).convert("RGBA"))
-    rows = slice_sheet(rgba)
-    if len(rows) != len(cfg["rows"]):
-        sys.exit(f"{cfg['file']}: found {len(rows)} rows, config lists {len(cfg['rows'])}")
-    bands, mean = [], None
-    for spec, row in zip(cfg["rows"], rows):
-        side = spec["span"] * CELL
-        tiles = [even_light(cut(rgba, box, side), side / 5, spec["even"]) for box in row]
-        mean = np.mean([t.mean((0, 1)) for t in tiles], 0)
-        tiles = [t - t.mean((0, 1)) + mean for t in tiles]
-        if spec["edges"] == "blend":
-            base, m = repeating(tiles[0]), rim_mask(side, 0.22)
-            tiles = [t * m + base * (1 - m) for t in tiles]
-        tiles = [np.clip(t * spec.get("light", 1.0), 0, 255).astype(np.uint8) for t in tiles]
-        bands.append(np.concatenate(tiles, 1))
-        rng = np.random.default_rng(1)
-        Path(preview_dir).mkdir(parents=True, exist_ok=True)
-        Image.fromarray(np.concatenate([np.concatenate([tiles[i] for i in rng.integers(0, len(tiles), 6)], 1)
-                                        for _ in range(4)])).save(Path(preview_dir) / f"{spec['name']}_repeat.png")
-        print(f"{spec['name']}: {len(tiles)} variants, {spec['span']} x {spec['span']} cells each")
+    sheet = lambda f: np.asarray(Image.open(cfg_path.parent / f).convert("RGBA"))
+    names, bands = [], []
+    for page in cfg["sheets"]:
+        rgba = sheet(page["file"])
+        rows = slice_sheet(rgba)
+        if len(rows) != len(page["rows"]):
+            sys.exit(f"{page['file']}: found {len(rows)} rows, config lists {len(page['rows'])}")
+        for spec, row in zip(page["rows"], rows):
+            names.append(spec["name"])
+            bands.append(squares(rgba, row, spec, out))
+    for spec in cfg.get("strips", []):
+        done = dict(zip(names, bands))
+        names.append(spec["name"])
+        if "corner" in spec:
+            bands.append(corner(done, spec))
+        elif "fade_of" in spec:
+            bands.append(fading(done[spec["fade_of"]], spec))
+        else:
+            bands.append((steps if "steps" in spec else strip)(sheet(spec["file"]), spec))
     width = max(b.shape[1] for b in bands)
     atlas = np.zeros((sum(b.shape[0] for b in bands), width, 4), np.uint8)
     y = 0
-    for b in bands:
-        atlas[y:y + b.shape[0], :b.shape[1], :3] = b
-        atlas[y:y + b.shape[0], :b.shape[1], 3] = 255
+    for name, b in zip(names, bands):
+        atlas[y:y + b.shape[0], :b.shape[1]] = b
+        print(f"  {name}: row {y // CELL}, {b.shape[1] // CELL} x {b.shape[0] // CELL} cells")
         y += b.shape[0]
     Path(atlas_path).parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(atlas).save(atlas_path)

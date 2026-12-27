@@ -190,6 +190,62 @@ Reference: `vampire_directions.png` (style only)
 
 > Ground textures for a game, in the same painted style as the reference, with no characters. Seen straight from above. A grid of 8 equal squares, 4 columns and 2 rows, with clear transparent gaps between them. Row 1: four variations of brown river mud with a few small stones and faint boot prints. Row 2: four variations of worn, tarred dock planks running left to right, exactly two planks per square, with iron nails. Low contrast and fairly dark, so characters stand out on top. Every square is a seamless tile. No borders, no frames, no text.
 
+## wharf_ground_2.png
+
+Reference: `wharf_ground.png`
+
+> Ground textures for a game, in the same painted style as the reference. Seen straight from above. A grid of 8 equal squares, 4 columns and 2 rows, with clear transparent gaps between them. Row 1: four variations of dark wet river mud with thin shiny puddles, small shells and faint ripples, darker and wetter than the brown mud in the reference. Row 2: four variations of old slate grey stone paving, large worn slabs with thin muddy joints. Low contrast and fairly dark, so characters stand out on top. Every square is a seamless tile. No borders, no frames, no text, no objects.
+
+Stone picture 3 is not used: its joints do not meet the others.
+
+## wharf_water_2.png
+
+Reference: `wharf_water.png`, `wharf_ground.png`
+
+> Water textures for a game, in the same painted style as the references. Seen straight from above. A grid of 8 equal squares, 4 columns and 2 rows, with clear transparent gaps between them. Row 1: four variations of clear, ankle-deep river water flowing over brown mud and pebbles, the riverbed clearly visible, so it plainly looks safe to walk through. Row 2: four variations of deep, dark blue-green river water with slow ripples, no bottom visible. Low contrast. Every square is a seamless tile. No shore, no foam edge, no borders, no text.
+
+The shallow water came out nearly brown; `ground_tiles.py` tints it. Deep pictures 1 and 3 (rings) are not used: the rings would repeat. The glints that move are a shader.
+
+## wharf_edges.png
+
+Reference: `wharf_ground.png`, `wharf_water.png`
+
+> Edge strips for a game's ground, in the same painted style as the references. Seen from above at a slight angle. Four separate long horizontal strips, one above the other, each running the full width of the image, with wide transparent gaps between them. Strip 1: the front edge of a tarred timber quay, plank ends and a dark beam, dropping a short way to mud. Strip 2: a low kerb of worn slate grey stone meeting brown mud. Strip 3: a muddy river bank, brown mud above, running out raggedly into thin white foam and transparency below. Strip 4: a dark timber beam with iron bolts, the outer edge of a wooden bridge. Each strip repeats seamlessly from left to right. No text, no objects, no plants higher than the strip.
+
+The strips are not see-through below the foam; `ground_tiles.py` fades them. The bridge edge (strip 4) is not used.
+
+## wharf_walls.png
+
+Reference: `wharf_kit.png`, `wharf_ground.png`
+
+> Wall strips for a game, in the same painted style as the references. Seen straight on from slightly above. Three separate long horizontal strips, one above the other, each running the full width of the image, with wide transparent gaps between them. Strip 1: a low retaining wall of slate grey blocks with tarred timber posts and iron clamps. Strip 2: a low, wet sea wall of dark stone with green algae and a flat top. Strip 3: a low edge of rough brown cliff rock. All three strips are the same height and repeat seamlessly from left to right. No text, no doors, no plants.
+
+The cliff is turned to stand on the west side.
+
+## wharf_stairs.png
+
+Reference: `wharf_kit.png`, `wharf_ground.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Parts of a stone stair and a timber bridge for a game, seen from the front and above. Sheet of 2 rows. Row 1, 3 pictures: a wide straight flight of worn slate grey stone steps, all steps horizontal, repeating seamlessly from top to bottom; a low stone side wall for the left side of that stair, running straight up; the same side wall for the right side. Row 2, 3 pictures: a wide bridge deck of tarred planks lying across, repeating seamlessly from left to right; one straight section of wooden bridge railing seen from the front, repeating seamlessly from left to right; one sturdy railing end post with a brass cap. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+The flight narrows toward the top; `ground_tiles.py` straightens it step by step. Used: the steps and the end post. Not used: the two side walls (drawn at an angle), the deck (narrows; the quay planks serve) and the railing (seen from the front, but the bridge's sides run up the screen).
+
+## great_falls_rock.png
+
+Reference: `wharf_water.png`, `wharf_kit.png`
+
+> Same art style, outline, shading and level of detail as the reference images. The dry rock face behind a great waterfall, seen straight on from slightly above. Wide and low: 5 units wide, 3 units tall. Dark wet cliff rock with moss on both sides. In the middle third a wide, shallow, dark alcove, closed by a row of thick iron prison bars set into the stone, with a plain barred door in the exact middle. Along the left side of the alcove a narrow, flat stone ledge that a person can walk on. An empty, damp stone basin along the bottom. No water flowing anywhere. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+For chunk 5, not in the game yet.
+
+## great_falls_water.png
+
+Reference: `wharf_water.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Parts of a great waterfall for a game, water only, no rock. Seen straight on. Sheet of 4 separate pictures. Picture 1, the largest: a broad rectangular curtain of falling blue-green water with white streaks, repeating seamlessly from top to bottom and with ragged left and right edges. Picture 2: a band of white foam and spray for the foot of the falls, as wide as the curtain. Picture 3: three thin, separate trickles of water falling straight down. Picture 4: a small, narrow waterfall, for a side wall, falling straight down. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+For chunk 5, not in the game yet.
+
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not

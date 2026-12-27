@@ -31,34 +31,34 @@
 [ext_resource type="Script" path="res://src/world/ground_art.gd" id="29"]
 [ext_resource type="Script" path="res://src/world/whipple_reveal.gd" id="30"]
 [ext_resource type="Script" path="res://src/npcs/crier.gd" id="31"]
-[ext_resource type="Script" path="res://src/world/phase_only.gd" id="32"]
-[ext_resource type="Script" path="res://src/quests/citadel/edmund.gd" id="33"]
-[ext_resource type="Script" path="res://src/quests/citadel/dimble.gd" id="34"]
-[ext_resource type="Script" path="res://src/quests/citadel/scaffold_show.gd" id="35"]
-[ext_resource type="Script" path="res://src/quests/quest_prop.gd" id="36"]
-[ext_resource type="Script" path="res://src/quests/citadel/nell.gd" id="37"]
-[ext_resource type="Script" path="res://src/quests/citadel/militia_watch.gd" id="38"]
-[ext_resource type="Script" path="res://src/quests/citadel/reaper.gd" id="39"]
-[ext_resource type="Script" path="res://src/quests/citadel/pending_zone.gd" id="40"]
-[ext_resource type="Script" path="res://src/quests/citadel/coffin_cart.gd" id="41"]
-[ext_resource type="Script" path="res://src/quests/citadel/pending_squad.gd" id="42"]
-[ext_resource type="Script" path="res://src/quests/citadel/dossie.gd" id="43"]
-[ext_resource type="Script" path="res://src/quests/citadel/tour_prop.gd" id="44"]
-[ext_resource type="Script" path="res://src/world/dark_zone.gd" id="45"]
-[ext_resource type="Script" path="res://src/quests/citadel/bakers_row_lamps.gd" id="46"]
-[ext_resource type="Script" path="res://src/quests/citadel/old_hettie.gd" id="47"]
-[ext_resource type="Script" path="res://src/quests/citadel/gus_bench.gd" id="48"]
-[ext_resource type="Script" path="res://src/world/flammable.gd" id="49"]
-[ext_resource type="Script" path="res://src/world/hero_spot.gd" id="50"]
-[ext_resource type="Script" path="res://src/quests/citadel/mortimer_wardrobe.gd" id="51"]
-[ext_resource type="Script" path="res://src/quests/citadel/gala_waltz.gd" id="52"]
-[ext_resource type="Script" path="res://src/quests/citadel/gala_set.gd" id="53"]
-[ext_resource type="Script" path="res://src/quests/citadel/gala_prop.gd" id="54"]
-[ext_resource type="Script" path="res://src/quests/quest_enemy_spawner.gd" id="55"]
-[ext_resource type="Script" path="res://src/quests/citadel/ambrose.gd" id="56"]
-[ext_resource type="Script" path="res://src/quests/citadel/audition_pen.gd" id="57"]
-[ext_resource type="Script" path="res://src/world/market_stalls.gd" id="58"]
-[ext_resource type="Script" path="res://src/world/art_prop.gd" id="59"]
+[ext_resource type="Script" path="res://src/world/art_prop.gd" id="32"]
+[ext_resource type="Script" path="res://src/world/phase_only.gd" id="33"]
+[ext_resource type="Script" path="res://src/quests/citadel/edmund.gd" id="34"]
+[ext_resource type="Script" path="res://src/quests/citadel/dimble.gd" id="35"]
+[ext_resource type="Script" path="res://src/quests/citadel/scaffold_show.gd" id="36"]
+[ext_resource type="Script" path="res://src/quests/quest_prop.gd" id="37"]
+[ext_resource type="Script" path="res://src/quests/citadel/nell.gd" id="38"]
+[ext_resource type="Script" path="res://src/quests/citadel/militia_watch.gd" id="39"]
+[ext_resource type="Script" path="res://src/quests/citadel/reaper.gd" id="40"]
+[ext_resource type="Script" path="res://src/quests/citadel/pending_zone.gd" id="41"]
+[ext_resource type="Script" path="res://src/quests/citadel/coffin_cart.gd" id="42"]
+[ext_resource type="Script" path="res://src/quests/citadel/pending_squad.gd" id="43"]
+[ext_resource type="Script" path="res://src/quests/citadel/dossie.gd" id="44"]
+[ext_resource type="Script" path="res://src/quests/citadel/tour_prop.gd" id="45"]
+[ext_resource type="Script" path="res://src/world/dark_zone.gd" id="46"]
+[ext_resource type="Script" path="res://src/quests/citadel/bakers_row_lamps.gd" id="47"]
+[ext_resource type="Script" path="res://src/quests/citadel/old_hettie.gd" id="48"]
+[ext_resource type="Script" path="res://src/quests/citadel/gus_bench.gd" id="49"]
+[ext_resource type="Script" path="res://src/world/flammable.gd" id="50"]
+[ext_resource type="Script" path="res://src/world/hero_spot.gd" id="51"]
+[ext_resource type="Script" path="res://src/quests/citadel/mortimer_wardrobe.gd" id="52"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_waltz.gd" id="53"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_set.gd" id="54"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_prop.gd" id="55"]
+[ext_resource type="Script" path="res://src/quests/quest_enemy_spawner.gd" id="56"]
+[ext_resource type="Script" path="res://src/quests/citadel/ambrose.gd" id="57"]
+[ext_resource type="Script" path="res://src/quests/citadel/audition_pen.gd" id="58"]
+[ext_resource type="Script" path="res://src/world/market_stalls.gd" id="59"]
 [ext_resource type="Script" path="res://src/entities/encounter_cluster.gd" id="60"]
 [ext_resource type="Script" path="res://src/entities/cluster_sub_group.gd" id="61"]
 [ext_resource type="Script" path="res://src/economy/audit_challenge.gd" id="62"]
@@ -99,8 +99,14 @@ line_widths = PackedFloat32Array(48, 28, 20, 14, 10, 10, 10, 10, 10, 10, 10, 10,
 [node name="WharfArt" type="TileMapLayer" parent="."]
 z_index = -1
 script = ExtResource("29")
-areas = Array[Rect2i]([Rect2i(1, 197, 337, 50), Rect2i(360, 229, 20, 4), Rect2i(46, 228, 33, 19), Rect2i(1, 197, 337, 8), Rect2i(176, 197, 8, 56), Rect2i(162, 232, 36, 11), Rect2i(99, 197, 2, 15), Rect2i(99, 210, 239, 2), Rect2i(338, 197, 22, 56), Rect2i(175, 210, 10, 2)])
-materials = PackedStringArray("mud", "mud", "wet_mud", "planks", "stone", "stone", "shallow", "shallow", "deep", "bridge")
+areas = Array[Rect2i]([Rect2i(1, 197, 337, 50), Rect2i(360, 229, 20, 4), Rect2i(45, 228, 33, 19), Rect2i(1, 197, 337, 8), Rect2i(176, 196, 8, 57), Rect2i(79, 196, 4, 1), Rect2i(291, 196, 4, 1), Rect2i(162, 232, 36, 11), Rect2i(99, 197, 2, 15), Rect2i(99, 210, 239, 2), Rect2i(338, 197, 22, 56), Rect2i(175, 210, 10, 2)])
+materials = PackedStringArray("mud", "mud", "wet_mud", "planks", "steps", "steps", "planks", "stone", "shallow", "shallow", "deep", "bridge")
+
+[node name="WharfEdges" type="TileMapLayer" parent="."]
+z_index = -1
+script = ExtResource("29")
+areas = Array[Rect2i]([Rect2i(1, 247, 175, 1), Rect2i(184, 247, 154, 1), Rect2i(0, 196, 1, 52), Rect2i(1, 205, 98, 1), Rect2i(101, 205, 75, 1), Rect2i(184, 205, 154, 1), Rect2i(162, 243, 14, 1), Rect2i(184, 243, 14, 1), Rect2i(45, 228, 33, 1), Rect2i(45, 229, 1, 18), Rect2i(77, 229, 1, 18), Rect2i(99, 205, 1, 6), Rect2i(100, 205, 1, 5), Rect2i(99, 211, 1, 1), Rect2i(100, 210, 1, 1), Rect2i(101, 210, 74, 1), Rect2i(185, 210, 153, 1), Rect2i(100, 211, 75, 1), Rect2i(185, 211, 153, 1), Rect2i(338, 205, 1, 5), Rect2i(338, 212, 1, 17), Rect2i(338, 233, 1, 20), Rect2i(338, 210, 1, 1), Rect2i(338, 211, 1, 1), Rect2i(359, 197, 1, 32), Rect2i(359, 233, 1, 20)])
+materials = PackedStringArray("sea_wall", "sea_wall", "cliff_west", "quay_edge", "quay_edge", "quay_edge", "kerb", "kerb", "mud_from_north", "mud_from_west", "mud_from_east", "bank_west", "bank_east", "bank_corner_sw", "bank_corner_ne", "bank_north", "bank_north", "bank_south", "bank_south", "bank_west", "bank_west", "bank_west", "bank_corner_nw", "bank_corner_wsw", "bank_east", "bank_east")
 
 [node name="Districts" type="Node2D" parent="."]
 
@@ -152,6 +158,12 @@ district_id = &"keep"
 display_name = "The Keep"
 rect = Rect2(4480, 0, 2560, 720)
 tint = Color(0.82, 0.62, 0.25, 0.25)
+
+[node name="WharfWall" type="TileMapLayer" parent="."]
+z_index = -1
+script = ExtResource("29")
+areas = Array[Rect2i]([Rect2i(1, 196, 78, 1), Rect2i(83, 196, 93, 1), Rect2i(184, 196, 107, 1), Rect2i(295, 196, 43, 1)])
+materials = PackedStringArray("wall", "wall", "wall", "wall")
 
 [node name="LootDirector" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -487,6 +499,29 @@ label = "Staff Only"
 [node name="Path" type="Line2D" parent="Shortcuts/LiftB"]
 points = PackedVector2Array(8700, 3100, 9100, 3350)
 
+[node name="WharfProps" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="BridgePost1" type="Node2D" parent="WharfProps"]
+position = Vector2(5608, 6722)
+script = ExtResource("32")
+art_id = &"bridge_post"
+
+[node name="BridgePost2" type="Node2D" parent="WharfProps"]
+position = Vector2(5912, 6722)
+script = ExtResource("32")
+art_id = &"bridge_post"
+
+[node name="BridgePost3" type="Node2D" parent="WharfProps"]
+position = Vector2(5608, 6786)
+script = ExtResource("32")
+art_id = &"bridge_post"
+
+[node name="BridgePost4" type="Node2D" parent="WharfProps"]
+position = Vector2(5912, 6786)
+script = ExtResource("32")
+art_id = &"bridge_post"
+
 [node name="Landmarks" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -622,31 +657,31 @@ text = "Whispering Briar: east, over the drawbridge."
 
 [node name="Edmund" type="Area2D" parent="."]
 position = Vector2(4550, 5850)
-script = ExtResource("33")
+script = ExtResource("34")
 
 [node name="PhaseOnly" type="Node" parent="Edmund"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="Dimble" type="Area2D" parent="."]
 position = Vector2(3250, 4440)
-script = ExtResource("34")
+script = ExtResource("35")
 
 [node name="PhaseOnly" type="Node" parent="Dimble"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="ScaffoldShow" type="Node2D" parent="."]
 position = Vector2(3400, 4400)
-script = ExtResource("35")
+script = ExtResource("36")
 
 [node name="PhaseOnly" type="Node" parent="ScaffoldShow"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="CabbageProp" type="Area2D" parent="."]
 position = Vector2(7700, 1550)
-script = ExtResource("36")
+script = ExtResource("37")
 item_id = &"cabbage"
 quest_id = &"quest_off_with_his_head"
 stage = 1
@@ -655,7 +690,7 @@ label = "Cabbage"
 
 [node name="JamProp" type="Area2D" parent="."]
 position = Vector2(4200, 5100)
-script = ExtResource("36")
+script = ExtResource("37")
 item_id = &"raspberry_jam"
 quest_id = &"quest_off_with_his_head"
 stage = 1
@@ -664,179 +699,179 @@ label = "Jam"
 
 [node name="Nell" type="Area2D" parent="."]
 position = Vector2(8060, 4520)
-script = ExtResource("37")
+script = ExtResource("38")
 
 [node name="PhaseOnly" type="Node" parent="Nell"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="MilitiaWatch" type="Node" parent="."]
-script = ExtResource("38")
+script = ExtResource("39")
 
 [node name="Reaper" type="Area2D" parent="."]
 position = Vector2(5600, 2650)
-script = ExtResource("39")
+script = ExtResource("40")
 
 [node name="PhaseOnly" type="Node" parent="Reaper"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="PendingZone" type="Node2D" parent="."]
 position = Vector2(3200, 1200)
-script = ExtResource("40")
+script = ExtResource("41")
 size = Vector2(1400, 600)
 ledge_y = 600.0
 
 [node name="CoffinCart1" type="Node2D" parent="PendingZone"]
 position = Vector2(250, 100)
-script = ExtResource("41")
+script = ExtResource("42")
 
 [node name="CoffinCart2" type="Node2D" parent="PendingZone"]
 position = Vector2(1250, 100)
-script = ExtResource("41")
+script = ExtResource("42")
 
 [node name="CoffinCart3" type="Node2D" parent="PendingZone"]
 position = Vector2(250, 520)
-script = ExtResource("41")
+script = ExtResource("42")
 
 [node name="CoffinCart4" type="Node2D" parent="PendingZone"]
 position = Vector2(1200, 520)
-script = ExtResource("41")
+script = ExtResource("42")
 
 [node name="PendingSquad" type="Node2D" parent="."]
 position = Vector2(4250, 1450)
-script = ExtResource("42")
+script = ExtResource("43")
 
 [node name="Dossie" type="Area2D" parent="."]
 position = Vector2(5900, 3700)
-script = ExtResource("43")
+script = ExtResource("44")
 
 [node name="PhaseOnly" type="Node" parent="Dossie"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="FountainExhibit" type="Area2D" parent="."]
 position = Vector2(5840, 3450)
-script = ExtResource("44")
+script = ExtResource("45")
 kind = 0
 stop = 0
 
 [node name="FountainPlaque" type="Area2D" parent="."]
 position = Vector2(5920, 3420)
-script = ExtResource("44")
+script = ExtResource("45")
 kind = 1
 stop = 0
 ambush_offset = Vector2(340, -120)
 
 [node name="FirstCoinExhibit" type="Area2D" parent="."]
 position = Vector2(6000, 1440)
-script = ExtResource("44")
+script = ExtResource("45")
 kind = 0
 stop = 3
 
 [node name="FirstCoinPlaque" type="Area2D" parent="."]
 position = Vector2(6080, 1460)
-script = ExtResource("44")
+script = ExtResource("45")
 kind = 1
 stop = 3
 ambush_offset = Vector2(320, -140)
 
 [node name="BakersRowDark" type="Node2D" parent="."]
 position = Vector2(640, 5400)
-script = ExtResource("45")
+script = ExtResource("46")
 size = Vector2(10240, 900)
 lit_flag = &"bakers_row_lit"
 night_only = true
 
 [node name="BakersRowLamps" type="Node2D" parent="."]
-script = ExtResource("46")
+script = ExtResource("47")
 
 [node name="OldHettie" type="Area2D" parent="."]
 position = Vector2(1640, 5520)
-script = ExtResource("47")
+script = ExtResource("48")
 
 [node name="PhaseOnly" type="Node" parent="OldHettie"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="GusBench" type="Area2D" parent="."]
 position = Vector2(2600, 5960)
-script = ExtResource("48")
+script = ExtResource("49")
 
 [node name="PhaseOnly" type="Node" parent="GusBench"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="BakersAlley" type="Node2D" parent="."]
 position = Vector2(7920, 5600)
-script = ExtResource("45")
+script = ExtResource("46")
 size = Vector2(160, 160)
 lit_flag = &"bakers_alley_lit"
 
 [node name="AlleyBrazier" type="Node2D" parent="."]
 position = Vector2(7960, 5740)
-script = ExtResource("49")
+script = ExtResource("50")
 lit_flag = &"bakers_alley_lit"
 
 [node name="FlareBakersAlley" type="Area2D" parent="."]
 position = Vector2(8000, 5700)
-script = ExtResource("50")
+script = ExtResource("51")
 spot_id = &"flare_bakers_alley"
 flammables = Array[NodePath]([NodePath("../AlleyBrazier")])
 
 [node name="MortimerWardrobe" type="Area2D" parent="."]
 position = Vector2(3200, 2500)
-script = ExtResource("51")
+script = ExtResource("52")
 
 [node name="PhaseOnly" type="Node" parent="MortimerWardrobe"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="GalaWaltz" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(3264, 2464)
-script = ExtResource("52")
+script = ExtResource("53")
 
 [node name="PhaseOnly" type="Node" parent="GalaWaltz"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="GalaSet" type="Node2D" parent="."]
-script = ExtResource("53")
+script = ExtResource("54")
 
 [node name="PhaseOnly" type="Node" parent="GalaSet"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="GalaWig" type="Area2D" parent="."]
 position = Vector2(3552, 2650)
-script = ExtResource("54")
+script = ExtResource("55")
 kind = 0
 
 [node name="PhaseOnly" type="Node" parent="GalaWig"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="GalaMask" type="Area2D" parent="."]
 position = Vector2(3720, 2600)
-script = ExtResource("54")
+script = ExtResource("55")
 kind = 1
 
 [node name="PhaseOnly" type="Node" parent="GalaMask"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="GalaCravat" type="Area2D" parent="."]
 position = Vector2(3360, 2430)
-script = ExtResource("54")
+script = ExtResource("55")
 kind = 2
 
 [node name="PhaseOnly" type="Node" parent="GalaCravat"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="TrapdoorSentry" type="Node2D" parent="."]
 position = Vector2(3300, 1050)
-script = ExtResource("55")
+script = ExtResource("56")
 enemy_scene = "res://scenes/clockwork_sentry.tscn"
 quest_id = &"quest_off_with_his_head"
 stage = 1
@@ -846,15 +881,15 @@ loot_label = "TRAPDOOR KEY"
 
 [node name="Ambrose" type="Area2D" parent="."]
 position = Vector2(7000, 5900)
-script = ExtResource("56")
+script = ExtResource("57")
 
 [node name="PhaseOnly" type="Node" parent="Ambrose"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="Pebble1" type="Area2D" parent="."]
 position = Vector2(5200, 5560)
-script = ExtResource("36")
+script = ExtResource("37")
 item_id = &"pebble_1"
 quest_id = &"quest_small_favour_1"
 stage = 1
@@ -862,7 +897,7 @@ label = "Pebble"
 
 [node name="Pebble2" type="Area2D" parent="."]
 position = Vector2(9900, 5500)
-script = ExtResource("36")
+script = ExtResource("37")
 item_id = &"pebble_2"
 quest_id = &"quest_small_favour_1"
 stage = 1
@@ -870,7 +905,7 @@ label = "Pebble"
 
 [node name="Pebble3" type="Area2D" parent="."]
 position = Vector2(4600, 6900)
-script = ExtResource("36")
+script = ExtResource("37")
 item_id = &"pebble_3"
 quest_id = &"quest_small_favour_1"
 stage = 1
@@ -878,7 +913,7 @@ label = "Pebble"
 
 [node name="Pebble4" type="Area2D" parent="."]
 position = Vector2(7600, 7500)
-script = ExtResource("36")
+script = ExtResource("37")
 item_id = &"pebble_4"
 quest_id = &"quest_small_favour_1"
 stage = 1
@@ -886,64 +921,64 @@ label = "Pebble"
 
 [node name="SheepPen" type="Node2D" parent="."]
 position = Vector2(2000, 6750)
-script = ExtResource("57")
+script = ExtResource("58")
 kind = 0
 
 [node name="MuleYard" type="Node2D" parent="."]
 position = Vector2(1600, 4700)
-script = ExtResource("57")
+script = ExtResource("58")
 kind = 1
 
 [node name="MoleLawn" type="Node2D" parent="."]
 position = Vector2(3600, 2925)
-script = ExtResource("57")
+script = ExtResource("58")
 kind = 2
 
 [node name="HedgeBrazierWest" type="Node2D" parent="."]
 position = Vector2(6840, 3070)
-script = ExtResource("49")
+script = ExtResource("50")
 lit_flag = &"hedge_gate_west_lit"
 night_only = true
 
 [node name="HedgeBrazierEast" type="Node2D" parent="."]
 position = Vector2(6960, 3070)
-script = ExtResource("49")
+script = ExtResource("50")
 lit_flag = &"hedge_gate_east_lit"
 night_only = true
 
 [node name="DuelistBunkhouse" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(1900, 4300)
-script = ExtResource("50")
+script = ExtResource("51")
 spot_id = &"duelist_bunkhouse"
 
 [node name="DuelistArenaGate" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(8050, 2500)
-script = ExtResource("50")
+script = ExtResource("51")
 spot_id = &"duelist_arena_gate"
 
 [node name="EngineerSluice" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(3000, 3500)
-script = ExtResource("50")
+script = ExtResource("51")
 spot_id = &"engineer_sluice"
 
 [node name="EngineerBattlementSwitch" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(3400, 800)
-script = ExtResource("50")
+script = ExtResource("51")
 spot_id = &"engineer_battlement_switch"
 
 [node name="NecroMudflatBridge" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(1600, 7860)
-script = ExtResource("50")
+script = ExtResource("51")
 spot_id = &"necro_mudflat_bridge"
 
 [node name="NecroGuestWingLever" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(5000, 1300)
-script = ExtResource("50")
+script = ExtResource("51")
 spot_id = &"necro_guest_wing_lever"
 
 [node name="FlareHedgeGate" type="Area2D" parent="."]
 position = Vector2(6900, 3100)
-script = ExtResource("50")
+script = ExtResource("51")
 spot_id = &"flare_hedge_gate"
 flammables = Array[NodePath]([NodePath("../HedgeBrazierWest"), NodePath("../HedgeBrazierEast")])
 
@@ -972,7 +1007,7 @@ opens_from_top = false
 points = PackedVector2Array(7760, 2560, 8100, 3000, 8480, 3190)
 
 [node name="MarketStalls" type="Node2D" parent="."]
-script = ExtResource("58")
+script = ExtResource("59")
 stalls = PackedVector2Array(6600, 5880, 6800, 5880, 7200, 5880, 7400, 5880)
 
 [node name="Fronts" type="Node2D" parent="."]
@@ -980,7 +1015,7 @@ y_sort_enabled = true
 
 [node name="LeakyLedgerFront" type="Node2D" parent="Fronts"]
 position = Vector2(1904, 6368)
-script = ExtResource("59")
+script = ExtResource("32")
 art_id = &"leaky_ledger_front"
 footprint = Rect2(-112, -64, 224, 64)
 
@@ -1710,7 +1745,7 @@ position = Vector2(164, 132)
 position = Vector2(-70, 172)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen02"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="CitadelCitizen03" type="CharacterBody2D" parent="Citizens"]
@@ -1809,7 +1844,7 @@ position = Vector2(164, 132)
 position = Vector2(-70, 172)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen07"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="CitadelCitizen08" type="CharacterBody2D" parent="Citizens"]
@@ -1908,7 +1943,7 @@ position = Vector2(235, 37)
 position = Vector2(74, 171)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen12"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="CitadelCitizen13" type="CharacterBody2D" parent="Citizens"]
@@ -2026,7 +2061,7 @@ position = Vector2(164, 132)
 position = Vector2(-70, 172)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen18"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="CitadelCitizen19" type="CharacterBody2D" parent="Citizens"]
@@ -2125,7 +2160,7 @@ position = Vector2(-17, 180)
 position = Vector2(-216, 79)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen23"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="CitadelCitizen24" type="CharacterBody2D" parent="Citizens"]
@@ -2319,7 +2354,7 @@ position = Vector2(164, 132)
 position = Vector2(-70, 172)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen33"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 0
 
 [node name="CitadelCitizen34" type="CharacterBody2D" parent="Citizens"]
@@ -2456,7 +2491,7 @@ position = Vector2(164, 132)
 position = Vector2(-70, 172)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight01"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="CitadelNight02" type="CharacterBody2D" parent="Citizens"]
@@ -2479,7 +2514,7 @@ position = Vector2(164, 132)
 position = Vector2(-70, 172)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight02"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="CitadelNight03" type="CharacterBody2D" parent="Citizens"]
@@ -2502,7 +2537,7 @@ position = Vector2(235, 37)
 position = Vector2(74, 171)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight03"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="CitadelNight04" type="CharacterBody2D" parent="Citizens"]
@@ -2525,7 +2560,7 @@ position = Vector2(164, 132)
 position = Vector2(-70, 172)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight04"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="CitadelNight05" type="CharacterBody2D" parent="Citizens"]
@@ -2548,7 +2583,7 @@ position = Vector2(-17, 180)
 position = Vector2(-216, 79)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight05"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="CitadelNight06" type="CharacterBody2D" parent="Citizens"]
@@ -2571,7 +2606,7 @@ position = Vector2(164, 132)
 position = Vector2(-70, 172)
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight06"]
-script = ExtResource("32")
+script = ExtResource("33")
 when = 1
 
 [node name="Encounters" type="Node2D" parent="."]

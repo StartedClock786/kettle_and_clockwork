@@ -152,19 +152,63 @@ def tiles_px(x, y, w, h):
 # Slice 5 (plan section 4.4): what the Wharf's ground is painted with, by
 # material, in tiles; a later area covers an earlier one. Looks only: floor and
 # walls stay decided by WALKABLE. A material without tiles in ArtCatalog.TILES
-# is not drawn yet. Edges and walls come with the tiles themselves (chunk 4).
+# is not drawn yet. Edges and walls lie in WHARF_EDGES.
+WHARF_LANDING = tiles_px(5760 - 560, 7600 - 160, 1120, 320)
+# On whole mud pictures (3 x 3 tiles), so the mud can fade into it.
+WET_MUD = (45, 228, 33, WHARF_SEA_WALL_ROW - 228)
 WHARF_GROUND = [
     ("mud", (WALKABLE[0][0], WALKABLE[0][1], RIVER_X0 - WALKABLE[0][0], WALKABLE[0][3])),
     ("mud", (360, BRIDGE_ROWS[0], 20, BRIDGE_ROWS[1])),
-    ("wet_mud", tiles_px(1500, 7300, 1000, 600)),
+    ("wet_mud", WET_MUD),
     ("planks", (WALKABLE[0][0], 197, RIVER_X0 - WALKABLE[0][0], 8)),
-    ("stone", (STAIR_TILES[0], 197, STAIR_TILES[1], 253 - 197)),
-    ("stone", tiles_px(5760 - 560, 7600 - 160, 1120, 320)),
+    ("steps", (STAIR_TILES[0], 196, STAIR_TILES[1], 253 - 196)),
+    ("steps", (2600 // TILE - 2, 196, 4, 1)),
+    ("planks", (9400 // TILE - 2, 196, 4, 1)),
+    ("stone", WHARF_LANDING),
     ("shallow", (99, 197, 2, 15)),
     ("shallow", (99, 210, RIVER_X0 - 99, 2)),
     ("deep", (RIVER_X0, 197, 360 - RIVER_X0, 253 - 197)),
     ("bridge", (175, 210, 10, 2)),
 ]
+
+
+def between(x0, x1, y, gaps):
+    """The runs of a one-tile row from x0 to x1 without the gaps (x, width)."""
+    runs = []
+    for gx, gw in sorted(gaps) + [(x1, 0)]:
+        if gx > x0:
+            runs.append((x0, y, gx - x0, 1))
+        x0 = max(x0, gx + gw)
+    return runs
+
+
+# Laid over WHARF_GROUND, in the same way: walls on the wall tiles around the
+# Wharf, and the edge where one ground meets another, on the lower one's side.
+_WEST, _LAND_END = WALKABLE[0][0], WHARF_LANDING[1] + WHARF_LANDING[3]
+_WALL_GAPS = [STAIR_TILES] + [(x // TILE - 2, 4) for _, x, row, _, _ in SIDE_ROUTES if row == 196]
+WHARF_WALL = [("wall", r) for r in between(_WEST, RIVER_X0, 196, _WALL_GAPS)]
+WHARF_EDGES = (
+    [("sea_wall", r) for r in between(_WEST, RIVER_X0, WHARF_SEA_WALL_ROW, [STAIR_TILES])]
+    + [("cliff_west", (_WEST - 1, 196, 1, WHARF_SEA_WALL_ROW + 1 - 196))]
+    + [("quay_edge", r) for r in between(_WEST, RIVER_X0, 205, [(99, 2), STAIR_TILES])]
+    + [("kerb", r) for r in between(WHARF_LANDING[0], WHARF_LANDING[0] + WHARF_LANDING[2], _LAND_END, [STAIR_TILES])]
+    + [("mud_from_north", (WET_MUD[0], WET_MUD[1], WET_MUD[2], 1)),
+       ("mud_from_west", (WET_MUD[0], WET_MUD[1] + 1, 1, WET_MUD[3] - 1)),
+       ("mud_from_east", (WET_MUD[0] + WET_MUD[2] - 1, WET_MUD[1] + 1, 1, WET_MUD[3] - 1))]
+    # The river, below the quay; the Stair Bridge covers it.
+    + [("bank_west", (99, 205, 1, 6)), ("bank_east", (100, 205, 1, 5)),
+       ("bank_corner_sw", (99, 211, 1, 1)), ("bank_corner_ne", (100, 210, 1, 1))]
+    + [("bank_north", r) for r in between(101, RIVER_X0, 210, [(175, 10)])]
+    + [("bank_south", r) for r in between(100, RIVER_X0, 211, [(175, 10)])]
+    # The east river's near side; its mouth and the drawbridge stay open.
+    + [("bank_west", (RIVER_X0, 205, 1, 5)), ("bank_west", (RIVER_X0, 212, 1, BRIDGE_ROWS[0] - 212)),
+       ("bank_west", (RIVER_X0, BRIDGE_ROWS[0] + BRIDGE_ROWS[1], 1, 253 - BRIDGE_ROWS[0] - BRIDGE_ROWS[1])),
+       ("bank_corner_nw", (RIVER_X0, 210, 1, 1)), ("bank_corner_wsw", (RIVER_X0, 211, 1, 1)),
+       ("bank_east", (359, 197, 1, BRIDGE_ROWS[0] - 197)),
+       ("bank_east", (359, BRIDGE_ROWS[0] + BRIDGE_ROWS[1], 1, 253 - BRIDGE_ROWS[0] - BRIDGE_ROWS[1]))]
+)
+# The Stair Bridge's end posts, at its four corners (px).
+BRIDGE_POSTS = [(x, y) for y in (6722, 6786) for x in (5608, 5912)]
 
 
 def is_floor_px(x, y):
@@ -1686,10 +1730,13 @@ def write_citadel(lay):
         ("wall_rects", walls), ("walkable_rects", walk)])
     sc.node("Ground", "TileMapLayer", ".", [("z_index", "-1")])
     write_scenery(sc, E(scenery))
-    sc.node("WharfArt", "TileMapLayer", ".", [("z_index", "-1"),
-            ("script", E(R("Script", "res://src/world/ground_art.gd"))),
-            ("areas", "Array[Rect2i]([%s])" % ", ".join(rect2i(r) for _, r in WHARF_GROUND)),
-            ("materials", "PackedStringArray(%s)" % ", ".join('"%s"' % m for m, _ in WHARF_GROUND))])
+    def ground_layer(name, laid):
+        sc.node(name, "TileMapLayer", ".", [("z_index", "-1"),
+                ("script", E(R("Script", "res://src/world/ground_art.gd"))),
+                ("areas", "Array[Rect2i]([%s])" % ", ".join(rect2i(r) for _, r in laid)),
+                ("materials", "PackedStringArray(%s)" % ", ".join('"%s"' % m for m, _ in laid))])
+    ground_layer("WharfArt", WHARF_GROUND)
+    ground_layer("WharfEdges", WHARF_EDGES)
 
     sc.node("Districts", "Node2D", ".")
     for did, name, rect, tint in DISTRICTS:
@@ -1697,6 +1744,8 @@ def write_citadel(lay):
             ("script", E(district)), ("district_id", '&"%s"' % did),
             ("display_name", gd_str(name)), ("rect", "Rect2(%d, %d, %d, %d)" % rect),
             ("tint", col(tint))])
+    # Over the districts' tints: Baker's Row's would redden it.
+    ground_layer("WharfWall", WHARF_WALL)
 
     sc.node("LootDirector", "Node2D", ".", [("y_sort_enabled", "true"), ("script", E(loot))])
 
@@ -1762,6 +1811,10 @@ def write_citadel(lay):
         pts = ", ".join("%s, %s" % (f(x), f(y)) for x, y in path)
         sc.node("Path", "Line2D", "Shortcuts/" + node, [("points", "PackedVector2Array(%s)" % pts)])
 
+    sc.node("WharfProps", "Node2D", ".", YSORT)
+    for i, p in enumerate(BRIDGE_POSTS):
+        sc.node("BridgePost%d" % (i + 1), "Node2D", "WharfProps", [("position", vec(p)),
+                ("script", E(R("Script", "res://src/world/art_prop.gd"))), ("art_id", '&"bridge_post"')])
     sc.node("Landmarks", "Node2D", ".", YSORT)
     for node, label, look, p in LANDMARKS:
         sc.node(node, "Node2D", "Landmarks", [("position", vec(p)), ("script", E(clandmark)),

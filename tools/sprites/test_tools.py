@@ -117,6 +117,29 @@ class HeroPoses(unittest.TestCase):
         self.assertEqual(out[109, 60, 3], 255)
 
 
+class Strips(unittest.TestCase):
+    def test_a_strip_repeats_without_a_seam(self):
+        cfg = json.loads((HERE / "wharf_ground.json").read_text())
+        for spec in cfg["strips"]:
+            if "file" not in spec or "steps" in spec:
+                continue
+            rgba = np.asarray(Image.open(HERE / spec["file"]).convert("RGBA"))
+            band = ground_tiles.strip(rgba, dict(spec, turn=0)).astype(int)
+            joint = np.abs(band[:, 0, :3] - band[:, -1, :3]).mean()
+            inside = np.abs(band[:, 1:, :3] - band[:, :-1, :3]).mean((0, 2))
+            self.assertLess(joint, max(12, np.percentile(inside, 98)), spec["name"])
+
+    def test_an_outer_corner_has_land_on_both_sides_and_an_inner_one_on_none_alone(self):
+        west, south = np.zeros((2, 64, 64, 4), np.uint8)
+        west[:, :20] = (90, 60, 40, 255)
+        south[44:] = (90, 60, 40, 255)
+        bands = {"w": west, "s": south}
+        outer = ground_tiles.corner(bands, {"corner": "outer", "of": ["w", "s"]})[..., 3]
+        inner = ground_tiles.corner(bands, {"corner": "inner", "of": ["w", "s"]})[..., 3]
+        self.assertEqual([outer[5, 5], outer[60, 60], outer[5, 60]], [255, 255, 0])
+        self.assertEqual([inner[5, 5], inner[60, 60], inner[60, 5]], [0, 0, 255])
+
+
 class BuildArt(unittest.TestCase):
     def test_it_makes_the_art_that_is_in_the_game(self):
         with tempfile.TemporaryDirectory() as tmp:

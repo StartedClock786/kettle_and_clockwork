@@ -15,6 +15,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 import camp_art
 import ground_tiles
 import leaky_ledger
@@ -23,11 +25,26 @@ import sprite_cleanup
 HERE = Path(__file__).resolve().parent
 
 
+def bridge_post(sheet):
+    """The Stair Bridge's end post: the last picture on the stairs sheet, 28 art
+    px high on the bottom of a 16 x 32 frame."""
+    x, y, w, h = 1146, 431, 84, 266
+    post = Image.open(sheet).convert("RGBA").crop((x, y, x + w, y + h))
+    high = 28 * 4
+    post = post.resize((round(w * high / h), high), Image.LANCZOS)
+    frame = Image.new("RGBA", (16 * 4, 32 * 4))
+    frame.paste(post, ((frame.width - post.width) // 2, 30 * 4 - high))
+    return frame
+
+
 def build(here, assets, out):
     """Makes everything first and copies only when all of it worked."""
     characters = json.loads((here / "sprites.json").read_text())["characters"]
     needed = [here / s["file"] for c in characters for s in c["sheets"]]
-    needed += [here / "source" / n for n in ("wharf_ground.png", "wharf_kit.png")]
+    ground = here / "wharf_ground.json"
+    if ground.exists():
+        needed += [here / f for f in ground_tiles.sources(json.loads(ground.read_text()))]
+    needed += [here / "source" / n for n in ("wharf_kit.png", "wharf_stairs.png")]
     missing = [p.name for p in needed if not p.exists()]
     if missing:
         sys.exit("Missing in %s: %s" % (here / "source", ", ".join(missing)))
@@ -35,6 +52,7 @@ def build(here, assets, out):
     ground_tiles.make(here / "wharf_ground.json", out / "wharf.png", out)
     pictures = {"leaky_ledger_front": leaky_ledger.build(here / "source" / "wharf_kit.png")}
     pictures.update(camp_art.build())
+    pictures["bridge_post"] = bridge_post(here / "source" / "wharf_stairs.png")
 
     for char in characters:
         name, folder = char["name"], char.get("folder", "")

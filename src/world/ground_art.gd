@@ -8,14 +8,17 @@ extends TileMapLayer
 ## earlier one. A material without tiles in [ArtCatalog] is left out, so the
 ## greybox shows through. One painted picture covers several cells; which
 ## variant lies where depends only on the place, so the ground is the same every
-## time.
+## time. Water glints by a shader; its pictures stand still.
 
 
 @export var areas: Array[Rect2i] = []
 ## The material of each area (same length).
 @export var materials: PackedStringArray = PackedStringArray()
 
+const WATER_SHADER: Shader = preload("res://src/world/water.gdshader")
+
 var _seen: int = 0
+var _water_material: ShaderMaterial = null
 
 
 func _ready() -> void:
@@ -55,12 +58,14 @@ func rebuild() -> void:
 			source.texture_region_size = cell_px
 			sources[path] = tiles.add_source(source)
 		var atlas: TileSetAtlasSource = tiles.get_source(sources[path]) as TileSetAtlasSource
-		var span: int = spec.get("span", 1)
-		for y: int in span:
-			for x: int in int(spec["variants"]) * span:
+		var size: Vector2i = ArtCatalog.tile_size(spec)
+		for y: int in size.y:
+			for x: int in int(spec["variants"]) * size.x:
 				var at := Vector2i(x, int(spec["row"]) + y)
 				if not atlas.has_tile(at):
 					atlas.create_tile(at)
+					if spec.get("water", false):
+						atlas.get_tile_data(at, 0).material = _water()
 	tile_set = tiles
 	for i: int in areas.size():
 		_lay(areas[i], StringName(materials[i]), sources)
@@ -71,13 +76,21 @@ func _lay(area: Rect2i, material_id: StringName, sources: Dictionary) -> void:
 	if spec.is_empty() or not sources.has(spec["atlas"]):
 		return
 	var source: int = sources[spec["atlas"]]
-	var span: int = spec.get("span", 1)
+	var size: Vector2i = ArtCatalog.tile_size(spec)
 	for y: int in range(area.position.y, area.end.y):
 		for x: int in range(area.position.x, area.end.x):
 			var cell := Vector2i(x, y)
-			var inside := Vector2i(posmod(x, span), posmod(y, span))
-			var variant: int = variant_at((cell - inside) / span, int(spec["variants"]))
-			set_cell(cell, source, Vector2i(variant * span, int(spec["row"])) + inside)
+			var inside := Vector2i(posmod(x, size.x), posmod(y, size.y))
+			var variant: int = variant_at((cell - inside) / size, int(spec["variants"]))
+			set_cell(cell, source, Vector2i(variant * size.x, int(spec["row"])) + inside)
+
+
+## One material for all water, so it is drawn together.
+func _water() -> ShaderMaterial:
+	if _water_material == null:
+		_water_material = ShaderMaterial.new()
+		_water_material.shader = WATER_SHADER
+	return _water_material
 
 
 ## Which of [param count] variants lies at [param cell]: scattered, but always
