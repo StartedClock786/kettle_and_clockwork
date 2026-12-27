@@ -68,6 +68,9 @@ var _skill_was_held: bool = false
 ## The Audit Notice card, marker and countdown at the top centre of this
 ## player's screen (section 4.5; null without a HUD).
 var notice_card: AuditNoticeCard
+## The followed quest's new step, at the top of this player's screen (Slice 5.5
+## section 4.2; null without a HUD).
+var step_text: StepText
 ## The active hero's pixel-art body (hidden for a hero without art yet, who
 ## keeps the placeholder circle).
 var hero_sprite: HeroSprite
@@ -135,6 +138,8 @@ func _ready() -> void:
 		hud.add_child(wallet_flash)
 		notice_card = AuditNoticeCard.new()
 		hud.add_child(notice_card)
+		step_text = StepText.new()
+		hud.add_child(step_text)
 		wipe_fade = WipeFade.new()
 		wipe_fade.name = "WipeFade"
 		hud.add_child(wipe_fade)
@@ -493,6 +498,17 @@ func flash_wallet(wallet: Wallet, purse_full: bool = false) -> void:
 		wallet_flash.show_wallet(wallet, purse_full)
 
 
+## Shows a quest step's text at the top of this player's screen.
+func show_step(text: String) -> void:
+	if step_text != null:
+		step_text.show_text(text, Tuning.guide.step_text_time)
+
+
+## Opens this player's Quest Log. Null during a talk, a ride or another menu.
+func open_quest_log() -> QuestLogView:
+	return QuestLogView.open_for(self, _game_state())
+
+
 ## The active hero says [param line] in this player's speech bubble for
 ## [param seconds] (a bark or a poop quip).
 func say(line: String, seconds: float) -> void:
@@ -611,6 +627,8 @@ func _physics_process(delta: float) -> void:
 	var skill_held: bool = Input.is_action_pressed(InputSetup.action(prefix, "skill"))
 	if Input.is_action_just_pressed(InputSetup.action(prefix, "interact")):
 		try_interact()
+	if Input.is_action_just_pressed(InputSetup.action(prefix, "quest_log")):
+		open_quest_log()
 	var tonic_pressed: bool = Input.is_action_just_pressed(InputSetup.action(prefix, "tonic"))
 	step(delta, move_input, aim_input, dash_pressed, swap_pressed, attack_held, skill_held,
 		tonic_pressed)
@@ -680,6 +698,8 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 		wallet_flash.step(delta)
 	if notice_card != null:
 		notice_card.step(delta)
+	if step_text != null:
+		step_text.step(delta, has_modal())
 	refresh_hud()
 	update_sprite()
 

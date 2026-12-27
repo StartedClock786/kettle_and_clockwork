@@ -16,7 +16,8 @@ extends Node
 ## It never pays anything: GameState hands every event to QuestRules. It
 ## shows a green stamp over every player when a stage completes
 ## ([constant NOTED]) or a quest is done ([constant DONE]), and flashes the
-## wallet when a stage paid.
+## wallet when a stage paid. When the step was the followed quest's, the next
+## step's text shows at the top of every player's screen (Slice 5.5 section 4.2).
 
 const Objective := QuestStageDef.Objective
 const BOSS_GROUP: StringName = &"quest_bosses"
@@ -106,6 +107,10 @@ func _on_stage_completed(quest_id: StringName, _stage: int) -> void:
 		last_stamp = WorldStamp.create(DONE if done else NOTED,
 			p.global_position + STAMP_OFFSET, STAMP_TIME, WorldStamp.COLOR_GREEN)
 		region.add_child(last_stamp)
+	var next: QuestStageDef = rules.current_stage(quest_id) if rules != null else null
+	if next != null and rules.followed() == quest_id:
+		for p: Player in region.players():
+			p.show_step(next.short_text)
 
 
 func _on_paid(_cores: int, _shards: int) -> void:
