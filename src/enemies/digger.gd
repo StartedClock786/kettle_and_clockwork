@@ -133,7 +133,9 @@ func _draw() -> void:
 	if burrow == null or not alive:
 		return
 	if shows_art():
-		_draw_zones()
+		# The warning is drawn over the wide mound, which would hide it.
+		if burrow.state != BurrowCycle.State.TELEGRAPH:
+			_draw_zones(self)
 		return
 	match burrow.state:
 		BurrowCycle.State.BURROWED:
@@ -141,26 +143,31 @@ func _draw() -> void:
 		BurrowCycle.State.TELEGRAPH:
 			# The red wind-up flash, on the mound, plus the danger zone.
 			_draw_mound(Color(0.42, 0.3, 0.18).lerp(WINDUP_COLOR, _windup_share()), 1.15)
-			_draw_zones()
+			_draw_zones(self)
 		BurrowCycle.State.SURFACED:
 			_draw_mound(Color(0.35, 0.25, 0.15), 1.25)
-			_draw_zones()
+			_draw_zones(self)
 			draw_circle(Vector2(0, -4), 10.0, _body_color())
 			draw_line(Vector2(0, -4), Vector2(0, -4) + facing * 14.0, Color.WHITE, 2.0)
 
 
 ## Where the pop-up strike lands: a warning, then the strike.
-func _draw_zones() -> void:
+func _draw_zones(on: CanvasItem) -> void:
 	var reach: Vector2 = facing * stats.hitbox_reach
 	if burrow.state == BurrowCycle.State.TELEGRAPH:
-		draw_circle(reach, stats.hitbox_radius,
+		on.draw_circle(reach, stats.hitbox_radius,
 			Color(1.0, 0.1, 0.1, 0.2 + 0.25 * burrow.telegraph_progress()))
 	elif burrow.is_striking():
-		draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
+		on.draw_circle(reach, stats.hitbox_radius, Color(1.0, 0.9, 0.2, 0.6))
 
 
 ## The placeholder never had marks over it; a sprite has them while he is up.
 func _draw_overhead(on: CanvasItem) -> void:
+	if shows_art() and burrow != null and burrow.state == BurrowCycle.State.TELEGRAPH:
+		_draw_zones(on)
+		# A pale rim: the mound under it is red as well.
+		on.draw_arc(facing * stats.hitbox_reach, stats.hitbox_radius, 0.0, TAU, 32,
+			Color(1.0, 0.85, 0.75, 0.9), 2.0)
 	if shows_art() and burrow != null and (burrow.is_exposed() or is_pending()):
 		super._draw_overhead(on)
 
