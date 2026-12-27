@@ -2,12 +2,40 @@
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_invoice"]
+script = ExtResource("4_goal")
+scene = &"camp"
+node = &"horace"
 
 [sub_resource type="Resource" id="Stage_invoice"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"horace"
 short_text = "A furious pig in a flat cap is waiting by the Campfire with an invoice."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_invoice")])
+
+[sub_resource type="Resource" id="Goal_auditions_1"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"woolsworth"
+district = &"wharf"
+done_flag = &"over_quota_woolsworth_auditioned"
+
+[sub_resource type="Resource" id="Goal_auditions_2"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"clockwork_mule"
+district = &"garrison_steps"
+done_flag = &"over_quota_clockwork_mule_auditioned"
+
+[sub_resource type="Resource" id="Goal_auditions_3"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"croquet_mole"
+district = &"gilded_heights"
+done_flag = &"over_quota_croquet_mole_auditioned"
 
 [sub_resource type="Resource" id="Stage_auditions"]
 script = ExtResource("2_stage")
@@ -15,13 +43,20 @@ objective = 7
 target_id = &"auditions"
 target_count = 3
 short_text = "Find Horace an assistant in the Citadel: Woolsworth the Sheep (the Wharf's west warehouses), a Clockwork Mule (Garrison Steps' west yard) and the Croquet Club's mole (Gilded Heights' lawn)."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_auditions_1"), SubResource("Goal_auditions_2"), SubResource("Goal_auditions_3")])
+
+[sub_resource type="Resource" id="Goal_family"]
+script = ExtResource("4_goal")
+scene = &"camp"
+node = &"horace"
 
 [sub_resource type="Resource" id="Stage_family"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"horace"
-short_text = "Every candidate failed. Break it to Horace by his Campfire."
+short_text = "Every candidate failed. Break it to Horace at camp."
 reward_cores = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_family")])
 
 [resource]
 script = ExtResource("1_def")

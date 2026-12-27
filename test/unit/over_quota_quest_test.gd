@@ -13,7 +13,7 @@ const QUEST: StringName = OverQuota.QUEST
 const STAGES: Array = [
 	[O.TALK, &"horace", "A furious pig in a flat cap is waiting by the Campfire with an invoice."],
 	[O.COUNT, &"auditions", "Find Horace an assistant in the Citadel: Woolsworth the Sheep (the Wharf's west warehouses), a Clockwork Mule (Garrison Steps' west yard) and the Croquet Club's mole (Gilded Heights' lawn)."],
-	[O.TALK, &"horace", "Every candidate failed. Break it to Horace by his Campfire."],
+	[O.TALK, &"horace", "Every candidate failed. Break it to Horace at camp."],
 ]
 
 var _data: SaveData

@@ -34,6 +34,8 @@ const CALL_LINE: String = "You there! Yes, you. Has my tailor sent you?"
 const HUM_LINE: String = "Hm-hm, hm-hmm... hm-hm-hmmm..."
 const TUESDAY_LINE: String = "...Is it Tuesday?"
 const LINE_TIME: float = 4.0
+## How far in front of the water the Guide stops, in px.
+const GUIDE_GAP: float = 24.0
 
 ## The [FallsCurtain] he sits behind.
 @export var falls_path: NodePath = NodePath("")
@@ -82,6 +84,14 @@ func quest_done() -> bool:
 ## True while he sits behind the falls (until the cell is opened).
 func is_present() -> bool:
 	return not quest_done() and stage() <= LAST_STAGE
+
+
+## Where the Guide leads to for him: the bank in front of the falls, as he
+## himself sits behind the water.
+func guide_point() -> Vector2:
+	if falls == null:
+		return global_position
+	return falls.global_position + Vector2(0, falls.size.y / 2.0 + GUIDE_GAP)
 
 
 ## Calls out to whoever came near: the bubble, and the quest starts (once).

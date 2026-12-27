@@ -20,6 +20,8 @@ extends Node2D
 
 const LIT_TEXT: String = "BAKER'S ROW IS LIT"
 const WARDEN_SCENE: String = "res://scenes/lamp_warden.tscn"
+## What the Guide calls a lamp ("row_lamp_0" to "row_lamp_7").
+const GUIDE_PREFIX: String = "row_lamp_"
 const MONK_SCENE: String = "res://scenes/garlic_censer_monk.tscn"
 
 ## The lamps (node-local), west to east; empty = [constant LightTax.LAMP_SPOTS].
@@ -42,6 +44,7 @@ var last_stamp: WorldStamp = null
 
 func _ready() -> void:
 	add_to_group(&"prototype_flare_zones")
+	add_to_group(Guide.PLACES)
 	if lamp_spots.is_empty():
 		lamp_spots = LightTax.LAMP_SPOTS.duplicate()
 	if warden_spots.is_empty():
@@ -81,6 +84,14 @@ func _spawner(node_name: String, scene: String, at: Vector2) -> QuestEnemySpawne
 
 func _process(_delta: float) -> void:
 	queue_redraw()
+
+
+## The Guide leads to a lamp that a flare would light now.
+func guide_place(id: StringName) -> Node2D:
+	for lamp: RowLamp in lamps:
+		if id == StringName(GUIDE_PREFIX + str(lamp.index)) and can_light(lamp.index):
+			return lamp
+	return null
 
 
 ## True when lamp [param i] burns now.

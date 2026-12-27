@@ -3,22 +3,43 @@
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
 
 [sub_resource type="Resource" id="Cond"]
 script = ExtResource("3_cond")
 heroes = Array[StringName]([&"duelist"])
+
+[sub_resource type="Resource" id="Goal_offer"]
+script = ExtResource("4_goal")
+scene = &"tax_arena"
+node = &"florian"
+district = &"gilded_heights"
 
 [sub_resource type="Resource" id="Stage_offer"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"florian"
 short_text = "An old fencing master holds off the militia with a soup ladle in the Tax Arena pit (Gilded Heights)."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_offer")])
+
+[sub_resource type="Resource" id="Goal_bouts"]
+script = ExtResource("4_goal")
+scene = &"tax_arena"
+district = &"gilded_heights"
 
 [sub_resource type="Resource" id="Stage_bouts"]
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"florian_pardoned"
 short_text = "Buy out Florian's contract: win three bouts, or win the crowd. Herald Trumpington calls each bout."
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_bouts")])
+
+[sub_resource type="Resource" id="Goal_pardon"]
+script = ExtResource("4_goal")
+scene = &"tax_arena"
+node = &"florian"
+district = &"gilded_heights"
 
 [sub_resource type="Resource" id="Stage_pardon"]
 script = ExtResource("2_stage")
@@ -26,6 +47,7 @@ objective = 0
 target_id = &"florian"
 short_text = "Florian is pardoned. Hear the pardon out with him in the Tax Arena."
 reward_cores = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_pardon")])
 
 [resource]
 script = ExtResource("1_def")

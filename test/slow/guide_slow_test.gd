@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## Slice 5.5 chunk 2, the slow half (plan sections 4.3, 4.4 and 5): the Guide's
 ## ways in the Citadel and the Lab against the real walls (physics, not the
 ## Guide's own grid), what opens and shuts, *Collateral* and the Lab errand led
-## from step to step, and a fight that is the same with and without it.
+## from step to step, every goal of every quest in its real scene (chunk 3), and
+## a fight that is the same with and without it.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -281,7 +282,7 @@ func test_a_long_walk_names_the_goals_carriage_stop_once_it_is_unlocked() -> voi
 	assert_str(_p().ask_guide().text).is_equal("Do the errand.")
 
 
-# --- the two quests that have goals ---
+# --- two quests, led from step to step ---
 
 ## Presses G and walks the whole way at once: the ribbon's own end must lie on
 ## it. Returns where it leads.
@@ -338,25 +339,199 @@ func test_the_lab_errand_is_led_from_step_to_step() -> void:
 	assert_bool(_gs.quests.state.is_done(&"quest_lab_errand")).is_true()
 
 
-func test_every_goal_there_is_stands_in_its_scene() -> void:
+# --- every quest (chunk 3) ---
+
+## Those who hand something over only by night but stand there by day too.
+const NIGHT_BY_RULE: Array[StringName] = [LightTax.CHANDLER, LightTax.CLERK]
+
+
+## A new game with [param quest] at step [param i] and followed, with what its
+## earlier steps did to the world, at a time of day the step allows.
+func _at_step(quest: QuestDef, i: int) -> void:
 	_gs.new_game()
+	var data: SaveData = _gs.data
+	data.set_flag(QuestGate.BOSS_FLAG, true)
+	data.set_flag(StampBook.KEPT_FLAG, true)
+	if quest.quest_id == OverQuota.QUEST:
+		data.set_flag(OverQuota.at_flag(WorldMap.CAMP_CAMPFIRE), true)
+	for k: int in i:
+		for f: StringName in quest.stages[k].set_flags:
+			data.set_flag(f, true)
+		for f: StringName in quest.stages[k].clear_flags:
+			data.set_flag(f, false)
+	if quest.quest_id == VampireRescue.QUEST and i >= VampireRescue.CELL_STAGE:
+		data.set_flag(FallsCurtain.STOPPED_FLAG, true)
+	data.time_phase = DayPhase.NIGHT if quest.stages[i].guide_phase == DayPhase.Show.NIGHT \
+			else DayPhase.DAY
+	data.quests[quest.quest_id] = {"stage": i, "done": false}
+	data.quest_followed = quest.quest_id
 	_router.start_game()
+
+
+func _enter(scene: StringName) -> Region:
+	match scene:
+		WorldMap.CITADEL:
+			_router.go_to(scene, WorldMap.CITADEL_ENTRY_SPAWN)
+		WorldMap.LAB:
+			_router.go_to(scene, WorldMap.LAB_START_SPAWN)
+		WorldMap.GREAT_TALLY_WORKS:
+			_router.go_to(scene, WorldMap.TALLY_WORKS_DOOR_SPAWN)
+		WorldMap.BELL_TRAIN:
+			_router.go_to(scene, WorldMap.BELL_TRAIN_DOOR_SPAWN)
+		WorldMap.CAMP:
+			pass  # the game starts there
+		_:
+			_router.go_to(scene, &"door")
+	return _region()
+
+
+## The giver of a quest's first step, also while he has no word yet.
+func _giver(region: Region, id: StringName) -> Node2D:
+	for node: Node in region.find_children("*", "Area2D", true, false):
+		if node is Talkable and (node as Talkable).npc_id == id:
+			return node as Node2D
+	return null
+
+
+## What [param check] says about every goal with a node, in the state its step
+## is asked for; [param check] gets the region, the node, the step and the goal
+## and answers "" when all is well.
+func _each_goal(check: Callable) -> Array[String]:
+	var wrong: Array[String] = []
 	var checked: int = 0
-	for quest: QuestDef in _gs.quests.defs.values():
-		for s: QuestStageDef in quest.stages:
+	for quest: QuestDef in (load("res://src/data/quest_catalog.tres") as QuestCatalog).quests:
+		for i: int in quest.stages.size():
+			var s: QuestStageDef = quest.stages[i]
 			for g: GuideGoal in s.guide_goals:
 				if g.node == &"":
 					continue
-				_router.go_to(g.scene, WorldMap.CITADEL_ENTRY_SPAWN if g.scene == WorldMap.CITADEL \
-					else (WorldMap.LAB_START_SPAWN if g.scene == WorldMap.LAB else &"door"))
-				var node: Node2D = Guide.find_goal(_region(), g.node)
-				assert_object(node).override_failure_message(
-					"%s: %s in %s" % [quest.quest_id, g.node, g.scene]).is_not_null()
-				var only: PhaseOnly = PhaseOnly.of(node)
-				assert_int(s.guide_phase).override_failure_message("%s: %s" % [quest.quest_id, g.node]) \
-					.is_equal(only.when if only != null else DayPhase.Show.BOTH)
+				_at_step(quest, i)
+				if g.count_id != &"":
+					_gs.data.set_counter(g.count_id, g.count_from)
+				var region: Region = _enter(g.scene)
+				await _frames(3)
+				var node: Node2D = Guide.find_goal(region, g.node)
+				if node == null and i == 0:
+					node = _giver(region, g.node)
+				var says: String = "is not there" if node == null \
+						else String(check.call(region, node, s, g))
+				if says != "":
+					wrong.append("%s step %d: %s %s" % [quest.quest_id, i + 1, g.node, says])
 				checked += 1
-	assert_int(checked).is_greater_equal(7)
+	assert_int(checked).is_greater(50)
+	return wrong
+
+
+func test_every_goal_stands_in_its_scene_and_district_at_its_time_of_day() -> void:
+	var wrong: Array[String] = await _each_goal(
+		func(region: Region, node: Node2D, s: QuestStageDef, g: GuideGoal) -> String:
+			var only: PhaseOnly = PhaseOnly.of(node)
+			var when: DayPhase.Show = only.when if only != null else DayPhase.Show.BOTH
+			if NIGHT_BY_RULE.has(g.node) and s.guide_phase == DayPhase.Show.NIGHT:
+				when = DayPhase.Show.NIGHT
+			if when != s.guide_phase:
+				return "is there at %d, the step says %d" % [when, s.guide_phase]
+			if g.scene == WorldMap.CITADEL and g.district != &"":
+				var d: District = region.district_at(node.global_position \
+						if not node.has_method(&"guide_point") else Guide.point_of(node))
+				if d == null or d.district_id != g.district:
+					return "is not in %s" % g.district
+			return "")
+	assert_array(wrong).is_empty()
+
+
+func test_every_outdoor_goal_has_a_way_from_every_kettle_and_the_camp_gate() -> void:
+	var wrong: Array[String] = await _each_goal(
+		func(region: Region, node: Node2D, _s: QuestStageDef, g: GuideGoal) -> String:
+			if g.scene != WorldMap.CITADEL:
+				return ""
+			var starts: Array[StringName] = [WorldMap.CITADEL_ENTRY_SPAWN]
+			for door: CampDoor in region.camp_doors():
+				starts.append(WorldMap.camp_door_spawn(door.door_id))
+			var grid: GuideGrid = region.guide_grid()
+			for spawn: StringName in starts:
+				var from: Vector2 = region.spawn_marker(spawn).global_position
+				if grid.route(from, Guide.point_of(node)).is_empty():
+					return "has no way from %s" % spawn
+			return "")
+	assert_array(wrong).is_empty()
+
+
+func test_every_indoor_goal_has_an_open_door_from_the_citadel() -> void:
+	var wrong: Array[String] = []
+	for quest: QuestDef in (load("res://src/data/quest_catalog.tres") as QuestCatalog).quests:
+		for i: int in quest.stages.size():
+			for g: GuideGoal in quest.stages[i].guide_goals:
+				if not WorldMap.is_interior(g.scene):
+					continue
+				_at_step(quest, i)
+				var region: Region = _enter(WorldMap.CITADEL)
+				await _frames(3)
+				var first: StringName = SceneLinks.path(WorldMap.CITADEL, g.scene)[0]
+				var doors: Array[Guide.Spot] = Guide._doors(region, [first] as Array[StringName], true)
+				if Guide._nearest(region, LANDINGS[0], doors) == null:
+					wrong.append("%s step %d: %s" % [quest.quest_id, i + 1, g.scene])
+	assert_array(wrong).is_empty()
+
+
+func _quest(id: StringName) -> QuestDef:
+	return (load("res://src/data/quest_catalog.tres") as QuestCatalog).quest(id)
+
+
+func test_the_falls_are_led_to_from_the_front() -> void:
+	_at_step(_quest(VampireRescue.QUEST), 3)
+	_citadel()
+	var voice: FallsVoice = _region().get_node("FallsVoice") as FallsVoice
+	var end: Vector2 = _walk()
+	assert_vector(end).is_equal(voice.guide_point())
+	assert_float(end.y).is_greater(voice.falls.global_position.y + voice.falls.size.y / 2.0)
+	assert_float(end.distance_to(voice.global_position)).is_less(56.0)
+
+
+func test_people_who_walk_are_found_where_they_stand() -> void:
+	_at_step(_quest(Overtime.QUEST), Overtime.RETURN_STAGE)
+	_citadel()
+	var crier: Crier = _region().get_node("Pettibone") as Crier
+	crier.auto_step = false
+	for at: Vector2 in [Vector2(5700, 4300), Vector2(5700, 2700)]:
+		crier.global_position = at
+		assert_vector(_walk()).is_equal(at)
+
+
+func test_a_soldier_who_follows_turns_the_way_to_the_toll_house() -> void:
+	_at_step(_quest(StructurallyUnsound.QUEST), StructurallyUnsound.FETCH_STAGE)
+	_citadel()
+	var site: TollHouseSite = _region().get_node("TollHouseSite") as TollHouseSite
+	site.auto_step = false
+	site.tick(TICK)
+	_p().global_position = StructurallyUnsound.SOLDIER_SPOTS[ChaseRules.DIGGER] + Vector2(-600, 0)
+	assert_vector(_walk()).is_equal(site.soldiers[ChaseRules.DIGGER].global_position)
+	site.soldiers[ChaseRules.HEAVY].dormant = false
+	assert_vector(_walk()).is_equal(site.global_position)
+	site.soldiers[ChaseRules.HEAVY].dormant = true
+	StructurallyUnsound.deliver(_gs.quests, ChaseRules.DIGGER)
+	assert_vector(_walk()).is_equal(site.soldiers[ChaseRules.SHOOTER].global_position)
+
+
+func test_a_lamp_that_burns_is_not_led_to_and_one_snuffed_is_again() -> void:
+	_at_step(_quest(LightTax.QUEST), LightTax.LAMPS_STAGE)
+	_gs.quests.gate.pretend_hero = LightTax.GUNSLINGER
+	_citadel()
+	_p().global_position = LightTax.LAMP_SPOTS[0] + Vector2(-60, 40)
+	assert_vector(_walk()).is_equal(LightTax.LAMP_SPOTS[0])
+	LightTax.light(_gs.quests, 0)
+	assert_vector(_walk()).is_equal(LightTax.LAMP_SPOTS[1])
+	LightTax.snuff(_gs.quests, 0, 4)
+	assert_vector(_walk()).is_equal(LightTax.LAMP_SPOTS[0])
+
+
+func test_dossie_is_followed_into_the_building_and_out_again() -> void:
+	_at_step(_quest(HeritageTour.QUEST), HeritageTour.TOUR_STAGE)
+	_gs.data.set_counter(HeritageTour.PLAQUES, HeritageTour.HALL_OF_SMILES)
+	_router.go_to(&"hall_of_smiles", &"door")
+	assert_vector(_walk()).is_equal(_region().get_node("Dossie").global_position)
+	_gs.quests.add_count(HeritageTour.PLAQUES)
+	assert_vector(_walk()).is_equal(_region().get_node("ExitGate").global_position)
 
 
 # --- nothing in play changes ---

@@ -28,10 +28,16 @@ var cleared: bool = false
 
 func _ready() -> void:
 	add_to_group(&"pending_squads")
+	add_to_group(Guide.PLACES)
 
 
 func _physics_process(_delta: float) -> void:
 	refresh()
+
+
+## The Guide leads to where the squad stands in the yard.
+func guide_place(id: StringName) -> Node2D:
+	return self if id == DeathAndTaxes.SQUAD else null
 
 
 ## True while the stage runs and this squad has not been cleared.

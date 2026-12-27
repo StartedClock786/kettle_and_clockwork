@@ -19,6 +19,8 @@ extends Node2D
 const BOUNCE_TIME: float = 1.5
 const BOUNCE_DISTANCE: float = 60.0
 const TOPPLE_TIME: float = 2.0
+## What the Guide calls the front of the manor.
+const GUIDE_ID: StringName = &"manor_front"
 const BOUNCE_TEXT: String = "BOING!"
 
 ## The footman with the wig and the one with the list (global).
@@ -44,7 +46,18 @@ var _wig_held: bool = false
 
 func _ready() -> void:
 	add_to_group(&"gala_sets")
+	add_to_group(Guide.PLACES)
 	_wig_held = _has(SkeletonCloset.WIG)
+
+
+## The Guide leads to the front of the manor, never to a way in.
+func guide_place(id: StringName) -> Node2D:
+	return self if id == GUIDE_ID else null
+
+
+## Between the two footmen (this node itself sits at the scene's origin).
+func guide_point() -> Vector2:
+	return (footmen[0] + footmen[1]) / 2.0
 
 
 func mortimer() -> MortimerWardrobe:

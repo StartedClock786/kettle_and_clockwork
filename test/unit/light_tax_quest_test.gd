@@ -18,7 +18,7 @@ const STAGES: Array = [
 	[O.HAVE_ALL, &"", 0, "After dark, find the formula's pieces: Old Hettie's flint (Baker's Row), brass casings (Wick & Wax), the confiscated formula (the Half-Sunk Customs House)."],
 	[O.TALK, &"gus_bench", 0, "Bring the pieces to Gus's travelling bench on Baker's Row, at night. Bring the Gunslinger."],
 	[O.COUNT, &"lamps_lit", 8, "Light all 8 lamp-posts of Baker's Row with the prototype flares (hold E). Lamp Wardens snuff them."],
-	[O.FLAG, &"upgrade_gs_flare_round", 0, "Baker's Row is lit. Gus has the formula on his bench: buy the Flare Round from him."],
+	[O.FLAG, &"upgrade_gs_flare_round", 0, "Baker's Row is lit. Buy the Flare Round from Gus at camp."],
 ]
 const NIGHT: StringName = DayPhase.NIGHT
 const DAY: StringName = DayPhase.DAY

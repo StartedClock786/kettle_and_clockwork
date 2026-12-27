@@ -224,10 +224,91 @@ func test_a_stamp_quest_that_must_wait_does_not_hide_the_others() -> void:
 	assert_str(String(answer.targets[0].goal.district)).is_equal("wharf")
 
 
+# --- goals that take turns (chunk 3) ---
+
+func test_a_goal_may_be_open_only_while_a_counter_is_in_its_range() -> void:
+	var g: GuideGoal = _goal(&"guest_wing", &"dossie_guest_wing")
+	g.count_id = &"plaques"
+	g.count_from = 2
+	g.count_done = 3
+	for row: Array in [[0, false], [1, false], [2, true], [3, false], [4, false]]:
+		_data.set_counter(&"plaques", row[0])
+		assert_bool(g.is_open(_data)).override_failure_message(str(row)).is_equal(row[1])
+
+
+func test_a_goal_may_wait_for_items() -> void:
+	var g: GuideGoal = _goal(WorldMap.CITADEL, &"", &"bakers_row")
+	g.after_items = [&"pebble_1", &"pebble_2"]
+	_data.key_items.append(&"pebble_1")
+	assert_bool(g.is_open(_data)).is_false()
+	_data.key_items.append(&"pebble_2")
+	assert_bool(g.is_open(_data)).is_true()
+
+
+# --- every real quest (chunk 3) ---
+
+func _real_quests() -> Array[QuestDef]:
+	return (load("res://src/data/quest_catalog.tres") as QuestCatalog).quests
+
+
+func test_every_step_of_every_quest_has_a_valid_goal() -> void:
+	var steps: int = 0
+	for q: QuestDef in _real_quests():
+		assert_array(Array(q.validate())).is_empty()
+		for i: int in q.stages.size():
+			assert_array(q.stages[i].guide_goals).override_failure_message(
+				"%s step %d has no goal" % [q.quest_id, i + 1]).is_not_empty()
+			steps += 1
+	assert_int(steps).is_greater_equal(63)
+
+
+## A PLACE or an AREA must not name what solves it: outdoors only these nodes
+## may be named, indoors only the guide of the tour.
+func test_a_place_or_an_area_names_no_solution() -> void:
+	const FINE: Array[StringName] = [&"", &"scaffold", &"manor_front", &"pending_squad", &"dossie",
+		&"dossie_hall_of_smiles", &"dossie_guest_wing"]
+	for q: QuestDef in _real_quests():
+		for i: int in q.stages.size():
+			var s: QuestStageDef = q.stages[i]
+			for g: GuideGoal in s.guide_goals:
+				var may: bool = s.guide_mode == Mode.SPOT or FINE.has(g.node)
+				if s.guide_mode == Mode.AREA:
+					may = g.node == &""
+				assert_bool(may).override_failure_message(
+					"%s step %d names %s" % [q.quest_id, i + 1, g.node]).is_true()
+
+
+func test_the_puzzle_steps_are_places() -> void:
+	for row: Array in [[&"quest_pending_deceased", 1], [&"quest_off_with_his_head", 2],
+			[&"quest_heritage_tour", 1], [&"quest_skeleton_closet", 1], [&"quest_overtime", 2],
+			[&"quest_en_garde", 1], [&"quest_structurally_unsound", 2]]:
+		var q: QuestDef = (load("res://src/data/quest_catalog.tres") as QuestCatalog).quest(row[0])
+		assert_int(q.stages[row[1]].guide_mode).override_failure_message(String(row[0])) \
+			.is_equal(Mode.PLACE)
+
+
+func test_the_pebbles_lead_to_a_street_until_all_are_held_then_back_to_ambrose() -> void:
+	var rules := QuestRules.new(_data, _real_quests())
+	_data.quests[SmallFavour.QUEST] = {"stage": SmallFavour.PEBBLES_STAGE, "done": false}
+	var streets := func() -> Array:
+		var out: Array = []
+		for t: GuideRules.Target in GuideRules.open_targets(rules, SmallFavour.QUEST):
+			if not out.has(String(t.goal.district)):
+				out.append(String(t.goal.district))
+		return out
+	assert_array(streets.call()).contains_exactly_in_any_order(["bakers_row", "wharf"])
+	_data.key_items.append_array([&"pebble_1", &"pebble_2"] as Array[StringName])
+	assert_array(streets.call()).is_equal(["wharf"])
+	_data.key_items.append_array([&"pebble_3", &"pebble_4"] as Array[StringName])
+	assert_array(streets.call()).is_equal(["bakers_row"])
+
+
 # --- the data's own check ---
 
 func test_a_quest_with_a_broken_goal_is_refused() -> void:
 	var d: QuestDef = _rules.def(&"errand")
+	var no_range: GuideGoal = _goal(WorldMap.CITADEL, &"x")
+	no_range.count_id = &"plaques"
 	var bad: Array = [
 		[Mode.SPOT, _goal(&"atlantis"), "unknown scene"],
 		[Mode.SPOT, _goal(WorldMap.CITADEL, &"x", &"atlantis"), "unknown district"],
@@ -235,6 +316,7 @@ func test_a_quest_with_a_broken_goal_is_refused() -> void:
 		[Mode.AREA, _goal(WorldMap.CITADEL), "without a district"],
 		[Mode.PLACE, _goal(WorldMap.CITADEL, &""), "outdoors without a node"],
 		[Mode.SPOT, null, "missing goal"],
+		[Mode.SPOT, no_range, "empty count range"],
 	]
 	for row: Array in bad:
 		_step.guide_mode = row[0]

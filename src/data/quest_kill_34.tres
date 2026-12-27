@@ -3,48 +3,93 @@
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
 
 [sub_resource type="Resource" id="Cond"]
 script = ExtResource("3_cond")
 phase = 2
 kill_rule = &"tobin_tagged"
 
+[sub_resource type="Resource" id="Goal_pail"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"nell"
+district = &"garrison_steps"
+
 [sub_resource type="Resource" id="Stage_pail"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"nell"
 short_text = "A girl with a lunch pail waits at the barracks gate every evening."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_pail")])
+guide_phase = 1
+
+[sub_resource type="Resource" id="Goal_roster"]
+script = ExtResource("4_goal")
+scene = &"barracks"
+district = &"garrison_steps"
 
 [sub_resource type="Resource" id="Stage_roster"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"barracks_roster"
 short_text = "Nell's father, Tobin Ashe, hasn't come home. Check the roster in the Barracks."
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_roster")])
+
+[sub_resource type="Resource" id="Goal_orderly"]
+script = ExtResource("4_goal")
+scene = &"infirmary"
+district = &"garrison_steps"
 
 [sub_resource type="Resource" id="Stage_orderly"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"infirmary_orderly"
-short_text = "The roster says \"Status: pending\". Ask at the Infirmary."
+short_text = "The roster says \"Status: pending\". Ask the orderly at the Infirmary, Garrison Steps."
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_orderly")])
+
+[sub_resource type="Resource" id="Goal_helmet"]
+script = ExtResource("4_goal")
+scene = &"lost_and_found"
+district = &"garrison_steps"
 
 [sub_resource type="Resource" id="Stage_helmet"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"lost_found_helmet"
-short_text = "Nobody at the Infirmary. Try the Lost & Found."
+short_text = "He isn't at the Infirmary. Look through the Lost & Found, Garrison Steps."
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_helmet")])
+
+[sub_resource type="Resource" id="Goal_envelope"]
+script = ExtResource("4_goal")
+scene = &"quartermasters"
+district = &"garrison_steps"
 
 [sub_resource type="Resource" id="Stage_envelope"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"quartermaster"
-short_text = "Take the helmet to the Quartermaster's."
+short_text = "Take the helmet to the Quartermaster, Garrison Steps."
 reward_cores = 1
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_envelope")])
+
+[sub_resource type="Resource" id="Goal_return"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"nell"
+district = &"garrison_steps"
 
 [sub_resource type="Resource" id="Stage_return"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"nell"
 short_text = "Go back to Nell at the barracks gate. She waits in the evening."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_return")])
+guide_phase = 1
 
 [resource]
 script = ExtResource("1_def")

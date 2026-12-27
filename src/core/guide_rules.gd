@@ -83,21 +83,22 @@ static func answer(rules: QuestRules, party: Array[StringName], scene: StringNam
 	return _towards(out, scenes, scene, Kind.NOTHING)
 
 
-## Every unfinished goal of [param quest_id]'s current step. A goal that names
-## an active quest gives that quest's own open goals instead.
+## Every open goal ([method GuideGoal.is_open]) of [param quest_id]'s current
+## step. A goal that names an active quest gives that quest's own open goals
+## instead.
 static func open_targets(rules: QuestRules, quest_id: StringName) -> Array[Target]:
 	var out: Array[Target] = []
 	var stage: QuestStageDef = rules.current_stage(quest_id)
 	if stage == null:
 		return out
 	for goal: GuideGoal in stage.guide_goals:
-		if goal == null or goal.is_done(rules.data):
+		if goal == null or not goal.is_open(rules.data):
 			continue
 		if goal.quest != &"" and goal.quest != quest_id:
 			var inner: QuestStageDef = rules.current_stage(goal.quest)
 			if inner != null and not inner.guide_goals.is_empty():
 				for g: GuideGoal in inner.guide_goals:
-					if g != null and not g.is_done(rules.data):
+					if g != null and g.is_open(rules.data):
 						out.append(Target.new(g, inner))
 				continue
 		out.append(Target.new(goal, stage))

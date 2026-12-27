@@ -297,7 +297,7 @@ func test_the_miller_walks_down_listens_and_pulls_the_brake() -> void:
 	var lines: Array[String] = await _talk(miller)
 	assert_str(lines[-1]).is_equal("Show me.")
 	assert_int(_voice().stage()).is_equal(5)
-	assert_array(_gs.errand_lines()).contains(["Is It Tuesday?: Watch the falls."])
+	assert_array(_gs.errand_lines()).contains(["Is It Tuesday?: Go to the great falls on the Wharf and watch."])
 	var home: Vector2 = miller.home
 	assert_vector(home).is_equal(Vector2(3300, 6110))
 	miller.tick(1.0 / 60.0)

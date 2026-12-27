@@ -2,57 +2,119 @@
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_voice"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"vampire_falls"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_voice"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"vampire_falls"
 short_text = "A voice behind the great falls is asking for his tailor."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_voice")])
+
+[sub_resource type="Resource" id="Goal_miller"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"miller"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_miller"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"miller"
 short_text = "Somebody upstream keeps the falls running. Try the mill on Baker's Row."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_miller")])
+
+[sub_resource type="Resource" id="Goal_clerk"]
+script = ExtResource("4_goal")
+scene = &"customs_house"
+node = &"customs_clerk"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_clerk"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"customs_clerk"
-short_text = "The Miller's contract is registered at the Customs House."
+short_text = "Ask the Customs Clerk about the Miller's contract, in the Half-Sunk Customs House on the Wharf."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_clerk")])
+
+[sub_resource type="Resource" id="Goal_tell"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"vampire_falls"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_tell"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"vampire_falls"
-short_text = "Tell the man behind the falls what the ledger says."
+short_text = "Go back to the great falls and tell the man behind them what the ledger says."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_tell")])
+
+[sub_resource type="Resource" id="Goal_miller_again"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"miller"
+district = &"bakers_row"
 
 [sub_resource type="Resource" id="Stage_miller_again"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"miller"
-short_text = "Tell the Miller whose debt he's been paying."
+short_text = "Tell the Miller, at his wheel on Baker's Row, whose debt he's been paying."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_miller_again")])
+
+[sub_resource type="Resource" id="Goal_falls"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"vampire_falls"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_falls"]
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"mill_wheel_stopped"
-short_text = "Watch the falls."
+short_text = "Go to the great falls on the Wharf and watch."
 set_flags = Array[StringName]([&"gaol_alarm_raised"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_falls")])
+
+[sub_resource type="Resource" id="Goal_cell"]
+script = ExtResource("4_goal")
+scene = &"water_gaol"
+node = &"vampire_cell"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_cell"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"vampire_cell"
-short_text = "Open the cell."
+short_text = "Go in behind the falls and open the cell."
 set_flags = Array[StringName]([&"hero_vampire_recruited"])
 recruit_hero = &"vampire"
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_cell")])
+
+[sub_resource type="Resource" id="Goal_keepers"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"wharf_c2"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_keepers"]
 script = ExtResource("2_stage")
 objective = 2
 target_id = &"wharf_c2"
-short_text = "Get him out past the Garlic Keepers."
+short_text = "Beat the Garlic Keepers at the foot of the falls."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_keepers")])
+
+[sub_resource type="Resource" id="Goal_quay"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"wharf"
 
 [sub_resource type="Resource" id="Stage_quay"]
 script = ExtResource("2_stage")
@@ -61,6 +123,8 @@ target_id = &"vampire_quay_seen"
 short_text = "Walk him out onto the quay."
 set_flags = Array[StringName]([&"falls_ledge_open"])
 clear_flags = Array[StringName]([&"mill_wheel_stopped"])
+guide_mode = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_quay")])
 
 [resource]
 script = ExtResource("1_def")

@@ -2,12 +2,25 @@
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_ticket"]
+script = ExtResource("4_goal")
+scene = &"hall_of_windows"
+node = &"pendleworth"
+district = &"bureau_terrace"
 
 [sub_resource type="Resource" id="Stage_ticket"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"pendleworth"
 short_text = "A ghost on the bench in the Hall of Windows has been waiting forty years."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_ticket")])
+
+[sub_resource type="Resource" id="Goal_chain"]
+script = ExtResource("4_goal")
+scene = &"hall_of_windows"
+district = &"bureau_terrace"
 
 [sub_resource type="Resource" id="Stage_chain"]
 script = ExtResource("2_stage")
@@ -15,14 +28,23 @@ objective = 7
 target_id = &"windows_stamped"
 target_count = 6
 short_text = "Get all six windows' stamps on the Stamp Card. The hall holds the clues."
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_chain")])
+
+[sub_resource type="Resource" id="Goal_final"]
+script = ExtResource("4_goal")
+scene = &"hall_of_windows"
+node = &"pendleworth"
+district = &"bureau_terrace"
 
 [sub_resource type="Resource" id="Stage_final"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"pendleworth"
-short_text = "Window 1 is empty. Fetch Pendleworth."
+short_text = "Window 1 is empty. Talk to Pendleworth in the Hall of Windows."
 reward_cores = 1
 reward_stamp = &"pending_deceased"
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_final")])
 
 [resource]
 script = ExtResource("1_def")

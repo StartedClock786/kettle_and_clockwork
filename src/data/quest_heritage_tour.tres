@@ -2,12 +2,44 @@
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_welcome"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"dossie"
+district = &"bureau_terrace"
 
 [sub_resource type="Resource" id="Stage_welcome"]
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"dossie"
 short_text = "A brass tour-guide automaton with a little flag waits on the Bureau Terrace landing. Nobody has taken her tour in sixty years."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_welcome")])
+guide_phase = 0
+
+[sub_resource type="Resource" id="Goal_tour_1"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"dossie"
+
+[sub_resource type="Resource" id="Goal_tour_2"]
+script = ExtResource("4_goal")
+scene = &"hall_of_smiles"
+node = &"dossie_hall_of_smiles"
+district = &"gilded_heights"
+count_id = &"plaques_chalked"
+count_from = 1
+count_done = 2
+
+[sub_resource type="Resource" id="Goal_tour_3"]
+script = ExtResource("4_goal")
+scene = &"guest_wing"
+node = &"dossie_guest_wing"
+district = &"outer_ward"
+count_id = &"plaques_chalked"
+count_from = 2
+count_done = 3
 
 [sub_resource type="Resource" id="Stage_tour"]
 script = ExtResource("2_stage")
@@ -15,6 +47,14 @@ objective = 7
 target_id = &"plaques_chalked"
 target_count = 4
 short_text = "Follow Dossie's tour. At each stop, inspect the exhibit, then chalk the truth on its plaque. Brass Shield-Guards object."
+guide_mode = 2
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_tour_1"), SubResource("Goal_tour_2"), SubResource("Goal_tour_3")])
+
+[sub_resource type="Resource" id="Goal_honest"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"dossie"
+district = &"outer_ward"
 
 [sub_resource type="Resource" id="Stage_honest"]
 script = ExtResource("2_stage")
@@ -22,6 +62,7 @@ objective = 0
 target_id = &"dossie"
 short_text = "Dossie has frozen by the First Coin's glass case on the Outer Ward landing. Talk to her."
 reward_cores = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_honest")])
 
 [resource]
 script = ExtResource("1_def")

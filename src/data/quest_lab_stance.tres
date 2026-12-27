@@ -3,23 +3,41 @@
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/data/quest_start_conditions.gd" id="3_cond"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
 
 [sub_resource type="Resource" id="Cond"]
 script = ExtResource("3_cond")
 flags = Array[StringName]([&"lab_errand_done"])
 heroes = Array[StringName]([&"duelist"])
 
+[sub_resource type="Resource" id="Goal_ask"]
+script = ExtResource("4_goal")
+scene = &"lab"
+node = &"lab_clerk"
+
 [sub_resource type="Resource" id="Stage_ask"]
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"lab_stance_asked"
 short_text = "Hear what the Lab Clerk needs next."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_ask")])
+
+[sub_resource type="Resource" id="Goal_show"]
+script = ExtResource("4_goal")
+scene = &"lab"
+node = &"lab_stance_dummy"
 
 [sub_resource type="Resource" id="Stage_show"]
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"lab_stance_shown"
 short_text = "Show the fencing dummy a proper stance (the Duelist)."
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_show")])
+
+[sub_resource type="Resource" id="Goal_return"]
+script = ExtResource("4_goal")
+scene = &"lab"
+node = &"lab_clerk"
 
 [sub_resource type="Resource" id="Stage_return"]
 script = ExtResource("2_stage")
@@ -28,6 +46,7 @@ target_id = &"lab_clerk"
 short_text = "Tell the Lab Clerk the dummy approved."
 set_flags = Array[StringName]([&"lab_stance_done"])
 reward_cores = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_return")])
 
 [resource]
 script = ExtResource("1_def")

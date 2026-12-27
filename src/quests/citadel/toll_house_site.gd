@@ -34,6 +34,9 @@ const COUNTED_IN: Array[String] = [
 ]
 const NEVER_MIND: String = "Never mind. The Crown always sends another."
 
+## What the Guide calls the three soldiers, by kind.
+const GUIDE_IDS: Array[StringName] = [&"crown_digger", &"crown_shooter", &"crown_heavy"]
+
 @export var door_path: NodePath = ^"../Doors/TollHouseDoor"
 @export var agnes_path: NodePath = ^"../Agnes"
 
@@ -56,6 +59,7 @@ var _standing: bool = true
 
 func _ready() -> void:
 	add_to_group(&"toll_house_sites")
+	add_to_group(Guide.PLACES)
 	var front := StaticBody2D.new()
 	front.name = "Front"
 	front.collision_layer = CollisionLayers.WORLD
@@ -111,6 +115,18 @@ func tick(delta: float) -> void:
 func is_following(kind: int) -> bool:
 	var e: Enemy = soldiers[kind]
 	return CrownSoldier.is_standing(e) and not e.dormant and not e.is_returning()
+
+
+## The Guide leads to a soldier who is not in the house yet; while one is after
+## a hero, to the house's door.
+func guide_place(id: StringName) -> Node2D:
+	var kind: int = GUIDE_IDS.find(id)
+	if kind < 0 or StructurallyUnsound.is_delivered(_data(), kind):
+		return null
+	for k: int in ChaseRules.KIND_COUNT:
+		if is_following(k):
+			return self
+	return soldiers[kind] if CrownSoldier.is_standing(soldiers[kind]) else null
 
 
 ## Walls still standing in the picture.

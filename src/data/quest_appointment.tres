@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" path="res://src/data/quest_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://src/data/quest_stage_def.gd" id="2_stage"]
+[ext_resource type="Script" path="res://src/data/guide_goal.gd" id="4_goal"]
+
+[sub_resource type="Resource" id="Goal_issue"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"tax_clerk"
+district = &"outer_ward"
 
 [sub_resource type="Resource" id="Stage_issue"]
 script = ExtResource("2_stage")
@@ -9,12 +16,42 @@ objective = 5
 target_id = &"appointment_slip_issued"
 short_text = "Ask the clerk at the Tax Office for an appointment."
 give_items = Array[StringName]([&"appointment_slip"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_issue")])
+
+[sub_resource type="Resource" id="Goal_stamps_1"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"bakers_row"
+done_stamp = &"collateral"
+quest = &"quest_collateral"
+
+[sub_resource type="Resource" id="Goal_stamps_2"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"garrison_steps"
+done_stamp = &"off_with_his_head"
+quest = &"quest_off_with_his_head"
+
+[sub_resource type="Resource" id="Goal_stamps_3"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+district = &"bureau_terrace"
+done_stamp = &"pending_deceased"
+quest = &"quest_pending_deceased"
 
 [sub_resource type="Resource" id="Stage_stamps"]
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"appointment_slip_full"
-short_text = "Have the Appointment Slip stamped by three offices in the city."
+short_text = "Get three stamps on the Appointment Slip. Try Baker's Row, Garrison Steps and Bureau Terrace."
+guide_mode = 1
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_stamps_1"), SubResource("Goal_stamps_2"), SubResource("Goal_stamps_3")])
+
+[sub_resource type="Resource" id="Goal_show"]
+script = ExtResource("4_goal")
+scene = &"citadel"
+node = &"tax_clerk"
+district = &"outer_ward"
 
 [sub_resource type="Resource" id="Stage_show"]
 script = ExtResource("2_stage")
@@ -23,6 +60,7 @@ target_id = &"tax_clerk"
 short_text = "Show the stamped slip to the clerk at the Tax Office."
 set_flags = Array[StringName]([&"appointment_kept"])
 take_items = Array[StringName]([&"appointment_slip"])
+guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_show")])
 
 [resource]
 script = ExtResource("1_def")
