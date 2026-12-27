@@ -36,6 +36,116 @@ Reference: `vampire_directions.png`, `brute_directions.png`
 
 > Same art style, outline, shading, level of detail and proportions as the reference images. A poor city militiaman: dented slate grey helmet one size too big, dark red scarf, patched brown tabard with a brass number tag, short wooden club. Tired rather than evil. Slightly shorter than the vampire woman. Sprite sheet, every frame a full-body side view facing right, all the same size. Row 1, 3 frames: standing still, left foot forward, right foot forward. Row 2, 2 frames: club raised high behind his head; club swung down in front of him. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
 
+## Enemies, Slice 5 chunk 3 (27 Dec 2026)
+
+Not in the game yet: `sprites.json` and `ArtCatalog` have no entries for them. The
+prompts are the ones suggested; correct them here if the wording was changed.
+Images still to be made are listed in the Project's Slice 5 Enemy Walking Prompts doc.
+
+## walker_walk_right.png
+
+Reference: the 24-figure sheet, `walker.png`
+
+> The same militiaman as in the references, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the right. The six leg poses are all clearly different and form one looping walk cycle. The near leg is the one closer to the viewer. Row 1: 1 long stride, near leg stretched forward with its heel on the ground, far leg stretched back; 2 near leg straight under the body carrying his weight, far foot just lifted off the ground behind him; 3 legs together, standing on the near leg, far knee bent and passing right beside it, far foot in the air. Row 2: 4 long stride, far leg stretched forward with its heel on the ground, near leg stretched back; 5 far leg straight under the body carrying his weight, near foot just lifted off the ground behind him; 6 legs together, standing on the far leg, near knee bent and passing right beside it, near foot in the air. The club is always in his right hand, held low, and does not hide the feet. The feet in each row stand on the same height. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The bottom row repeats the top one; kept by the user. Play order by picture: 2, 3, 1, 5, 6, 4.
+
+## digger.png
+
+Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)
+
+> Same art style, outline, shading and level of detail as the reference images. Draw a new character, a Digger of the city militia: a stocky, human-sized mole with dark brown fur, tiny squinting eyes and a pink nose, a dented slate grey miner's helmet with a small brass lamp, a dark red scarf, and big brass digging claws strapped over both paws. Grumpy rather than evil. Sprite sheet, exactly 5 rows of 2 pictures. Row 1, no creature visible: a low mound of fresh brown earth pushed up from below; the same mound wider and higher, clods rolling off. Rows 2 to 5 show the Digger in a hole with a ring of earth around him, all the same size. Row 2: front view. Row 3: back view. Row 4: exact side view facing right. Row 5: exact side view facing left. In each of these rows: first waist-deep, claws lowered; then bursting up out of the hole, both claws swinging in the direction he is facing. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No text, no ground shadow, no effects.
+
+Loose clods are separate pieces: the cleanup must keep them with their picture.
+
+## loot_runner_stand.png
+
+Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. Draw a new character, a panicked tax auditor: a small, thin office man in a tight grey suit with a dark red bow tie, round brass spectacles sliding off his nose, ink-stained fingers, clutching an overstuffed brown leather briefcase with papers sticking out. Comic and cowardly. No helmet, no weapon. Sprite sheet, exactly 4 rows of 2 full-body frames, 8 figures, all the same size. Row 1: front view. Row 2: back view, no face visible. Row 3: exact side view facing right. Row 4: exact side view facing left. In every row: frame 1 standing nervously, hugging the briefcase; frame 2 bent over, panting, one hand on his knee, briefcase hanging. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. No loose flying papers, no sweat drops.
+
+## shooter_attack.png
+
+Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. The references show a militiaman and the four views; draw a different soldier, a Shooter of the same poor militia: a thin, nervous man with a tall battered slate grey cap, dark red scarf, patched brown long coat, brass number tag without readable digits, a powder pouch, and a long clumsy musket with a brass clockwork lock. No club, no helmet. Sprite sheet, exactly 4 rows of 3 full-body frames, 12 figures, all the same size. Row 1: front view. Row 2: back view, no face visible. Row 3: exact side view facing right. Row 4: exact side view facing left. In every row: frame 1 standing still, musket carried across the body; frame 2 feet planted, musket at the shoulder, aiming in the direction he is facing; frame 3 the same pose just after firing, pushed back a little by the recoil. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. No muzzle flash, no bullet, no smoke.
+
+Rows 1 and 2, frames 2 and 3 aim sideways: use `shooter_attack_b.png` for those.
+
+## shooter_attack_b.png
+
+Reference: `shooter_attack.png`
+
+> The same musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 2 full-body frames, 4 figures, all the same size. Row 1, exact front view: he aims the musket straight at the viewer and slightly down, strongly foreshortened, the round muzzle pointing at us in front of his chest, the barrel looking very short; then the same pose just after firing, shoulders pushed back, muzzle tipped up a little. Row 2, exact back view, no face visible: he aims straight away from the viewer, the musket mostly hidden by his body, only the end of the barrel showing above his right shoulder; then the same pose just after firing, shoulders pushed back toward us. The musket never points to the left or right. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. No muzzle flash, no bullet, no smoke.
+
+Aiming and firing, front and back.
+
+## heavy_attack.png
+
+Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept), `brute_directions.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Draw a new character, a Heavy of the city militia: a huge, wide, slow man, bigger than the brass-gauntlet brute, in riveted slate grey boiler-plate armour with a round closed helmet, dark red scarf, thick brown leather apron, and a massive long-handled iron sledgehammer with brass bands. No brass gauntlet, no tanks, no club. Sprite sheet, exactly 4 rows of 3 full-body frames, 12 figures, all the same size. Row 1: front view. Row 2: back view. Row 3: exact side view facing right. Row 4: exact side view facing left. In every row: frame 1 hammer raised high over his head with both hands; frame 2 hammer slammed onto the ground in the direction he is facing; frame 3 dazed, leaning back, knees weak, the hammer head resting on the ground. Light from the upper left. Transparent background, wide empty gaps between frames and rows, no hammer cut off or touching another figure. No text, no ground shadow, no effects. No dust, no stars.
+
+Rows 1 and 2, frame 2 slam sideways: use `heavy_attack_b.png` for those.
+
+## heavy_attack_b.png
+
+Reference: `heavy_attack.png`
+
+> The same armoured hammer soldier as in the reference, unchanged in every detail, same style and proportions. Exactly 2 full-body figures side by side, the same size. Figure 1, exact front view: he has slammed the hammer onto the ground straight in front of him, toward the viewer; the hammer head lies at the bottom of the picture, in the middle, in front of his feet, large and close to us, the handle running up to both his hands. Figure 2, exact back view, no face visible: he has slammed the hammer onto the ground straight ahead, away from the viewer; he bends forward, his body hides most of the hammer, and only part of the hammer head shows beyond his legs. The hammer never points to the left or right. Light from the upper left. Transparent background, wide empty gap between the figures. No text, no ground shadow, no effects, no dust.
+
+The slam, front and back.
+
+## heavy_walk_right.png
+
+Reference: `heavy_attack.png`, `heavy_attack_b.png`
+
+> The same armoured hammer soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the right. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the right, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the right, heel on the ground. Row 2 is not a copy of row 1. He walks slowly and heavily and carries the big hammer over his right shoulder with his right hand, the hammer head behind his shoulder, the same way in every frame. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Edited after generating (Claude, 27 Dec 2026): frames 3 and 6 had an open helmet and brown boots; the helmet was copied from frames 2 and 5, the toe caps recoloured.
+
+## shielded_attack.png
+
+Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. Draw a different soldier of the same militia, a shield soldier WITHOUT his shield: a sturdy man in a slate grey kettle helmet with a brass rim, dark red scarf, brass-studded leather cuirass over a brown tunic, a short iron mace in his right hand. His left forearm is held bent in front of his body with an empty leather strap on it, as if carrying a shield. Sprite sheet, exactly 4 rows of 3 full-body frames, 12 figures, all the same size. Row 1: front view. Row 2: back view, no face visible. Row 3: exact side view facing right. Row 4: exact side view facing left. In every row: frame 1 standing still, mace held low; frame 2 mace raised high behind his head; frame 3 mace swung down in the direction he is facing. The mace is always in his right hand. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. No shield anywhere.
+
+The mace changes hands in row 4: flip row 3 for left (proposed).
+
+## shielded_attack_b.png
+
+Reference: `shielded_attack.png`
+
+> The same mace soldier as in the reference, unchanged in every detail, same style and proportions, still without a shield. Sprite sheet, exactly 2 rows of 2 full-body frames, 4 figures, all the same size. Row 1: exact front view, the mace swung straight down toward the viewer, the mace head large and low in the middle of the picture; exact back view, no face visible, the mace swung straight ahead away from the viewer, arm stretched forward and up, the mace head showing above his right shoulder. Row 2, both exact side views facing left, so we see his left side and his left arm is the near one, bent in front of his body: standing still, the mace held low in his right hand on the far side, partly hidden behind his body; the mace raised high behind his head in his right hand, that arm on the far side, partly hidden behind his helmet. His left hand is always empty. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Only the front strike (row 1, frame 1) is needed; row 2 still has the mace in the wrong hand.
+
+## loot_runner_run_right.png
+
+Reference: `loot_runner_stand.png`
+
+> The same tax auditor as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, running in a panic, body leaning forward, to the right. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the right, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the right, heel on the ground. Row 2 is not a copy of row 1. He hugs the overstuffed briefcase to his chest with both arms, the same way in every frame. No loose flying papers, no sweat drops. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The bottom row nearly repeats the top one, which is fine from the side.
+
+## loot_runner_run_left.png
+
+Reference: `loot_runner_stand.png`
+
+> The same tax auditor as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, running in a panic, body leaning forward, to the left. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. He hugs the overstuffed briefcase to his chest with both arms, the same way in every frame. No loose flying papers, no sweat drops. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+## loot_runner_run_down.png
+
+Reference: `loot_runner_stand.png`
+
+> The same tax auditor as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, running in a panic straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. He hugs the overstuffed briefcase to his chest with both arms, the same way in every frame. No loose flying papers, no sweat drops. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+## loot_runner_run_up.png
+
+Reference: `loot_runner_stand.png`
+
+> The same tax auditor as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, running in a panic straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. He hugs the overstuffed briefcase to his chest with both arms, the same way in every frame. No loose flying papers, no sweat drops. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
 ## wharf_ground.png
 
 Reference: `vampire_directions.png` (style only)
