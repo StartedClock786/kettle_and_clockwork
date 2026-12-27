@@ -124,7 +124,7 @@ func test_a_fight_is_the_same_with_art_and_without(scene: String, strike: String
 func test_the_wharfs_ground_art_has_no_say_in_the_floor() -> void:
 	_start("citadel")
 	var tiles: Dictionary = {}
-	for m: String in ["mud", "wet_mud", "planks", "stone", "shallow", "deep", "bridge", "steps"]:
+	for m: String in ["mud", "wet_mud", "planks", "stone", "bridge", "steps"]:
 		tiles[StringName(m)] = 1
 	ArtCatalog.use(ArtCatalog.TABLE, TestArt.tiles(tiles))
 	_router.go_to(&"citadel", &"camp_gate")
@@ -169,11 +169,29 @@ func test_the_wharfs_walls_and_edges_lie_where_they_belong() -> void:
 		var solid: bool = region.ground.get_cell_atlas_coords(Vector2i(x, 247)) != PlaceholderTileset.FLOOR
 		assert_bool(edges.get_cell_atlas_coords(Vector2i(x, 247)).y == sea).override_failure_message(str(x)) \
 			.is_equal(solid)
-	# Only water glints.
-	for at: Vector2i in [Vector2i(99, 200), Vector2i(150, 210), Vector2i(345, 215)]:
-		assert_object(ground.get_cell_tile_data(at).material).is_not_null()
-	for at: Vector2i in [Vector2i(20, 215), Vector2i(180, 200), Vector2i(180, 210), Vector2i(60, 235)]:
-		assert_object(ground.get_cell_tile_data(at).material).is_null()
+
+
+func test_the_painted_rivers_are_looks_only_and_make_way_for_the_greybox() -> void:
+	_start("rivers")
+	_router.go_to(&"citadel", &"camp_gate")
+	var rivers: RiverArt = _router.current_region().get_node(^"Rivers") as RiverArt
+	assert_bool(rivers.visible).is_true()
+	assert_array(rivers.find_children("*", "CollisionObject2D", true, false)).is_empty()
+	for i: int in rivers.areas.size():
+		for j: int in range(i + 1, rivers.areas.size()):
+			assert_bool(rivers.areas[i].intersects(rivers.areas[j])).is_false()
+	assert_int(rivers.thing_places.size()).is_equal(rivers.thing_kinds.size())
+	for at: Vector2 in rivers.thing_places:
+		assert_bool(rivers.areas.any(func(r: Rect2) -> bool: return r.has_point(at))) \
+			.override_failure_message(str(at)).is_true()
+	ArtCatalog.set_placeholders(true)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(rivers.visible).is_false()
+	ArtCatalog.set_placeholders(false)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(rivers.visible).is_true()
 
 
 func test_things_a_hero_can_walk_behind_are_y_sorted() -> void:
@@ -197,3 +215,4 @@ func test_the_empty_catalog_loads_the_wharf() -> void:
 	assert_int((region.get_node(^"WharfArt") as GroundArt).get_used_cells().size()).is_equal(0)
 	assert_int((region.get_node(^"WharfEdges") as GroundArt).get_used_cells().size()).is_equal(0)
 	assert_int((region.get_node(^"WharfWall") as GroundArt).get_used_cells().size()).is_equal(0)
+	assert_bool((region.get_node(^"Rivers") as RiverArt).visible).is_false()

@@ -238,34 +238,24 @@ const TABLE: Dictionary = {
 ## tools/sprites/ground_tiles.py wrote, "row": where its band starts there, in
 ## cells, "variants": how many pictures lie side by side, "span": how many cells
 ## wide and high one picture is}. A strip (an edge, a wall, the steps) has a
-## "size" in cells instead of a span. "water": it glints ([GroundArt]). Optional "texture": a Texture2D in place of
+## "size" in cells instead of a span. Optional "texture": a Texture2D in place of
 ## the file (tests). A material whose atlas is missing is left out.
 const TILES: Dictionary = {
 	&"mud": {"atlas": WHARF, "row": 0, "variants": 4, "span": 3},
 	&"planks": {"atlas": WHARF, "row": 3, "variants": 4, "span": 2},
 	&"wet_mud": {"atlas": WHARF, "row": 5, "variants": 4, "span": 3},
 	&"stone": {"atlas": WHARF, "row": 8, "variants": 3, "span": 3},
-	&"shallow": {"atlas": WHARF, "row": 11, "variants": 4, "span": 3, "water": true},
-	&"deep": {"atlas": WHARF, "row": 14, "variants": 2, "span": 3, "water": true},
 	# The Stair Bridge's deck is the quay's planks.
 	&"bridge": {"atlas": WHARF, "row": 3, "variants": 4, "span": 2},
-	&"wall": {"atlas": WHARF, "row": 17, "variants": 1, "size": Vector2i(4, 1)},
-	&"sea_wall": {"atlas": WHARF, "row": 18, "variants": 1, "size": Vector2i(4, 1)},
-	&"cliff_west": {"atlas": WHARF, "row": 19, "variants": 1, "size": Vector2i(1, 4)},
-	&"quay_edge": {"atlas": WHARF, "row": 23, "variants": 1, "size": Vector2i(8, 1)},
-	&"kerb": {"atlas": WHARF, "row": 24, "variants": 1, "size": Vector2i(8, 1)},
-	&"bank_north": {"atlas": WHARF, "row": 25, "variants": 1, "size": Vector2i(8, 1)},
-	&"bank_south": {"atlas": WHARF, "row": 26, "variants": 1, "size": Vector2i(8, 1)},
-	&"bank_west": {"atlas": WHARF, "row": 27, "variants": 1, "size": Vector2i(1, 8)},
-	&"bank_east": {"atlas": WHARF, "row": 35, "variants": 1, "size": Vector2i(1, 8)},
-	&"steps": {"atlas": WHARF, "row": 43, "variants": 1, "size": Vector2i(8, 5)},
-	&"bank_corner_sw": {"atlas": WHARF, "row": 48, "variants": 1, "size": Vector2i(1, 1)},
-	&"bank_corner_ne": {"atlas": WHARF, "row": 49, "variants": 1, "size": Vector2i(1, 1)},
-	&"bank_corner_nw": {"atlas": WHARF, "row": 50, "variants": 1, "size": Vector2i(1, 1)},
-	&"bank_corner_wsw": {"atlas": WHARF, "row": 51, "variants": 1, "size": Vector2i(1, 1)},
-	&"mud_from_west": {"atlas": WHARF, "row": 52, "variants": 1, "size": Vector2i(1, 3)},
-	&"mud_from_east": {"atlas": WHARF, "row": 55, "variants": 1, "size": Vector2i(1, 3)},
-	&"mud_from_north": {"atlas": WHARF, "row": 58, "variants": 1, "size": Vector2i(3, 1)},
+	&"wall": {"atlas": WHARF, "row": 11, "variants": 1, "size": Vector2i(4, 1)},
+	&"sea_wall": {"atlas": WHARF, "row": 12, "variants": 1, "size": Vector2i(4, 1)},
+	&"cliff_west": {"atlas": WHARF, "row": 13, "variants": 1, "size": Vector2i(1, 4)},
+	&"quay_edge": {"atlas": WHARF, "row": 17, "variants": 1, "size": Vector2i(8, 1)},
+	&"kerb": {"atlas": WHARF, "row": 18, "variants": 1, "size": Vector2i(8, 1)},
+	&"steps": {"atlas": WHARF, "row": 19, "variants": 1, "size": Vector2i(8, 5)},
+	&"mud_from_west": {"atlas": WHARF, "row": 24, "variants": 1, "size": Vector2i(1, 3)},
+	&"mud_from_east": {"atlas": WHARF, "row": 27, "variants": 1, "size": Vector2i(1, 3)},
+	&"mud_from_north": {"atlas": WHARF, "row": 30, "variants": 1, "size": Vector2i(3, 1)},
 }
 
 ## The tables in use. Tests swap them with [method use] and put them back with

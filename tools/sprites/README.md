@@ -36,9 +36,11 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `ground_tiles.py` with `wharf_ground.json`: ground. Evens out the light and
   makes variants fit beside each other. Look at the `_repeat.png` previews.
   Also cuts the edges, banks and walls out of long strips (`"strips"`: one repeat
-  of each, its corners and turned sides made from it), fades the mud into the wet
+  of each), fades the mud into the wet
   mud, and straightens the painted steps. It prints each band's row in the atlas;
-  `ArtCatalog.TILES` must say the same.
+  `ArtCatalog.TILES` must say the same. `"rivers"` makes the bed, the deep water
+  and the floating things that `src/world/river.gdshader` draws the rivers with;
+  their course and banks are in the shader.
 - `leaky_ledger.py`: builds the tavern's front from pieces of `wharf_kit.png`.
 - `camp_art.py`: paints the camp's fire and the giant kettle whose door leads
   to camp.
@@ -51,7 +53,7 @@ and Shielded's walks, the Heavy's walks left, down and up, the Shielded's shield
 A new animation or material also needs its line in `src/data/art_catalog.gd`. To
 check sizes, open `scenes/debug/sprite_preview.tscn` and press F6.
 
-`wharf_props.png`, `wharf_water.png`, `great_falls_rock.png` and
+`wharf_props.png`, `great_falls_rock.png` and
 `great_falls_water.png` are for later chunks of Slice 5.
 
 ## Tests

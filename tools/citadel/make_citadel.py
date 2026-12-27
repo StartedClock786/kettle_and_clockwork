@@ -165,10 +165,9 @@ WHARF_GROUND = [
     ("steps", (2600 // TILE - 2, 196, 4, 1)),
     ("planks", (9400 // TILE - 2, 196, 4, 1)),
     ("stone", WHARF_LANDING),
-    ("shallow", (99, 197, 2, 15)),
-    ("shallow", (99, 210, RIVER_X0 - 99, 2)),
-    ("deep", (RIVER_X0, 197, 360 - RIVER_X0, 253 - 197)),
-    ("bridge", (175, 210, 10, 2)),
+    # The rivers lie over the mud (RIVER_AREAS).
+    ("mud", (RIVER_X0, 197, 360 - RIVER_X0, 253 - 197)),
+    ("bridge", (175, 209, 10, 4)),
 ]
 
 
@@ -195,20 +194,18 @@ WHARF_EDGES = (
     + [("mud_from_north", (WET_MUD[0], WET_MUD[1], WET_MUD[2], 1)),
        ("mud_from_west", (WET_MUD[0], WET_MUD[1] + 1, 1, WET_MUD[3] - 1)),
        ("mud_from_east", (WET_MUD[0] + WET_MUD[2] - 1, WET_MUD[1] + 1, 1, WET_MUD[3] - 1))]
-    # The river, below the quay; the Stair Bridge covers it.
-    + [("bank_west", (99, 205, 1, 6)), ("bank_east", (100, 205, 1, 5)),
-       ("bank_corner_sw", (99, 211, 1, 1)), ("bank_corner_ne", (100, 210, 1, 1))]
-    + [("bank_north", r) for r in between(101, RIVER_X0, 210, [(175, 10)])]
-    + [("bank_south", r) for r in between(100, RIVER_X0, 211, [(175, 10)])]
-    # The east river's near side; its mouth and the drawbridge stay open.
-    + [("bank_west", (RIVER_X0, 205, 1, 5)), ("bank_west", (RIVER_X0, 212, 1, BRIDGE_ROWS[0] - 212)),
-       ("bank_west", (RIVER_X0, BRIDGE_ROWS[0] + BRIDGE_ROWS[1], 1, 253 - BRIDGE_ROWS[0] - BRIDGE_ROWS[1])),
-       ("bank_corner_nw", (RIVER_X0, 210, 1, 1)), ("bank_corner_wsw", (RIVER_X0, 211, 1, 1)),
-       ("bank_east", (359, 197, 1, BRIDGE_ROWS[0] - 197)),
-       ("bank_east", (359, BRIDGE_ROWS[0] + BRIDGE_ROWS[1], 1, 253 - BRIDGE_ROWS[0] - BRIDGE_ROWS[1]))]
 )
 # The Stair Bridge's end posts, at its four corners (px).
-BRIDGE_POSTS = [(x, y) for y in (6722, 6786) for x in (5608, 5912)]
+BRIDGE_POSTS = [(x, y) for y in (6692, 6818) for x in (5608, 5912)]
+# What the river shader draws on (px): the channel from the falls, the shallow
+# river, the east river. The shader holds their course; it does not overlap.
+RIVER_AREAS = [(3080, 6304, 240, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
+# Driftwood 0, lilies 1, flotsam 2, weed 3. Never by the bridge or the falls.
+RIVER_THINGS = [(3420, 6790, 3), (3860, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
+                (5400, 6786, 3), (6180, 6736, 1), (6620, 6780, 0), (7120, 6748, 3), (7580, 6776, 1),
+                (7655, 6756, 1), (8230, 6744, 2), (8760, 6782, 3), (9240, 6750, 0), (9850, 6772, 1),
+                (10330, 6748, 3), (10905, 6520, 1), (10980, 6560, 1), (11390, 6700, 0), (10900, 7080, 3),
+                (11200, 6960, 2), (11420, 7180, 1), (10920, 7640, 1), (11330, 7720, 3), (11090, 7930, 0)]
 
 
 def is_floor_px(x, y):
@@ -1737,6 +1734,11 @@ def write_citadel(lay):
                 ("materials", "PackedStringArray(%s)" % ", ".join('"%s"' % m for m, _ in laid))])
     ground_layer("WharfArt", WHARF_GROUND)
     ground_layer("WharfEdges", WHARF_EDGES)
+    sc.node("Rivers", "Node2D", ".", [("z_index", "-1"),
+            ("script", E(R("Script", "res://src/world/river_art.gd"))),
+            ("areas", "Array[Rect2]([%s])" % ", ".join("Rect2(%d, %d, %d, %d)" % r for r in RIVER_AREAS)),
+            ("thing_places", "PackedVector2Array(%s)" % ", ".join("%d, %d" % r[:2] for r in RIVER_THINGS)),
+            ("thing_kinds", "PackedInt32Array(%s)" % ", ".join(str(r[2]) for r in RIVER_THINGS))])
 
     sc.node("Districts", "Node2D", ".")
     for did, name, rect, tint in DISTRICTS:

@@ -129,15 +129,15 @@ class Strips(unittest.TestCase):
             inside = np.abs(band[:, 1:, :3] - band[:, :-1, :3]).mean((0, 2))
             self.assertLess(joint, max(12, np.percentile(inside, 98)), spec["name"])
 
-    def test_an_outer_corner_has_land_on_both_sides_and_an_inner_one_on_none_alone(self):
-        west, south = np.zeros((2, 64, 64, 4), np.uint8)
-        west[:, :20] = (90, 60, 40, 255)
-        south[44:] = (90, 60, 40, 255)
-        bands = {"w": west, "s": south}
-        outer = ground_tiles.corner(bands, {"corner": "outer", "of": ["w", "s"]})[..., 3]
-        inner = ground_tiles.corner(bands, {"corner": "inner", "of": ["w", "s"]})[..., 3]
-        self.assertEqual([outer[5, 5], outer[60, 60], outer[5, 60]], [255, 255, 0])
-        self.assertEqual([inner[5, 5], inner[60, 60], inner[60, 5]], [0, 0, 255])
+    def test_the_rivers_textures_repeat(self):
+        for name, img in ground_tiles.rivers(HERE / "wharf_ground.json").items():
+            if name == "river_things":
+                continue
+            a = np.asarray(img).astype(int)
+            for b in (a, a.swapaxes(0, 1)):
+                joint = np.abs(b[:, 0] - b[:, -1]).mean()
+                inside = np.abs(b[:, 1:] - b[:, :-1]).mean((0, 2))
+                self.assertLess(joint, inside.max() * 1.5, name)
 
 
 class BuildArt(unittest.TestCase):

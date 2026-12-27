@@ -111,15 +111,15 @@ func test_ground_variants_are_fixed_by_place_and_evenly_mixed() -> void:
 
 
 func test_every_ground_material_is_whole_in_its_atlas() -> void:
-	for m: StringName in [&"mud", &"wet_mud", &"planks", &"stone", &"shallow", &"deep", &"steps"]:
+	for m: StringName in [&"mud", &"wet_mud", &"planks", &"stone", &"steps"]:
 		assert_bool(ArtCatalog.TILES.has(m)).override_failure_message(m).is_true()
 	var taken: Dictionary = {}
 	for m: StringName in ArtCatalog.TILES:
 		if m == &"bridge":
 			continue  # the planks again
 		var spec: Dictionary = ArtCatalog.TILES[m]
-		# Banks and fading mud run out into nothing.
-		var see_through: bool = String(m).begins_with("bank_") or String(m).begins_with("mud_from_")
+		# The mud fades out over the wet mud.
+		var see_through: bool = String(m).begins_with("mud_from_")
 		var size: Vector2i = ArtCatalog.tile_size(spec)
 		var image: Image = (load(spec["atlas"]) as Texture2D).get_image()
 		var area := Rect2i(0, spec["row"], spec["variants"] * size.x, size.y)

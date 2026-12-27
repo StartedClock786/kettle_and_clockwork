@@ -50,6 +50,7 @@ def build(here, assets, out):
         sys.exit("Missing in %s: %s" % (here / "source", ", ".join(missing)))
     sprite_cleanup.main(here / "sprites.json", out)
     ground_tiles.make(here / "wharf_ground.json", out / "wharf.png", out)
+    rivers = ground_tiles.rivers(here / "wharf_ground.json")
     pictures = {"leaky_ledger_front": leaky_ledger.build(here / "source" / "wharf_kit.png")}
     pictures.update(camp_art.build())
     pictures["bridge_post"] = bridge_post(here / "source" / "wharf_stairs.png")
@@ -64,6 +65,8 @@ def build(here, assets, out):
                 shutil.copy(strip, to / strip.name)
     (assets / "tiles").mkdir(parents=True, exist_ok=True)
     shutil.copy(out / "wharf.png", assets / "tiles" / "wharf.png")
+    for name, picture in rivers.items():
+        picture.save(assets / "tiles" / (name + ".png"))
     for name, picture in pictures.items():
         folder = assets / "props" / name
         folder.mkdir(parents=True, exist_ok=True)

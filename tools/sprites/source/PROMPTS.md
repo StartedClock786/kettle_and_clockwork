@@ -204,7 +204,7 @@ Reference: `wharf_water.png`, `wharf_ground.png`
 
 > Water textures for a game, in the same painted style as the references. Seen straight from above. A grid of 8 equal squares, 4 columns and 2 rows, with clear transparent gaps between them. Row 1: four variations of clear, ankle-deep river water flowing over brown mud and pebbles, the riverbed clearly visible, so it plainly looks safe to walk through. Row 2: four variations of deep, dark blue-green river water with slow ripples, no bottom visible. Low contrast. Every square is a seamless tile. No shore, no foam edge, no borders, no text.
 
-The shallow water came out nearly brown; `ground_tiles.py` tints it. Deep pictures 1 and 3 (rings) are not used: the rings would repeat. The glints that move are a shader.
+Used for the rivers' bed (row 1) and deep water (row 2, picture 2) in `river.gdshader`; the rest repeats too plainly.
 
 ## wharf_edges.png
 
@@ -212,7 +212,7 @@ Reference: `wharf_ground.png`, `wharf_water.png`
 
 > Edge strips for a game's ground, in the same painted style as the references. Seen from above at a slight angle. Four separate long horizontal strips, one above the other, each running the full width of the image, with wide transparent gaps between them. Strip 1: the front edge of a tarred timber quay, plank ends and a dark beam, dropping a short way to mud. Strip 2: a low kerb of worn slate grey stone meeting brown mud. Strip 3: a muddy river bank, brown mud above, running out raggedly into thin white foam and transparency below. Strip 4: a dark timber beam with iron bolts, the outer edge of a wooden bridge. Each strip repeats seamlessly from left to right. No text, no objects, no plants higher than the strip.
 
-The strips are not see-through below the foam; `ground_tiles.py` fades them. The bridge edge (strip 4) is not used.
+Used: the quay's edge and the kerb. The river bank (strip 3) repeats too plainly and is drawn by the river shader instead; the bridge edge (strip 4) is not used.
 
 ## wharf_walls.png
 
@@ -249,7 +249,7 @@ For chunk 5, not in the game yet.
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not
-recorded. The Leaky Ledger's front is put together from `wharf_kit.png`.
+recorded. The driftwood, lilies, flotsam and weed in the rivers are from `wharf_water.png`. The Leaky Ledger's front is put together from `wharf_kit.png`.
 
 ## brute_*.png, vampire_*.png
 

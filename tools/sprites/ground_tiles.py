@@ -81,26 +81,17 @@ def squares(rgba, row, spec, out):
 
 def strip(rgba, spec):
     """One repeat of a long strip: [box] is x, y, width, height on the sheet,
-    [cells] its size in floor cells. "fade" (two heights in the box) lets it run
-    out into nothing; "turn" (quarter turns to the left) and "flip" (upside down)
-    make the other sides of the same edge."""
+    [cells] its size in floor cells, "turn" quarter turns to the left."""
     x, y, w, h = spec["box"]
     piece = rgba[y:y + h, x:x + w].astype(np.float32)
     # The first columns fade in from what follows the last one: no seam.
     n = 24
     t = (np.arange(n) / n)[None, :, None]
     piece[:, :n] = rgba[y:y + h, x + w:x + w + n] * (1 - t) + piece[:, :n] * t
-    if "fade" in spec:
-        a, b = spec["fade"]
-        piece[..., 3] *= np.clip((b - np.arange(h)) / (b - a), 0, 1)[:, None]
-    else:
-        piece[..., 3] = 255
+    piece[..., 3] = 255
     across, down = spec["cells"]
     img = Image.fromarray(np.clip(piece, 0, 255).astype(np.uint8)).resize((across * CELL, down * CELL), Image.LANCZOS)
-    out = np.asarray(img)
-    if spec.get("flip"):
-        out = out[::-1]
-    return np.rot90(out, spec.get("turn", 0)).copy()
+    return np.rot90(np.asarray(img), spec.get("turn", 0)).copy()
 
 
 def steps(rgba, spec):
@@ -121,20 +112,6 @@ def steps(rgba, spec):
     return np.dstack([band, np.full(band.shape[:2], 255, np.uint8)])
 
 
-def corner(bands, spec):
-    """One cell where two banks meet, from the first cell of each: "outer" has
-    land on both sides, "inner" only where the two overlap."""
-    a, b = (bands[n][:CELL, :CELL].astype(np.float32) for n in spec["of"])
-    if spec["corner"] == "outer":
-        ka, kb = a[..., 3:] / 255, b[..., 3:] / 255
-        alpha = kb + ka * (1 - kb)
-        rgb = (b[..., :3] * kb + a[..., :3] * ka * (1 - kb)) / np.maximum(alpha, 1e-4)
-        out = np.dstack([rgb, alpha * 255])
-    else:
-        out = np.where(a[..., 3:] < b[..., 3:], a, b)
-    return np.clip(out, 0, 255).astype(np.uint8)
-
-
 def fading(band, spec):
     """The first picture of a square material, fading out over one cell to the
     left (turned for the other sides), so it ends softly on another one."""
@@ -149,7 +126,36 @@ def fading(band, spec):
 
 
 def sources(cfg):
-    return [s["file"] for s in cfg["sheets"]] + [s["file"] for s in cfg.get("strips", []) if "file" in s]
+    river = [cfg["rivers"]["file"], cfg["rivers"]["things"]["file"]]
+    return river + [s["file"] for s in cfg["sheets"]] + [s["file"] for s in cfg.get("strips", []) if "file" in s]
+
+
+def rivers(cfg_path):
+    """What the river shader is made of: the bed and the deep water, each one
+    picture that repeats, and the sheet of floating things."""
+    cfg_path = Path(cfg_path)
+    cfg = json.loads(cfg_path.read_text())["rivers"]
+    rgba = np.asarray(Image.open(cfg_path.parent / cfg["file"]).convert("RGBA"))
+    rows = slice_sheet(rgba)
+    out = {}
+    for name in ("bed", "deep"):
+        spec, side = cfg[name], 4 * CELL
+        tiles = [even_light(cut(rgba, rows[spec["row"]][i], side), side / 5, spec["even"]) for i in spec["use"]]
+        # Two pictures corner to corner repeat less often than one.
+        tiles = [repeating(x) for x in tiles]
+        if len(tiles) > 1:
+            m = rim_mask(side, 0.3)
+            a, b = tiles
+            b = np.roll(b, side // 2, 1)
+            tiles = [np.concatenate([a, b * m + a * (1 - m)], 1)]
+        out["river_" + name] = Image.fromarray(np.clip(tiles[0], 0, 255).astype(np.uint8))
+    things = cfg["things"]
+    sheet = Image.open(cfg_path.parent / things["file"]).convert("RGBA")
+    strip_ = Image.new("RGBA", (192 * len(things["boxes"]), 112))
+    for i, (x, y, w, h) in enumerate(things["boxes"]):
+        strip_.paste(sheet.crop((x, y, x + w, y + h)), (192 * i + (192 - w) // 2, (112 - h) // 2))
+    out["river_things"] = strip_
+    return out
 
 
 def make(cfg_path, atlas_path, preview_dir):
@@ -171,9 +177,7 @@ def make(cfg_path, atlas_path, preview_dir):
     for spec in cfg.get("strips", []):
         done = dict(zip(names, bands))
         names.append(spec["name"])
-        if "corner" in spec:
-            bands.append(corner(done, spec))
-        elif "fade_of" in spec:
+        if "fade_of" in spec:
             bands.append(fading(done[spec["fade_of"]], spec))
         else:
             bands.append((steps if "steps" in spec else strip)(sheet(spec["file"]), spec))

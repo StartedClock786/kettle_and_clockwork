@@ -8,17 +8,14 @@ extends TileMapLayer
 ## earlier one. A material without tiles in [ArtCatalog] is left out, so the
 ## greybox shows through. One painted picture covers several cells; which
 ## variant lies where depends only on the place, so the ground is the same every
-## time. Water glints by a shader; its pictures stand still.
+## time. The rivers are [RiverArt].
 
 
 @export var areas: Array[Rect2i] = []
 ## The material of each area (same length).
 @export var materials: PackedStringArray = PackedStringArray()
 
-const WATER_SHADER: Shader = preload("res://src/world/water.gdshader")
-
 var _seen: int = 0
-var _water_material: ShaderMaterial = null
 
 
 func _ready() -> void:
@@ -64,8 +61,6 @@ func rebuild() -> void:
 				var at := Vector2i(x, int(spec["row"]) + y)
 				if not atlas.has_tile(at):
 					atlas.create_tile(at)
-					if spec.get("water", false):
-						atlas.get_tile_data(at, 0).material = _water()
 	tile_set = tiles
 	for i: int in areas.size():
 		_lay(areas[i], StringName(materials[i]), sources)
@@ -83,14 +78,6 @@ func _lay(area: Rect2i, material_id: StringName, sources: Dictionary) -> void:
 			var inside := Vector2i(posmod(x, size.x), posmod(y, size.y))
 			var variant: int = variant_at((cell - inside) / size, int(spec["variants"]))
 			set_cell(cell, source, Vector2i(variant * size.x, int(spec["row"])) + inside)
-
-
-## One material for all water, so it is drawn together.
-func _water() -> ShaderMaterial:
-	if _water_material == null:
-		_water_material = ShaderMaterial.new()
-		_water_material.shader = WATER_SHADER
-	return _water_material
 
 
 ## Which of [param count] variants lies at [param cell]: scattered, but always
