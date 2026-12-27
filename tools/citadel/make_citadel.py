@@ -1002,6 +1002,8 @@ FRONTS = {"leaky_ledger": 288, "bargees_flophouse": 384, "eel_mongers_shack": 28
 # These stand free, with people walking all round them: solid for so many world
 # px above the door's trigger.
 FREE_FRONTS = {"customs_house": 64}
+# A quest's own node stands there and draws the house (TollHouseSite).
+SITE_FRONTS = {"toll_house"}
 # Doors moved from the spot the layout finds for them, in world px. Knot
 # Exactly's front would stand 64 px in the east river (x 10816 on).
 DOOR_MOVES = {"knot_exactly": (-96, 0)}
@@ -2005,7 +2007,7 @@ def write_citadel(lay):
         sc.node(n + "Door", "Area2D", "Doors", [("position", vec(p)), ("script", E(gate)),
                 ("target_scene", '&"%s"' % iid), ("target_spawn", '&"door"'),
                 ("size", vec(DOOR_SIZE)), ("label", gd_str(name))]
-                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS else []))
+                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS or iid in SITE_FRONTS else []))
         sc.node(n + "Spawn", "Marker2D", "Doors", [("position", vec((p[0], p[1] + DOOR_SPAWN_OFFSET))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_door"' % iid)])
 

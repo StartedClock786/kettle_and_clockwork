@@ -21,6 +21,9 @@ houses.json holds:
                upright on a house that leans, "above" lays it over the roof, "soft"
                fades its two sides out, so pieces of ground run into each other.
       "sunk"   true: the foot fades into the ground, except in front of the door
+      "block"  this house's own block size, in place of BLOCK
+      "stack"  instead of all this: other houses, the top one first, standing
+               on each other, each in the middle of the one below
       "tilt"   degrees the house leans to the left
       "game"   false: a picture only, not in the game yet
 
@@ -37,10 +40,6 @@ from sprite_cleanup import shrink_soft, slice_sheet
 
 HERE = Path(__file__).resolve().parent
 BLOCK = 192
-INSET = BLOCK * 7 // 128    # the walls stand in from the roof's sides
-EAVES = BLOCK * 10 // 128   # the roof hangs over the wall
-SHADE = BLOCK * 20 // 128   # the shadow under the eaves
-FADE = BLOCK * 14 // 128    # how far a soft edge fades
 
 
 def scaled(piece, width, height):
@@ -58,6 +57,7 @@ class Kit:
     def __init__(self, config=HERE / "houses.json"):
         config = Path(config)
         self.cfg = json.loads(config.read_text())
+        self._measure(BLOCK)
         self.blocks, self.roofs, self.pieces = {}, {}, {}
         open_ = lambda f: np.asarray(Image.open(config.parent / f).convert("RGBA"))
         for sheet in self.cfg["sheets"]:
@@ -75,16 +75,36 @@ class Kit:
                 for name, (x0, y0, x1, y1) in zip(names, boxes):
                     into[name] = rgba[y0:y1, x0:x1]
 
-    def size(self, name):
-        house = self.cfg["houses"][name]
-        return (len(house["walls"][0]) * BLOCK, (len(house["walls"]) + (1 if house["roof"] else 0)) * BLOCK)
+    def _measure(self, block):
+        self.block = block
+        self.inset = block * 7 // 128    # the walls stand in from the roof's sides
+        self.eaves = block * 10 // 128   # the roof hangs over the wall
+        self.shade = block * 20 // 128   # the shadow under the eaves
+        self.fade = block * 14 // 128    # how far a soft edge fades
 
-    def build(self, name):
+    def size(self, name):
+        """Its picture's size; [block] is this house's from here on."""
+        house = self.cfg["houses"][name]
+        if "stack" in house:
+            sizes = [self.size(part) for part in house["stack"]]
+            return (max(w for w, _ in sizes), sum(h for _, h in sizes))
+        self._measure(house.get("block", BLOCK))
+        return (len(house["walls"][0]) * self.block, (len(house["walls"]) + (1 if house["roof"] else 0)) * self.block)
+
+    def build(self, name, roof=True):
+        """The whole house; without [roof], its walls below the empty place."""
         house = self.cfg["houses"][name]
         wide, high = self.size(name)
+        if "stack" in house:
+            out, y = Image.new("RGBA", (wide, high)), 0
+            for part in house["stack"]:
+                piece = self.build(part)
+                self._lay(out, piece, (wide - piece.width) // 2, y)
+                y += piece.height
+            return out
         out = Image.new("RGBA", (wide, high))
-        inset = INSET if house["roof"] else 0
-        top = BLOCK if house["roof"] else 0
+        inset = self.inset if house["roof"] else 0
+        top = self.block if house["roof"] else 0
         edges = np.linspace(inset, wide - inset, len(house["walls"][0]) + 1).round().astype(int)
         for storey, blocks in enumerate(house["walls"]):
             if len(blocks) != len(house["walls"][0]):
@@ -92,21 +112,19 @@ class Kit:
             for x0, x1, block in zip(edges, edges[1:], blocks):
                 # A hair wider than its place, so no light shows between two.
                 early = 2 if x0 > inset else 0
-                piece = scaled(self.blocks[block], int(x1 - x0) + 1 + early, BLOCK)
-                self._lay(out, piece, x0 - early, top + storey * BLOCK)
-        if house["roof"]:
+                piece = scaled(self.blocks[block], int(x1 - x0) + 1 + early, self.block)
+                self._lay(out, piece, x0 - early, top + storey * self.block)
+        if house["roof"] and roof:
             shade = np.zeros((high, wide, 4), np.uint8)
-            shade[top:top + EAVES + SHADE, inset:wide - inset, 3] = \
-                (np.linspace(1, 0, EAVES + SHADE)[:, None] * 150).astype(np.uint8)
+            shade[top:top + self.eaves + self.shade, inset:wide - inset, 3] = \
+                (np.linspace(1, 0, self.eaves + self.shade)[:, None] * 150).astype(np.uint8)
             out.alpha_composite(Image.fromarray(shade))
         tilt = house.get("tilt", 0)
         level = [p for p in house["on"] if "level" in p]
         for piece in [p for p in house["on"] if p not in level and "above" not in p]:
             self._hang(out, piece, high)
-        if house["roof"]:
-            out.alpha_composite(self._whole_roof(house["roof"], wide, high))
-        for piece in [p for p in house["on"] if p not in level and "above" in p]:
-            self._hang(out, piece, high)
+        if house["roof"] and roof:
+            out.alpha_composite(self._roof_picture(name, wide, high))
         if tilt:
             # It leans about the middle of its foot; what sinks in is cut off.
             small = 1 - abs(tilt) * 0.018
@@ -120,6 +138,33 @@ class Kit:
             out = self._sink(out, [p for p in house["on"] if p[0].startswith("door")])
         return out
 
+    def _roof_picture(self, name, wide, high):
+        house = self.cfg["houses"][name]
+        out = self._whole_roof(house["roof"], wide, high)
+        for piece in [p for p in house["on"] if "above" in p]:
+            self._hang(out, piece, high)
+        return out
+
+    def storeys(self, name):
+        """A stack in the pieces it falls into: the walls of each storey, the
+        ground one first, and the roof. Each is a picture standing on its foot."""
+        walls, roof = [], None
+        for part in reversed(self.cfg["houses"][name]["stack"]):
+            wide, high = self.size(part)
+            count = len(self.cfg["houses"][part]["walls"])
+            picture = self.build(part, roof=False)
+            for i in range(count):
+                foot = high - i * self.block
+                walls.append(picture.crop((0, foot - self.block, wide, foot)))
+            if self.cfg["houses"][part]["roof"]:
+                art = self._roof_picture(part, wide, high)
+                # Down to the eaves; its height a whole number of art px.
+                foot = art.getbbox()[3]
+                up = -(-foot // 4) * 4
+                roof = Image.new("RGBA", (wide, up))
+                roof.paste(art.crop((0, 0, wide, foot)), (0, up - foot))
+        return walls, roof
+
     def _roof(self, name):
         return self.roofs[name[:-1]][:, ::-1] if name.endswith("~") else self.roofs[name]
 
@@ -129,13 +174,13 @@ class Kit:
         column by column, until the ridge meets its neighbour's."""
         out = Image.new("RGBA", (wide, high))
         arts = [self._roof(n) for n in names]
-        by = (BLOCK + EAVES) / max(a.shape[0] for a in arts)
+        by = (self.block + self.eaves) / max(a.shape[0] for a in arts)
         last = len(arts) - 1
         placed = []
         for i, art in enumerate(arts):
             early, late = 2 if i else 0, 0 if i == last else 1
-            img = np.asarray(scaled(art, BLOCK + early + late, round(art.shape[0] * by)))
-            placed.append((img, i * BLOCK - early, ridge(img[:, :8]) if i else None,
+            img = np.asarray(scaled(art, self.block + early + late, round(art.shape[0] * by)))
+            placed.append((img, i * self.block - early, ridge(img[:, :8]) if i else None,
                            ridge(img[:, -8:]) if i < last else None))
         line = max([r for p in placed for r in p[2:] if r is not None], default=0)
         for img, x, left, right in placed:
@@ -148,32 +193,31 @@ class Kit:
             self._lay(out, Image.fromarray(slid), x, 0)
         return out
 
-    @staticmethod
-    def _sink(out, doors):
+    def _sink(self, out, doors):
         img = np.array(out)
         keep = np.ones(img.shape[:2], np.float32)
-        keep[-FADE:] = np.linspace(1, 0, FADE)[:, None]
+        keep[-self.fade:] = np.linspace(1, 0, self.fade)[:, None]
         for _, x, _, width, *_ in doors:
             half = width * 0.36
-            keep[:, round((x - half) * BLOCK / 100):round((x + half) * BLOCK / 100)] = 1
+            keep[:, round((x - half) * self.block / 100):round((x + half) * self.block / 100)] = 1
         img[:, :, 3] = (img[:, :, 3] * keep).astype(np.uint8)
         return Image.fromarray(img)
 
     def _hang(self, out, item, high):
-        name, x, y, width = item[0], *(v * BLOCK / 100 for v in item[1:4])
+        name, x, y, width = item[0], *(v * self.block / 100 for v in item[1:4])
         art = self.pieces[name] if name in self.pieces else self.roofs[name]
         img = scaled(art, round(width), round(art.shape[0] * width / art.shape[1]))
         if "flip" in item:
             img = img.transpose(Image.FLIP_LEFT_RIGHT)
         if "soft" in item:
             soft = np.array(img)
-            side = np.clip(np.minimum(np.arange(img.width), np.arange(img.width)[::-1]) / FADE, 0, 1)
+            side = np.clip(np.minimum(np.arange(img.width), np.arange(img.width)[::-1]) / self.fade, 0, 1)
             soft[:, :, 3] = (soft[:, :, 3] * side).astype(np.uint8)
             img = Image.fromarray(soft)
         if name.startswith("door"):
             # Dark behind the door: some hang askew in their frame.
             back = Image.new("RGBA", (round(img.width * 0.84), round(img.height * 0.9)), (22, 18, 17, 255))
-            self._lay(out, back, round(x - back.width / 2), high - round(y) - back.height - BLOCK // 24)
+            self._lay(out, back, round(x - back.width / 2), high - round(y) - back.height - self.block // 24)
         self._lay(out, img, round(x - img.width / 2), high - round(y) - img.height)
 
     @staticmethod
@@ -191,7 +235,15 @@ def sources(config=HERE / "houses.json"):
 def build(config=HERE / "houses.json"):
     """The pictures of the houses that are in the game, by their art id."""
     kit = Kit(config)
-    return {name + "_front": kit.build(name) for name, house in kit.cfg["houses"].items() if house.get("game", True)}
+    out = {}
+    for name, house in kit.cfg["houses"].items():
+        if not house.get("game", True):
+            continue
+        out[name + "_front"] = kit.build(name)
+        if "stack" in house:
+            walls, out[name + "_roof"] = kit.storeys(name)
+            out.update({f"{name}_wall_{i + 1}": wall for i, wall in enumerate(walls)})
+    return out
 
 
 if __name__ == "__main__":

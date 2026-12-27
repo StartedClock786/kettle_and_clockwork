@@ -231,6 +231,38 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 128, "base": &"idle", "height": 144, "feet": 128,
 		"anims": {&"idle": [1, 192, 1.0, true]},
 	},
+	# The Toll House ([TollHouseSite]): whole while it stands; its storeys (the
+	# ground one first) and roof, each on its own foot, for when it folds.
+	&"toll_house_front": {
+		"path": "res://assets/props/toll_house_front/toll_house_front_",
+		"view": SIDE, "head": 160, "base": &"idle", "height": 176, "feet": 160,
+		"anims": {&"idle": [1, 144, 1.0, true]},
+	},
+	&"toll_house_wall_1": {
+		"path": "res://assets/props/toll_house_wall_1/toll_house_wall_1_",
+		"view": SIDE, "head": 48, "base": &"idle", "height": 48, "feet": 48,
+		"anims": {&"idle": [1, 144, 1.0, true]},
+	},
+	&"toll_house_wall_2": {
+		"path": "res://assets/props/toll_house_wall_2/toll_house_wall_2_",
+		"view": SIDE, "head": 32, "base": &"idle", "height": 32, "feet": 32,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	&"toll_house_wall_3": {
+		"path": "res://assets/props/toll_house_wall_3/toll_house_wall_3_",
+		"view": SIDE, "head": 32, "base": &"idle", "height": 32, "feet": 32,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	&"toll_house_wall_4": {
+		"path": "res://assets/props/toll_house_wall_4/toll_house_wall_4_",
+		"view": SIDE, "head": 32, "base": &"idle", "height": 32, "feet": 32,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	&"toll_house_roof": {
+		"path": "res://assets/props/toll_house_roof/toll_house_roof_",
+		"view": SIDE, "head": 35, "base": &"idle", "height": 35, "feet": 35,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {
 		"path": "res://assets/props/bridge_post/bridge_post_",

@@ -77,15 +77,26 @@
              ["waterline", 282, -3, 110, "soft", "level"], ["waterline", 355, 0, 110, "flip", "soft", "level"]]
     },
     "toll_house": {
+      "stack": ["toll_house_upper", "toll_house_ground"]
+    },
+    "toll_house_ground": {
       "game": false,
+      "walls": [["tar_left", "tar_patched", "tar_right"]],
+      "roof": [],
+      "on": [["beam", 50, 87, 101], ["beam", 150, 87, 101], ["beam", 250, 87, 101],
+             ["door_straight", 150, 0, 70], ["window_crooked", 60, 32, 36], ["window_dark", 262, 46, 28], ["stairs", 222, 0, 58]]
+    },
+    "toll_house_upper": {
+      "game": false,
+      "block": 128,
       "walls": [["junk_left", "junk_2", "junk", "junk_right"], ["tar_left", "tar_patched", "tar", "tar_right"],
-                ["junk_left", "junk", "junk_2", "junk_right"], ["tar_left", "tar", "tar_patched", "tar_right"]],
+                ["junk_left", "junk", "junk_2", "junk_right"]],
       "roof": ["slate_left", "slate_holes", "slate", "slate_right"],
-      "on": [["beam", 50, 90, 101], ["beam", 150, 90, 101], ["beam", 250, 90, 101], ["beam", 350, 90, 101], ["beam", 50, 190, 101], ["beam", 150, 190, 101], ["beam", 250, 190, 101], ["beam", 350, 190, 101], ["beam", 50, 290, 101], ["beam", 150, 290, 101], ["beam", 250, 290, 101], ["beam", 350, 290, 101],
-             ["door_straight", 200, 0, 68], ["door_askew", 70, 112, 54], ["door_green", 340, 112, 54], ["door_red", 212, 112, 48],
-             ["door_patched", 330, 212, 54], ["door_tar", 128, 212, 54], ["window_round", 232, 236, 30], ["door_red", 60, 312, 54], ["door_askew", 262, 312, 54],
-             ["window_crooked", 160, 326, 34], ["window", 346, 330, 34], ["window_crooked", 66, 32, 38], ["window_dark", 318, 34, 34],
-             ["stairs", 268, 0, 58], ["ladder", 160, 112, 24], ["chimney", 330, 434, 27, "above"]]
+      "on": [["beam", 50, 90, 101], ["beam", 150, 90, 101], ["beam", 250, 90, 101], ["beam", 350, 90, 101], ["beam", 50, 190, 101], ["beam", 150, 190, 101], ["beam", 250, 190, 101], ["beam", 350, 190, 101],
+             ["door_askew", 70, 2, 56], ["door_green", 340, 2, 56], ["door_red", 212, 2, 50],
+             ["door_patched", 330, 112, 54], ["door_tar", 128, 112, 54], ["window_round", 232, 136, 30], ["door_red", 60, 212, 54], ["door_askew", 262, 212, 54],
+             ["window_crooked", 160, 226, 34], ["window", 346, 230, 34],
+             ["ladder", 160, 2, 24], ["chimney", 330, 334, 27, "above"]]
     }
   }
 }

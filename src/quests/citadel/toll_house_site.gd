@@ -13,6 +13,9 @@ extends Node2D
 ##   hits them. Then each follows by his own rule ([ChaseRules]). At the door
 ##   he goes in, which is saved. One who is lost walks back to his post, one
 ##   who is beaten is replaced there; the others stay as they are.
+## - **Its picture** stands on the lower edge of the solid front: one whole
+##   picture while the house stands (see-through for a hero behind it), and one
+##   per storey and the roof while it folds. Art changes only the drawing.
 ## - Agnes's timber is the cover against the Shooter, only while this runs.
 
 signal soldier_delivered(kind: int)
@@ -23,6 +26,14 @@ const FRONT: Rect2 = Rect2(-140, -170, 280, 150)
 const WALLS: int = 4
 ## Seconds each wall takes to fold.
 const FOLD_TIME: float = 0.6
+## Its pictures ([ArtCatalog]): the whole house, its storeys from the ground up,
+## the roof.
+const HOUSE_ART: StringName = &"toll_house_front"
+const WALL_ART: Array[StringName] = [&"toll_house_wall_1", &"toll_house_wall_2",
+	&"toll_house_wall_3", &"toll_house_wall_4"]
+const ROOF_ART: StringName = &"toll_house_roof"
+## The eaves hang this far over the top storey (world px).
+const ROOF_OVERHANG: float = 5.0
 const TIMBER_RADIUS: float = 20.0
 const BARK_TIME: float = 3.0
 ## Where a soldier walks in: the doorstep.
@@ -47,6 +58,12 @@ var guard: VandalGuard
 var auto_step: bool = true
 ## Walls still up (drawn): 4 while the house stands, folding to 0.
 var fold_time_left: float = 0.0
+
+## The house while it stands, and its pieces while it folds.
+var house: ArtProp
+var pieces: Node2D
+var wall_pieces: Array[ActorSprite] = []
+var roof_piece: ActorSprite
 
 var _respawn: Array[float] = [0.0, 0.0, 0.0]
 var _heard_at: Vector2 = Vector2.INF
@@ -89,6 +106,7 @@ func _ready() -> void:
 	guard.name = "VandalGuard"
 	guard.areas = [FRONT]
 	add_child(guard)
+	_build_pictures()
 	refresh()
 
 
@@ -102,7 +120,7 @@ func tick(delta: float) -> void:
 	refresh()
 	if fold_time_left > 0.0:
 		fold_time_left = maxf(fold_time_left - delta, 0.0)
-		queue_redraw()
+		_show_house()
 	if not StructurallyUnsound.stage_runs(_data(), StructurallyUnsound.FETCH_STAGE):
 		_dismiss()
 		return
@@ -149,7 +167,7 @@ func refresh() -> void:
 		if not stands and not data.flag(StructurallyUnsound.FOLDED_FLAG):
 			fold_time_left = FOLD_TIME * WALLS
 			_game_state().call(&"set_flag", StructurallyUnsound.FOLDED_FLAG)
-		queue_redraw()
+		_show_house()
 	var door: RegionGate = get_node_or_null(door_path) as RegionGate
 	if door != null and door.visible != stands:
 		door.visible = stands
@@ -160,6 +178,59 @@ func refresh() -> void:
 		for shape: CollisionShape2D in _timber_shapes:
 			shape.set_deferred(&"disabled", not timber)
 		queue_redraw()
+
+
+func _build_pictures() -> void:
+	# A hero is in front of the house below its solid front, not below its door.
+	y_sort_enabled = true
+	house = ArtProp.new()
+	house.name = "House"
+	house.art_id = HOUSE_ART
+	house.fades = true
+	house.position = Vector2(0.0, FRONT.end.y)
+	add_child(house)
+	pieces = Node2D.new()
+	pieces.name = "Pieces"
+	pieces.position = house.position
+	add_child(pieces)
+	for id: StringName in WALL_ART + [ROOF_ART]:
+		var piece := ActorSprite.new()
+		piece.name = String(id).to_pascal_case()
+		pieces.add_child(piece)
+		piece.set_art(id)
+		piece.art_changed.connect(_show_house)
+		if id == ROOF_ART:
+			roof_piece = piece
+		else:
+			wall_pieces.append(piece)
+	house.picture.art_changed.connect(_show_house)
+	_show_house()
+
+
+## True while the painted house (or what is left of it) is shown.
+func is_painted() -> bool:
+	return ArtCatalog.shown(HOUSE_ART)
+
+
+## The whole picture, or the pieces: the top storey is pressed flat, the roof
+## rides down on it, then the next.
+func _show_house() -> void:
+	queue_redraw()
+	house.visible = _standing
+	pieces.visible = not _standing and walls_up() > 0
+	if not pieces.visible or not is_painted():
+		return
+	# Where the picture of the whole house ends below its ground line.
+	var foot: float = (ArtCatalog.frame_height(HOUSE_ART) - ArtCatalog.feet(HOUSE_ART)) \
+		* ArtCatalog.ART_SCALE
+	for i: int in WALLS:
+		var piece: ActorSprite = wall_pieces[i]
+		var left: float = clampf(fold_time_left / FOLD_TIME - i, 0.0, 1.0)
+		piece.visible = left > 0.0 and ArtCatalog.shown(WALL_ART[i])
+		piece.position.y = foot
+		piece.scale.y = ArtCatalog.draw_scale(WALL_ART[i]) * left
+		foot -= ArtCatalog.frame_height(WALL_ART[i]) * ArtCatalog.ART_SCALE * left
+	roof_piece.position.y = foot + ROOF_OVERHANG
 
 
 # --- the chase ---
@@ -292,10 +363,10 @@ func _game_state() -> Node:
 
 func _draw() -> void:
 	# Placeholder: four stacked storeys of planks with too many doors, folding
-	# from the top; the one straight door afterwards.
+	# from the top (only without art); the one straight door afterwards.
 	var wood := Color(0.55, 0.42, 0.27)
 	var h: float = FRONT.size.y / WALLS
-	for i: int in walls_up():
+	for i: int in 0 if is_painted() else walls_up():
 		var r := Rect2(FRONT.position.x, FRONT.end.y - h * (i + 1), FRONT.size.x, h)
 		draw_rect(r, wood.darkened(0.08 * i))
 		draw_rect(r, wood.darkened(0.5), false, 2.0)
@@ -303,7 +374,7 @@ func _draw() -> void:
 			var x: float = r.position.x + 24.0 + d * (66.0 if i > 0 else 212.0)
 			draw_rect(Rect2(x, r.end.y - 28, 18, 28), Color(0.35, 0.22, 0.14))
 			draw_circle(Vector2(x + 14, r.end.y - 14), 1.5, Color(0.85, 0.7, 0.3))
-	if not _standing:
+	if not _standing and not (is_painted() and walls_up() > 0):
 		for i: int in 5:
 			draw_rect(Rect2(-120 + i * 50, -14 + (i % 2) * 6, 42, 5), wood.darkened(0.2))
 		if not StructurallyUnsound.is_done(_data()):

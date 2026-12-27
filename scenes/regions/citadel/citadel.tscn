@@ -1136,6 +1136,7 @@ target_scene = &"toll_house"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "Bridge-Keeper's Toll House"
+front_art = &"toll_house_front"
 
 [node name="TollHouseSpawn" type="Marker2D" parent="Doors"]
 position = Vector2(10450, 7314)

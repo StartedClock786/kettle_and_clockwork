@@ -146,6 +146,8 @@ class Houses(unittest.TestCase):
     def test_every_recipe_uses_known_blocks_and_builds_a_house_of_its_size(self):
         kit = house_kit.Kit()
         for name, house in kit.cfg["houses"].items():
+            if "stack" in house:
+                continue
             for block in sum(house["walls"], []):
                 self.assertIn(block, kit.blocks, name)
             for block in house["roof"]:
@@ -157,13 +159,16 @@ class Houses(unittest.TestCase):
             if house.get("tilt"):
                 continue
             # No gap between two blocks.
-            middle = picture[-house_kit.BLOCK // 2, house_kit.INSET + 4:-house_kit.INSET - 4, 3]
+            middle = picture[-kit.block // 2, kit.inset + 4:-kit.inset - 4, 3]
             self.assertGreater(middle.min(), 250, name)
 
     def test_the_ridge_runs_on_from_one_roof_block_to_the_next(self):
-        kit, size = house_kit.Kit(), house_kit.BLOCK
+        kit = house_kit.Kit()
         for name, house in kit.cfg["houses"].items():
+            if not house.get("roof"):
+                continue
             wide, high = kit.size(name)
+            size = kit.block
             roof = np.asarray(kit._whole_roof(house["roof"], wide, high))
             for x in range(size, wide, size):
                 left, right = house_kit.ridge(roof[:, x - 12:x - 4]), house_kit.ridge(roof[:, x + 4:x + 12])
@@ -172,11 +177,27 @@ class Houses(unittest.TestCase):
     def test_the_doors_are_as_tall_as_the_brute(self):
         # He is 91 world px tall; one picture px is half a world px.
         kit = house_kit.Kit()
-        for name in ("leaky_ledger", "bargees_flophouse", "eel_mongers_shack", "knot_exactly", "customs_house"):
+        for name in ("leaky_ledger", "bargees_flophouse", "eel_mongers_shack", "knot_exactly", "customs_house",
+                     "toll_house_ground"):
             door = next(p for p in kit.cfg["houses"][name]["on"] if p[0].startswith("door"))
             art = kit.pieces[door[0]]
             high = art.shape[0] / art.shape[1] * door[3] * house_kit.BLOCK / 100
             self.assertGreaterEqual(high / 2, 90, name)
+
+
+    def test_the_toll_house_falls_into_four_storeys_and_a_roof_that_make_the_whole(self):
+        kit = house_kit.Kit()
+        whole = kit.build("toll_house")
+        walls, roof = kit.storeys("toll_house")
+        self.assertEqual([w.size for w in walls], [(576, 192)] + [(512, 128)] * 3)
+        self.assertEqual(sum(w.height for w in walls) + 128, whole.height)
+        # Below the shadow of the eaves, the pieces are the same pixels.
+        foot, picture = whole.height, np.asarray(whole)
+        for wall in walls:
+            x = (whole.width - wall.width) // 2
+            part = picture[foot - wall.height:foot, x:x + wall.width]
+            self.assertTrue(np.array_equal(part[40:], np.asarray(wall)[40:]))
+            foot -= wall.height
 
 
 class BuildArt(unittest.TestCase):
