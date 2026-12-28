@@ -281,10 +281,10 @@ func test_ride_times_print_in_the_global_block() -> void:
 # --- chunk 13: the Tax Collector (section 4.11) ---
 
 const BOSS_FIELDS: Array[String] = ["max_hp", "move_speed", "phase2_at", "phase3_at",
-	"phase3_speed_mult", "suction_every", "action_gap", "shield_arc_deg", "shield_absorb",
+	"phase3_speed_mult", "action_gap", "shield_arc_deg", "shield_absorb",
 	"shield_break_time", "slam_radius", "slam_telegraph", "slam_damage", "coin_count",
 	"coin_spread_deg", "coin_speed", "coin_damage", "coin_telegraph", "coin_range",
-	"weak_time", "weak_damage_mult", "add_interval", "adds_per_wave", "max_adds",
+	"weak_time", "weak_damage_mult",
 	"suction_telegraph", "suction_radius", "suction_speed", "suction_time", "patch_tiles",
 	"patch_dps", "patch_max_fraction"]
 

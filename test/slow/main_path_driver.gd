@@ -1309,20 +1309,10 @@ func _boss_bot(p: Player) -> void:
 	elif _arena.grid != null and _arena.grid.is_foreclosed(pos):
 		_move = to_boss.normalized().rotated(0.6 * _orbit)
 		dodging = true
-	var add: Enemy = _nearest_add(pos, 110.0 if hero == &"gunslinger" else 70.0)
-	if add != null:
-		_aim = add.global_position - pos
-		_attack = true
-		if not dodging:
-			_move = Vector2.ZERO if _aim.length() < 40.0 else _aim.normalized()
-			if hero == &"gunslinger":
-				_move = -_aim.normalized()
-	elif not dodging:
+	if not dodging:
 		_move = _approach(hero, pos, to_boss, dist)
-		_attack = _in_range(hero, dist)
-	elif _in_range(hero, dist):
-		_attack = true
-	_skill = _boss_skill(hero, slot, dist, add != null)
+	_attack = _in_range(hero, dist)
+	_skill = _boss_skill(hero, slot, dist)
 
 
 func _approach(hero: StringName, pos: Vector2, to_boss: Vector2, dist: float) -> Vector2:
@@ -1347,16 +1337,16 @@ func _in_range(hero: StringName, dist: float) -> bool:
 	return dist < 48.0
 
 
-func _boss_skill(hero: StringName, slot: HeroSlot, dist: float, add_near: bool) -> bool:
+func _boss_skill(hero: StringName, slot: HeroSlot, dist: float) -> bool:
 	match hero:
 		&"brute":
 			if _skill_hold > 0:
 				_skill_hold += 1
-				if _skill_hold > 54 and (dist < 110.0 or add_near):
+				if _skill_hold > 54 and dist < 110.0:
 					_skill_hold = 0
 					return false
 				return _skill_hold < 240
-			if slot.skill_cd.is_ready() and (dist < 160.0 or add_near):
+			if slot.skill_cd.is_ready() and dist < 160.0:
 				_skill_hold = 1
 				return true
 			return false
@@ -1368,23 +1358,10 @@ func _boss_skill(hero: StringName, slot: HeroSlot, dist: float, add_near: bool) 
 			if _skill_hold > 0:
 				_skill_hold = 0
 				return false
-			if slot.skill_cd.is_ready() and (hurt or add_near) and dist < 56.0:
+			if slot.skill_cd.is_ready() and hurt and dist < 56.0:
 				_skill_hold = 1
 				return true
 	return false
-
-
-func _nearest_add(pos: Vector2, within: float) -> Enemy:
-	var best: Enemy = null
-	var best_d: float = within
-	for e: Enemy in _boss.adds:
-		if not is_instance_valid(e) or not e.alive:
-			continue
-		var d: float = pos.distance_to(e.global_position)
-		if d < best_d:
-			best_d = d
-			best = e
-	return best
 
 
 # --- the driver ---

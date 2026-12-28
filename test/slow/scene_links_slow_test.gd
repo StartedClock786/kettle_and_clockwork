@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## Slice 5.5 chunk 0 (plan section 3 rule 5): [SceneLinks] against the doors,
 ## kettles and hatches that really stand in every scene. Loads every scene.
+## Camp's own kettle pad gets its target when camp loads ([method CampDoor.aim]),
+## so its scene file names none: it counts as the first way out of camp.
 
 
 func test_the_links_are_the_doors_that_stand_in_every_scene() -> void:
@@ -8,6 +10,8 @@ func test_the_links_are_the_doors_that_stand_in_every_scene() -> void:
 		var real: Array[StringName] = []
 		var state: SceneState = (load(WorldMap.scene_path(id)) as PackedScene).get_state()
 		for n: int in state.get_node_count():
+			if id == WorldMap.CAMP and state.get_node_name(n) == &"KettleDoor":
+				real.append(WorldMap.camp_exits()[WorldMap.FIRST_CAMP_EXIT][0])
 			for p: int in state.get_node_property_count(n):
 				var to: StringName = &""
 				match state.get_node_property_name(n, p):
