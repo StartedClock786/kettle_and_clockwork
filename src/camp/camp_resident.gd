@@ -40,7 +40,15 @@ func _ready() -> void:
 	bubble = SpeechBubble.new()
 	add_child(bubble)
 	bubble.position = Vector2(0, -40)
+	PersonBody.attach(self, func() -> Vector2:
+		return body_spot() if is_visible_in_tree() and present else PersonBody.NOWHERE)
 	_apply_present()
+
+
+## Where the person stands, from this node, solid for heroes ([PersonBody]);
+## [constant PersonBody.NOWHERE] for a resident who is only a thing.
+func body_spot() -> Vector2:
+	return Vector2.ZERO
 
 
 ## Shows or hides the resident for the phase ([CampResidents] calls it).

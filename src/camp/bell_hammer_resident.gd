@@ -10,6 +10,10 @@ const BONG: String = "BONG"
 var bongs: int = 0
 
 
+func body_spot() -> Vector2:
+	return PersonBody.NOWHERE
+
+
 func _init() -> void:
 	resident_id = &"bell_hammer"
 	line = ""

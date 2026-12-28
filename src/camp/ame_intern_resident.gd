@@ -18,6 +18,10 @@ var box_pos: Vector2
 var gone: bool = false
 
 
+func body_spot() -> Vector2:
+	return PersonBody.NOWHERE
+
+
 func _init() -> void:
 	resident_id = &"ame1_intern"
 	line = ""

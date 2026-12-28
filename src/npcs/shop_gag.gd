@@ -17,6 +17,10 @@ extends Talkable
 var last_stamp: WorldStamp = null
 
 
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = StringName("%s_gag" % shop)

@@ -22,14 +22,20 @@ const COACH_OFFSET: Vector2 = Vector2(12, 0)
 ## The middle of the name over a painted carriage: over its cabin.
 const COACH_NAME_AT: Vector2 = Vector2(88, -132)
 const COACH_SHADOW: Vector2 = Vector2(152, 11)
+## The solid ground under horse and coach, from the middle of the carriage
+## (user, 28 Dec 2026: no walking through it). Shallow, so that a hero can stand
+## close behind it.
+const COACH_FOOTPRINT := Rect2(-148, -26, 296, 28)
+## The same for the placeholder cart, from [constant COACH_OFFSET] too.
+const CART_FOOTPRINT := Rect2(-70, -22, 104, 24)
 
 ## The id in the save and in [WorldMap].
 @export var stop_id: StringName = &""
 ## How the carriage looks (per region). Null = the camp cart.
 @export var style: CarriageStyle = null
 
-## The painted carriage; hidden while [member style] has no art. It is not
-## solid, like the placeholder, and goes see-through for a hero behind it.
+## The painted carriage; hidden while [member style] has no art. It is solid,
+## like the placeholder, and goes see-through for a hero behind it.
 var coach: ArtProp
 
 ## Unlocked state without a GameState (a stop opened on its own).
@@ -52,6 +58,9 @@ func _ready() -> void:
 	coach.position = COACH_OFFSET
 	coach.art_id = style.art_id
 	coach.fades = true
+	# By the style, not by whether its picture is shown: art never changes play.
+	coach.footprint = CART_FOOTPRINT if style.art_id == &"" else COACH_FOOTPRINT
+	coach.draws_block = false
 	add_child(coach)
 	coach.picture.art_changed.connect(queue_redraw)
 	var region: Region = Region.of(self)

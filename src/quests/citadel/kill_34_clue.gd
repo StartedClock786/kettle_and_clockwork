@@ -19,6 +19,10 @@ const TITLES: Array[String] = ["roster", "orderly", "helmet", "quartermaster"]
 @export var kind: Kind = Kind.ROSTER
 
 
+func is_person() -> bool:
+	return kind == Kind.ORDERLY or kind == Kind.QUARTERMASTER
+
+
 func _ready() -> void:
 	if dialogue_file == "":
 		dialogue_file = Kill34.DIALOGUE

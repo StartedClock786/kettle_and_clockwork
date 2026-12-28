@@ -50,6 +50,8 @@ var last_stamp: WorldStamp = null
 
 func _ready() -> void:
 	clerk_pos = entry_offset
+	PersonBody.attach(self, func() -> Vector2:
+		return clerk_pos if clerk_visible() and is_visible_in_tree() else PersonBody.NOWHERE)
 	if _paid():
 		_go(Step.DONE)
 	queue_redraw()

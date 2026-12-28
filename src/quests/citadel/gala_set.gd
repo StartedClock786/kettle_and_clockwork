@@ -48,6 +48,13 @@ func _ready() -> void:
 	add_to_group(&"gala_sets")
 	add_to_group(Guide.PLACES)
 	_wig_held = _has(SkeletonCloset.WIG)
+	# Solid for heroes, except a footman knocked aside or toppled.
+	for i: int in footmen.size():
+		PersonBody.attach(self, func() -> Vector2:
+			var down: bool = is_bouncing(i) or (i == 0 and topple_left > 0.0)
+			return footman_at(i) if is_visible_in_tree() and not down else PersonBody.NOWHERE)
+	PersonBody.attach(self, func() -> Vector2:
+		return dowager_at if is_visible_in_tree() else PersonBody.NOWHERE)
 
 
 ## The Guide leads to the front of the manor, never to a way in.

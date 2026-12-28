@@ -42,6 +42,8 @@ func _ready() -> void:
 		add_child(s)
 		s.set_art(ART)
 		sprites.append(s)
+		PersonBody.attach(s, func() -> Vector2:
+			return Vector2.ZERO if playing else PersonBody.NOWHERE)
 	var bridge: Drawbridge = get_node_or_null(bridge_path) as Drawbridge
 	if bridge != null:
 		bridge.lowering_started.connect(on_lowering_started)

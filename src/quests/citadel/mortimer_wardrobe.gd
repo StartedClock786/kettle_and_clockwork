@@ -89,6 +89,11 @@ var left_by: StringName = &""
 var last_stamp: WorldStamp = null
 
 
+## Not while he is carried or dances: he moves with the hero then.
+func is_solid() -> bool:
+	return is_visible_in_tree() and state in [State.WARDROBE, State.WALKING, State.AT_DOOR]
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = SkeletonCloset.MORTIMER

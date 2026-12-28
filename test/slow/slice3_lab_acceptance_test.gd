@@ -425,6 +425,9 @@ func _step_9_stamps_and_the_keep() -> void:
 	var door: RegionGate = _region().get_node("TallyWorksDoor") as RegionGate
 	_place(gate.global_position + Vector2(0, 90))
 	_fast(true)
+	# Round the clerk, who stands before the gate and is solid.
+	assert_bool(await _walk_to(gate.global_position + Vector2(36, 60), 60 * 2)).is_true()
+	assert_bool(await _walk_to(gate.global_position + Vector2(0, 30), 60 * 2)).is_true()
 	await _walk_to(Vector2(gate.global_position.x, door.global_position.y), 60 * 5)
 	var arrived: bool = await _until(
 		func() -> bool: return _router.current_scene_id == WorldMap.GREAT_TALLY_WORKS, 60)

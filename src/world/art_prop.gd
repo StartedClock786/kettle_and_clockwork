@@ -20,6 +20,9 @@ extends Node2D
 ## An opening this wide and deep in the middle of the footprint's lower edge,
 ## where a house has its door; zero for none.
 @export var doorway: Vector2 = Vector2.ZERO
+## Without art the solid ground is drawn as a plain block; off where the owner
+## draws a placeholder itself.
+@export var draws_block: bool = true
 ## Free-standing or tall: goes see-through while a hero is behind it.
 @export var fades: bool = false
 
@@ -48,7 +51,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if footprint.has_area() and not picture.is_shown():
+	if draws_block and footprint.has_area() and not picture.is_shown():
 		for r: Rect2 in solid_rects(footprint, doorway):
 			draw_rect(r, BLOCK_COLOR)
 			draw_rect(r, BLOCK_EDGE, false, 2.0)
