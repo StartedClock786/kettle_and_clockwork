@@ -17,8 +17,8 @@ func _v1_text() -> String:
 # Slice 4.5: the current version is 4 (save_v4_test.gd); every version 2 key
 # below is still read and written the same way.
 func test_the_version_is_four() -> void:
-	assert_int(SaveData.VERSION).is_equal(4)
-	assert_int(SaveCodec.to_dict(SaveData.new())["version"]).is_equal(4)
+	assert_int(SaveData.VERSION).is_equal(5)
+	assert_int(SaveCodec.to_dict(SaveData.new())["version"]).is_equal(5)
 
 
 func test_new_game_defaults_of_the_new_keys() -> void:
@@ -72,10 +72,10 @@ func test_a_slice2_save_gets_the_new_keys_at_their_defaults() -> void:
 func test_a_slice2_save_is_written_back_as_the_current_version() -> void:
 	var d: SaveData = _decode_ok(_v1_text())
 	var written: Dictionary = SaveCodec.to_dict(d)
-	assert_int(written["version"]).is_equal(4)
+	assert_int(written["version"]).is_equal(5)
 	assert_bool(written.has("roster")).is_true()
 	var again: SaveDecodeResult = SaveCodec.decode(SaveCodec.encode(d))
-	assert_int(again.file_version).is_equal(4)
+	assert_int(again.file_version).is_equal(5)
 	assert_dict(SaveCodec.to_dict(again.data)).is_equal(written)
 
 
@@ -219,8 +219,8 @@ func test_wrong_types_of_the_new_keys_take_defaults() -> void:
 	assert_same(back, SaveData.new())
 
 
-func test_version_five_is_refused() -> void:
-	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 5}")
+func test_version_six_is_refused() -> void:
+	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 6}")
 	assert_int(r.status).is_equal(SaveDecodeResult.Status.TOO_NEW)
 
 

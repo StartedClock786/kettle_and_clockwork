@@ -104,7 +104,7 @@ from `tools/sprites/source/` and compares it with `assets/`. `test/slow/wharf_fr
 
 - `test/unit/`: pure-logic tests (`src/core/`).
 - `test/scene/`: scene-runner and integration tests that do not simulate input
-  and take under 0.2 s each.
+  and take well under 1 s each.
 - `test/input/`: tests that press real actions (`simulate_action_*`,
   `simulate_key_*`, `simulate_mouse_*`, `Input.action_press`/`action_release`,
   `parse_input_event`), including the scripted-input combo in
@@ -124,29 +124,56 @@ from `tools/sprites/source/` and compares it with `assets/`. `test/slow/wharf_fr
   Each scene file names its slow half in its header.
 - Reports are written to `reports/` (git-ignored).
 
-## Fast loop while developing
+## Which tests to run
 
-`tools/test.sh` wraps the command above (set `$GODOT_BIN` first):
+Rules (user, 28 Dec 2026):
+
+1. **After every change: `tools/test.sh dev`.** It must stay **under 2 minutes**.
+2. **Input and slow tests only when required:** `tools/test.sh changed` runs the
+   ones that belong to the code you changed, and nothing else.
+3. **Never run the full suite (`tools/test.sh all`, or `slow` without a file)
+   unless the user asks for it.** It takes more than 2 hours. This also holds
+   for closing a chunk and for merging: "suite green" in a plan now means `dev`
+   and `changed` are green.
+
+| Group | Folder | What is in it | When |
+| --- | --- | --- | --- |
+| dev | `test/unit`, `test/scene` | quick tests, never 1 s or more | every change |
+| input | `test/input` | tests that press actions | when their code changed |
+| slow | `test/slow` | everything longer | when their code changed |
 
 ```bash
-tools/test.sh dev            # test/unit + test/scene (while coding)
-tools/test.sh input          # the input tests
-tools/test.sh input res://test/input/player_input_test.gd   # one file
-tools/test.sh slow           # the slow tests (or one file, like input)
-tools/test.sh all            # everything: "suite green" for chunk acceptance
+tools/test.sh dev                 # after every change
+tools/test.sh changed --list      # which input and slow tests my change needs
+tools/test.sh changed             # run those (compared with origin/main)
+tools/test.sh changed HEAD~1      # compared with another commit
+tools/test.sh slow res://test/slow/bridge_slow_test.gd   # one file
 ```
 
-Extra arguments after the mode go to gdUnit4 (for example `-c`). While coding,
-run `dev` and the input and slow files for the system you are touching.
-Before the commit that closes a chunk, run `all`. New tests that simulate
-input go in `test/input/`; a new test that takes **0.2 s or more** goes in
-`test/slow/` (check the times in the report under `reports/`). A whole new
-scene suite that loads a region in `before_test` will usually land there.
+Set `$GODOT_BIN` first. Extra arguments go to gdUnit4 (for example `-c`, to keep
+going after a failure).
 
-Measured 8 Dec 2026 on the test-split branch: `dev` 1340 tests in 2 min 24 s;
-`input` 28 tests in 19 s; `slow` 125 tests in 6 min 9 s; together 1493, the
-same as before the split (`all` was 9 min 0 s).
+**Side by side.** On Linux `dev` and `changed` split the files over one Godot
+per core (at most 4, `TEST_JOBS=1` turns it off), each with its own data folder.
+A green job prints one line, a red one its whole log; logs are in
+`reports/dev-0.log` and so on. On Windows and macOS there is one job.
 
-Measured 16 Dec 2026 after the 0.2 s cut (2-core cloud machine, slower than a
-desktop): `dev` 1879 tests in **48 s** (was 2509 tests in 8 min 16 s on the
-same machine). Expect it to be quicker on a desktop.
+**How `changed` picks** (`tools/affected_tests.py`): a test belongs to a file
+when it names its class, its autoload, its path or its file name. It is a text
+search, so it can miss a test. It says what it leaves out:
+
+- a file that more than 12 input and slow tests use (`region.gd`, `player.gd`)
+  selects only the tests named after it or after its direct users. Read the
+  list and add a file by hand if your change needs it; `--wide` takes all;
+- the long playthroughs (`PLAYTHROUGHS` in the script: the slice acceptance runs
+  and the solo boss fights) run only if you changed the test itself, or by hand
+  when the change is about what they play through.
+
+**New tests:** input goes in `test/input/`. A test of **1 s or more** goes in
+`test/slow/`. Aim for under 0.2 s in `dev`, because the 2 minutes are shared by
+all of them: a new scene suite that loads a region for every test usually
+belongs in `test/slow/`. If `dev` gets near 2 minutes, move its slowest tests
+to `test/slow/` (times are in `reports/job_*/`).
+
+Measured 28 Dec 2026 on the 2-core cloud machine: `dev` 2700 tests in **83 s**
+(163 s before the split over two jobs), slowest test 0.9 s; `input` 34 tests.

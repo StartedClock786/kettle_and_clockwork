@@ -58,4 +58,8 @@ func row_text(id: StringName) -> String:
 
 
 func _buy(id: StringName) -> bool:
-	return game_state.buy_good(id, region_id)
+	if not game_state.buy_good(id, region_id):
+		return false
+	if id == BrassGoods.EELS and player != null:
+		player.eat_eels()
+	return true

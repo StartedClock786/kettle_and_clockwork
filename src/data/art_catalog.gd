@@ -218,6 +218,98 @@ const TABLE: Dictionary = {
 			&"walk_left": [4, 64, WALK_FPS, true],
 		},
 	},
+	# The eel lady at work ([CitizenCatch]): the same woman with an empty basket,
+	# and without it, catching fish by hand.
+	&"eel_seller_empty": {
+		"path": "res://assets/people/eel_seller_empty/eel_seller_empty_", "view": FOUR, "head": 54,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"eel_seller_catch": {
+		"path": "res://assets/people/eel_seller_catch/eel_seller_catch_", "view": SIDE, "head": 44,
+		"base": &"idle", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle": [1, 64, 1.0, true],
+			&"reach": [1, 64, 1.0, true],
+			&"grab": [1, 64, 1.0, true],
+			&"hold": [1, 64, 1.0, true],
+			&"wriggle": [1, 64, 1.0, true],
+			&"show": [1, 64, 1.0, true],
+		},
+	},
+	# Stage 2: fishing with her net, and the open net alone, as it flies (its
+	# "feet" are its middle).
+	&"eel_seller_net": {
+		"path": "res://assets/people/eel_seller_net/eel_seller_net_", "view": SIDE, "head": 44,
+		"base": &"idle", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle": [1, 64, 1.0, true],
+			&"swing": [1, 64, 1.0, true],
+			&"throw": [1, 64, 1.0, true],
+			&"pull": [1, 64, 1.0, true],
+			&"haul": [1, 64, 1.0, true],
+			&"full": [1, 64, 1.0, true],
+		},
+	},
+	&"eel_net": {
+		"path": "res://assets/props/eel_net/eel_net_", "view": SIDE, "head": 0, "height": 32, "feet": 17,
+		"base": &"idle",
+		"anims": {&"idle": [1, 32, 1.0, true]},
+	},
+	# The front of the basket on her head, over the fish in it. It is drawn with
+	# her walk, so its "feet" are only the basket's lower half.
+	&"eel_seller_rim": {
+		"path": "res://assets/props/eel_seller_rim/eel_seller_rim_", "view": FOUR, "head": 54, "feet": 14,
+		"base": &"walk_down",
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	# Her basket on the ground: all of it, and what is in front of the fish.
+	&"eel_basket": {
+		"path": "res://assets/props/eel_basket/eel_basket_", "view": SIDE, "head": 13, "height": 16, "feet": 16,
+		"base": &"idle",
+		"anims": {&"idle": [1, 32, 1.0, true], &"front": [1, 32, 1.0, true]},
+	},
+	# The river fish, seen from above; their "feet" are their middle.
+	&"fish_eel": {
+		"path": "res://assets/props/fish_eel/fish_eel_", "view": FOUR, "head": 0, "height": 32, "feet": 17,
+		"base": &"swim_right",
+		"anims": {
+			&"swim_down": [3, 32, WALK_FPS, true],
+			&"swim_up": [3, 32, WALK_FPS, true],
+			&"swim_right": [3, 32, WALK_FPS, true],
+			&"swim_left": [3, 32, WALK_FPS, true],
+		},
+	},
+	&"fish_trout": {
+		"path": "res://assets/props/fish_trout/fish_trout_", "view": FOUR, "head": 0, "height": 32, "feet": 17,
+		"base": &"swim_right",
+		"anims": {
+			&"swim_down": [3, 32, WALK_FPS, true],
+			&"swim_up": [3, 32, WALK_FPS, true],
+			&"swim_right": [3, 32, WALK_FPS, true],
+			&"swim_left": [3, 32, WALK_FPS, true],
+		},
+	},
+	&"fish_roach": {
+		"path": "res://assets/props/fish_roach/fish_roach_", "view": FOUR, "head": 0, "height": 32, "feet": 17,
+		"base": &"swim_right",
+		"anims": {
+			&"swim_down": [3, 32, WALK_FPS, true],
+			&"swim_up": [3, 32, WALK_FPS, true],
+			&"swim_right": [3, 32, WALK_FPS, true],
+			&"swim_left": [3, 32, WALK_FPS, true],
+		},
+	},
 	&"citizen_mudlark": {
 		"path": "res://assets/people/citizen_mudlark/citizen_mudlark_", "view": FOUR, "head": 40,
 		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,

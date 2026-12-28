@@ -230,7 +230,8 @@ func test_patrol_values_print_in_the_global_block() -> void:
 func test_every_section_4_9_citizen_value_has_a_slider() -> void:
 	for field: String in ["wander_speed", "pause_min", "pause_max", "scatter_radius",
 			"scatter_speed", "calm_time", "ambient_radius", "ambient_interval",
-			"ambient_line_time"]:
+			"ambient_line_time", "catch_eel", "catch_roach", "catch_trout", "catch_count",
+			"catch_wait", "net_min", "net_max"]:
 		var p: TuningParam = TuningParams.find("citizens/" + field)
 		assert_object(p).override_failure_message(field).is_not_null()
 		assert_str(p.source).is_equal("citizens")

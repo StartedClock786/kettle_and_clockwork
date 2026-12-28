@@ -26,6 +26,9 @@ const ARRIVE_EPSILON: float = 0.01
 ## Seconds without getting nearer to the waypoint (a wall in the way after
 ## running from a fight) before it goes on to the next one.
 const STUCK_TIME: float = 1.0
+## This close to its [member work_stop], and to its home after it, it waits
+## for whoever is in the way.
+const WORK_WAIT: float = 40.0
 
 var wander_speed: float = 50.0
 var pause_min: float = 1.0
@@ -55,6 +58,13 @@ var threat: Vector2 = Vector2.ZERO
 var visits: int = 0
 ## Seconds until it may say another ambient line (0 = it may).
 var line_cooldown: float = 0.0
+## A stop where it has work to do ([CitizenCatch]), or -1. While it is
+## [member busy] there, the pause does not run out. Until the work is
+## [member work_done] a fright sends it back to the stops up to that one,
+## afterwards to those after it: it never goes home early, or out again full.
+var work_stop: int = -1
+var work_done: bool = false
+var busy: bool = false
 ## The next ambient line, as an index into the citizen's lines.
 var next_line: int = 0
 
@@ -106,6 +116,20 @@ func start_at(pos: Vector2) -> void:
 			and pos.distance_to(waypoints[0]) <= ARRIVE_EPSILON:
 		target_index = 0
 		_arrive()
+
+
+## Goes on with its round after a while away: standing at stop [param index]
+## for [param secs] more, or, with [param pausing] false, walking there.
+func resume(index: int, pausing: bool, secs: float) -> void:
+	_head_for(clampi(index, 0, maxi(waypoints.size() - 1, 0)))
+	if pausing:
+		state = State.PAUSE
+		pause_left = secs
+
+
+## Where it would go on with its round from [param pos] once it is calm.
+func rejoin_target(pos: Vector2) -> int:
+	return _rejoin_index(pos) if is_scattering() else target_index
 
 
 ## Standing at a stop of its round.
@@ -164,7 +188,8 @@ func step(pos: Vector2, delta: float, enemies: Array[Vector2] = []) -> Vector2:
 				motion = away.normalized() * minf(scatter_speed * delta,
 					scatter_radius - pos.distance_to(threat))
 		State.PAUSE:
-			pause_left -= delta
+			if not busy:
+				pause_left -= delta
 			if pause_left <= 0.0:
 				_head_for(_next_index())
 		State.WALK:
@@ -203,7 +228,10 @@ func _walk(pos: Vector2, delta: float) -> Vector2:
 		_stuck = 0.0
 	else:
 		_stuck += delta
-		if _stuck >= STUCK_TIME:
+		var must: bool = work_stop >= 0 and (target_index == work_stop or target_index == 0)
+		if _stuck >= STUCK_TIME and not (must and to.length() <= WORK_WAIT):
+			if target_index == work_stop:
+				work_done = true  # no way there: it gives up for this round
 			_head_for(_next_index())
 			return Vector2.ZERO
 	return to.limit_length(reach)
@@ -229,11 +257,13 @@ func _head_for(index: int) -> void:
 
 
 ## The waypoint at the end of the leg of its round that is nearest to
-## [param pos].
+## [param pos], on this side of its work.
 func _rejoin_index(pos: Vector2) -> int:
 	var best: int = target_index
 	var best_d: float = INF
 	for i: int in waypoints.size():
+		if work_stop >= 0 and work_done == (i >= 1 and i <= work_stop):
+			continue
 		var from: Vector2 = waypoints[posmod(i - 1, waypoints.size())]
 		var d: float = pos.distance_to(Geometry2D.get_closest_point_to_segment(pos, from, waypoints[i]))
 		if d < best_d:

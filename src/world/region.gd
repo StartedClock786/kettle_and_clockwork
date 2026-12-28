@@ -581,7 +581,8 @@ func _day_night() -> DayNightTuning:
 ## respawn Campfire, clear this region's session state and save. With
 ## [param wake] (the Rest menu's "Wake at" choice, Slice 4 section 2) the
 ## phase becomes that first; without it (a wipe's rest) the phase stays.
-func rest_at(fire: Campfire, wake: StringName = &"") -> void:
+## [param after_wipe]: the router's rest after a wipe.
+func rest_at(fire: Campfire, wake: StringName = &"", after_wipe: bool = false) -> void:
 	if wake != &"":
 		set_phase(wake)
 	sweep_loot()
@@ -590,7 +591,7 @@ func rest_at(fire: Campfire, wake: StringName = &"") -> void:
 	reset_encounters()
 	clear_quest_enemies()
 	if game_state != null:
-		game_state.rest_at(fire.campfire_id, region_id)
+		game_state.rest_at(fire.campfire_id, region_id, after_wipe)
 		for p: Player in players():
 			p.sync_max_hp()  # soup ends with a rest
 			p.refresh_hud()
@@ -655,12 +656,17 @@ func restore_session() -> void:
 
 
 ## Called by the router just before this scene is removed: sweeps the
-## ground loot into the wallet and keeps the party HP.
+## ground loot into the wallet, keeps the party HP, and where a citizen out
+## catching fish was.
 func before_exit() -> void:
 	for ch: AuditChallenge in challenges():
 		ch.abandon()
 	sweep_loot()
 	capture_session()
+	for node: Node in get_tree().get_nodes_in_group(&"citizens"):
+		var citizen: Citizen = node as Citizen
+		if citizen != null and citizen.catching != null and is_ancestor_of(citizen):
+			citizen.catching.remember(game_state)
 
 
 # --- internals ---

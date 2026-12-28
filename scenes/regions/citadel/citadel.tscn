@@ -1888,40 +1888,35 @@ body_color = Color(0.8, 0.6, 0.75, 1)
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(0, 0)
 script = ExtResource("62")
-pause = 10.0
+pause = 14.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(0, 78)
 script = ExtResource("62")
-pause = 6.0
+pause = 3.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(276, 78)
+position = Vector2(0, 342)
+script = ExtResource("62")
+pause = 1.0
+look = &"right"
+catches = true
+
+[node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-124, 342)
 script = ExtResource("62")
 pause = 0.0
 
-[node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(276, 288)
-script = ExtResource("62")
-pause = 7.0
-look = &"down"
-
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(-264, 288)
+position = Vector2(-124, 138)
 script = ExtResource("62")
-pause = 5.0
+pause = 3.0
 look = &"down"
 
 [node name="Stop6" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(-264, 78)
-script = ExtResource("62")
-pause = 5.0
-look = &"down"
-
-[node name="Stop7" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(0, 78)
+position = Vector2(0, 138)
 script = ExtResource("62")
 pause = 0.0
 

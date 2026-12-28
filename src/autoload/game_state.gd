@@ -51,6 +51,9 @@ var challenges_failed: Array[StringName] = []
 ## Campfire id -> player index -> hero id -> HP its Banked Embers have given
 ## since the last rest (Slice 4.5 plan section 4.4).
 var embers_given: Dictionary = {}
+## Citizen id -> its [CatchTrip], while the party is in another scene than one
+## who is out catching fish (the eel lady). Gone after a rest in camp.
+var trips: Dictionary[StringName, CatchTrip] = {}
 ## Player index -> index of the active hero, carried with [member party_hp]
 ## across scene changes.
 var party_active: Dictionary = {}
@@ -340,7 +343,7 @@ func buy_good(id: StringName, region_id: StringName) -> bool:
 	if good_state(id, region_id) != ShopRules.RowState.AVAILABLE:
 		return false
 	data.wallet.spend({Wallet.COINS: good_price(id)})
-	BrassGoods.give(data, id, region_id, economy().tonic_max)
+	BrassGoods.give(data, id, region_id, economy().tonic_max, economy())
 	refresh_purse()
 	wallet_changed.emit()
 	save()
@@ -663,6 +666,7 @@ func reset_session() -> void:
 	parties.clear()
 	near_camp_door = &""
 	embers_given.clear()
+	trips.clear()
 	party_hp.clear()
 	party_active.clear()
 	clusters_cleared.clear()
@@ -954,6 +958,20 @@ func own_all_gunsmith_upgrades() -> int:
 const LAMPLIGHTERS_FORMULA: StringName = &"lamplighters_formula"
 
 
+## Debug (F1 panel): the eel lady's next stage at once. Saves. False at the
+## last one that is built.
+func raise_eel_lady() -> bool:
+	if not data.eel_lady.raise_stage():
+		return false
+	trips.erase(EEL_LADY)
+	save()
+	return true
+
+
+## The eel lady's citizen id.
+const EEL_LADY: StringName = &"citadel_citizen_03"
+
+
 # --- Campfires ---
 
 ## Records a Campfire as discovered and saves the first time. Returns true
@@ -973,7 +991,11 @@ func discover_campfire(campfire_id: StringName) -> bool:
 ## level 3 an empty tonic belt gets one. Soup and candle end (section 4.6).
 ## A rest in camp counts for every region: they have no Campfire of their own
 ## (user, 26 Dec 2026).
-func rest_at(campfire_id: StringName, region_id: StringName) -> void:
+## The eel lady gets on with her life in every rest, but not in the one after a
+## wipe ([param after_wipe]).
+func rest_at(campfire_id: StringName, region_id: StringName, after_wipe: bool = false) -> void:
+	if not after_wipe and data.eel_lady.rest(economy()):
+		trips.erase(EEL_LADY)  # a new stage begins with a new day
 	data.discover_campfire(campfire_id)
 	data.respawn_campfire = campfire_id
 	party_hp.clear()
@@ -982,6 +1004,7 @@ func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 	data.until_rest.clear()
 	data.tonics = CampLevels.tonics_after_rest(data.campfire_level, data.tonics)
 	if region_id == WorldMap.CAMP:
+		trips.clear()
 		clusters_cleared.clear()
 		runner_escaped.clear()
 		challenges_failed.clear()

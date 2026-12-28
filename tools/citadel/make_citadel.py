@@ -735,6 +735,10 @@ def at_door(iid, secs):
     return (iid, None, secs, "", True)
 
 
+# Where the eel-monger stands in the shallow river to catch fish (Eel Lady
+# Plan, part 1): her feet in the water, straight down from her door, with
+# dry ground behind her for the basket (CitizenCatch.BASKET_AT).
+CATCH_SPOT = (7024, 6734)
 # Their daily rounds (user, 28 Dec 2026: "less random"): citizen id -> stops
 # (x, y, seconds, where they look), walked in order and from the last back to
 # the first. Between two stops they walk along the street and then across it,
@@ -747,8 +751,9 @@ CITIZEN_ROUNDS = {
     "citadel_citizen_01": [(1000, 6860, 5, "down"), (1000, 7060, 4, "down"), (1560, 7060, 6, "down"), (1800, 6470, 6, "up")],
     # The dock clerk counts crates west and south of the Customs House.
     "citadel_citizen_02": [at_door("customs_house", 8), (3900, 7060, 3, "down"), (3640, 7060, 5, "left"), (3640, 7240, 4, "down"), (4200, 7240, 5, "right")],
-    # The eel-monger: her shop, her step, the traps in the river, the quay, home.
-    "citadel_citizen_03": [at_door("eel_mongers_shack", 10), (7024, 6470, 6, "down"), (7300, 6680, 7, "down"), (6760, 6680, 5, "down"), (6760, 6470, 5, "down")],
+    # The eel-monger: her shop, her step, the river, where she catches fish by
+    # hand (CITIZEN_CATCH), a breather on the quay, home to sell.
+    "citadel_citizen_03": [at_door("eel_mongers_shack", 14), (7024, 6470, 3, "down"), CATCH_SPOT + (1, "right"), (6900, 6530, 3, "down")],
     # The bargee sleeps at the Flophouse and looks at the river.
     "citadel_citizen_04": [at_door("bargees_flophouse", 8), (8304, 6470, 4, "down"), (8620, 6680, 8, "down"), (8000, 6680, 5, "right"), (8000, 6470, 4, "down")],
     # The net-mender fetches twine at Knot Exactly and mends on the quay.
@@ -1218,9 +1223,11 @@ KEEPER_SPOT = (352, 136)
 # A keeper's title is its interior id, except where the id holds a word the
 # dialogue reward search bans (section 3 rule 2 checks titles whole).
 KEEPER_TITLES = {"recruiting_office": "enlistment_office"}
-# Painted keepers. The Eel-Monger is the eel-seller who walks the quay: when
-# you come in, she stands behind her counter.
+# Painted keepers. The Eel-Monger is the eel-seller who walks the quay.
 KEEPER_ART = {"eel_mongers_shack": "citizen_eel_seller"}
+# Which citizen a keeper is: while the player knows her out there, the counter
+# has a bell instead (CounterBell).
+KEEPER_CITIZEN = {"eel_mongers_shack": "citadel_citizen_03"}
 SHOP_KEEPERS = [
     ("leaky_ledger", "Landlord"),
     ("eel_mongers_shack", "Eel-Monger"),
@@ -1368,7 +1375,8 @@ for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
             ("speaker_name", '"%s"' % _speaker),
             ("start_title", '"%s"' % KEEPER_TITLES.get(_iid, _iid)),
             ("body_color", keeper_color(_i)),
-        ] + ([("art_id", '&"%s"' % KEEPER_ART[_iid])] if _iid in KEEPER_ART else [])),
+        ] + ([("art_id", '&"%s"' % KEEPER_ART[_iid])] if _iid in KEEPER_ART else [])
+          + ([("citizen_id", '&"%s"' % KEEPER_CITIZEN[_iid])] if _iid in KEEPER_CITIZEN else [])),
     ]
 # Slice 4 chunk 17: one cache in each of six gag shops (plan section 4.10).
 for _iid, _cid, _note in SHOP_CACHES:
@@ -1822,7 +1830,8 @@ def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour):
                 [("position", vec((x - x0, y - y0))), ("script", E(sc.res("Script", "res://src/npcs/round_stop.gd"))),
                  ("pause", "%.1f" % secs)]
                 + ([("look", '&"%s"' % look)] if look else [])
-                + ([("indoors", "true")] if indoors else []))
+                + ([("indoors", "true")] if indoors else [])
+                + ([("catches", "true")] if (x, y) == CATCH_SPOT else []))
 
 
 def companions(p, did, i):

@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 
 import build_art
+import eel_lady_art
 import ground_tiles
 import house_kit
 import hero_poses
@@ -233,6 +234,64 @@ class Houses(unittest.TestCase):
             part = picture[foot - wall.height:foot, x:x + wall.width]
             self.assertTrue(np.array_equal(part[40:], np.asarray(wall)[40:]))
             foot -= wall.height
+
+
+class EelLadyArt(unittest.TestCase):
+    def test_the_eel_in_source_is_what_the_script_makes(self):
+        painted = np.array(Image.open(eel_lady_art.SOURCE / "fish_eel_painted.png").convert("RGBA"))
+        made = eel_lady_art.repair_eel(painted)
+        np.testing.assert_array_equal(made, np.array(Image.open(eel_lady_art.SOURCE / "fish_eel.png")))
+        self.assertGreater(made[made[..., 3] == 255][:, :3].mean(),
+                           1.3 * painted[painted[..., 3] == 255][:, :3].mean())
+
+    def test_the_net_sheet_in_source_is_what_the_script_makes(self):
+        painted = np.array(Image.open(eel_lady_art.SOURCE / "eel_seller_net_painted.png").convert("RGBA"))
+        np.testing.assert_array_equal(eel_lady_art.part_net(painted),
+                                      np.array(Image.open(eel_lady_art.SOURCE / "eel_seller_net.png")))
+
+    def test_with_the_net_she_is_as_tall_as_without_it(self):
+        people = eel_lady_art.SOURCE.parents[2] / "assets" / "people"
+
+        def height(path):
+            rows = np.where((np.asarray(Image.open(people / path))[..., 3] > 127).any(1))[0]
+            return rows[-1] - rows[0] + 1
+        self.assertAlmostEqual(height("eel_seller_net/eel_seller_net_idle.png"), 176, delta=2)
+        self.assertAlmostEqual(height("eel_seller_net/eel_seller_net_idle.png"),
+                               height("eel_seller_catch/eel_seller_catch_idle.png"), delta=2)
+
+    def test_the_eel_swims_left_as_it_swims_right(self):
+        strips = eel_lady_art.fish("fish_eel")
+        right, left = np.asarray(strips["right"]), np.asarray(strips["left"])
+        for i in range(3):
+            a, b = right[:, i * 128:(i + 1) * 128], left[:, i * 128:(i + 1) * 128][:, ::-1]
+            self.assertLess(np.abs(a.astype(int) - b.astype(int)).mean(), 6.0)
+
+    def test_she_is_the_same_size_on_every_sheet(self):
+        people = HERE.parents[1] / "assets" / "people"
+        def frame(name):
+            return np.asarray(Image.open(people / name).convert("RGBA"))[:, :256]
+        def height(a):
+            rows = np.where((a[..., 3] > 127).any(1))[0]
+            return rows[-1] + 1 - rows[0]
+        for way in eel_lady_art.WAYS:
+            old = frame(f"citizen_eel_seller/citizen_eel_seller_walk_{way}.png")
+            new = frame(f"eel_seller_empty/eel_seller_empty_walk_{way}.png")
+            # Under the basket, picture for picture.
+            self.assertLess(np.abs(old[70:].astype(int) - new[70:].astype(int)).mean(), 8.0, way)
+        self.assertAlmostEqual(height(frame("eel_seller_catch/eel_seller_catch_idle.png")), 176, delta=2)
+
+    def test_the_rim_is_the_front_of_the_basket_on_her_head(self):
+        props = HERE.parents[1] / "assets"
+        for way in eel_lady_art.WAYS:
+            walk = np.asarray(Image.open(props / f"people/eel_seller_empty/eel_seller_empty_walk_{way}.png"))
+            rim = np.asarray(Image.open(props / f"props/eel_seller_rim/eel_seller_rim_walk_{way}.png"))
+            seen = rim[..., 3] > 0
+            np.testing.assert_array_equal(rim[seen], walk[seen])
+            for i in range(4):
+                _, top = eel_lady_art.basket_spot(walk[:, i * 256:(i + 1) * 256])
+                rows = np.where(seen[:, i * 256:(i + 1) * 256].any(1))[0]
+                self.assertGreater(rows[0], top + 5)
+                self.assertLess(rows[-1], top + eel_lady_art.BASKET_DOWN)
 
 
 class BuildArt(unittest.TestCase):

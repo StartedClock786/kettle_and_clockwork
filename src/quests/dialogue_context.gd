@@ -128,6 +128,23 @@ func owns(good_id: String, region_id: String = "citadel") -> bool:
 			and BrassGoods.is_sold_out(data, id, StringName(region_id), 0)
 
 
+## News of the eel lady's ([EelLady]) that she has not told yet: "net" (she has
+## one now) or "licence" (it was paid for her). Her line raises the flag that
+## goes with it, so she says it once.
+func eel_news(what: String) -> bool:
+	match what:
+		"net":
+			return data.eel_lady.has_net() and not data.flag(EelLady.NET_TOLD)
+		"licence":
+			return data.eel_lady.licence and not data.flag(EelLady.LICENCE_TOLD)
+	return false
+
+
+## True when a player ever bought her eels or paid her licence.
+func eel_helped() -> bool:
+	return data.eel_lady.was_helped()
+
+
 ## Stamps on the Appointment Slip.
 func stamps() -> int:
 	return data.stamps.size()
