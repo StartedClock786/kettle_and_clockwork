@@ -195,8 +195,11 @@ WHARF_EDGES = (
        ("mud_from_west", (WET_MUD[0], WET_MUD[1] + 1, 1, WET_MUD[3] - 1)),
        ("mud_from_east", (WET_MUD[0] + WET_MUD[2] - 1, WET_MUD[1] + 1, 1, WET_MUD[3] - 1))]
 )
-# The Stair Bridge's end posts, at its four corners (px).
-BRIDGE_POSTS = [(x, y) for y in (6692, 6818) for x in (5608, 5912)]
+# The Stair Bridge's posts, at its four corners (px). BridgeSide hangs a chain
+# between the two of a side and makes that side solid.
+BRIDGE_SIDES = {"West": (5608, -1), "East": (5912, 1)}
+BRIDGE_POST_LINES = (6692, 6818)
+BRIDGE_POSTS = [(x, y) for y in BRIDGE_POST_LINES for x, _ in BRIDGE_SIDES.values()]
 # What the river shader draws on (px): the channel from the falls, the shallow
 # river, the east river. The shader holds their course; it does not overlap.
 RIVER_AREAS = [(3080, 6304, 240, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
@@ -1846,6 +1849,12 @@ def write_citadel(lay):
     for i, p in enumerate(BRIDGE_POSTS):
         sc.node("BridgePost%d" % (i + 1), "Node2D", "WharfProps", [("position", vec(p)),
                 ("script", E(R("Script", "res://src/world/art_prop.gd"))), ("art_id", '&"bridge_post"')])
+    for side, (x, outward) in BRIDGE_SIDES.items():
+        sc.node("BridgeSide" + side, "Node2D", "WharfProps", [
+                ("position", vec((x, BRIDGE_POST_LINES[0]))),
+                ("script", E(R("Script", "res://src/world/bridge_side.gd"))),
+                ("posts", "PackedFloat32Array(%s)" % ", ".join(str(y - BRIDGE_POST_LINES[0]) for y in BRIDGE_POST_LINES)),
+                ("outward", "%.1f" % outward)])
     sc.node("Landmarks", "Node2D", ".", YSORT)
     for node, label, look, p in LANDMARKS:
         sc.node(node, "Node2D", "Landmarks", [("position", vec(p)), ("script", E(clandmark)),

@@ -11,6 +11,7 @@ stay in the work folder (default: tools/sprites/out). Import the project in
 Godot afterwards (opening the editor does it).
 """
 import json
+import math
 import shutil
 import sys
 from pathlib import Path
@@ -23,6 +24,36 @@ import house_kit
 import sprite_cleanup
 
 HERE = Path(__file__).resolve().parent
+
+
+def bridge_beam(sheet):
+    """The beam along the Stair Bridge's deck: the railing's top bar on the stairs
+    sheet, turned upright. 8 x 68 art px."""
+    x, y, w, h = 590, 470, 442, 40
+    bar = Image.open(sheet).convert("RGBA").crop((x, y, x + w, y + h)).convert("RGB")
+    return bar.transpose(Image.ROTATE_270).resize((8 * 4, 68 * 4), Image.LANCZOS).convert("RGBA")
+
+
+def bridge_chain():
+    """Two links of the Stair Bridge's chain, 5 x 7 art px each: seen flat, and
+    seen on its edge."""
+    strip = Image.new("RGBA", (40, 28))
+    iron, shine = (74, 70, 70, 255), (134, 126, 116, 255)
+    ring = [(10 + 5.2 * math.cos(math.tau * i / 40),
+             14 + 9.2 * math.copysign(abs(math.sin(math.tau * i / 40)) ** 0.8, math.sin(math.tau * i / 40)))
+            for i in range(41)]
+    flat = camp_art.Canvas(20, 28)
+    flat.line(ring, 8.6)
+    flat.line(ring, 4.8, iron)
+    flat.line([(x - 0.8, y - 0.8) for x, y in ring[19:31]], 1.6, shine)
+    edge = camp_art.Canvas(20, 28)
+    bar = [(10, 4.6), (10, 23.4)]
+    edge.line(bar, 9)
+    edge.line(bar, 5, iron)
+    edge.line([(9, 6), (9, 20)], 1.6, shine)
+    strip.paste(flat.done(), (0, 0))
+    strip.paste(edge.done(), (20, 0))
+    return strip
 
 
 def bridge_post(sheet):
@@ -57,6 +88,8 @@ def build(here, assets, out):
     pictures = camp_art.build()
     pictures.update(house_kit.build(here / "houses.json"))
     pictures["bridge_post"] = bridge_post(here / "source" / "wharf_stairs.png")
+    pictures["bridge_beam"] = bridge_beam(here / "source" / "wharf_stairs.png")
+    pictures["bridge_chain"] = bridge_chain()
 
     for char in characters:
         name, folder = char["name"], char.get("folder", "")

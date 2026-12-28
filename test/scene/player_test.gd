@@ -42,7 +42,7 @@ func test_player_is_in_the_players_group_on_the_right_layers() -> void:
 	var p: Player = _rig()
 	assert_bool(p.is_in_group(&"players")).is_true()
 	assert_int(p.collision_layer).is_equal(CollisionLayers.PLAYERS)
-	assert_int(p.collision_mask).is_equal(CollisionLayers.WORLD)
+	assert_int(p.collision_mask).is_equal(CollisionLayers.WORLD | CollisionLayers.LOW_RAIL)
 	assert_int(p.motion_mode).is_equal(CharacterBody2D.MOTION_MODE_FLOATING)
 
 

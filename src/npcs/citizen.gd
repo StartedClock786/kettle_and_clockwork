@@ -55,7 +55,7 @@ var _looked: StringName = &""
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	collision_layer = CollisionLayers.NPCS
-	collision_mask = CollisionLayers.WORLD
+	collision_mask = CollisionLayers.WORLD | CollisionLayers.LOW_RAIL
 	add_to_group(&"citizens")
 	add_to_group(&"poi")
 	var shape := CollisionShape2D.new()
