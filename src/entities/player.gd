@@ -116,7 +116,7 @@ func input_prefix() -> String:
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	collision_layer = CollisionLayers.PLAYERS
-	collision_mask = CollisionLayers.WORLD
+	collision_mask = CollisionLayers.WORLD | CollisionLayers.LOW_RAIL
 	add_to_group(&"players")
 	spawn_position = global_position
 	_hurtbox.hit_received.connect(receive_hit)
