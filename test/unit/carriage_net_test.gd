@@ -59,7 +59,7 @@ func test_the_menu_lists_only_unlocked_stops_grouped_by_region() -> void:
 	var net: CarriageNet = _net([&"camp", &"keep", &"wharf"])
 	assert_array(_texts(net.menu_rows(&"wharf"))).is_equal([
 		"# Camp", "Camp",
-		"# Gilded Citadel", "Floodgate Wharf (here)", "The Keep",
+		"# Gilded Citadel", "The Keep", "Floodgate Wharf (here)",
 	])
 
 
@@ -106,6 +106,20 @@ func test_a_stop_knows_its_scene_spawn_and_name() -> void:
 
 # --- in play: WorldMap and the save ---
 
+func test_the_citadel_reads_from_the_keep_down_to_the_wharf() -> void:
+	var net: CarriageNet = WorldMap.carriage_net([] as Array[StringName])
+	net.unlock_all()
+	var names: Array[String] = _texts(net.menu_rows(WorldMap.CAMP_STOP))
+	assert_array(names.slice(names.find("# Gilded Citadel") + 1)).is_equal([
+		"The Keep", "The Outer Ward", "Gilded Heights", "Bureau Terrace", "Garrison Steps",
+		"Baker's Row", "Floodgate Wharf"])
+
+
+func test_the_order_you_unlocked_stops_in_does_not_matter() -> void:
+	assert_array(_texts(_net([&"keep", &"wharf", &"bakers"]).menu_rows(&"camp"))).is_equal(
+		["# Gilded Citadel", "The Keep", "Baker's Row", "Floodgate Wharf"])
+
+
 func test_a_new_save_has_only_camps_stop_unlocked() -> void:
 	var net: CarriageNet = WorldMap.carriage_net(SaveData.new().carriage_stops_unlocked)
 	assert_bool(net.is_unlocked(WorldMap.CAMP_STOP)).is_true()
@@ -135,3 +149,12 @@ func test_every_shortcut_flag_is_listed_once() -> void:
 		seen[id] = true
 	for id: StringName in [&"shortcut_funicular", &"shortcut_lift_a", &"shortcut_lift_b"]:
 		assert_bool(seen.has(id)).override_failure_message(String(id)).is_true()
+
+
+func test_every_real_stop_and_its_region_has_a_picture() -> void:
+	for id: StringName in WorldMap.CARRIAGE_STOPS:
+		var region: StringName = (WorldMap.CARRIAGE_STOPS[id] as Array)[0] as StringName
+		if region == WorldMap.LAB:
+			continue
+		for path: String in [CarriageMenu.ART % ["stop", id], CarriageMenu.ART % ["region", region]]:
+			assert_bool(ResourceLoader.exists(path, "Texture2D")).override_failure_message(path).is_true()

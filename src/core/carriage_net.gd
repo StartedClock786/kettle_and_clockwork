@@ -7,7 +7,8 @@ extends RefCounted
 ## [member stops] is stop id -> [scene id, spawn marker id, display name]
 ## ([constant WorldMap.CARRIAGE_STOPS] in play). A stop's region is its scene
 ## id: the menu groups stops by it, regions in the order their first stop is
-## listed, stops in list order. [member unlocked] is the save's own array
+## listed. Stops are listed from the lowest to the highest in the region and
+## shown the other way round, highest on top, as on the map. [member unlocked] is the save's own array
 ## ([member SaveData.carriage_stops_unlocked], shared, not copied), so
 ## [method unlock] writes the save.
 
@@ -94,7 +95,7 @@ func can_travel(from_id: StringName, to_id: StringName) -> bool:
 
 ## The travel menu opened at [param here_id]: a heading per region that has an
 ## unlocked stop, then its unlocked stops; the current stop reads
-## "Name (here)". Locked stops never show.
+## "Name (here)". Highest stop first. Locked stops never show.
 func menu_rows(here_id: StringName) -> Array[Row]:
 	var regions: Array[StringName] = []
 	var by_region: Dictionary = {}
@@ -105,7 +106,7 @@ func menu_rows(here_id: StringName) -> Array[Row]:
 		if not by_region.has(region):
 			regions.append(region)
 			by_region[region] = [] as Array[StringName]
-		(by_region[region] as Array[StringName]).append(id)
+		(by_region[region] as Array[StringName]).push_front(id)
 	var out: Array[Row] = []
 	for region: StringName in regions:
 		out.append(Row.new(true, region_name(region)))
