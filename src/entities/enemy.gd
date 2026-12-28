@@ -164,7 +164,7 @@ var overhead: EnemyOverhead = null
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	collision_layer = CollisionLayers.ENEMIES
-	collision_mask = CollisionLayers.WORLD | CollisionLayers.ENEMIES
+	collision_mask = CollisionLayers.WORLD | CollisionLayers.LOW_RAIL | CollisionLayers.ENEMIES
 	add_to_group(&"enemies")
 	if quest_enemy:
 		counts_for_loot = false

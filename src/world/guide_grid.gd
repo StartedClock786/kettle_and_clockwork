@@ -188,7 +188,7 @@ func _solids_now() -> Array[Rect2]:
 	for node: Node in _region.find_children("*", "StaticBody2D", true, false):
 		var body: StaticBody2D = node as StaticBody2D
 		# A body that does not process ([PhaseOnly]) is out of physics too.
-		if body.collision_layer & CollisionLayers.WORLD == 0 or not body.can_process():
+		if body.collision_layer & (CollisionLayers.WORLD | CollisionLayers.LOW_RAIL) == 0 or not body.can_process():
 			continue
 		for child: Node in body.get_children():
 			var shape: CollisionShape2D = child as CollisionShape2D

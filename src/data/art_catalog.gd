@@ -362,6 +362,12 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 28, "base": &"idle", "height": 32, "feet": 30,
 		"anims": {&"idle": [1, 16, 1.0, true]},
 	},
+	# Its railing, seen from above ([BridgeSide]).
+	&"bridge_rail": {
+		"path": "res://assets/props/bridge_rail/bridge_rail_",
+		"view": SIDE, "head": 63, "base": &"idle", "height": 63, "feet": 63,
+		"anims": {&"idle": [1, 8, 1.0, true]},
+	},
 	# The camp's fire ([Campfire]) and the kettle pad that leads there ([CampDoor]),
 	# painted by tools/sprites/camp_art.py. The
 	# flame is a picture of its own: it alone grows with the Campfire level.

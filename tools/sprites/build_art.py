@@ -15,7 +15,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageEnhance
 
 import camp_art
 import ground_tiles
@@ -23,6 +23,32 @@ import house_kit
 import sprite_cleanup
 
 HERE = Path(__file__).resolve().parent
+
+
+def bridge_rail(sheet):
+    """The Stair Bridge's railing, seen from above and running down the screen:
+    the railing's top bar on the stairs sheet, turned upright, with a dark side
+    left and right and iron bands. 8 x 63 art px."""
+    x, y, w, h = 650, 471, 320, 38
+    bar = Image.open(sheet).convert("RGBA").crop((x, y, x + w, y + h)).convert("RGB")
+    wide, high, side = 8 * 4, 63 * 4, 6
+    bar = bar.transpose(Image.ROTATE_270).resize((wide - 2 * side, high), Image.LANCZOS)
+    rail = Image.new("RGB", (wide, high), camp_art.OUTLINE[:3])
+    dark = ImageEnhance.Brightness(bar).enhance(0.62)
+    rail.paste(dark, (2 - side // 2, 0))
+    rail.paste(dark, (wide - 2 - dark.width + side // 2, 0))
+    d = ImageDraw.Draw(rail)
+    d.rectangle((0, 0, 1, high), fill=camp_art.OUTLINE)
+    d.rectangle((wide - 2, 0, wide, high), fill=camp_art.OUTLINE)
+    rail.paste(ImageEnhance.Brightness(bar).enhance(1.35), (side, 0))
+    for at in (70, 160):
+        d.rectangle((0, at, wide, at + 17), fill=camp_art.OUTLINE)
+        d.rectangle((2, at + 2, wide - 3, at + 15), fill=(66, 63, 62))
+        d.rectangle((2, at + 2, wide - 3, at + 4), fill=(104, 99, 93))
+        for bolt in (10, wide - 11):
+            d.ellipse((bolt - 3, at + 6, bolt + 3, at + 12), fill=(139, 112, 62), outline=camp_art.OUTLINE)
+    d.rectangle((0, 0, wide, 1), fill=camp_art.OUTLINE)
+    return rail.convert("RGBA")
 
 
 def bridge_post(sheet):
@@ -57,6 +83,7 @@ def build(here, assets, out):
     pictures = camp_art.build()
     pictures.update(house_kit.build(here / "houses.json"))
     pictures["bridge_post"] = bridge_post(here / "source" / "wharf_stairs.png")
+    pictures["bridge_rail"] = bridge_rail(here / "source" / "wharf_stairs.png")
 
     for char in characters:
         name, folder = char["name"], char.get("folder", "")
