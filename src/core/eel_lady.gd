@@ -14,12 +14,16 @@ extends RefCounted
 ## before it still count, and stay sold out, until the next real rest.
 
 const FIRST: int = 1
-const LAST: int = 2
+const LAST: int = 3
 ## The stage at which she fishes with a net.
 const NET: int = 2
+## The stage at which her house is mended and customers come down from Baker's
+## Row.
+const KNOWN: int = 3
 
 ## Flags, raised by her dialogue: this news has been told.
 const NET_TOLD: StringName = &"eel_net_told"
+const HOUSE_TOLD: StringName = &"eel_house_told"
 const LICENCE_TOLD: StringName = &"eel_licence_told"
 
 var stage: int = FIRST
@@ -36,6 +40,11 @@ var licence: bool = false
 
 func has_net() -> bool:
 	return stage >= NET
+
+
+## Her roof is mended and her eels are known up on Baker's Row.
+func is_known() -> bool:
+	return stage >= KNOWN
 
 
 ## The player had a hand in it.

@@ -549,7 +549,14 @@ func test_the_citizens_live_in_their_districts_clear_of_the_clusters() -> void:
 		assert_int(c.lines.size()).is_greater_equal(1)
 		var points: Array[Vector2] = [c.global_position]
 		for m: Node in c.get_children():
-			if m is Marker2D:
+			if m is RoundStop and (m as RoundStop).visit:
+				# The eel lady's two customers alone leave their district.
+				assert_bool(c.citizen_id in [&"citadel_citizen_10", &"citadel_citizen_11"]).is_true()
+				var at: Vector2 = (m as Marker2D).global_position
+				assert_array([&"wharf", &"bakers_row"]).contains([_district_of(at)])
+				for q: Vector2 in members:
+					assert_float(at.distance_to(q)).is_greater_equal(300.0)
+			elif m is Marker2D:
 				points.append((m as Marker2D).global_position)
 		assert_int(points.size()).is_greater_equal(3)
 		for at: Vector2 in points:

@@ -302,12 +302,19 @@ def preview(strips, scale=4, pad=8):
 
 
 # ---------------------------------------------------------------- main
+def drawn(characters, base):
+    """The characters to make: one that is "waiting" for its sheets is left out
+    until they are there."""
+    return [c for c in characters
+            if not c.get("waiting") or all((Path(base) / s["file"]).exists() for s in c["sheets"])]
+
+
 def main(cfg_path, out_dir):
     cfg = json.loads(Path(cfg_path).read_text())
     base = Path(cfg_path).parent
     out_dir = Path(out_dir)
     report = []
-    for char in cfg["characters"]:
+    for char in drawn(cfg["characters"], base):
         name = char["name"]
         detail = char.get("detail", 1)
         target = char["target_height"] * detail

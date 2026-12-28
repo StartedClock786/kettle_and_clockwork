@@ -512,6 +512,9 @@ CITIZEN_ART = {
     "citadel_citizen_04": "citizen_bargee",
     "citadel_citizen_05": "citizen_net_mender",
     "citadel_night_01": "citizen_night_wanderer",
+    # Not painted yet (ArtCatalog.WAITING): placeholders until the sheets come.
+    "citadel_citizen_10": "citizen_queuer",
+    "citadel_citizen_11": "citizen_market_shopper",
 }
 # The day market's stalls on Baker's Row, round Ambrose (shut at night).
 MARKET_STALLS = [(6600, 5880), (6800, 5880), (7200, 5880), (7400, 5880)]
@@ -797,6 +800,27 @@ CITIZEN_ROUNDS = {
     "citadel_citizen_37": [(4144, 900, 5, "right"), (4144, 1080, 5, "down"), (3900, 1080, 5, "right"), (3900, 900, 4, "down")],
     "citadel_citizen_38": [(4250, 820, 6, "up"), (3700, 820, 4, "down"), (3700, 1000, 5, "right"), (4250, 1000, 5, "up")],
     "citadel_citizen_39": [(6050, 1290, 5, "right"), (6500, 1290, 4, "up"), (6500, 1160, 6, "right"), (6050, 1160, 4, "down")],
+}
+
+# Visits to the eel lady (Eel Lady Plan, part 3): citizen id -> what they say
+# there, and more stops, walked after the first of their round. They belong to it
+# only by day and once she is known (RoundStop.visit): down the Grand Stair, not
+# the Cargo Ramp, where the Market Watch would keep frightening them; a wait
+# beside her door; and home again. Down on the stair's one side, up on the other.
+# Both rounds take equally long (237 s), so the two always meet at her door: the
+# Queuer comes first and stays longest.
+# The one exception to "citizens stay in their district and off the stair", for
+# these stops alone; visit_legs() checks them.
+VISIT_DISTRICT = "wharf"
+VISIT_SHOP = "eel_mongers_shack"
+VISIT_DOWN, VISIT_UP = STAIR_X - 40, STAIR_X + 40
+CITIZEN_VISITS = {
+    "citadel_citizen_10": ("It's a real queue. I'm in it. I could cry.",
+        [(VISIT_DOWN, 5480, 0, ""), (VISIT_DOWN, 6500, 0, ""), (7096, 6500, 0, ""), (7096, 6440, 90, "left"),
+         (7096, 6500, 0, ""), (VISIT_UP, 6500, 0, ""), (VISIT_UP, 5480, 0, "")]),
+    "citadel_citizen_11": ("I came for eels. I have eels. I don't know what to do with my face.",
+        [(VISIT_DOWN, 5500, 0, ""), (VISIT_DOWN, 6520, 0, ""), (7144, 6520, 0, ""), (7144, 6440, 28, "left"),
+         (7144, 6520, 0, ""), (VISIT_UP, 6520, 0, ""), (VISIT_UP, 5500, 0, "")]),
 }
 
 CITIZEN_COLORS = [(0.85, 0.72, 0.55), (0.6, 0.75, 0.85), (0.8, 0.6, 0.75),
@@ -1189,6 +1213,7 @@ FRONTS = {"leaky_ledger": 288, "bargees_flophouse": 384, "eel_mongers_shack": 28
 DOORWAY = (64, DOOR_SIZE[1])
 # Things on the ground before a front: art id -> (x, ground line y, width and
 # depth of its solid ground), which reaches back to the front's foot.
+FRONT_SCRIPTS = {"eel_mongers_shack": "res://src/world/eel_shack.gd"}  # in place of ArtProp's
 FRONT_THINGS = {"eel_barrel": (6960, 6414, 32, 14)}
 # These stand free, with people walking all round them: solid for so many world
 # px above the door's trigger.
@@ -1767,6 +1792,11 @@ def round_step_ok(p, did, houses):
     cluster member (doc section 8)."""
     if district_at(*p) != did or near_stair(p, 40):
         return False
+    return way_ok(p, houses)
+
+
+def way_ok(p, houses):
+    """round_step_ok's rules that hold for a visit too."""
     for dx, dy in ((-10, 0), (10, 0), (0, -10), (0, 10)):
         if not is_floor_px(p[0] + dx, p[1] + dy):
             return False
@@ -1812,7 +1842,38 @@ def citizen_round(cid, did, lay):
     return out
 
 
-def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour):
+def visit_legs(cid, did, lay):
+    """The visit of [cid], (x, y, seconds, look), checked: from the first stop of
+    its own round and on to the second, straight along and across; from its own district to
+    the Wharf and back by the Grand Stair only; clear of everything a round is
+    clear of, of every patrol, and of the way to the shop's door."""
+    stops = CITIZEN_VISITS[cid][1]
+    home = citizen_round(cid, did, lay)
+    houses = solid_houses(lay) + [(x - w // 2, y - h, w, h) for x, y, w, h in FRONT_THINGS.values()]
+    way = [home[0][:2]] + [s[:2] for s in stops] + [home[1][:2]]
+    crossings = 0
+    for a, b in zip(way, way[1:]):
+        assert a[0] == b[0] or a[1] == b[1], "%s: %r to %r is diagonal" % (cid, a, b)
+        assert district_at(*a) in (did, VISIT_DISTRICT) and district_at(*b) in (did, VISIT_DISTRICT), cid
+        if district_at(*a) != district_at(*b):
+            crossings += 1
+            assert a[0] == b[0] and abs(a[0] - STAIR_X) <= 128 - 32, "%s crosses beside the stair" % cid
+        n = max(1, int(math.dist(a, b) // 8))
+        for k in range(n + 1):
+            p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
+            assert way_ok(p, houses), "%s: blocked at %r" % (cid, p)
+            for g in COMBAT:
+                assert not g.path or path_dist(p, g.path, g.closed) >= 250, "%s: %s's way at %r" % (cid, g.gid, p)
+    assert crossings == 2, "%s: down once and up once" % cid
+    waits = [s for s in stops if s[2]]
+    door = next(d[3] for d in lay.doors if d[0] == VISIT_SHOP)
+    assert len(waits) == 1 and 64 <= abs(waits[0][0] - door[0]) <= FRONTS[VISIT_SHOP] // 2, \
+        "%s waits in the doorway, or not at her house" % cid
+    assert all(math.dist(waits[0][:2], q) >= 70 for q in ROUND_KEEP_CLEAR), cid
+    return stops
+
+
+def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour, visit=()):
     """One citizen with its round, under Citizens."""
     name, own = CITIZEN_PEOPLE[cid]
     n = pascal(cid)
@@ -1821,17 +1882,30 @@ def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour):
         ("position", vec((x0, y0))), ("script", E(sc.res("Script", "res://src/npcs/citizen.gd"))),
         ("citizen_id", '&"%s"' % cid), ("speaker_name", gd_str(name))]
         + citizen_art(cid) + [
-        ("district_id", '&"%s"' % did),
+        ("district_id", '&"%s"' % did)]
+        + ([("visit_district", '&"%s"' % VISIT_DISTRICT), ("visit_line", gd_str(CITIZEN_VISITS[cid][0]))]
+           if visit else []) + [
         ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in [own] + lines)),
         ("after_boss_lines", "PackedStringArray(%s)" % gd_str(after)),
         ("spread_seed", str(seed)), ("body_color", colour)])
     for k, (x, y, secs, look, indoors) in enumerate(stops):
+        if k == 1:
+            write_visit(sc, E, n, visit, (x0, y0))
         sc.node("Stop%d" % (k + 1), "Marker2D", "Citizens/" + n,
                 [("position", vec((x - x0, y - y0))), ("script", E(sc.res("Script", "res://src/npcs/round_stop.gd"))),
                  ("pause", "%.1f" % secs)]
                 + ([("look", '&"%s"' % look)] if look else [])
                 + ([("indoors", "true")] if indoors else [])
                 + ([("catches", "true")] if (x, y) == CATCH_SPOT else []))
+
+
+def write_visit(sc, E, n, visit, start):
+    x0, y0 = start
+    for k, (x, y, secs, look) in enumerate(visit):
+        sc.node("Visit%d" % (k + 1), "Marker2D", "Citizens/" + n,
+                [("position", vec((x - x0, y - y0))), ("script", E(sc.res("Script", "res://src/npcs/round_stop.gd"))),
+                 ("pause", "%.1f" % secs)]
+                + ([("look", '&"%s"' % look)] if look else []) + [("visit", "true")])
 
 
 def companions(p, did, i):
@@ -2290,7 +2364,8 @@ def write_citadel(lay):
         if iid in FRONTS:
             x, y, w, h = front_rect(iid, p)
             sc.node(pascal(iid) + "Front", "Node2D", "Fronts", [
-                ("position", vec((p[0], y + h))), ("script", prop),
+                ("position", vec((p[0], y + h))),
+                ("script", E(R("Script", FRONT_SCRIPTS[iid])) if iid in FRONT_SCRIPTS else prop),
                 ("art_id", '&"%s_front"' % iid),
                 ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h + DOORWAY[1])),
                 ("doorway", vec(DOORWAY)), ("fades", "true")])
@@ -2318,7 +2393,8 @@ def write_citadel(lay):
     sc.node("Citizens", "Node2D", ".", [("y_sort_enabled", "true")])
     for cid, did, wps, lines, seed, c, ab in lay.citizens:
         n = pascal(cid)
-        write_citizen(sc, E, cid, did, citizen_round(cid, did, lay), lines, ab[0], seed, col(c + (1,)))
+        write_citizen(sc, E, cid, did, citizen_round(cid, did, lay), lines, ab[0], seed, col(c + (1,)),
+                      visit_legs(cid, did, lay) if cid in CITIZEN_VISITS else ())
         # Slice 4 chunk 17: a swapped citizen keeps the day only.
         if cid in [d for d, _, _, _ in NIGHT_SWAPS]:
             sc.node("PhaseOnly", "Node", "Citizens/" + n, [("script", E(phase_only)), ("when", "0")])

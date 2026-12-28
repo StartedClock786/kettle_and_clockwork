@@ -29,6 +29,8 @@ const BODY_RADIUS: float = PersonBody.RADIUS
 const BUBBLE_OFFSET := Vector2(0, -38)
 ## Seconds to fade out of sight in a doorway, and back.
 const DOOR_TIME: float = 0.3
+## This close to the stop of its visit it is there.
+const VISIT_REACH: float = 48.0
 const ALARM_COLOR: Color = Color(1.0, 0.85, 0.2)
 
 @export var citizen_id: StringName = &""
@@ -39,6 +41,12 @@ const ALARM_COLOR: Color = Color(1.0, 0.85, 0.2)
 @export var art_id: StringName = &""
 ## The [District] it lives in (by id). Without one it is not kept to an area.
 @export var district_id: StringName = &""
+## The district its visit leads to ([member RoundStop.visit]), the only other
+## one it ever sets foot in; empty for everyone who stays at home.
+@export var visit_district: StringName = &""
+## What it says there: in passing, and in a talk (its title with
+## [constant CitizenTalk.VISIT]).
+@export var visit_line: String = ""
 ## Its ambient lines, said in order.
 @export var lines: PackedStringArray = PackedStringArray()
 ## Slice 4 (plan section 4.4): its line once the Tax Collector is beaten,
@@ -59,6 +67,11 @@ var talk: CitizenTalk = null
 ## Its work at the river, or null (only the eel lady has any).
 var catching: CitizenCatch = null
 
+## The eel lady was known when the region was loaded: read once, so that nothing
+## changes while somebody is watching.
+var _known: bool = false
+## Where its visit leads to; [constant Vector2.INF] while it makes none.
+var _visit_spot: Vector2 = Vector2.INF
 ## Where it looks at each stop of its round.
 var _looks: Array[StringName] = []
 var _drawn_scatter: bool = false
@@ -90,6 +103,7 @@ func _ready() -> void:
 	body_sprite.art_changed.connect(_place_marks)
 	body_sprite.set_art(art())
 	_place_marks()
+	_watch_the_day()
 	setup()
 
 
@@ -104,6 +118,9 @@ func setup() -> void:
 	var shelters: Array[bool] = []
 	_looks = []
 	var catch_stop: int = -1
+	var visits: bool = makes_visits()
+	var visit_stop: int = -1
+	_visit_spot = Vector2.INF
 	for child: Node in get_children():
 		var marker: Marker2D = child as Marker2D
 		if marker == null:
@@ -111,9 +128,16 @@ func setup() -> void:
 		var at: Vector2 = marker.global_position
 		marker.top_level = true
 		marker.global_position = at
-		marker.add_to_group(&"poi")
-		points.append(at)
 		var stop: RoundStop = marker as RoundStop
+		if stop != null and stop.visit:
+			if not visits:
+				continue
+			if stop.pause != 0.0:
+				visit_stop = points.size()
+				_visit_spot = at
+		else:
+			marker.add_to_group(&"poi")
+		points.append(at)
 		pauses.append(stop.pause if stop != null else -1.0)
 		shelters.append(stop != null and stop.indoors)
 		_looks.append(stop.look if stop != null else &"")
@@ -122,7 +146,10 @@ func setup() -> void:
 	if catch_stop >= 0 and catching == null:
 		catching = CitizenCatch.create(self, catch_stop)
 		add_child(catching)
-	brain = CitizenBrain.new(area, points, spread_seed)
+	var beyond: District = District.find(get_tree(), visit_district) if visits else null
+	brain = CitizenBrain.new(area, points, spread_seed,
+		beyond.world_rect() if beyond != null else Rect2())
+	brain.visit_stop = visit_stop
 	brain.pauses = pauses
 	brain.shelters = shelters
 	brain.configure(Tuning.citizens)
@@ -136,6 +163,38 @@ func setup() -> void:
 	_update_solid()
 	if talk != null:
 		talk.set_available(not is_indoors())
+
+
+## Whether its round leads to the eel lady's shack now: by day, once she is
+## known.
+func makes_visits() -> bool:
+	if not _known or visit_district == &"":
+		return false
+	return Region.of(self).phase() == DayPhase.DAY
+
+
+## Beside the eel lady's door, waiting.
+func is_visiting() -> bool:
+	return _visit_spot.is_finite() and not is_scattering() \
+		and global_position.distance_to(_visit_spot) <= VISIT_REACH
+
+
+func _watch_the_day() -> void:
+	if visit_district == &"":
+		return
+	var region: Region = Region.of(self)
+	if region == null or region.game_state == null:
+		return
+	_known = (region.game_state.get(&"data") as SaveData).eel_lady.is_known()
+	if region.game_state.has_signal(&"phase_changed"):
+		region.game_state.connect(&"phase_changed", _on_phase_changed)
+
+
+## The phase changes in a rest, unseen: its day begins again at home, so nobody
+## is left on the Wharf at night.
+func _on_phase_changed(_phase: StringName) -> void:
+	global_position = brain.waypoints[0]
+	setup()
 
 
 ## Nobody bumps into someone who went in through a door.
@@ -207,6 +266,9 @@ func process_tick(delta: float) -> void:
 	for p: Node2D in players:
 		positions.append(p.global_position)
 	sleeping = not SimRadius.awake(global_position, positions, Tuning.globals.sim_radius)
+	if sleeping and _visit_spot.is_finite():
+		# Who waits at the shack sees them come, all the way from the Row.
+		sleeping = not SimRadius.awake(_visit_spot, positions, Tuning.globals.sim_radius)
 	if sleeping:
 		return
 	PersonBody.let_out(self)
@@ -281,7 +343,10 @@ func _report(was_scattering: bool) -> void:
 
 ## The lines it says now: after the boss, [member after_boss_lines] first,
 ## then [member lines]; before it, [member lines] only.
+## Beside the eel lady's door, only [member visit_line].
 func current_lines() -> PackedStringArray:
+	if visit_line != "" and is_visiting():
+		return PackedStringArray([visit_line])
 	if after_boss_lines.is_empty() or not _boss_beaten():
 		return lines
 	var out := PackedStringArray(after_boss_lines)
@@ -298,7 +363,7 @@ func _boss_beaten() -> bool:
 
 func _try_line(player_positions: Array[Vector2]) -> void:
 	var pool: PackedStringArray = current_lines()
-	if pool.is_empty() or player_positions.is_empty():
+	if pool.is_empty() or player_positions.is_empty() or _somebody_beside_speaks():
 		return
 	var nearest: float = INF
 	for p: Vector2 in player_positions:
@@ -309,6 +374,17 @@ func _try_line(player_positions: Array[Vector2]) -> void:
 		return
 	bubble.say(pool[index], t.ambient_line_time)
 	line_said.emit(pool[index])
+
+
+## In the queue at the eel lady's door they stand close: one bubble at a time.
+func _somebody_beside_speaks() -> bool:
+	if not is_visiting():
+		return false
+	for node: Node in get_tree().get_nodes_in_group(&"citizens"):
+		var c: Citizen = node as Citizen
+		if c != self and c.is_visiting() and c.bubble.is_showing():
+			return true
+	return false
 
 
 func _nearest_player() -> Node2D:
