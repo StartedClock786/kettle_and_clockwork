@@ -36,6 +36,9 @@
       "bucket_a": [1226, 274, 1266, 363], "bucket_b": [1289, 274, 1328, 362]
     }}
   ],
+  "things": {
+    "eel_barrel": {"piece": "eel_barrel", "width": 65, "frame": [96, 112], "foot": 96}
+  },
   "houses": {
     "leaky_ledger": {
       "walls": [["tar_left", "tar_patched", "tar_right"]],
@@ -56,7 +59,7 @@
     "eel_mongers_shack": {
       "walls": [["junk_left", "junk", "junk_right"]],
       "roof": ["tin_left", "tin_broken", "tin_right"],
-      "on": [["door_patched", 150, 0, 70], ["window_crooked", 62, 34, 38], ["eels", 236, 32, 66], ["eel_barrel", 96, 0, 34],
+      "on": [["door_patched", 150, 0, 70], ["window_crooked", 62, 34, 38], ["eels", 236, 32, 66],
              ["stovepipe", 246, 120, 26, "above"]]
     },
     "knot_exactly": {

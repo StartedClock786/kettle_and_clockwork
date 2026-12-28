@@ -267,7 +267,7 @@ func test_no_heros_hit_breaks_the_house_or_a_post_whatever_the_move() -> void:
 			_works().auto_step = false
 		else:
 			guard = _site().guard
-			at = S.DOOR + Vector2(-90, 10)
+			at = S.DOOR + Vector2(-90, TollHouseSite.GROUND.end.y + 11.0)  # up against its wall
 		_p().set_physics_process(false)
 		for n: Node in get_tree().get_nodes_in_group(Enemy.QUEST_ENEMY_GROUP):
 			n.free()
@@ -474,7 +474,8 @@ func test_the_house_folds_once_wall_by_wall_and_its_door_stays_shut() -> void:
 	var door: RegionGate = _router.current_region().get_node("Doors/TollHouseDoor") as RegionGate
 	assert_bool(door.monitoring).is_false()
 	assert_bool(door.visible).is_false()
-	assert_bool((site.get_node("Front").get_child(0) as CollisionShape2D).disabled).is_true()
+	for wall: CollisionShape2D in site.get_node("Front").get_children():
+		assert_bool(wall.disabled).is_true()
 	# Not again on the next visit.
 	await _go(WorldMap.CITADEL)
 	assert_int(_site().walls_up()).is_equal(0)

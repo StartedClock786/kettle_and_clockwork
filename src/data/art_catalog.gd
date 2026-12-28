@@ -306,6 +306,12 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
 		"anims": {&"idle": [1, 144, 1.0, true]},
 	},
+	# Stands on the ground before the shack, so it is no part of its picture.
+	&"eel_barrel": {
+		"path": "res://assets/props/eel_barrel/eel_barrel_",
+		"view": SIDE, "head": 22, "base": &"idle", "height": 28, "feet": 24,
+		"anims": {&"idle": [1, 24, 1.0, true]},
+	},
 	# Free-standing: two storeys and a roof, so it hides more behind it.
 	&"customs_house_front": {
 		"path": "res://assets/props/customs_house_front/customs_house_front_",
