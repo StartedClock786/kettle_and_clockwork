@@ -38,6 +38,7 @@ func _ready() -> void:
 		dialogue_file = SmallFavour.DIALOGUE
 	start_title = "ambrose"
 	draw_body = false
+	quest_mark_height = 80.0  # over his clock
 	super._ready()
 	if SmallFavour.is_done(_data()):
 		queue_free()

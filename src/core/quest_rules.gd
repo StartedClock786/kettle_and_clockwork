@@ -49,6 +49,8 @@ var defs: Dictionary = {}
 ## Start conditions (Slice 4), on the same save.
 var gate: QuestGate
 
+## Npc id -> the marked quests that npc gives (Array of [QuestDef]).
+var _given: Dictionary = {}
 ## Events waiting to be handled ([objective, target]); a completion can raise
 ## more while one is being handled.
 var _queue: Array = []
@@ -62,6 +64,8 @@ func _init(p_data: SaveData = null, p_defs: Array[QuestDef] = []) -> void:
 	for d: QuestDef in p_defs:
 		if d != null and d.quest_id != &"" and not defs.has(d.quest_id):
 			defs[d.quest_id] = d
+			if not d.unmarked and d.giver() != &"":
+				_given.get_or_add(d.giver(), []).append(d)
 	_settle_followed()
 
 
@@ -122,6 +126,15 @@ func can_start(quest_id: StringName) -> bool:
 	if state.is_started(quest_id):
 		return true
 	return gate.can_start(def(quest_id))
+
+
+## True when talking to [param npc_id] would start a quest now, so a "?"
+## belongs over them. Never for an [member QuestDef.unmarked] quest.
+func offers(npc_id: StringName) -> bool:
+	for d: QuestDef in _given.get(npc_id, []):
+		if not state.is_started(d.quest_id) and gate.can_start(d):
+			return true
+	return false
 
 
 ## Adds [param amount] to the saved counter [param counter_id] (a COUNT

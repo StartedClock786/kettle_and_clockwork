@@ -25,6 +25,9 @@ extends Talkable
 ## She has no hurtbox and is on the [code]npcs[/code] layer: nothing can
 ## hurt her. Time is injected through [method tick].
 
+## Over her while she waits for the party to catch up.
+const WAITING_TEXT: String = "This way!"
+
 enum State { PRESENT, LEAVING, HIDDEN }
 
 ## -1 for the city's Dossie; else the interior stop this twin stands at.
@@ -204,7 +207,8 @@ func _draw() -> void:
 	var data: SaveData = _data()
 	var brass := Color(0.82, 0.66, 0.3)
 	# Placeholder: a small brass automaton on a round base, a little flag on
-	# a stick held high; a "?" over her while she waits for the party.
+	# a stick held high; "This way!" over her while she waits for the party
+	# (a "?" means a quest to give, [QuestMark]).
 	draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(11, 5)), Color(0, 0, 0, 0.3))
 	draw_rect(Rect2(-8, -24, 16, 24), brass)
 	draw_circle(Vector2(0, -30), 7.0, brass.lightened(0.15))
@@ -220,7 +224,7 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(12, -46), Vector2(24, -42), Vector2(12, -38)]),
 		flag)
 	if is_waiting():
-		draw_string(ThemeDB.fallback_font, Vector2(-3, -42), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+		draw_string(ThemeDB.fallback_font, Vector2(-40, -52), WAITING_TEXT, HORIZONTAL_ALIGNMENT_CENTER, 80, 12,
 			Color(1, 1, 1))
 	if not is_twin() and HeritageTour.is_done(data) and HeritageTour.choice(data) == HeritageTour.TRUTH:
 		# The Citadel Atrocities Walk: a crowd of three.
