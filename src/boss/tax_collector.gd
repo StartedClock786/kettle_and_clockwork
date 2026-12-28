@@ -14,10 +14,13 @@ extends Enemy
 ##   shield), taking x1.5 damage.
 ## - **Coin fan:** 7 coins across 70 degrees toward the target, enemy bullets
 ##   (a dashing hero takes half).
+## - **In Triplicate** (phase 2 on, in place of the slam): three smaller
+##   circles one after another, each locked when its own 0.6 s telegraph
+##   starts, 16 each, then 3.0 s of filing.
 ## - **Phase 2 on:** a suction ends every round: 0.6 s telegraph, then every
 ##   player within 300 px is pulled toward him at 90 px/s for 2.5 s.
-## - **Phase 3:** actions 20% faster; [signal slammed] in phase 3 is the
-##   arena's cue to stamp a FORECLOSED patch ([BossArena]).
+## - **Phase 3:** actions 20% faster; every [signal slammed] in phase 3 is
+##   the arena's cue to stamp a FORECLOSED patch ([BossArena]).
 ##
 ## He walks at the nearest player only between actions; during an action
 ## his facing (and so his ledger) is locked. Normal knockback does not move
@@ -85,6 +88,7 @@ func _ready() -> void:
 	phases.configure(boss)
 	phases.reset()
 	phases.action_started.connect(_on_action_started)
+	phases.slam_telegraphed.connect(_on_slam_telegraphed)
 	phases.slammed.connect(_on_slammed)
 	phases.opening_started.connect(_on_opening_started)
 	phases.fan_fired.connect(_on_fan_fired)
@@ -201,6 +205,16 @@ func is_open() -> bool:
 	return phases != null and phases.is_open()
 
 
+## Radius of the circle he slams now: the slam's, or a stamp's of In
+## Triplicate.
+func slam_radius() -> float:
+	return boss.stamp_radius if _is_triplicate() else boss.slam_radius
+
+
+func _is_triplicate() -> bool:
+	return phases.action == BossPhases.Action.TRIPLICATE
+
+
 ## His ledger shield is up and intact.
 func ledger_up() -> bool:
 	return shield != null and shield.is_up()
@@ -268,20 +282,25 @@ func _prune() -> void:
 
 func _on_action_started(action: BossPhases.Action) -> void:
 	match action:
-		BossPhases.Action.SLAM:
-			slam_point = target.global_position if target != null \
-					else global_position + facing * NO_TARGET_REACH
-			_hitbox.position = slam_point - global_position
-			slam_telegraphed.emit(slam_point)
 		BossPhases.Action.FAN:
 			_fan_dir = _to_target.normalized() if not _to_target.is_zero_approx() else facing
 	queue_redraw()
 
 
-func _on_slammed() -> void:
-	_hitbox.damage = boss.slam_damage
+## A circle locks under the target; the stamp before it (if any) is over.
+func _on_slam_telegraphed() -> void:
+	_hitbox.deactivate()
+	slam_point = target.global_position if target != null \
+			else global_position + facing * NO_TARGET_REACH
 	_hitbox.position = slam_point - global_position
-	HeroKit.set_hitbox_radius(_hitbox, boss.slam_radius)
+	slam_telegraphed.emit(slam_point)
+	queue_redraw()
+
+
+func _on_slammed() -> void:
+	_hitbox.damage = boss.stamp_damage if _is_triplicate() else boss.slam_damage
+	_hitbox.position = slam_point - global_position
+	HeroKit.set_hitbox_radius(_hitbox, slam_radius())
 	_hitbox.activate()
 	slammed.emit(slam_point, phases.phase)
 	queue_redraw()
@@ -309,11 +328,11 @@ func _draw() -> void:
 	match phases.state:
 		BossPhases.State.SLAM_TELEGRAPH:
 			var t: float = phases.telegraph_progress()
-			draw_circle(local_slam, boss.slam_radius, Color(1.0, 0.1, 0.1, 0.15 + 0.25 * t))
-			draw_arc(local_slam, boss.slam_radius, 0.0, TAU, 48, Color(1.0, 0.15, 0.1, 0.9), 2.0)
-			draw_circle(local_slam, boss.slam_radius * t, Color(1.0, 0.1, 0.1, 0.25))
+			draw_circle(local_slam, slam_radius(), Color(1.0, 0.1, 0.1, 0.15 + 0.25 * t))
+			draw_arc(local_slam, slam_radius(), 0.0, TAU, 48, Color(1.0, 0.15, 0.1, 0.9), 2.0)
+			draw_circle(local_slam, slam_radius() * t, Color(1.0, 0.1, 0.1, 0.25))
 		BossPhases.State.SLAM:
-			draw_circle(local_slam, boss.slam_radius, Color(1.0, 0.9, 0.2, 0.6))
+			draw_circle(local_slam, slam_radius(), Color(1.0, 0.9, 0.2, 0.6))
 		BossPhases.State.SUCTION_TELEGRAPH:
 			var t2: float = phases.telegraph_progress()
 			for i: int in 6:

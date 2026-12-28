@@ -1293,7 +1293,7 @@ func _boss_bot(p: Player) -> void:
 	_aim = to_boss
 	_attack = false
 	var dodging: bool = false
-	if st == S.SLAM_TELEGRAPH and pos.distance_to(_boss.slam_point) < stats.slam_radius + 20.0:
+	if st == S.SLAM_TELEGRAPH and pos.distance_to(_boss.slam_point) < _boss.slam_radius() + 20.0:
 		var away: Vector2 = pos - _boss.slam_point
 		if away.length() < 1.0:
 			away = to_boss.orthogonal()

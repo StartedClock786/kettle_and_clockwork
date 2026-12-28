@@ -332,6 +332,51 @@ func test_filing_lasts_2_s_without_the_ledger_and_takes_x1_5() -> void:
 
 # --- phase 2 ---
 
+func test_in_triplicate_locks_three_circles_and_each_deals_16() -> void:
+	_enter()
+	var b: TaxCollector = _fight(Vector2(0, 160))
+	var p: Player = _p1()
+	b.health.current = 500.0
+	for stamp: int in 3:
+		_until(S.SLAM_TELEGRAPH)
+		var at: Vector2 = p.global_position
+		assert_vector(b.slam_point).is_equal(at)
+		assert_float(b.slam_radius()).is_equal(55.0)
+		# The circle stays where it locked while the target moves on.
+		p.global_position = at + Vector2(100, 0)
+		_tick(10)
+		assert_vector(b.slam_point).is_equal(at)
+		# Back near its middle, he is hit once.
+		p.global_position = at + Vector2(20, 0)
+		var full: float = _hp(p)
+		_until(S.SLAM)
+		await _frames(SETTLE)
+		assert_float(full - _hp(p)).is_equal(16.0)
+		p.global_position = at + Vector2(-60, 0)
+		_tick(8)
+	assert_int(b.phases.state).is_equal(S.OPENING)
+	assert_array(_hit(b.global_position + Vector2(0, 100), 100.0)).is_equal([150.0])
+	assert_int(_until(S.GAP)).is_between(178, 181)
+	assert_int(_arena().grid.covered_count()).is_equal(0)
+
+
+func test_walking_out_of_a_stamp_circle_dodges_it() -> void:
+	_enter()
+	var b: TaxCollector = _fight(Vector2(0, 160))
+	var p: Player = _p1()
+	b.health.current = 500.0
+	assert_str(String(p.active_hero_id())).is_equal("brute")  # the slowest hero
+	var full: float = _hp(p)
+	for stamp: int in 3:
+		_until(S.SLAM_TELEGRAPH)
+		while b.phases.state == S.SLAM_TELEGRAPH:
+			p.step(DT, Vector2.RIGHT if stamp % 2 == 0 else Vector2.LEFT, Vector2.ZERO, false)
+			b.process_tick(DT)
+		assert_float(p.global_position.distance_to(b.slam_point)).is_greater(b.slam_radius())
+		await _frames(SETTLE)
+		assert_float(_hp(p)).is_equal(full)
+		_tick(8)
+
 func test_he_fights_alone_in_every_phase() -> void:
 	_enter()
 	var b: TaxCollector = _fight()
@@ -402,6 +447,22 @@ func test_phase_3_slams_stamp_foreclosed_patches_that_deal_10_per_s() -> void:
 	for i: int in 60:
 		_arena().tick_patches(DT)
 	assert_float(_hp(p)).is_equal(full)
+
+
+func test_all_three_stamps_leave_a_patch_in_phase_3() -> void:
+	_enter()
+	var b: TaxCollector = _fight(Vector2(0, 160))
+	b.health.current = 200.0
+	var points: Array[Vector2] = []
+	for stamp: int in 3:
+		_until(S.SLAM_TELEGRAPH)
+		points.append(b.slam_point)
+		_p1().global_position += Vector2(100, 0)
+		_until(S.SLAM)
+		_tick(8)
+	assert_int(_arena().grid.covered_count()).is_equal(12)
+	for at: Vector2 in points:
+		assert_bool(_arena().grid.is_foreclosed(at)).is_true()
 
 
 func test_a_dash_over_a_patch_is_safe() -> void:

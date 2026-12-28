@@ -282,7 +282,8 @@ func test_ride_times_print_in_the_global_block() -> void:
 
 const BOSS_FIELDS: Array[String] = ["max_hp", "move_speed", "phase2_at", "phase3_at",
 	"phase3_speed_mult", "action_gap", "shield_arc_deg", "shield_absorb",
-	"shield_break_time", "slam_radius", "slam_telegraph", "slam_damage", "coin_count",
+	"shield_break_time", "slam_radius", "slam_telegraph", "slam_damage", "stamp_count",
+	"stamp_radius", "stamp_telegraph", "stamp_damage", "stamp_weak_time", "coin_count",
 	"coin_spread_deg", "coin_speed", "coin_damage", "coin_telegraph", "coin_range",
 	"weak_time", "weak_damage_mult",
 	"suction_telegraph", "suction_radius", "suction_speed", "suction_time", "patch_tiles",
