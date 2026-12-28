@@ -9,6 +9,7 @@ extends Area2D
 ##
 ## A "Talk" prompt shows over it while a player is within
 ## [member prompt_radius]; a "…" bubble shows while its own lines are typed.
+## A brass "?" ([QuestMark]) bobs over it while it has a quest to give.
 ## It is drawn as a placeholder unless [member draw_body] is off (when the
 ## owning NPC draws itself).
 
@@ -51,6 +52,9 @@ var talk_was_overridden: bool = false
 ## The box running this NPC's conversation now, or null.
 var box: DialogueBox = null
 var talk_bubble: TalkBubble
+var quest_mark: QuestMark
+## The [QuestMark]'s height without art; a tall placeholder raises it.
+var quest_mark_height: float = QuestMark.HEIGHT
 var body_sprite: ActorSprite
 var _prompt: Label
 ## Where it looked before it turned to a player; empty when it has not turned.
@@ -75,6 +79,8 @@ func _ready() -> void:
 	add_child(body_sprite)
 	talk_bubble = TalkBubble.new()
 	add_child(talk_bubble)
+	quest_mark = QuestMark.new()
+	add_child(quest_mark)
 	_prompt = Label.new()
 	_prompt.name = "Prompt"
 	_prompt.text = PROMPT
@@ -96,6 +102,7 @@ func mark_height(today: float, gap: float) -> float:
 func _place_marks() -> void:
 	_prompt.position = Vector2(-30.0, -mark_height(44.0, 22.0))
 	talk_bubble.position.y = -mark_height(-TalkBubble.OFFSET.y, 18.0)
+	quest_mark.height = mark_height(quest_mark_height, QuestMark.HEAD_GAP)
 	queue_redraw()
 
 
@@ -175,6 +182,22 @@ func update_prompt() -> void:
 	_prompt.visible = near
 
 
+## Shows the "?" while a talk would start a quest, unless a bubble needs the
+## place over the head.
+func update_quest_mark() -> void:
+	var gs: Node = _game_state()
+	var rules: QuestRules = gs.get(&"quests") as QuestRules if gs != null else null
+	quest_mark.visible = rules != null and rules.offers(npc_id) \
+			and is_in_group(&"interactables") and not is_talking() and not _is_speaking()
+
+
+func _is_speaking() -> bool:
+	for child: Node in get_children():
+		if child is SpeechBubble and (child as SpeechBubble).visible:
+			return true
+	return false
+
+
 ## The player it has to do with now: the one it talks to, or null. An NPC with
 ## another use (a coachman's travel menu) adds to it.
 func partner() -> Player:
@@ -198,6 +221,7 @@ func update_look() -> void:
 
 func _process(_delta: float) -> void:
 	update_prompt()
+	update_quest_mark()
 	update_look()
 
 

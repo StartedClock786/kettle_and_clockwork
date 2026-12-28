@@ -12,9 +12,27 @@ extends Resource
 ## What must hold before the quest can start (Slice 4 plan section 3 rule
 ## 2), or null for none.
 @export var start_conditions: QuestStartConditions = null
+## No "?" over its giver, because finding the start is part of the quest
+## (Slice 5.5 plan section 2 row 17).
+@export var unmarked: bool = false
 
 ## Named kill rules a start condition may use (Slice 4: Kill #34's Tobin).
 const KILL_RULES: Array[StringName] = [&"tobin_tagged"]
+
+
+## Who starts it when talked to, or empty when no talk does: the first step's
+## TALK target, or for a FLAG that a talk sets, the one its first goal names.
+func giver() -> StringName:
+	if stages.is_empty() or stages[0] == null:
+		return &""
+	var first: QuestStageDef = stages[0]
+	match first.objective:
+		QuestStageDef.Objective.TALK:
+			return first.target_id
+		QuestStageDef.Objective.FLAG:
+			if not first.guide_goals.is_empty() and first.guide_goals[0] != null:
+				return first.guide_goals[0].node
+	return &""
 
 
 ## One line per problem; empty when the quest is valid. [param known_heroes]
