@@ -14,7 +14,10 @@ extends RefCounted
 ## is nearest. A waypoint it cannot get to is skipped ([constant STUCK_TIME]).
 ## Indoors ([member shelters]) nothing scares it, and it stays in until the
 ## street is clear. Every motion is clamped into [member area] (its district), so it
-## never leaves it. Ambient lines: [method try_line] allows one line per
+## never leaves it. Only a round marked for it leads into a second district
+## ([member beyond]) and back, by one straight way across (the Grand Stair):
+## wherever such a citizen has run to, it goes on with the part of its round on
+## that side, and crosses only where the way across is. Ambient lines: [method try_line] allows one line per
 ## [member ambient_interval] seconds, in order, never while scattering.
 
 enum State { WALK, PAUSE, SCATTER }
@@ -29,6 +32,13 @@ const STUCK_TIME: float = 1.0
 ## This close to its [member work_stop], and to its home after it, it waits
 ## for whoever is in the way.
 const WORK_WAIT: float = 40.0
+## How far a citizen with a round through two districts steps aside, px, when it
+## cannot get on: it runs farther than the others, into doorways and behind
+## houses that no stop of its round can be seen from.
+const STEP_ASIDE: float = 60.0
+## This close to the line of the way across, it is on the stair (which is
+## 256 px wide).
+const WAY_ACROSS: float = 72.0
 
 var wander_speed: float = 50.0
 var pause_min: float = 1.0
@@ -40,6 +50,8 @@ var ambient_interval: float = 20.0
 
 ## The district's rect (world space). Waypoints are clamped into it.
 var area: Rect2 = Rect2()
+## The second district its round leads into; no area for everyone else.
+var beyond: Rect2 = Rect2()
 var waypoints: Array[Vector2] = []
 ## Seconds to stay at each waypoint; below 0, or missing: the spread pause.
 var pauses: Array[float] = []
@@ -65,15 +77,25 @@ var line_cooldown: float = 0.0
 var work_stop: int = -1
 var work_done: bool = false
 var busy: bool = false
+## The stop its round leads across for, or -1. Until it was there
+## ([member visited]) a fright sends it back on the way there, afterwards on the
+## way home.
+var visit_stop: int = -1
+var visited: bool = false
 ## The next ambient line, as an index into the citizen's lines.
 var next_line: int = 0
 
 var _nearest: float = INF
 var _stuck: float = 0.0
+## Where it steps aside to; [constant Vector2.INF] when it does not.
+var _aside: Vector2 = Vector2.INF
+var _tries: int = 0
 
 
-func _init(p_area: Rect2 = Rect2(), p_waypoints: Array[Vector2] = [], p_seed: int = 0) -> void:
+func _init(p_area: Rect2 = Rect2(), p_waypoints: Array[Vector2] = [], p_seed: int = 0,
+		p_beyond: Rect2 = Rect2()) -> void:
 	area = p_area
+	beyond = p_beyond
 	spread_seed = p_seed
 	waypoints = []
 	for w: Vector2 in p_waypoints:
@@ -94,12 +116,16 @@ func configure(t: CitizenTuning) -> void:
 	ambient_interval = t.ambient_interval
 
 
-## [param p] moved inside [member area] (unchanged when the area is empty).
+## [param p] moved inside [member area], or [member beyond] if that is nearer
+## (unchanged when the area is empty).
 func clamp_point(p: Vector2) -> Vector2:
 	if area.size.x <= 0.0 or area.size.y <= 0.0:
 		return p
-	return Vector2(clampf(p.x, area.position.x, area.end.x),
-		clampf(p.y, area.position.y, area.end.y))
+	var home: Vector2 = p.clamp(area.position, area.end)
+	if not beyond.has_area():
+		return home
+	var away: Vector2 = p.clamp(beyond.position, beyond.end)
+	return home if p.distance_squared_to(home) <= p.distance_squared_to(away) else away
 
 
 ## The pause at the [param n]-th waypoint reached: between
@@ -191,7 +217,7 @@ func step(pos: Vector2, delta: float, enemies: Array[Vector2] = []) -> Vector2:
 			if not busy:
 				pause_left -= delta
 			if pause_left <= 0.0:
-				_head_for(_next_index())
+				_go_on(_next_index())
 		State.WALK:
 			motion = _walk(pos, delta)
 	return clamp_point(pos + motion) - pos
@@ -214,11 +240,13 @@ func _walk(pos: Vector2, delta: float) -> Vector2:
 	if waypoints.is_empty():
 		return Vector2.ZERO
 	target_index = clampi(target_index, 0, waypoints.size() - 1)
+	if _aside.is_finite():
+		return _step_aside(pos, delta)
 	var to: Vector2 = waypoints[target_index] - pos
 	var reach: float = wander_speed * delta
 	if _pause_at(target_index) == 0.0 and waypoints.size() > 1 and to.length() <= reach:
 		# A corner: round it in the same tick, without standing still.
-		_head_for(_next_index())
+		_go_on(_next_index())
 		return to + (waypoints[target_index] - pos - to).limit_length(reach - to.length())
 	if to.length() <= ARRIVE_EPSILON:
 		_arrive()
@@ -229,12 +257,44 @@ func _walk(pos: Vector2, delta: float) -> Vector2:
 	else:
 		_stuck += delta
 		var must: bool = work_stop >= 0 and (target_index == work_stop or target_index == 0)
+		if _stuck >= STUCK_TIME and target_index == visit_stop and to.length() <= WORK_WAIT:
+			_arrive()  # somebody stands on its spot: it waits beside them
+			return Vector2.ZERO
 		if _stuck >= STUCK_TIME and not (must and to.length() <= WORK_WAIT):
 			if target_index == work_stop:
 				work_done = true  # no way there: it gives up for this round
-			_head_for(_next_index())
+			_give_way(pos, to)
 			return Vector2.ZERO
 	return to.limit_length(reach)
+
+
+## It cannot get on: the next waypoint, then. With a round through two
+## districts it steps aside first and tries again, another way each time.
+func _give_way(pos: Vector2, to: Vector2) -> void:
+	if not beyond.has_area():
+		_go_on(_next_index())
+		return
+	_tries += 1
+	if _tries % 2 == 0:
+		_go_on(_next_index_here(pos))
+		return
+	var ahead: Vector2 = Vector2(signf(to.x), 0.0) if absf(to.x) > absf(to.y) else Vector2(0.0, signf(to.y))
+	var turns: Array[float] = [PI / 2.0, -PI / 2.0, PI, 0.0]
+	_head_for(target_index)
+	_aside = clamp_point(pos + ahead.rotated(turns[(_tries / 2) % 4]) * STEP_ASIDE)
+
+
+func _step_aside(pos: Vector2, delta: float) -> Vector2:
+	var to: Vector2 = _aside - pos
+	if to.length() < _nearest - ARRIVE_EPSILON:
+		_nearest = to.length()
+		_stuck = 0.0
+	else:
+		_stuck += delta
+	if to.length() <= ARRIVE_EPSILON or _stuck >= STUCK_TIME:
+		_head_for(target_index)
+		return Vector2.ZERO
+	return to.limit_length(wander_speed * delta)
 
 
 func _arrive() -> void:
@@ -249,33 +309,77 @@ func _pause_at(index: int) -> float:
 	return pauses[index] if index < pauses.size() else -1.0
 
 
+## On to stop [param index] from the one it was at or gave up.
+func _go_on(index: int) -> void:
+	if target_index == visit_stop:
+		visited = true
+	elif target_index == 0:
+		visited = false
+	_head_for(index)
+
+
 func _head_for(index: int) -> void:
 	state = State.WALK
 	target_index = index
 	_nearest = INF
 	_stuck = 0.0
+	_aside = Vector2.INF
 
 
 ## The waypoint at the end of the leg of its round that is nearest to
-## [param pos], on this side of its work.
+## [param pos], on this side of its work or its visit. With a round through two
+## districts, only a leg it can get to from where it is ([method _end_from]).
 func _rejoin_index(pos: Vector2) -> int:
 	var best: int = target_index
 	var best_d: float = INF
 	for i: int in waypoints.size():
 		if work_stop >= 0 and work_done == (i >= 1 and i <= work_stop):
 			continue
+		if visit_stop >= 0 and visited == (i >= 1 and i <= visit_stop):
+			continue
+		var end: int = _end_from(pos, i)
+		if end < 0:
+			continue
 		var from: Vector2 = waypoints[posmod(i - 1, waypoints.size())]
 		var d: float = pos.distance_to(Geometry2D.get_closest_point_to_segment(pos, from, waypoints[i]))
 		if d < best_d:
 			best_d = d
-			best = i
+			best = end
 	return best
+
+
+## Where to walk from [param pos] to go on with the leg to waypoint
+## [param i]: to its end, or, when that is across and it is not on the way
+## there, to where the way across begins. -1 when the leg is all on the other
+## side.
+func _end_from(pos: Vector2, i: int) -> int:
+	if not beyond.has_area() or _is_beyond(waypoints[i]) == _is_beyond(pos):
+		return i
+	var before: int = posmod(i - 1, waypoints.size())
+	if _is_beyond(waypoints[before]) != _is_beyond(pos):
+		return -1
+	var on_it: Vector2 = Geometry2D.get_closest_point_to_segment(pos, waypoints[before], waypoints[i])
+	return i if pos.distance_to(on_it) <= WAY_ACROSS else before
+
+
+func _is_beyond(p: Vector2) -> bool:
+	return beyond.has_point(p)
 
 
 func _next_index() -> int:
 	if waypoints.is_empty():
 		return 0
 	return (target_index + 1) % waypoints.size()
+
+
+## The next waypoint on the same side as [param pos]: when it cannot get on, it
+## tries that side's others in turn and never walks into the wall between.
+func _next_index_here(pos: Vector2) -> int:
+	for k: int in range(1, waypoints.size()):
+		var i: int = (target_index + k) % waypoints.size()
+		if _is_beyond(waypoints[i]) == _is_beyond(pos):
+			return i
+	return _next_index()
 
 
 static func _nearest_within(pos: Vector2, points: Array[Vector2], radius: float) -> int:

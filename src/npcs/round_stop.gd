@@ -16,3 +16,7 @@ extends Marker2D
 ## It catches fish here ([CitizenCatch]) and stays until that is done; then it
 ## stays for [member pause]. One stop of a round at most.
 @export var catches: bool = false
+## Part of a visit to the eel lady's shack: it belongs to the round only by day
+## and once she is known ([method EelLady.is_known]), and may lie on the Grand
+## Stair and in the citizen's [member Citizen.visit_district].
+@export var visit: bool = false

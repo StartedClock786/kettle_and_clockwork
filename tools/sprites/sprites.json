@@ -1449,6 +1449,134 @@
       }
     },
     {
+      "name": "citizen_queuer",
+      "folder": "people",
+      "target_height": 42,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/citizen_queuer.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      },
+      "waiting": true
+    },
+    {
+      "name": "citizen_market_shopper",
+      "folder": "people",
+      "target_height": 42,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/citizen_market_shopper.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      },
+      "waiting": true
+    },
+    {
       "name": "whipple",
       "folder": "people",
       "target_height": 51,

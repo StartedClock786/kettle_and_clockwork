@@ -29,6 +29,8 @@ func _artless_gunslinger() -> void:
 
 func test_every_strip_loads_with_the_listed_frames() -> void:
 	for id: StringName in ArtCatalog.entries:
+		if ArtCatalog.WAITING.has(id) and not ArtCatalog.has_art(id):
+			continue  # not painted yet
 		var d: int = ArtCatalog.detail(id)
 		var frames: SpriteFrames = HeroSprite.build_frames(id)
 		for anim: StringName in ArtCatalog.entry(id)["anims"]:

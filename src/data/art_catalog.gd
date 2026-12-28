@@ -41,6 +41,10 @@ const SHADOW: Vector2 = Vector2(24.0, 7.0)
 const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
 const PEOPLE_STRIDE: float = 64.0
 
+## Wired in, but not painted yet: they show their placeholder until the sheet is
+## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
+const WAITING: Array[StringName] = [&"citizen_queuer", &"citizen_market_shopper"]
+
 const TABLE: Dictionary = {
 	&"brute": {
 		"path": "res://assets/heroes/brute/brute_", "view": FOUR, "head": 46,
@@ -360,6 +364,27 @@ const TABLE: Dictionary = {
 			&"walk_left": [4, 64, WALK_FPS, true],
 		},
 	},
+	# The eel lady's two customers from Baker's Row ([constant WAITING]).
+	&"citizen_queuer": {
+		"path": "res://assets/people/citizen_queuer/citizen_queuer_", "view": FOUR, "head": 42,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_market_shopper": {
+		"path": "res://assets/people/citizen_market_shopper/citizen_market_shopper_", "view": FOUR, "head": 42,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
 	# The seven Whipple coachmen ([Coachman], [WhippleReveal]). He only ever
 	# stands. His head mark is over the hat.
 	&"whipple": {
@@ -391,7 +416,7 @@ const TABLE: Dictionary = {
 	&"eel_mongers_shack_front": {
 		"path": "res://assets/props/eel_mongers_shack_front/eel_mongers_shack_front_",
 		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
-		"anims": {&"idle": [1, 144, 1.0, true]},
+		"anims": {&"idle": [1, 144, 1.0, true], &"mended": [1, 144, 1.0, true]},
 	},
 	&"knot_exactly_front": {
 		"path": "res://assets/props/knot_exactly_front/knot_exactly_front_",

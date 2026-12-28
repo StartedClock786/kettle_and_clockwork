@@ -13,6 +13,8 @@ const DIALOGUE: String = "res://dialogue/citadel/citizens.dialogue"
 ## Reaches a player's sensor (24 px) as far out as the prompt shows (56 px):
 ## with somebody who walks, a prompt that does nothing yet is a nuisance.
 const REACH: float = 32.0
+## Its title beside the eel lady's door ends in this.
+const VISIT: String = "_visit"
 
 var citizen: Citizen
 
@@ -32,6 +34,12 @@ static func create(p_citizen: Citizen) -> CitizenTalk:
 ## The citizen is solid itself.
 func is_person() -> bool:
 	return false
+
+
+func title_for(ctx: DialogueContext) -> String:
+	if citizen.visit_line != "" and citizen.is_visiting():
+		return start_title + VISIT
+	return super.title_for(ctx)
 
 
 func _ready() -> void:

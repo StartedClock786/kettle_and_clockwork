@@ -133,8 +133,9 @@ func test_quitting_after_every_purchase_ends_in_the_identical_save(timeout: int 
 	var reference: Dictionary = SaveCodec.to_dict(_on_disk())
 	var bought: int = _purchases
 	# 7 at Gus's, 2 Campfire levels, 3 tonics, 3 lasting upgrades, the
-	# candle, the salts, 6 gags and a bowl of soup.
-	assert_int(bought).is_equal(24)
+	# candle, the salts, 6 gags, a bowl of soup, and the eel lady's eels and
+	# licence.
+	assert_int(bought).is_equal(26)
 	assert_int(_quits).is_equal(0)
 	_purchases = 0
 	_quit_after_buying = true

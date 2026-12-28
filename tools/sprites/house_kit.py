@@ -26,6 +26,8 @@ houses.json holds:
                on each other, each in the middle of the one below
       "tilt"   degrees the house leans to the left
       "game"   false: a picture only, not in the game yet
+      "of"     [house, state]: how that house looks in another state (ArtProp.state);
+               it must be the same size, with its door in the same place
   "things"  single pieces that stand on the ground before a house, each a picture
             of its own, so a hero can pass before them: "width" of the piece,
             "frame" [width, height], "foot" its lower edge from the frame's top.
@@ -249,7 +251,7 @@ def build(config=HERE / "houses.json"):
     kit = Kit(config)
     out = {}
     for name, house in kit.cfg["houses"].items():
-        if not house.get("game", True):
+        if not house.get("game", True) or "of" in house:
             continue
         out[name + "_front"] = kit.build(name)
         if "stack" in house:
@@ -257,6 +259,17 @@ def build(config=HERE / "houses.json"):
             out.update({f"{name}_wall_{i + 1}": wall for i, wall in enumerate(walls)})
     for name in kit.cfg.get("things", {}):
         out[name] = kit.thing(name)
+    return out
+
+
+def states(config=HERE / "houses.json"):
+    """The houses' other states: art id -> state -> picture."""
+    kit = Kit(config)
+    out = {}
+    for name, house in kit.cfg["houses"].items():
+        if "of" in house:
+            plain, state = house["of"]
+            out.setdefault(plain + "_front", {})[state] = kit.build(name)
     return out
 
 
