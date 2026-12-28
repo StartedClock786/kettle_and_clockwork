@@ -159,7 +159,7 @@ func _process(_delta: float) -> void:
 func update_sprite() -> void:
 	if catching != null:
 		catching.update_view()
-		if catching.is_working() and body_sprite.art_id == CitizenCatch.CATCH:
+		if catching.is_working() and catching.is_bareheaded():
 			catching.update_pose(talk.partner() if is_talking() else null)
 			_looked = &""
 			return

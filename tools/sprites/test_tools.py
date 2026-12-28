@@ -244,6 +244,21 @@ class EelLadyArt(unittest.TestCase):
         self.assertGreater(made[made[..., 3] == 255][:, :3].mean(),
                            1.3 * painted[painted[..., 3] == 255][:, :3].mean())
 
+    def test_the_net_sheet_in_source_is_what_the_script_makes(self):
+        painted = np.array(Image.open(eel_lady_art.SOURCE / "eel_seller_net_painted.png").convert("RGBA"))
+        np.testing.assert_array_equal(eel_lady_art.part_net(painted),
+                                      np.array(Image.open(eel_lady_art.SOURCE / "eel_seller_net.png")))
+
+    def test_with_the_net_she_is_as_tall_as_without_it(self):
+        people = eel_lady_art.SOURCE.parents[2] / "assets" / "people"
+
+        def height(path):
+            rows = np.where((np.asarray(Image.open(people / path))[..., 3] > 127).any(1))[0]
+            return rows[-1] - rows[0] + 1
+        self.assertAlmostEqual(height("eel_seller_net/eel_seller_net_idle.png"), 176, delta=2)
+        self.assertAlmostEqual(height("eel_seller_net/eel_seller_net_idle.png"),
+                               height("eel_seller_catch/eel_seller_catch_idle.png"), delta=2)
+
     def test_the_eel_swims_left_as_it_swims_right(self):
         strips = eel_lady_art.fish("fish_eel")
         right, left = np.asarray(strips["right"]), np.asarray(strips["left"])

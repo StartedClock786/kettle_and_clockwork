@@ -84,7 +84,9 @@ func test_written_file_matches_the_plan_schema() -> void:
 		"stall_levels", "campfire_level", "tonics", "salts", "until_rest",
 		"health_certificates", "purse_extensions", "soup_pots", "gags_owned",
 		# Slice 5.5 (section 2 row 14), an added key.
-		"quest_followed"])
+		"quest_followed",
+		# Version 5 (Eel Lady Plan).
+		"eel_lady"])
 	assert_int(d["version"]).is_equal(SaveData.VERSION)
 	assert_array((d["wallet"] as Dictionary).keys()).contains_exactly_in_any_order(
 		["shards", "cores", "coins", "materials"])

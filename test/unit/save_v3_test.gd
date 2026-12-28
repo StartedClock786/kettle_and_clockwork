@@ -25,8 +25,8 @@ func _v2_root() -> Dictionary:
 # Slice 4.5: the current version is 4 (save_v4_test.gd); every version 3 key
 # below is still read and written the same way.
 func test_the_version_is_four() -> void:
-	assert_int(SaveData.VERSION).is_equal(4)
-	assert_int(SaveCodec.to_dict(SaveData.new())["version"]).is_equal(4)
+	assert_int(SaveData.VERSION).is_equal(5)
+	assert_int(SaveCodec.to_dict(SaveData.new())["version"]).is_equal(5)
 
 
 func test_new_game_defaults_of_the_new_keys() -> void:
@@ -190,9 +190,9 @@ func test_other_stamp_sources_are_kept_as_they_are() -> void:
 func test_a_migrated_save_is_written_back_as_the_current_version() -> void:
 	var d: SaveData = _decode(_v2_text()).data
 	var written: Dictionary = SaveCodec.to_dict(d)
-	assert_int(written["version"]).is_equal(4)
+	assert_int(written["version"]).is_equal(5)
 	var again: SaveDecodeResult = _decode(SaveCodec.encode(d))
-	assert_int(again.file_version).is_equal(4)
+	assert_int(again.file_version).is_equal(5)
 	assert_dict(SaveCodec.to_dict(again.data)).is_equal(written)
 
 
@@ -220,4 +220,4 @@ func test_a_slice2_save_migrates_to_the_current_version() -> void:
 	assert_str(String(r.data.time_phase)).is_equal("day")
 	assert_int(r.data.poops_dropped).is_equal(1)
 	assert_bool(r.data.flag(SaveMigration.OVER_QUOTA_DUE_CITADEL)).is_true()
-	assert_int(SaveCodec.to_dict(r.data)["version"]).is_equal(4)
+	assert_int(SaveCodec.to_dict(r.data)["version"]).is_equal(5)

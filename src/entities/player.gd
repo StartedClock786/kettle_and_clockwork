@@ -461,6 +461,14 @@ func drink_tonic() -> bool:
 	return true
 
 
+## Three eels, eaten at the Eel-Monger's counter (Eel Lady Plan section 4):
+## heals the active hero a little. At full HP they are only supper.
+func eat_eels() -> void:
+	if heal_active_fraction(Tuning.economy.eels_heal) > 0.0:
+		DamageNumber.spawn_text(self, mark_at(24.0, 8.0),
+			"+%d%%" % roundi(Tuning.economy.eels_heal * 100.0), DamageCalc.TINT_BUFF)
+
+
 ## Smelling Salts (Slice 4.5 plan section 4.6): when the party's last
 ## standing hero has just gone down and a bottle is carried, it is used and
 ## that hero gets up instead of the party wiping. Nothing hears of a wipe, so

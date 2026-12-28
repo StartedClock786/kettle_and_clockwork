@@ -155,6 +155,14 @@ static func slice4_5() -> Array[TuningParam]:
 			["salts_price", 0.0, 500.0, 1.0, true],
 			["salts_heal", 0.01, 1.0, 0.01, false],
 			["salts_safety", 0.0, 10.0, 0.1, false],
+			["eels_price", 0.0, 500.0, 1.0, true],
+			["eels_heal", 0.0, 1.0, 0.01, false],
+			["eel_licence_price", 0.0, 500.0, 1.0, true],
+			["eel_stage_points", 1.0, 50.0, 1.0, true],
+			["eel_rest_points", 0.0, 50.0, 1.0, true],
+			["eel_bought_points", 0.0, 50.0, 1.0, true],
+			["eel_licence_points", 0.0, 50.0, 1.0, true],
+			["eel_min_rests", 1.0, 20.0, 1.0, true],
 			["gag_eel_price", 0.0, 500.0, 1.0, true],
 			["gag_hat_price", 0.0, 500.0, 1.0, true],
 			["gag_shoe_price", 0.0, 500.0, 1.0, true],
@@ -479,6 +487,8 @@ static func _slice3_citizens() -> Array[TuningParam]:
 		TuningParam.of("citizens", "catch_trout", 0.0, 100.0, 1.0),
 		TuningParam.of("citizens", "catch_count", 1.0, 10.0, 1.0, true),
 		TuningParam.of("citizens", "catch_wait", 0.2, 10.0, 0.1),
+		TuningParam.of("citizens", "net_min", 1.0, 10.0, 1.0, true),
+		TuningParam.of("citizens", "net_max", 1.0, 10.0, 1.0, true),
 	]
 	for p: TuningParam in out:
 		p.in_group(CITIZENS)

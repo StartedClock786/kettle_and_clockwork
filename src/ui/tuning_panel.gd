@@ -51,6 +51,8 @@ var raise_stall_button: Button
 var raise_campfire_button: Button
 var add_tonic_button: Button
 var own_gags_button: Button
+## Eel Lady Plan.
+var raise_eel_lady_button: Button
 ## Slice 4.5 chunk 4: until the shops sell them (chunk 5).
 var give_certificate_button: Button
 var eat_soup_button: Button
@@ -283,6 +285,12 @@ func give_certificate() -> bool:
 func eat_soup() -> bool:
 	var gs: Node = _game_state()
 	return gs != null and bool(gs.use_until_rest(ConsumableRules.SOUP))
+
+
+## Eel Lady Plan: her next stage at once. False at the last one built.
+func raise_eel_lady() -> bool:
+	var gs: Node = _game_state()
+	return gs != null and bool(gs.raise_eel_lady())
 
 
 ## Slice 4.5: owns every gag item. Returns how many were new.
@@ -721,9 +729,11 @@ func _build() -> void:
 	own_gags_button = _button("Own all gags", func() -> void: own_all_gags())
 	give_certificate_button = _button("+1 Certificate of Health", func() -> void:
 		give_certificate())
+	raise_eel_lady_button = _button("Eel lady stage +1", func() -> void: raise_eel_lady())
 	eat_soup_button = _button("Eat Regulation Soup", func() -> void: eat_soup())
 	for b: Button in [add_coins_button, raise_stall_button, raise_campfire_button,
-			add_tonic_button, give_certificate_button, eat_soup_button, own_gags_button]:
+			add_tonic_button, give_certificate_button, eat_soup_button, own_gags_button,
+			raise_eel_lady_button]:
 		list.add_child(b)
 	go_to_lab_button = _button("Go to Lab", go_to_lab)
 	list.add_child(go_to_lab_button)

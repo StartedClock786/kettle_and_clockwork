@@ -10,6 +10,13 @@ extends RefCounted
 ## it; only the fish still in her hands gets away. The next [method begin]
 ## carries on with what is missing. [method sell] empties it, at home.
 ##
+## With the [member net] (part 2, stage 2) the round is the same, step by step,
+## only each step is another thing and brings several fish: READY the net is
+## gathered, REACH she swings it back, GRAB she throws it, HOLD it sinks while
+## she pulls the rope, WRIGGLE she hauls it in, SHOW she holds it up full, STOW
+## she empties it into the basket. Its fish are in [member in_net] from the
+## moment it lands, and are lost only in a fright before they are in the basket.
+##
 ## Its dice are its own: they never touch the game's random numbers.
 
 enum Phase { NONE, PUT_DOWN, READY, REACH, GRAB, HOLD, WRIGGLE, SHOW, STOW, PICK_UP }
@@ -24,6 +31,10 @@ const TIMES: Dictionary[Phase, float] = {
 	Phase.WRIGGLE: 1.4, Phase.SHOW: 1.0, Phase.STOW: 0.8, Phase.PICK_UP: 0.8,
 }
 const WAIT_SPREAD: float = 0.4
+## The same with the net, where it takes another time; here HOLD is the wait.
+const NET_TIMES: Dictionary[Phase, float] = {
+	Phase.REACH: 0.7, Phase.GRAB: 0.6, Phase.WRIGGLE: 1.3, Phase.SHOW: 1.2, Phase.STOW: 1.4,
+}
 
 var phase: Phase = Phase.NONE
 ## Seconds left in this phase, and how long it is.
@@ -33,6 +44,10 @@ var length: float = 0.0
 var basket: Array[StringName] = []
 ## The fish in her hands; empty for none.
 var in_hand: StringName = &""
+## The fish in her net, until she empties it.
+var in_net: Array[StringName] = []
+## She fishes with the net. Changed only at home ([method sell]).
+var net: bool = false
 var on_ground: bool = false
 ## This trip's catching is over: the way leads home.
 var done: bool = false
@@ -78,15 +93,19 @@ func startle(t: CitizenTuning) -> void:
 	if not is_working():
 		return
 	in_hand = &""
+	in_net.clear()
 	on_ground = false
 	phase = Phase.NONE
 	done = basket.size() >= t.catch_count
 
 
-## At home: the basket is empty again, and the next trip can begin.
-func sell() -> void:
+## At home: the basket is empty again, and the next trip can begin, by hand or
+## [param with_net].
+func sell(with_net: bool = false) -> void:
+	net = with_net
 	basket.clear()
 	in_hand = &""
+	in_net.clear()
 	on_ground = false
 	phase = Phase.NONE
 	done = false
@@ -110,11 +129,19 @@ func _next(t: CitizenTuning) -> void:
 		Phase.PUT_DOWN:
 			_enter(Phase.READY, t)
 		Phase.GRAB:
-			in_hand = kind_for(dice.randf(), t)
+			if net:
+				for i: int in dice.randi_range(t.net_min, maxi(t.net_min, t.net_max)):
+					in_net.append(kind_for(dice.randf(), t))
+			else:
+				in_hand = kind_for(dice.randf(), t)
 			_enter(Phase.HOLD, t)
 		Phase.STOW:
-			basket.append(in_hand)
-			in_hand = &""
+			if net:
+				basket.append_array(in_net)
+				in_net.clear()
+			else:
+				basket.append(in_hand)
+				in_hand = &""
 			_enter(Phase.PICK_UP if basket.size() >= t.catch_count else Phase.READY, t)
 		Phase.PICK_UP:
 			on_ground = false
@@ -126,8 +153,8 @@ func _next(t: CitizenTuning) -> void:
 
 func _enter(to: Phase, t: CitizenTuning) -> void:
 	phase = to
-	if to == Phase.REACH:
+	if to == (Phase.HOLD if net else Phase.REACH):
 		length = t.catch_wait * dice.randf_range(1.0 - WAIT_SPREAD, 1.0 + WAIT_SPREAD)
 	else:
-		length = TIMES[to]
+		length = NET_TIMES.get(to, TIMES.get(to, 0.0)) if net else TIMES[to]
 	left = length

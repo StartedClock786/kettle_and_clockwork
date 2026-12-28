@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 """The parts of the eel lady's catch that are not figures (Eel Lady Plan,
 part 1): the river fish, her basket on the ground, and the front of the basket
-on her head, which hides the lower half of the fish that lie in it.
+on her head, which hides the lower half of the fish that lie in it; and (part 2)
+her net in the air.
 
-Used by build_art.py. The eel's painted sheet is repaired first:
+Used by build_art.py. Two painted sheets are prepared first:
 
     python3 tools/sprites/eel_lady_art.py
 
 reads `source/fish_eel_painted.png` and writes `source/fish_eel.png`: its left
 row is the right row flipped (both painted strides bent the same way), and it
-is lighter, because the painted one was as dark as the river.
+is lighter, because the painted one was as dark as the river. It also reads
+`source/eel_seller_net_painted.png` and writes `source/eel_seller_net.png`: the
+flying net, painted close to her fingers, gets a row of its own below.
 """
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 import sprite_cleanup
 
@@ -35,6 +39,11 @@ BASKET_DOWN = 38      # from its top to its lowest point
 GROUND = (327, 1002, 537, 1111)
 GROUND_OPENING = (432, 1040, 94, 27)
 GROUND_FRAME = (32 * DETAIL, 16 * DETAIL)
+# The net sheet: where picture 3 is, with her and the net, how high she is there
+# (standing, picture 1), and how much of that the game shows.
+THROW = (740, 30, 1248, 420)
+NET_HER = 349
+NET_STANDS = 176
 
 
 def repair_eel(sheet):
@@ -54,6 +63,37 @@ def repair_eel(sheet):
     out[..., :3] = np.clip(rgb * gain[..., None], 0, 255).astype(np.uint8)
     out[out[..., 3] == 0] = 0
     return out
+
+
+def part_net(sheet):
+    """The painted net sheet with the flying net moved to a row below."""
+    x0, y0, x1, y1 = THROW
+    box = sheet[y0:y1, x0:x1]
+    lab, n = nd.label(box[..., 3] >= 64)
+    sizes = nd.sum(box[..., 3] >= 64, lab, range(1, n + 1))
+    her = 1 + int(np.argmax(sizes))
+    # Soft edges go with whatever is nearest.
+    near = nd.distance_transform_edt(lab == 0, return_distances=False, return_indices=True)
+    hers = lab[tuple(near)] == her
+    net, woman = box.copy(), box.copy()
+    net[hers] = 0
+    woman[~hers] = 0
+    out = np.zeros((sheet.shape[0] + y1 - y0, sheet.shape[1], 4), np.uint8)
+    out[:sheet.shape[0]] = sheet
+    out[y0:y1, x0:x1] = woman
+    out[sheet.shape[0]:, x0:x1] = net
+    out[out[..., 3] == 0] = 0
+    return out
+
+
+def flying_net():
+    """The net alone, in the middle of its frame, at her scale."""
+    sheet = np.asarray(Image.open(SOURCE / "eel_seller_net.png").convert("RGBA"))
+    x0, y0, x1, y1 = sprite_cleanup.slice_sheet(sheet)[2][0]
+    small = sprite_cleanup.shrink_soft(sheet[y0:y1, x0:x1], NET_HER / NET_STANDS)
+    frame, clipped, _ = sprite_cleanup.place(small, FISH_FRAME, FISH_FRAME, 0, "center", DETAIL)
+    assert not clipped
+    return Image.fromarray(frame)
 
 
 def in_front(shape, cx, cy, a, b):
@@ -130,6 +170,7 @@ def build(people):
     for name in FISH:
         out[name] = {"swim_" + way: strip for way, strip in fish(name).items()}
     out["eel_basket"] = ground_basket()
+    out["eel_net"] = {"idle": flying_net()}
     walks = people / "eel_seller_empty"
     out["eel_seller_rim"] = {"walk_" + way: head_rim(Image.open(walks / f"eel_seller_empty_walk_{way}.png"))
                              for way in WAYS}
@@ -137,12 +178,14 @@ def build(people):
 
 
 def sources():
-    return ["source/%s.png" % n for n in list(FISH) + ["eel_seller_catch"]]
+    return ["source/%s.png" % n for n in list(FISH) + ["eel_seller_catch", "eel_seller_net"]]
 
 
 def main():
     painted = np.array(Image.open(SOURCE / "fish_eel_painted.png").convert("RGBA"))
     Image.fromarray(repair_eel(painted)).save(SOURCE / "fish_eel.png")
+    painted = np.array(Image.open(SOURCE / "eel_seller_net_painted.png").convert("RGBA"))
+    Image.fromarray(part_net(painted)).save(SOURCE / "eel_seller_net.png")
 
 
 if __name__ == "__main__":

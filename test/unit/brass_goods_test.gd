@@ -13,7 +13,7 @@ func test_every_good_is_sold_by_exactly_one_keeper() -> void:
 		assert_str(String(BrassGoods.region_of(shop))).is_equal("citadel")
 		sold.append_array(BrassGoods.for_shop(shop))
 	sold.append_array(BrassGoods.POT_GOODS)
-	assert_int(sold.size()).is_equal(13)
+	assert_int(sold.size()).is_equal(15)
 	assert_array(sold).contains_exactly_in_any_order(BrassGoods.NAMES.keys())
 
 
@@ -27,6 +27,7 @@ func test_every_good_has_its_plan_price_and_an_effect() -> void:
 	var prices: Dictionary = {
 		BrassGoods.TONIC: 10, BrassGoods.SALTS: 30, BrassGoods.CERTIFICATE: 60,
 		BrassGoods.PURSE: 30, BrassGoods.POT: 30, BrassGoods.SOUP: 5, BrassGoods.CANDLE: 5,
+		BrassGoods.EELS: 2, BrassGoods.EEL_LICENCE: 3,
 		GagItems.EEL: 5, GagItems.HAT: 10, GagItems.SHOE: 15, GagItems.DENT: 1,
 		GagItems.STAMP: 10, GagItems.WIG: 15,
 	}

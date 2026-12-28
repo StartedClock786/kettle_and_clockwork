@@ -242,6 +242,25 @@ const TABLE: Dictionary = {
 			&"show": [1, 64, 1.0, true],
 		},
 	},
+	# Stage 2: fishing with her net, and the open net alone, as it flies (its
+	# "feet" are its middle).
+	&"eel_seller_net": {
+		"path": "res://assets/people/eel_seller_net/eel_seller_net_", "view": SIDE, "head": 44,
+		"base": &"idle", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle": [1, 64, 1.0, true],
+			&"swing": [1, 64, 1.0, true],
+			&"throw": [1, 64, 1.0, true],
+			&"pull": [1, 64, 1.0, true],
+			&"haul": [1, 64, 1.0, true],
+			&"full": [1, 64, 1.0, true],
+		},
+	},
+	&"eel_net": {
+		"path": "res://assets/props/eel_net/eel_net_", "view": SIDE, "head": 0, "height": 32, "feet": 17,
+		"base": &"idle",
+		"anims": {&"idle": [1, 32, 1.0, true]},
+	},
 	# The front of the basket on her head, over the fish in it. It is drawn with
 	# her walk, so its "feet" are only the basket's lower half.
 	&"eel_seller_rim": {

@@ -6,7 +6,8 @@ extends RefCounted
 ## section 4.12 (the phase, caches opened, poops dropped, quest counters,
 ## and Tobin's kill per region), version 4 from Slice 4.5 plan section 4.9
 ## (coins, stall and Campfire levels, tonics, salts, what lasts until the
-## next rest, the lasting upgrades per region, gag items).
+## next rest, the lasting upgrades per region, gag items), version 5 from the
+## Eel Lady Plan (how far she has come, [EelLady]).
 ##
 ## Session-only data (party HP, clusters cleared since the last rest, Runner
 ## escaped, failed challenges) is never here; GameState keeps it.
@@ -16,7 +17,7 @@ extends RefCounted
 ## Older saves load with the newer keys at their defaults (and the Slice 4
 ## migration, [SaveCodec]) and are written back as this version on the next
 ## save.
-const VERSION: int = 4
+const VERSION: int = 5
 
 ## The two phases (Slice 4 plan section 4.1). New Game starts at day.
 const PHASE_DAY: StringName = &"day"
@@ -105,6 +106,8 @@ var purse_extensions: Array[StringName] = []
 var soup_pots: Array[StringName] = []
 ## Gag items bought ([GagItems]).
 var gags_owned: Array[StringName] = []
+## Version 5 (Eel Lady Plan). Where she is on her trip is never saved.
+var eel_lady: EelLady = EelLady.new()
 ## Slice 5.5: the quest the player follows, or empty. An added key, so the
 ## version stays 4: a save without it reads as "nothing chosen", and
 ## [QuestRules] then picks one.

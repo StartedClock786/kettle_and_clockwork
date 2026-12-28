@@ -15,6 +15,10 @@ const POT: StringName = &"soup_pot"
 ## next rest.
 const SOUP: StringName = ConsumableRules.SOUP
 const CANDLE: StringName = ConsumableRules.CANDLE
+## The Eel-Monger's: a meal, once per rest, and her own licence, once per game
+## ([EelLady]).
+const EELS: StringName = &"eels"
+const EEL_LICENCE: StringName = &"eel_licence"
 
 ## The one of each a region sells, in the Ledger's order.
 const LASTING: Array[StringName] = [CERTIFICATE, PURSE, POT]
@@ -23,7 +27,7 @@ const LASTING: Array[StringName] = [CERTIFICATE, PURSE, POT]
 const SHOPS: Dictionary = {
 	&"citadel": {
 		&"leaky_ledger": [TONIC],
-		&"eel_mongers_shack": [GagItems.EEL],
+		&"eel_mongers_shack": [GagItems.EEL, EELS, EEL_LICENCE],
 		&"knot_exactly": [PURSE],
 		&"confiscated_hats": [GagItems.HAT],
 		&"wick_and_wax": [CANDLE],
@@ -47,6 +51,8 @@ const NAMES: Dictionary = {
 	POT: "Soup Pot",
 	SOUP: "Regulation Soup",
 	CANDLE: "Untaxed Candle",
+	EELS: "Three Eels",
+	EEL_LICENCE: "Her Eel Licence",
 	GagItems.EEL: "An Eel, Licensed",
 	GagItems.HAT: "Exhibit 14B",
 	GagItems.SHOE: "The Left Shoe",
@@ -96,6 +102,10 @@ static func is_sold_out(data: SaveData, id: StringName, region: StringName,
 			return data.soup_pots.has(region)
 		SOUP, CANDLE:
 			return not ConsumableRules.can_use(data.until_rest, id)
+		EELS:
+			return data.eel_lady.bought
+		EEL_LICENCE:
+			return data.eel_lady.licence
 	return data.gags_owned.has(id)
 
 
@@ -132,14 +142,20 @@ static func sold_out_text(id: StringName) -> String:
 			return "one bowl per rest"
 		CANDLE:
 			return "one per rest"
+		EELS:
+			return "sold out until you rest"
+		EEL_LICENCE:
+			return "paid"
 		POT:
 			return "set up outside"
 	return "owned"
 
 
 ## Hands over one [param id], unpaid. False (and nothing changes) when the
-## region does not offer it or it is sold out.
-static func give(data: SaveData, id: StringName, region: StringName, tonic_cap: int) -> bool:
+## region does not offer it or it is sold out. [param e] holds what a licence
+## is worth to the eel lady (the defaults without it).
+static func give(data: SaveData, id: StringName, region: StringName, tonic_cap: int,
+		e: EconomyTuning = null) -> bool:
 	if not is_offered(data, id, region) or is_sold_out(data, id, region, tonic_cap):
 		return false
 	match id:
@@ -155,6 +171,10 @@ static func give(data: SaveData, id: StringName, region: StringName, tonic_cap: 
 			data.soup_pots.append(region)
 		SOUP, CANDLE:
 			ConsumableRules.use(data.until_rest, id)
+		EELS:
+			data.eel_lady.buy_eels()
+		EEL_LICENCE:
+			data.eel_lady.pay_licence(e if e != null else EconomyTuning.new())
 		_:
 			data.gags_owned.append(id)
 	return true

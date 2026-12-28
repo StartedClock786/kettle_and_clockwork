@@ -12,6 +12,8 @@ extends RefCounted
 ## Version 4 (Slice 4.5 plan section 4.9) adds coins, stall and Campfire
 ## levels, consumables, the lasting upgrades and gag items; levels and counts
 ## are clamped and unknown merchants, regions and items dropped.
+## Version 5 (Eel Lady Plan) adds the eel lady's progress; an older save starts
+## her at stage 1.
 ## Flags are an open dictionary: every flag with a true/false value is kept.
 ## Only two things refuse to load: text that is not a JSON object (CORRUPT)
 ## and a version newer than [constant SaveData.VERSION] (TOO_NEW).
@@ -76,6 +78,14 @@ static func to_dict(data: SaveData) -> Dictionary:
 		"soup_pots": _names_to_strings(data.soup_pots),
 		"gags_owned": _names_to_strings(data.gags_owned),
 		"quest_followed": String(data.quest_followed),
+		"eel_lady": {
+			"stage": data.eel_lady.stage,
+			"points": data.eel_lady.points,
+			"rests": data.eel_lady.rests,
+			"bought": data.eel_lady.bought,
+			"purchases": data.eel_lady.purchases,
+			"licence": data.eel_lady.licence,
+		},
 	}
 
 
@@ -163,6 +173,7 @@ static func _read(root: Dictionary) -> SaveData:
 	_read_slice3(data, root)
 	_read_slice4(data, root)
 	_read_slice4_5(data, root)
+	_read_eel_lady(data.eel_lady, _dict(root.get("eel_lady")))
 	var followed: Variant = root.get("quest_followed")
 	if followed is String or followed is StringName:
 		data.quest_followed = StringName(followed)
@@ -234,6 +245,16 @@ static func _read_slice4_5(data: SaveData, root: Dictionary) -> void:
 	# The purse first, so the coins are held to its limit.
 	data.wallet.coin_limit = Wallet.limit_for(data.purse_extensions.size())
 	data.wallet.add_coins(_count(_dict(root.get("wallet")).get("coins"), 0))
+
+
+## The version 5 key.
+static func _read_eel_lady(her: EelLady, d: Dictionary) -> void:
+	her.stage = clampi(_count(d.get("stage"), EelLady.FIRST), EelLady.FIRST, EelLady.LAST)
+	her.points = _count(d.get("points"), 0)
+	her.rests = _count(d.get("rests"), 0)
+	her.bought = _bool(d.get("bought"), false)
+	her.purchases = _count(d.get("purchases"), 0)
+	her.licence = _bool(d.get("licence"), false)
 
 
 ## The names of the list [param v] that are in [param known].

@@ -408,6 +408,14 @@ Reference: `citizen_eel_seller.png`, `eel_seller_empty.png`
 
 Used as painted. The game puts the fish into her hands and flips her for the left.
 
+## eel_seller_net_painted.png, eel_seller_net.png
+
+Reference: `eel_seller_catch.png`, `citizen_net_mender.png` (the net)
+
+> The same old woman as in the first reference, unchanged in every detail, same style and proportions, no basket on her head. She fishes with a small round brown throwing net with cork floats, made like the net in the second reference. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all at the same scale, exact side view facing right, feet planted apart and on the same line in each row. Row 1: 1 standing, the net gathered in both hands in front of her; 2 body turned back, the net swung behind her, ready to throw; 3 the throw, both arms stretched forward to the right, the net just leaving her hands and opening. Row 2: 4 leaning back, both hands pulling a tight rope that leads down to the ground in front of her, the net not visible; 5 hauling, the heavy, closed net halfway up in front of her; 6 standing upright, holding up the closed, bulging net, very pleased. The net is so thick and folded that nothing inside it can be seen; no fish is visible anywhere. Nothing touches the edge of the image. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No water, no splashes, no text, no ground shadow, no effects.
+
+Used as painted. `eel_lady_art.py` moves the flying net of picture 3 to a row of its own, so the game can move it (`eel_net`). The game flips her for the left.
+
 ## fish_trout.png
 
 Reference: `citizen_eel_seller.png` (style), `wharf_water_2.png` (colours)
