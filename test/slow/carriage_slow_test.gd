@@ -143,27 +143,64 @@ func test_a_talk_with_a_coachman_is_a_talk_event_for_quests() -> void:
 	assert_array(heard).is_equal([&"coachman_alpha"])
 
 
-func test_selection_skips_headings_and_wraps() -> void:
+func test_each_region_has_its_own_page() -> void:
 	_lab()
 	_gs.unlock_all_carriage_stops()
 	var menu: CarriageMenu = _menu(_stop(WorldMap.LAB_WEST_STOP))
-	# Chunk 16: every stop includes the Citadel's seven (its heading last).
 	assert_array(menu.headings()).is_equal(["Camp", "Lab", "Gilded Citadel"])
-	assert_array(menu.items()).is_equal(["Camp", "Lab West (here)", "Lab East",
-		"Floodgate Wharf", "Baker's Row", "Garrison Steps", "Bureau Terrace", "Gilded Heights",
-		"The Outer Ward", "The Keep"])
-	assert_str(menu.selected_row().text).is_equal("Camp")
-	menu.move(1)
+	# It opens on the region you are in, at the stop you are at.
+	assert_str(menu.page_heading()).is_equal("Lab")
+	assert_array(menu.page_items()).is_equal(["Lab East", "Lab West (here)", "Camp"])
 	assert_str(menu.selected_row().text).is_equal("Lab West (here)")
-	menu.move(1)
-	assert_str(menu.selected_row().text).is_equal("Lab East")
-	menu.move(1)
-	assert_str(menu.selected_row().text).is_equal("Floodgate Wharf")
-	for i: int in 7:
-		menu.move(1)
+	menu.turn_page(1)
+	assert_str(menu.page_heading()).is_equal("Gilded Citadel")
+	assert_array(menu.page_items()).is_equal(["The Keep", "The Outer Ward", "Gilded Heights",
+		"Bureau Terrace", "Garrison Steps", "Baker's Row", "Floodgate Wharf", "Camp"])
+	assert_str(menu.selected_row().text).is_equal("The Keep")
+	# Camp has no page: it is at the foot of both.
+	menu.turn_page(1)
+	assert_str(menu.page_heading()).is_equal("Lab")
+	menu.turn_page(-1)
+	assert_str(menu.page_heading()).is_equal("Gilded Citadel")
+	menu.select_item("Camp")
+	assert_str(menu.page_heading()).is_equal("Gilded Citadel")
+	menu.select_item("Lab East")
+	assert_str(menu.page_heading()).is_equal("Lab")
+	menu.close()
+
+
+func test_selection_wraps_inside_the_page() -> void:
+	_lab()
+	_gs.unlock_all_carriage_stops()
+	var menu: CarriageMenu = _menu(_stop(WorldMap.LAB_WEST_STOP))
+	menu.turn_page(1)
+	menu.move(-1)
 	assert_str(menu.selected_row().text).is_equal("Camp")
 	menu.move(-1)
+	assert_str(menu.selected_row().text).is_equal("Floodgate Wharf")
+	menu.move(2)
 	assert_str(menu.selected_row().text).is_equal("The Keep")
+	menu.close()
+
+
+func test_at_camp_it_opens_on_the_first_region() -> void:
+	_lab()
+	_gs.unlock_carriage_stop(WorldMap.LAB_EAST_STOP)
+	_router.go_to(WorldMap.CAMP, &"camp_fire")
+	var menu: CarriageMenu = _menu(_stop(WorldMap.CAMP_STOP))
+	assert_str(menu.page_heading()).is_equal("Lab")
+	assert_str(menu.selected_row().text).is_equal("Lab East")
+	menu.close()
+
+
+func test_with_only_camp_unlocked_there_is_one_page() -> void:
+	_lab()
+	_router.go_to(WorldMap.CAMP, &"camp_fire")
+	var menu: CarriageMenu = _menu(_stop(WorldMap.CAMP_STOP))
+	assert_array(menu.page_items()).is_equal(["Camp (here)"])
+	menu.turn_page(1)
+	assert_array(menu.page_items()).is_equal(["Camp (here)"])
+	assert_bool(menu.choose()).is_false()
 	menu.close()
 
 

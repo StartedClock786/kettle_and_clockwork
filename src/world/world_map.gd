@@ -181,6 +181,8 @@ const CAMP_DOOR_SPAWN: StringName = &"camp_kettle"
 const CAMP_STOP: StringName = &"camp"
 const LAB_WEST_STOP: StringName = &"lab_west"
 const LAB_EAST_STOP: StringName = &"lab_east"
+## List a region's stops from the lowest to the highest: the menu shows the
+## highest on top.
 const CARRIAGE_STOPS: Dictionary = {
 	CAMP_STOP: [CAMP, &"camp_stop", "Camp"],
 	LAB_WEST_STOP: [LAB, &"lab_west_stop", "Lab West"],

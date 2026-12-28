@@ -206,7 +206,7 @@ All Slice 1 and Slice 2 rules still apply. Additions:
 - **`CarriageStop`:** id, region, display name, a coachman (`Talkable`), a spawn marker, and a `CarriageStyle` (cosmetic per region). Camp's stop is unlocked from New Game.
 - **Coachmen:** each region has one **coachman family** of identical siblings, one per stop (the Citadel: the septuplets Primus to Septimus, area doc section 3). `Coachman` has `family` and `first_name`; they share one sprite per family.
 - **Unlock:** talking to a coachman for the first time unlocks his stop (saved). The first trip into the Citadel is on foot.
-- **Travel menu** (Interact the coachman after unlocking): unlocked stops grouped by region; the current stop is marked "(here)"; picking one fades out and calls `SceneRouter.go_to(scene, spawn)`. Travel does not rest and does not move the respawn point.
+- **Travel menu** (Interact the coachman after unlocking; changed 28 Dec 2026): a tab per region with an unlocked stop, left/right switches; its unlocked stops, highest on top, with a picture of the selected one; camp at the foot of every page; the current stop is marked "(here)"; picking one fades out and calls `SceneRouter.go_to(scene, spawn)`. Travel does not rest and does not move the respawn point.
 
 **Shortcuts** (`Shortcut`, in-scene): the Citadel's grand funicular and 2 secret lifts (area doc section 2.1). Each has a top end and a bottom end and a saved flag. **Locked until used from the top:** before that, the bottom end is a closed gate with a sign. Once unlocked, Interact at either end rides to the other: the rig is modal and moves along the shortcut's path (funicular about 8 s, lifts about 3 s), no scene change, no fade. Riding does not rest and does not move the respawn point.
 
