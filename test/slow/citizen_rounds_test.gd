@@ -95,3 +95,20 @@ func test_the_eel_monger_lives_at_her_shop() -> void:
 	assert_str(keeper.art_id).is_equal("citizen_eel_seller")
 	assert_bool(keeper.body_sprite.is_shown()).is_true()
 	assert_str(keeper.speaker_name).is_equal(seller.speaker_name)
+
+
+## Out of her shop again: she is not standing half see-through in the doorway,
+## and neither is anybody else whose round starts behind a door.
+func test_nobody_is_see_through_in_a_doorway_after_leaving_a_shop() -> void:
+	_router.go_to(&"eel_mongers_shack", &"door")
+	_router.go_to(WorldMap.CITADEL, &"eel_mongers_shack_door")
+	var inside: int = 0
+	for frame: int in 30:
+		await get_tree().physics_frame
+		for c: Citizen in _citizens():
+			var who: String = "%s, frame %d" % [c.citizen_id, frame]
+			assert_float(c.modulate.a).override_failure_message(who) \
+				.is_equal(0.0 if c.is_indoors() else 1.0)
+			if frame == 0 and c.is_indoors():
+				inside += 1
+	assert_int(inside).is_greater(0)

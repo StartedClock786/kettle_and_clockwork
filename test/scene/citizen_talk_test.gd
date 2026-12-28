@@ -97,6 +97,34 @@ func test_indoors_it_is_out_of_sight_and_cannot_be_talked_to() -> void:
 	assert_bool(c.talk.is_in_group(&"interactables")).is_true()
 
 
+## A region just loaded (a hero leaving that very shop): whoever starts indoors
+## is not seen fading out in front of the door.
+func test_a_round_that_starts_indoors_is_out_of_sight_from_the_first_frame() -> void:
+	_player(Vector2(0, 40))
+	var c: Citizen = _citizen([Vector2.ZERO, Vector2(200, 0)], true)
+	assert_bool(c.is_indoors()).is_true()
+	assert_float(c.modulate.a).is_equal(0.0)
+	assert_bool(c.talk.is_in_group(&"interactables")).is_false()
+	for i: int in 60:
+		c.process_tick(DT)
+		assert_float(c.modulate.a).is_equal(0.0)
+	assert_bool(c.bubble.is_showing()).is_false()
+
+
+func test_talked_to_in_the_doorway_it_does_not_stay_see_through() -> void:
+	var p: Player = _player(Vector2(0, 40))
+	var c: Citizen = _citizen([Vector2.ZERO, Vector2(200, 0)], true)
+	while c.is_indoors():
+		c.process_tick(DT)
+	_tick(c, 0.1)
+	assert_float(c.modulate.a).is_between(0.1, 0.9)
+	var box: DialogueBox = c.talk.interact(p)
+	assert_bool(c.is_talking()).is_true()
+	_tick(c, 0.5)
+	assert_float(c.modulate.a).is_equal(1.0)
+	box.close()
+
+
 func test_while_it_runs_nobody_can_talk_to_it() -> void:
 	var p: Player = _player(Vector2(0, 40))
 	var c: Citizen = _citizen([Vector2.ZERO])

@@ -99,6 +99,15 @@ func pause_for(n: int) -> float:
 	return pause_min + (pause_max - pause_min) * f
 
 
+## Placed at [param pos] at the beginning: when that is its first stop and it
+## is indoors, it is inside already, not on its way there.
+func start_at(pos: Vector2) -> void:
+	if not waypoints.is_empty() and not shelters.is_empty() and shelters[0] \
+			and pos.distance_to(waypoints[0]) <= ARRIVE_EPSILON:
+		target_index = 0
+		_arrive()
+
+
 ## Standing at a stop of its round.
 func is_pausing() -> bool:
 	return state == State.PAUSE
@@ -187,11 +196,7 @@ func _walk(pos: Vector2, delta: float) -> Vector2:
 		_head_for(_next_index())
 		return to + (waypoints[target_index] - pos - to).limit_length(reach - to.length())
 	if to.length() <= ARRIVE_EPSILON:
-		state = State.PAUSE
-		pause_left = _pause_at(target_index)
-		if pause_left < 0.0:
-			pause_left = pause_for(visits)
-		visits += 1
+		_arrive()
 		return Vector2.ZERO
 	if to.length() < _nearest - ARRIVE_EPSILON:
 		_nearest = to.length()
@@ -202,6 +207,14 @@ func _walk(pos: Vector2, delta: float) -> Vector2:
 			_head_for(_next_index())
 			return Vector2.ZERO
 	return to.limit_length(reach)
+
+
+func _arrive() -> void:
+	state = State.PAUSE
+	pause_left = _pause_at(target_index)
+	if pause_left < 0.0:
+		pause_left = pause_for(visits)
+	visits += 1
 
 
 func _pause_at(index: int) -> float:

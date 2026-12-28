@@ -118,6 +118,12 @@ func setup() -> void:
 	brain.pauses = pauses
 	brain.shelters = shelters
 	brain.configure(Tuning.citizens)
+	# A round that starts behind a door starts out of sight. Every load of the
+	# region begins here, also when a hero has just left that house.
+	brain.start_at(global_position)
+	modulate.a = 0.0 if is_indoors() else 1.0
+	if talk != null:
+		talk.set_available(not is_indoors())
 
 
 func art() -> StringName:
@@ -181,6 +187,7 @@ func process_tick(delta: float) -> void:
 		return
 	if is_talking():
 		velocity = Vector2.ZERO
+		_fade(delta)  # talked to in the doorway, it still comes fully into sight
 		return
 	brain.configure(Tuning.citizens)
 	var was_scattering: bool = brain.is_scattering()
@@ -188,7 +195,7 @@ func process_tick(delta: float) -> void:
 	_report(was_scattering)
 	BodyMotion.move(self, motion)
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
-	modulate.a = move_toward(modulate.a, 0.0 if is_indoors() else 1.0, delta / DOOR_TIME)
+	_fade(delta)
 	if is_indoors():
 		bubble.clear()
 	else:
@@ -197,6 +204,11 @@ func process_tick(delta: float) -> void:
 		talk.set_available(not is_indoors() and not is_scattering())
 	if brain.is_scattering() != _drawn_scatter:
 		queue_redraw()
+
+
+## Out of sight in a doorway, or back, over [constant DOOR_TIME].
+func _fade(delta: float) -> void:
+	modulate.a = move_toward(modulate.a, 0.0 if is_indoors() else 1.0, delta / DOOR_TIME)
 
 
 ## A player attack landed at [param at] (the hit enemy's position; every
