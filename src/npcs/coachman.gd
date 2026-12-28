@@ -35,6 +35,8 @@ func _ready() -> void:
 	if npc_id == &"":
 		npc_id = StringName("coachman_" + first_name.to_snake_case())
 	draw_body = false
+	if art_id == &"":
+		art_id = sprite_key()
 	super._ready()
 	add_to_group(&"coachmen")
 	talked.connect(_on_talked)
@@ -47,6 +49,8 @@ func stop() -> CarriageStop:
 
 
 ## Siblings share one sprite: this is the same for every member of a family.
+## It is also their [ArtCatalog] id; a family that is not painted yet draws the
+## placeholder.
 func sprite_key() -> StringName:
 	return StringName(family.to_snake_case())
 
@@ -77,9 +81,29 @@ func seven_bubble() -> SpeechBubble:
 	var b: SpeechBubble = get_node_or_null(^"SpeechBubble") as SpeechBubble
 	if b == null:
 		b = SpeechBubble.new()
+		b.name = "SpeechBubble"
 		add_child(b)
-		b.position = Vector2(0, -mark_height(50.0, 16.0))
+		_place_marks()
 	return b
+
+
+func _place_marks() -> void:
+	super._place_marks()
+	var b: SpeechBubble = get_node_or_null(^"SpeechBubble") as SpeechBubble
+	if b != null:
+		b.position = Vector2(0, -mark_height(50.0, 16.0))
+
+
+## Also the player who has his travel menu open.
+func partner() -> Player:
+	var talks_to: Player = super.partner()
+	if talks_to != null or stop() == null or not is_inside_tree():
+		return talks_to
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		var p: Player = node as Player
+		if p != null and p.modal is CarriageMenu and (p.modal as CarriageMenu).stop == stop():
+			return p
+	return null
 
 
 func prompt_text() -> String:
@@ -111,6 +135,9 @@ func _on_talked(_npc_id: StringName, _player: Player) -> void:
 
 
 func _draw() -> void:
+	if body_sprite.is_shown():
+		draw_colored_polygon(_ellipse(Vector2.ZERO, ArtCatalog.shadow(art_id)), Color(0, 0, 0, 0.3))
+		return
 	# Placeholder, one per family: a figure in the family colour with a tall
 	# hat and a whip.
 	var c: Color = family_color(family)

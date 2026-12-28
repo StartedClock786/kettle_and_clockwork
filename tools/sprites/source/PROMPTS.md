@@ -264,7 +264,7 @@ Reference: `wharf_props.png`, `brute_directions.png`
 
 > Same art style, outline, shading and level of detail as the reference images. A black lacquered city coach with polished brass trim, brass lamps, dark red curtains and big spoked wheels, with one sturdy brown horse harnessed in front. Exact side view, the horse on the left, facing left. Standing still. The driver's seat is empty. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-Not in the game yet.
+In the game as `citadel_coach`, at every stop in the Citadel.
 
 ## kit_walls_stone.png
 
@@ -349,6 +349,14 @@ Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
 > Same art style, outline, shading, level of detail and proportions as the reference images. A lost old man at night: long white nightshirt that ends below the knees, open brown overcoat, drooping nightcap, bare thin shins, slippers. An unlit brass lantern hangs on a cord on his chest and gives no light. He stretches both arms out in front of him to feel his way, eyes squinting, the same way in every frame. Sprite sheet of this one man, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other slipper visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a small, careful stride, the near leg forward, the far leg back; 3 the same stride with the far leg forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
 
 The second step turned to the side from the front, and both strides from the side were the same. Repaired by `people_steps.py`.
+
+## whipple_painted.png, whipple.png
+
+Reference: `walker.png`, `walker_attack_b.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A dignified coachman: very tall black top hat, grey side whiskers, long black coat with brass buttons and a dark red collar, white gloves, polished black boots. He holds a long, thin coach whip upright in front of him with both hands, the same way in every picture except the last one. Sprite sheet of this one man, unchanged in every picture, 2 rows, 5 full-body figures, all the same size, each at least 300 pixels tall, always standing still, feet together. Row 1, 3 figures: exact front view; exact back view, no face visible; exact side view facing right. Row 2, 2 figures: exact side view facing left; exact front view again, one arm raised high and waving, the whip in the other hand. Light from the upper left. Transparent background, wide empty gaps between figures and rows. No text, no ground shadow, no effects.
+
+From the front and back he holds the whip in his right hand only, which is fine. `whipple_wave.py` adds two more waving pictures.
 
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 

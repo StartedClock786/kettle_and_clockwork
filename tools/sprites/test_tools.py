@@ -17,6 +17,7 @@ import house_kit
 import hero_poses
 import people_steps
 import sprite_cleanup
+import whipple_wave
 
 HERE = Path(__file__).resolve().parent
 
@@ -117,6 +118,30 @@ class HeroPoses(unittest.TestCase):
         self.assertEqual(out[106, 100, 3], 0)
         self.assertEqual(out[106, 60, 3], 255)
         self.assertEqual(out[109, 60, 3], 255)
+
+
+class WhippleWave(unittest.TestCase):
+    def test_the_sheet_in_source_is_what_the_script_makes(self):
+        painted = np.array(Image.open(whipple_wave.SOURCE / "whipple_painted.png").convert("RGBA"))
+        made = whipple_wave.make(painted)
+        np.testing.assert_array_equal(
+            made, np.array(Image.open(whipple_wave.SOURCE / "whipple.png")))
+
+    def test_only_the_arm_moves_and_each_swing_goes_its_own_way(self):
+        painted = np.array(Image.open(whipple_wave.SOURCE / "whipple_painted.png").convert("RGBA"))
+        x0, y0, x1, y1 = whipple_wave.WAVE
+        still = painted[y0:y1, x0:x1]
+        ends = []
+        for degrees in whipple_wave.SWINGS:
+            out = whipple_wave.swing(painted, degrees)
+            same = np.ones(still.shape[:2], bool)
+            same[:whipple_wave.ARM[1] - y0, whipple_wave.ARM[0] - x0:] = False
+            seen = still[..., 3] > 0
+            np.testing.assert_allclose(out[same & seen].astype(int), still[same & seen], atol=1)
+            ends.append(np.where((out[..., 3] > 127).any(0))[0][-1])
+        rest = np.where((still[..., 3] > 127).any(0))[0][-1]
+        self.assertLess(ends[0], rest)
+        self.assertGreater(ends[1], rest)
 
 
 class PeopleSteps(unittest.TestCase):

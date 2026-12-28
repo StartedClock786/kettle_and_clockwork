@@ -267,6 +267,19 @@ const TABLE: Dictionary = {
 			&"walk_left": [4, 64, WALK_FPS, true],
 		},
 	},
+	# The seven Whipple coachmen ([Coachman], [WhippleReveal]). He only ever
+	# stands. His head mark is over the hat.
+	&"whipple": {
+		"path": "res://assets/people/whipple/whipple_", "view": FOUR, "head": 50,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"wave_down": [4, 64, 7.0, true],
+		},
+	},
 	# A wall-side front stands on the line at the top of its door's trigger and
 	# is painted 16 art px further down, past the door, so a hero in the
 	# doorway is in front of it. The roof reaches 64 world px into Baker's Row;
@@ -329,6 +342,12 @@ const TABLE: Dictionary = {
 		"path": "res://assets/props/toll_house_roof/toll_house_roof_",
 		"view": SIDE, "head": 35, "base": &"idle", "height": 35, "feet": 35,
 		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	# The city coach and its horse at the Citadel's stops ([CarriageStop]).
+	&"citadel_coach": {
+		"path": "res://assets/props/citadel_coach/citadel_coach_",
+		"view": SIDE, "head": 62, "base": &"idle", "height": 72, "feet": 66,
+		"anims": {&"idle": [1, 168, 1.0, true]},
 	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {

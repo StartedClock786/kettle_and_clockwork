@@ -1264,6 +1264,99 @@
           2
         ]
       }
+    },
+    {
+      "name": "whipple",
+      "folder": "people",
+      "target_height": 51,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/whipple.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_down",
+              "idle_up",
+              "idle_right"
+            ],
+            [
+              "idle_left",
+              "wave_down"
+            ],
+            [
+              "wave_down",
+              "wave_down"
+            ]
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "wave_down": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "citadel_coach",
+      "folder": "props",
+      "target_height": 62,
+      "frame": [
+        168,
+        72
+      ],
+      "attack_frame": [
+        168,
+        72
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 66,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/carriage.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "anchor": [
+            [
+              [
+                672
+              ]
+            ]
+          ],
+          "rows": [
+            "idle"
+          ]
+        }
+      ],
+      "detail": 4
     }
   ]
 }
