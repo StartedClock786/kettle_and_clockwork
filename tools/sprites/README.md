@@ -65,6 +65,10 @@ check sizes, open `scenes/debug/sprite_preview.tscn` and press F6.
 `wharf_props.png`, `great_falls_rock.png` and
 `great_falls_water.png` are for later chunks of Slice 5.
 
+Also here and not in the game yet (28 Dec 2026): `dossie.png`,
+`miller_painted.png` and `wharf_travel.png`. What to watch for with each is at its
+prompt in `source/PROMPTS.md`.
+
 ## Tests
 
 `python3 tools/sprites/test_tools.py` (the game's test suite does not run it).
