@@ -1,6 +1,7 @@
 class_name TaxCollectorStats
 extends Resource
-## The Clockwork Tax Collector, the Citadel's boss. Slice 3 plan section 4.11.
+## The Clockwork Tax Collector, the Citadel's boss. Slice 3 plan section 4.11,
+## changed by the Tax Collector Rework Plan (no adds, a fixed round per phase).
 ## His matchup multipliers are 1.0 for every hero (no rows in the table).
 
 @export var enemy_id: StringName = &"tax_collector"
@@ -14,8 +15,6 @@ extends Resource
 @export var phase3_at: float = 0.33
 ## Phase 3 actions run this much faster (1.2 = 20% faster).
 @export var phase3_speed_mult: float = 1.2
-## Phase 2 and 3: every Nth action is a suction.
-@export var suction_every: int = 3
 ## Seconds he walks between two actions (phase 3 divides it by
 ## [member phase3_speed_mult]). The plan gives no value; 1.0 is a
 ## placeholder (chunk 13).
@@ -47,11 +46,6 @@ extends Resource
 ## After every stamp slam he files: stands still, no shield.
 @export var weak_time: float = 2.0
 @export var weak_damage_mult: float = 1.5
-
-@export_group("Phase 2 adds")
-@export var add_interval: float = 15.0
-@export var adds_per_wave: int = 3
-@export var max_adds: int = 4
 
 @export_group("Phase 2 suction")
 @export var suction_telegraph: float = 0.6

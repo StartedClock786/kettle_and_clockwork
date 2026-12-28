@@ -80,20 +80,6 @@ position = Vector2(480, 224)
 position = Vector2(480, 288)
 script = ExtResource("10_ledger")
 
-[node name="AddSpawns" type="Node2D" parent="."]
-
-[node name="NorthWest" type="Marker2D" parent="AddSpawns"]
-position = Vector2(96, 96)
-
-[node name="NorthEast" type="Marker2D" parent="AddSpawns"]
-position = Vector2(864, 96)
-
-[node name="SouthWest" type="Marker2D" parent="AddSpawns"]
-position = Vector2(96, 448)
-
-[node name="SouthEast" type="Marker2D" parent="AddSpawns"]
-position = Vector2(864, 448)
-
 [node name="PlayerRig" parent="." instance=ExtResource("2_rig")]
 position = Vector2(480, 520)
 

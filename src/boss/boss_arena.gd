@@ -10,7 +10,7 @@ extends Node2D
 ## - **Phase 3:** every slam stamps a FORECLOSED patch ([ForeclosureGrid]); a
 ##   player standing on one takes [member TaxCollectorStats.patch_dps]
 ##   (in ticks of [constant PATCH_TICK]; a dash over one is safe).
-## - **Wipe:** the fight resets (he is back at full HP and dormant, adds,
+## - **Wipe:** the fight resets (he is back at full HP and dormant,
 ##   coins and patches gone, doors open, bars gone); the region sends the
 ##   party to the last rested Campfire.
 ## - **Win:** he stamps "PAID" on himself; the arena gives the Foreclosure
@@ -57,7 +57,6 @@ const INTRO_LINE_TIME: float = 2.5
 @export var exit_gate_path: NodePath = ^"../ExitGate"
 @export var bars_path: NodePath = ^"../DoorBars"
 @export var ledger_path: NodePath = ^"../Ledger"
-@export var add_spawns_path: NodePath = ^"../AddSpawns"
 ## Players inside this rect (world) start the fight.
 @export var fight_rect: Rect2 = Rect2(32, 32, 896, 448)
 @export var defeated_flag: StringName = DEFEATED_FLAG
@@ -104,7 +103,6 @@ func _setup() -> void:
 		boss.died.connect(_on_boss_died)
 		boss.damaged.connect(_on_boss_damaged)
 		boss.slammed.connect(_on_slammed)
-		boss.add_points = _add_points()
 	if is_defeated():
 		state = State.WON
 		if boss != null:
@@ -336,18 +334,6 @@ func _floor_cells() -> Array[Vector2i]:
 			var c := Vector2i(x, y)
 			if not region.is_interior_wall(c):
 				out.append(c)
-	return out
-
-
-func _add_points() -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	var holder: Node = get_node_or_null(add_spawns_path)
-	if holder == null:
-		return out
-	for child: Node in holder.get_children():
-		var m: Node2D = child as Node2D
-		if m != null:
-			out.append(m.global_position)
 	return out
 
 

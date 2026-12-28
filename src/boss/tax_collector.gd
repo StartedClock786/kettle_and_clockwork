@@ -14,18 +14,16 @@ extends Enemy
 ##   shield), taking x1.5 damage.
 ## - **Coin fan:** 7 coins across 70 degrees toward the target, enemy bullets
 ##   (a dashing hero takes half).
-## - **Phase 2 on:** a wave of garlic Militia Walkers (ring garlic, no loot,
-##   no kill count) when the phase starts and every 15 s, at most 4 alive;
-##   every third action is a suction: 0.6 s telegraph, then every player
-##   within 300 px is pulled toward him at 90 px/s for 2.5 s.
+## - **Phase 2 on:** a suction ends every round: 0.6 s telegraph, then every
+##   player within 300 px is pulled toward him at 90 px/s for 2.5 s.
 ## - **Phase 3:** actions 20% faster; [signal slammed] in phase 3 is the
 ##   arena's cue to stamp a FORECLOSED patch ([BossArena]).
 ##
 ## He walks at the nearest player only between actions; during an action
 ## his facing (and so his ledger) is locked. Normal knockback does not move
-## him. He starts dormant: his [BossArena] wakes him when the fight starts.
-## On death he emits [signal defeated] (a DEFEAT quest event; he is in the
-## [code]quest_bosses[/code] group) and his adds go; the arena pays the
+## him. He fights alone. He starts dormant: his [BossArena] wakes him when
+## the fight starts. On death he emits [signal defeated] (a DEFEAT quest
+## event; he is in the [code]quest_bosses[/code] group); the arena pays the
 ## Seal, the Core and the flag.
 
 ## The fight is won ([QuestDirector]: a DEFEAT event for [param boss_id]).
@@ -36,14 +34,11 @@ signal slam_telegraphed(point: Vector2)
 signal slammed(point: Vector2, phase: int)
 ## The coins left his hand (already in the tree, flying).
 signal coins_fired(coins: Array[EnemyBullet])
-## A wave of adds came in.
-signal adds_spawned(new_adds: Array[Enemy])
 ## The phase went up.
 signal phase_changed(phase: int)
 
 const BOSS_ID: StringName = &"tax_collector"
 const DISPLAY_NAME: String = "The Clockwork Tax Collector"
-const ADD_SCENE: String = "res://scenes/walker.tscn"
 const BODY_RADIUS: float = 20.0
 ## He stops walking this close to his target.
 const KEEP_DISTANCE: float = 48.0
@@ -62,17 +57,12 @@ var phases: BossPhases
 var slam_point: Vector2 = Vector2.ZERO
 ## Where he stands at the start of a fight (a reset puts him back).
 var start_position: Vector2 = Vector2.ZERO
-## Points the adds come in at (world), from the arena; empty = around him.
-var add_points: Array[Vector2] = []
-## Adds he has whistled in (freed ones are pruned).
-var adds: Array[Enemy] = []
 ## Coins of his still flying.
 var coins: Array[EnemyBullet] = []
 ## Players being pulled this tick (tests read it).
 var pulled: Array[Player] = []
 
 var _fan_dir: Vector2 = Vector2.DOWN
-var _next_add_point: int = 0
 
 
 func _init() -> void:
@@ -96,9 +86,8 @@ func _ready() -> void:
 	phases.reset()
 	phases.action_started.connect(_on_action_started)
 	phases.slammed.connect(_on_slammed)
-	phases.filing_started.connect(_on_filing_started)
+	phases.opening_started.connect(_on_opening_started)
 	phases.fan_fired.connect(_on_fan_fired)
-	phases.adds_due.connect(_on_adds_due)
 	phases.phase_changed.connect(_on_phase_changed)
 	HeroKit.set_hitbox_radius(_hitbox, boss.slam_radius)
 
@@ -141,7 +130,7 @@ func step(delta: float) -> void:
 		facing = _to_target.normalized()
 	phases.tick(delta)
 	shield.facing = facing
-	shield.lowered = phases.is_weak()
+	shield.lowered = phases.is_open()
 
 	pulled.clear()
 	if phases.is_pulling():
@@ -161,7 +150,7 @@ func wake() -> void:
 
 
 ## Back to the start of a fight (a wipe): full HP, phase 1, ledger up and
-## intact, dormant at his start position; adds and coins gone.
+## intact, dormant at his start position; coins gone.
 func reset_fight() -> void:
 	if not alive:
 		return
@@ -174,30 +163,11 @@ func reset_fight() -> void:
 	_hitbox.deactivate()
 	if bleed != null:
 		bleed.clear()
-	clear_adds()
 	clear_coins()
 	pulled.clear()
 	dormant = true
 	global_position = start_position
 	queue_redraw()
-
-
-## Adds still alive.
-func alive_adds() -> int:
-	_prune()
-	var n: int = 0
-	for e: Enemy in adds:
-		if e.alive:
-			n += 1
-	return n
-
-
-## Every add gone (his death, a wipe).
-func clear_adds() -> void:
-	for e: Enemy in adds:
-		if is_instance_valid(e):
-			e.queue_free()
-	adds.clear()
 
 
 ## Every coin still flying gone (a wipe).
@@ -206,26 +176,6 @@ func clear_coins() -> void:
 		if is_instance_valid(c) and not c.is_done():
 			c.queue_free()
 	coins.clear()
-
-
-## Whistles in [param count] garlic Militia Walkers at the arena's add points
-## (or around him): ring garlic, no loot, no kill count, awake.
-func spawn_adds(count: int) -> Array[Enemy]:
-	var out: Array[Enemy] = []
-	var packed: PackedScene = load(ADD_SCENE) as PackedScene
-	var parent: Node = get_parent() if get_parent() != null else self
-	for i: int in count:
-		var add: Enemy = packed.instantiate() as Enemy
-		add.name = "MilitiaWalker"
-		add.garlic = GarlicRules.Kind.RING
-		add.counts_for_loot = false
-		parent.add_child(add, true)
-		add.global_position = _next_add_position()
-		adds.append(add)
-		out.append(add)
-	if not out.is_empty():
-		adds_spawned.emit(out)
-	return out
 
 
 ## Fires the coin fan toward [param dir] now (the rhythm calls it at the end
@@ -246,9 +196,9 @@ func fire_coins(dir: Vector2) -> Array[EnemyBullet]:
 	return out
 
 
-## True while he files (no shield, x1.5 damage).
-func is_filing() -> bool:
-	return phases != null and phases.is_weak()
+## True during an opening (no shield, x1.5 damage).
+func is_open() -> bool:
+	return phases != null and phases.is_open()
 
 
 ## His ledger shield is up and intact.
@@ -270,12 +220,11 @@ func _shield_break_time(_hitbox_in: Hitbox) -> float:
 
 
 func _damage_taken_mult() -> float:
-	return boss.weak_damage_mult if is_filing() else 1.0
+	return boss.weak_damage_mult if is_open() else 1.0
 
 
 func _die() -> void:
 	phases.reset()
-	clear_adds()
 	pulled.clear()
 	super._die()
 	var parent: Node = get_parent()
@@ -310,26 +259,11 @@ func _pull_players(delta: float) -> void:
 
 
 func _prune() -> void:
-	var kept: Array[Enemy] = []
-	for e: Enemy in adds:
-		if is_instance_valid(e) and not e.is_queued_for_deletion():
-			kept.append(e)
-	adds = kept
 	var flying: Array[EnemyBullet] = []
 	for c: EnemyBullet in coins:
 		if is_instance_valid(c) and not c.is_done():
 			flying.append(c)
 	coins = flying
-
-
-func _next_add_position() -> Vector2:
-	if add_points.is_empty():
-		var a: float = TAU * float(_next_add_point % 4) / 4.0
-		_next_add_point += 1
-		return global_position + Vector2.from_angle(a) * 120.0
-	var at: Vector2 = add_points[_next_add_point % add_points.size()]
-	_next_add_point += 1
-	return at
 
 
 func _on_action_started(action: BossPhases.Action) -> void:
@@ -353,7 +287,7 @@ func _on_slammed() -> void:
 	queue_redraw()
 
 
-func _on_filing_started() -> void:
+func _on_opening_started(_opening: BossPhases.Opening) -> void:
 	_hitbox.deactivate()
 	queue_redraw()
 
@@ -361,11 +295,6 @@ func _on_filing_started() -> void:
 func _on_fan_fired() -> void:
 	if alive:
 		fire_coins(_fan_dir)
-
-
-func _on_adds_due() -> void:
-	if alive:
-		spawn_adds(phases.wave_size(alive_adds()))
 
 
 func _on_phase_changed(phase: int) -> void:
@@ -412,13 +341,14 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, 11.0, 0.0, TAU, 24, Color(0.2, 0.15, 0.1), 2.0)
 	draw_line(Vector2.ZERO, Vector2(0, -8), Color(0.2, 0.15, 0.1), 2.0)
 	draw_line(Vector2.ZERO, facing * 8.0, Color(0.2, 0.15, 0.1), 2.0)
-	# The ledger: up in front, lowered while filing, cracked while broken.
+	# The ledger: up in front, lowered in an opening, cracked while broken.
 	var half: float = deg_to_rad(shield.arc_half_angle_deg)
 	var fa: float = shield.facing.angle()
-	if is_filing():
+	if is_open():
 		draw_rect(Rect2(Vector2(-12, 14), Vector2(24, 8)), LEDGER_COLOR)
-		draw_string(ThemeDB.fallback_font, Vector2(-30, -30), "filing...",
-			HORIZONTAL_ALIGNMENT_CENTER, 60, 11, Color(0.95, 0.95, 0.8))
+		if phases.opening == BossPhases.Opening.FILING:
+			draw_string(ThemeDB.fallback_font, Vector2(-30, -30), "filing...",
+				HORIZONTAL_ALIGNMENT_CENTER, 60, 11, Color(0.95, 0.95, 0.8))
 	elif shield.is_broken():
 		for i: int in 3:
 			var from: float = fa - half + 2.0 * half * float(i) / 3.0

@@ -1,37 +1,37 @@
 class_name BossPhases
 extends RefCounted
 ## The Clockwork Tax Collector's phases and rhythm (Slice 3 plan section
-## 4.11), pure: which phase his HP puts him in, which action comes next, the
-## timers of every action, and when the next wave of adds is due.
+## 4.11, Tax Collector Rework Plan section 3), pure: which phase his HP puts
+## him in, which action comes next and the timers of every action.
 ##
 ## Phases: 1 above [member TaxCollectorStats.phase2_at] of max HP (66%), 2 at
 ## or below it, 3 at or below [member TaxCollectorStats.phase3_at] (33%). A
 ## phase never goes back (he never heals during a fight).
 ##
 ## Rhythm: a short walk ([constant State.GAP], [member
-## TaxCollectorStats.action_gap]) before every action. Phase 1 alternates
-## stamp slam and coin fan, slam first. From phase 2 on every
-## [member TaxCollectorStats.suction_every]th action of the phase is a
-## suction; the others keep alternating. Phase 3 runs every telegraph and gap
-## [member TaxCollectorStats.phase3_speed_mult] times faster (20%); the
-## filing window and the pull keep their length.
+## TaxCollectorStats.action_gap]) before every action. Each phase repeats its
+## round, a fixed list of actions ([constant ROUNDS]); a new phase starts its
+## round from the first action. Phase 3 runs every telegraph and gap
+## [member TaxCollectorStats.phase3_speed_mult] times faster (20%); openings
+## and the pull keep their length.
 ##
 ## Actions:
 ## - slam: [constant State.SLAM_TELEGRAPH] (0.8 s, the red circle), then a
 ##   short [constant State.SLAM] window (the hit), then
-##   [constant State.FILING] (2.0 s: he stands still, ledger lowered, takes
-##   x1.5 damage);
+##   the filing [constant State.OPENING] (2.0 s);
 ## - coin fan: [constant State.FAN_TELEGRAPH] (a flourish), then the coins
 ##   fly ([signal fan_fired]) and the next gap starts;
 ## - suction: [constant State.SUCTION_TELEGRAPH] (0.6 s, the coin vortex),
 ##   then [constant State.SUCTION] (2.5 s of pull).
 ##
-## Adds: from the moment phase 2 starts, a wave is due at once and then every
-## [member TaxCollectorStats.add_interval] seconds ([signal adds_due]); its
-## size is [method wave_size]. Time is injected through [method tick].
+## Opening: the one state in which he can be punished: he stands still, ledger
+## lowered, and takes x1.5 damage. Its causes ([enum Opening]) differ only in
+## length and picture. Time is injected through [method tick].
 
 enum Action { NONE, SLAM, FAN, SUCTION }
-enum State { GAP, SLAM_TELEGRAPH, SLAM, FILING, FAN_TELEGRAPH, SUCTION_TELEGRAPH, SUCTION }
+enum State { GAP, SLAM_TELEGRAPH, SLAM, OPENING, FAN_TELEGRAPH, SUCTION_TELEGRAPH, SUCTION }
+## Why he is open (NONE outside [constant State.OPENING]).
+enum Opening { NONE, FILING }
 
 ## The phase went up (2 or 3).
 signal phase_changed(phase: int)
@@ -39,27 +39,33 @@ signal phase_changed(phase: int)
 signal action_started(action: Action)
 ## The slam's telegraph ended: the hit is live now.
 signal slammed
-## The slam's hit window ended: filing begins.
-signal filing_started
-## Filing ended: the ledger is up again.
-signal filing_ended
+## An opening began: the ledger goes down.
+signal opening_started(opening: Opening)
+## The opening ended: the ledger is up again.
+signal opening_ended
 ## The coin fan's flourish ended: the coins fly now.
 signal fan_fired
 ## The suction's telegraph ended: the pull runs now.
 signal suction_started
 ## The pull ended.
 signal suction_ended
-## A wave of adds is due (phase 2 and 3).
-signal adds_due
 
 const EPSILON: float = 0.000001
 ## How long the slam's hit stays live (the melee enemies' attack_active).
 const SLAM_ACTIVE: float = 0.12
+## Each phase's round: its actions in order, repeated.
+const ROUNDS: Dictionary[int, Array] = {
+	1: [Action.SLAM, Action.FAN],
+	2: [Action.SLAM, Action.FAN, Action.SUCTION],
+	3: [Action.SLAM, Action.FAN, Action.SUCTION],
+}
 
 var phase: int = 1
 var state: State = State.GAP
 ## The action running (NONE during a gap).
 var action: Action = Action.NONE
+## Why he is open now (NONE when he is not).
+var opening: Opening = Opening.NONE
 
 var action_gap: float = 1.0
 var slam_telegraph: float = 0.8
@@ -70,18 +76,10 @@ var suction_time: float = 2.5
 var phase2_at: float = 0.66
 var phase3_at: float = 0.33
 var phase3_speed_mult: float = 1.2
-var suction_every: int = 3
-var add_interval: float = 15.0
-var adds_per_wave: int = 3
-var max_adds: int = 4
 
 var _timer: float = 0.0
-## Actions started in the current phase (resets when the phase goes up).
-var _actions_in_phase: int = 0
-## True when the next slam-or-fan is a slam.
-var _slam_next: bool = true
-## Seconds to the next wave of adds; negative while no waves are running.
-var _add_timer: float = -1.0
+## Place of the next action in the phase's round (0 when the phase goes up).
+var _round_index: int = 0
 
 
 func _init() -> void:
@@ -100,10 +98,6 @@ func configure(stats: TaxCollectorStats) -> void:
 	phase2_at = stats.phase2_at
 	phase3_at = stats.phase3_at
 	phase3_speed_mult = stats.phase3_speed_mult
-	suction_every = stats.suction_every
-	add_interval = stats.add_interval
-	adds_per_wave = stats.adds_per_wave
-	max_adds = stats.max_adds
 
 
 ## The phase for [param hp_fraction] (current HP / max HP).
@@ -116,15 +110,13 @@ static func phase_for(hp_fraction: float, p2_at: float, p3_at: float) -> int:
 
 
 ## Moves the phase up to the one [param hp_fraction] puts him in (never
-## down). Emits [signal phase_changed] for each step up; reaching phase 2
-## starts the adds (a wave due at once). Returns the phase.
+## down), starting that phase's round from its first action. Emits
+## [signal phase_changed] for each step up. Returns the phase.
 func update_phase(hp_fraction: float) -> int:
 	var wanted: int = phase_for(hp_fraction, phase2_at, phase3_at)
 	while phase < wanted:
 		phase += 1
-		_actions_in_phase = 0
-		if phase == 2:
-			_add_timer = 0.0
+		_round_index = 0
 		phase_changed.emit(phase)
 	return phase
 
@@ -135,15 +127,8 @@ func speed_mult() -> float:
 	return phase3_speed_mult if phase >= 3 and phase3_speed_mult > EPSILON else 1.0
 
 
-## The action the [param index]th action of a phase (0-based) is, for
-## [param p_phase]: every [param every]th one from phase 2 on is a suction.
-static func is_suction_turn(index: int, p_phase: int, every: int) -> bool:
-	return p_phase >= 2 and every > 0 and (index + 1) % every == 0
-
-
-## One tick of [param delta] seconds: the adds timer, then the current state.
+## One tick of [param delta] seconds.
 func tick(delta: float) -> void:
-	_tick_adds(delta)
 	_timer -= delta
 	if _timer > EPSILON:
 		return
@@ -154,11 +139,11 @@ func tick(delta: float) -> void:
 			_enter(State.SLAM, SLAM_ACTIVE)
 			slammed.emit()
 		State.SLAM:
-			_enter(State.FILING, weak_time)
-			filing_started.emit()
-		State.FILING:
+			_open(Opening.FILING, weak_time)
+		State.OPENING:
+			opening = Opening.NONE
 			_to_gap()
-			filing_ended.emit()
+			opening_ended.emit()
 		State.FAN_TELEGRAPH:
 			_to_gap()
 			fan_fired.emit()
@@ -172,9 +157,7 @@ func tick(delta: float) -> void:
 
 ## The action that comes next, without starting it.
 func next_action() -> Action:
-	if is_suction_turn(_actions_in_phase, phase, suction_every):
-		return Action.SUCTION
-	return Action.SLAM if _slam_next else Action.FAN
+	return ROUNDS[phase][_round_index]
 
 
 ## True while he stands still (any action; he walks only between actions).
@@ -182,9 +165,9 @@ func is_planted() -> bool:
 	return state != State.GAP
 
 
-## True in the filing window: no shield, x1.5 damage taken.
-func is_weak() -> bool:
-	return state == State.FILING
+## True during an opening: no shield, x1.5 damage taken.
+func is_open() -> bool:
+	return state == State.OPENING
 
 
 func is_pulling() -> bool:
@@ -215,53 +198,25 @@ func time_left() -> float:
 	return maxf(_timer, 0.0)
 
 
-## How many adds the next wave brings with [param alive] adds still up: up
-## to [member adds_per_wave], never more than [member max_adds] alive.
-func wave_size(alive: int) -> int:
-	return clampi(max_adds - alive, 0, maxi(adds_per_wave, 0))
-
-
-## True once the adds have started (phase 2 reached).
-func adds_running() -> bool:
-	return _add_timer >= 0.0
-
-
-## Seconds to the next wave (-1 before phase 2).
-func next_wave_in() -> float:
-	return _add_timer
-
-
-## Back to the start of a fight: phase 1, a gap before the first slam, no
-## adds (a wipe or a reload).
+## Back to the start of a fight: phase 1, a gap before the first slam (a
+## wipe or a reload).
 func reset() -> void:
 	phase = 1
 	state = State.GAP
 	action = Action.NONE
+	opening = Opening.NONE
 	_timer = action_gap
-	_actions_in_phase = 0
-	_slam_next = true
-	_add_timer = -1.0
-
-
-func _tick_adds(delta: float) -> void:
-	if _add_timer < 0.0:
-		return
-	_add_timer -= delta
-	if _add_timer <= EPSILON:
-		_add_timer = maxf(add_interval, EPSILON)
-		adds_due.emit()
+	_round_index = 0
 
 
 func _start_next_action() -> void:
 	action = next_action()
-	_actions_in_phase += 1
+	_round_index = (_round_index + 1) % ROUNDS[phase].size()
 	var mult: float = speed_mult()
 	match action:
 		Action.SLAM:
-			_slam_next = false
 			_enter(State.SLAM_TELEGRAPH, slam_telegraph / mult)
 		Action.FAN:
-			_slam_next = true
 			_enter(State.FAN_TELEGRAPH, coin_telegraph / mult)
 		Action.SUCTION:
 			_enter(State.SUCTION_TELEGRAPH, suction_telegraph / mult)
@@ -271,6 +226,12 @@ func _start_next_action() -> void:
 func _enter(p_state: State, time: float) -> void:
 	state = p_state
 	_timer = time
+
+
+func _open(p_opening: Opening, time: float) -> void:
+	opening = p_opening
+	_enter(State.OPENING, time)
+	opening_started.emit(opening)
 
 
 func _to_gap() -> void:

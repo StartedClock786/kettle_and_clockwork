@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## alone, the Gunslinger alone and the Vampire alone (a party of one) each
 ## beat the Clockwork Tax Collector within 5 minutes of simulated time, with
 ## scripted play: one press per attack, the real kits, the real boss, his
-## adds, coins, suction and FORECLOSED patches, all on real physics.
+## coins, suction and FORECLOSED patches, all on real physics.
 ##
 ## Every tick still has a delta of exactly 1/60 s: the engine runs physics
 ## at 600 ticks per second with a time scale of 10, so the fight runs about
@@ -11,8 +11,8 @@ extends GdUnitTestSuite
 ##
 ## The bot (per tick): step out of a slam circle (dashing when it is about
 ## to land), step round him out of the coin fan's cone while he winds it up
-## (close in), walk out of the suction, off FORECLOSED floor, fight an add
-## that comes close, otherwise go for him, from behind when his ledger is up
+## (close in), walk out of the suction, off FORECLOSED floor,
+## otherwise go for him, from behind when his ledger is up
 ## (the Gunslinger keeps her distance). Skills: the Brute charges his
 ## Shockwave at the ledger, the Gunslinger fires her fan, the Vampire bites
 ## when hurt.
@@ -46,6 +46,8 @@ var _orbit: float = 1.0
 var _lowest_hp: float = INF
 var _max_phase: int = 1
 var _boss_hp: float = 0.0
+## Names of enemies other than him seen in the arena during the fight.
+var _strangers: Array[String] = []
 
 
 func before() -> void:
@@ -107,6 +109,7 @@ func _solo(hero: StringName) -> float:
 	Engine.max_physics_steps_per_frame = 64
 	Engine.physics_ticks_per_second = 60 * SPEED_UP
 	Engine.time_scale = float(SPEED_UP)
+	_strangers.clear()
 	get_tree().physics_frame.connect(_bot_tick)
 	while not _wiped and is_instance_valid(_boss) and _boss.alive and _ticks < LIMIT_TICKS:
 		await get_tree().physics_frame
@@ -118,6 +121,8 @@ func _solo(hero: StringName) -> float:
 	prints("solo", hero, "won" if won else "LOST", "in %.1f s" % seconds,
 		"lowest HP %.0f" % _lowest_hp, "wiped" if _wiped else "",
 		"phase reached %d" % _max_phase, "boss HP %.0f" % _boss_hp)
+	assert_int(_max_phase).is_equal(3)
+	assert_array(_strangers).is_empty()
 	return seconds if won else -1.0
 
 
@@ -146,6 +151,9 @@ func _bot_tick() -> void:
 		return
 	_ticks += 1
 	_max_phase = maxi(_max_phase, _boss.phases.phase)
+	for e: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if e != _boss and not _strangers.has(String(e.name)):
+			_strangers.append(String(e.name))
 	_boss_hp = _boss.health.current
 	_lowest_hp = minf(_lowest_hp, _p.party.active_slot().health.current)
 	var pos: Vector2 = _p.global_position
@@ -179,24 +187,14 @@ func _bot_tick() -> void:
 		move = to_boss.normalized().rotated(0.6 * _orbit)
 		dodging = true
 
-	var add: Enemy = _nearest_add(pos, 110.0 if _hero == &"gunslinger" else 70.0)
-	if add != null:
-		aim = add.global_position - pos
-		attack = true
-		if not dodging:
-			move = Vector2.ZERO if aim.length() < 40.0 or _hero == &"gunslinger" else aim.normalized()
-			if _hero == &"gunslinger":
-				move = -aim.normalized()
-	elif not dodging:
+	if not dodging:
 		move = _approach(pos, to_boss, dist)
-		attack = _in_range(dist)
-	elif _in_range(dist):
-		attack = true
+	attack = _in_range(dist)
 
 	# One press per attack: the button goes down every other tick.
 	_attack_toggle = not _attack_toggle
 	attack = attack and _attack_toggle
-	skill = _skill(dist, add != null)
+	skill = _skill(dist)
 	_p.step(DT, move, aim.normalized() if not aim.is_zero_approx() else Vector2.ZERO,
 		dash, false, attack, skill)
 
@@ -224,18 +222,18 @@ func _in_range(dist: float) -> bool:
 	return dist < 48.0
 
 
-func _skill(dist: float, add_near: bool) -> bool:
+func _skill(dist: float) -> bool:
 	var slot: HeroSlot = _p.party.active_slot()
 	match _hero:
 		&"brute":
 			# Hold the Shockwave until it is charged, then let go near him.
 			if _skill_hold > 0:
 				_skill_hold += 1
-				if _skill_hold > 54 and (dist < 110.0 or add_near):
+				if _skill_hold > 54 and dist < 110.0:
 					_skill_hold = 0
 					return false
 				return _skill_hold < 240
-			if slot.skill_cd.is_ready() and (dist < 160.0 or add_near):
+			if slot.skill_cd.is_ready() and dist < 160.0:
 				_skill_hold = 1
 				return true
 			return false
@@ -247,20 +245,7 @@ func _skill(dist: float, add_near: bool) -> bool:
 			if _skill_hold > 0:
 				_skill_hold = 0
 				return false
-			if slot.skill_cd.is_ready() and (hurt or add_near) and dist < 56.0:
+			if slot.skill_cd.is_ready() and hurt and dist < 56.0:
 				_skill_hold = 1
 				return true
 	return false
-
-
-func _nearest_add(pos: Vector2, within: float) -> Enemy:
-	var best: Enemy = null
-	var best_d: float = within
-	for e: Enemy in _boss.adds:
-		if not is_instance_valid(e) or not e.alive:
-			continue
-		var d: float = pos.distance_to(e.global_position)
-		if d < best_d:
-			best_d = d
-			best = e
-	return best
