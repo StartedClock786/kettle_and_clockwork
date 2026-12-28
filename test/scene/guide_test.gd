@@ -165,9 +165,9 @@ func test_a_step_without_a_goal_shows_its_text_alone() -> void:
 	assert_bool(_p().step_text.is_showing()).is_true()
 
 
-func test_from_camp_to_the_citadel_it_leads_to_the_kettle_not_the_gate() -> void:
+func test_from_camp_to_the_citadel_it_leads_to_the_kettle_pad() -> void:
 	_errand([_goal(WorldMap.CITADEL, &"edmund")])
-	_p().global_position = Vector2(1000, 400)  # right by the gate
+	_p().global_position = Vector2(1000, 400)
 	assert_object(_p().ask_guide()).is_not_null()
 	assert_vector(_end_of(_p())).is_equal(_region().get_node("KettleDoor").global_position)
 
@@ -233,12 +233,12 @@ func test_pressing_again_starts_it_anew_from_where_you_stand() -> void:
 func test_close_to_the_goal_a_puff_rises_there_instead() -> void:
 	_errand([_goal(WorldMap.CITADEL, &"edmund")])
 	var kettle: Vector2 = _region().get_node("KettleDoor").global_position
-	_p().global_position = kettle + Vector2(0, 90)
+	_p().global_position = kettle + Vector2(0, -90)
 	var found: Guide.Lead = _p().ask_guide()
 	assert_bool(found.near).is_true()
 	assert_bool(_p().guide_trail.is_puff()).is_true()
 	assert_vector(_end_of(_p())).is_equal(kettle)
-	_p().global_position = kettle + Vector2(-300, 90)
+	_p().global_position = kettle + Vector2(-300, 0)
 	assert_bool(_p().ask_guide().near).is_false()
 	assert_bool(_p().guide_trail.is_puff()).is_false()
 

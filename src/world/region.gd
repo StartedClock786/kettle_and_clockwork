@@ -95,8 +95,8 @@ func _ready() -> void:
 	if is_combat_region and game_state != null:
 		game_state.region(region_id)  # visiting creates the saved RegionState
 	if region_id == WorldMap.CAMP and game_state != null:
-		for gate: RegionGate in gates():
-			CampDoor.aim(gate, game_state.data as SaveData)
+		for door: CampDoor in gates():
+			CampDoor.aim(door, game_state.data as SaveData)
 	for gate: RegionGate in gates():
 		gate.entered_by.connect(_on_gate_entered.bind(gate))
 	for p: Player in players():

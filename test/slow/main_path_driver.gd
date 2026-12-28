@@ -10,7 +10,7 @@ extends GdUnitTestSuite
 ## swap, Interact through the sensor; no F1 button, no placement, no debug
 ## call):
 ##
-##  1. New Game in camp, on foot through camp's east gate into the Citadel.
+##  1. New Game in camp, on foot through camp's kettle pad into the Citadel.
 ##  2. Primus Whipple's carriage stop at the Wharf landing unlocked; a rest.
 ##     The only bonfire is in camp (user, 26 Dec 2026): every rest walks in by
 ##     the district's kettle pad, rests there and walks back out by camp's.
@@ -216,7 +216,7 @@ func _step_into_the_citadel_on_foot() -> bool:
 	assert_array(_p().party_ids()).is_equal([&"brute", &"gunslinger"] as Array[StringName])
 	# Out of camp is always where the party came in; at first the camp gate.
 	var out: StringName = CampDoor.way_back(_gs.data)
-	var gate: RegionGate = _region().get_node("EastGate") as RegionGate
+	var gate: RegionGate = _region().get_node("KettleDoor") as RegionGate
 	var r: Go = await _go(gate.global_position, 60 * 30)
 	if r != Go.SCENE_CHANGED:
 		return false

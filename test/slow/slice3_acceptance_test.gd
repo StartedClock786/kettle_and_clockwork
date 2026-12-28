@@ -9,7 +9,7 @@ extends "res://test/slow/main_path_driver.gd"
 # --- migration (plan chunk 20: a Slice 2 end-of-slice save continues) ---
 
 ## Continue at the Test Field Campfire, out through its gate to camp,
-## through camp's east gate into the Citadel, a stop and a stamp: the next
+## through camp's kettle pad into the Citadel, a stop and a stamp: the next
 ## save is version 2 and holds every Slice 2 value. Gates are stepped on and
 ## talks opened by placement here (the main path walks them).
 func test_a_slice2_save_continues_into_the_citadel_with_everything_kept() -> void:
@@ -21,12 +21,12 @@ func test_a_slice2_save_continues_into_the_citadel_with_everything_kept() -> voi
 	# Continue lands at the Slice 2 save's respawn: the Test Field Campfire.
 	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.TEST_FIELD))
 	assert_array(_p().party_ids()).is_equal([&"brute", &"gunslinger"] as Array[StringName])
-	# Out through the Test Field's gate to camp, and through camp's east gate
+	# Out through the Test Field's gate to camp, and through camp's kettle pad
 	# (now the Gilded Citadel) into the city.
 	await _through(_region().get_node("WestGate") as RegionGate)
 	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.CAMP))
 	assert_array(_campfire_items(&"camp")).is_equal(["Rest", "Party", "Ledger"])
-	await _through(_region().get_node("EastGate") as RegionGate)
+	await _through(_region().get_node("KettleDoor") as RegionGate)
 	assert_str(String(_router.current_scene_id)).is_equal(String(WorldMap.CITADEL))
 	await _physics(2)
 	# Slice 3 progress on top of it: a carriage stop and a stamp.
