@@ -362,7 +362,7 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 63, "base": &"idle", "height": 63, "feet": 63,
 		"anims": {&"idle": [1, 8, 1.0, true]},
 	},
-	# The camp's fire ([Campfire]) and the kettle that leads there ([CampDoor]),
+	# The camp's fire ([Campfire]) and the kettle pad that leads there ([CampDoor]),
 	# painted by tools/sprites/camp_art.py. The
 	# flame is a picture of its own: it alone grows with the Campfire level.
 	&"campfire_base": {
@@ -375,10 +375,11 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 40, "base": &"idle", "height": 48, "feet": 46,
 		"anims": {&"idle": [6, 40, 10.0, true]},
 	},
-	&"camp_kettle": {
-		"path": "res://assets/props/camp_kettle/camp_kettle_",
-		"view": SIDE, "head": 84, "base": &"idle", "height": 96, "feet": 90,
-		"anims": {&"idle": [6, 104, 6.0, true]},
+	# Lies on the ground; its "feet" are the middle of the pad.
+	&"camp_pad": {
+		"path": "res://assets/props/camp_pad/camp_pad_",
+		"view": SIDE, "head": 18, "base": &"idle", "height": 40, "feet": 18,
+		"anims": {&"idle": [8, 72, 5.0, true]},
 	},
 }
 

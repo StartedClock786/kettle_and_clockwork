@@ -52,8 +52,7 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `house_kit.py` with `houses.json`: puts houses together from building blocks
   (`kit_*.png`). A new house is a new recipe there, no code; the file's head
   explains the recipe. `python3 tools/sprites/house_kit.py out/` shows them all.
-- `camp_art.py`: paints the camp's fire and the giant kettle whose door leads
-  to camp.
+- `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
 Chunk 3's enemies are in with what is painted so far. When a missing sheet
 arrives, add it to `sprites.json` and its strips to `ArtCatalog`: the Shooter's
