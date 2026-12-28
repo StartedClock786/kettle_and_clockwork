@@ -908,8 +908,8 @@ func _grids(r: Region) -> Array:
 			size = (node as FallsCurtain).size
 		elif node.get_parent() is ArtProp:
 			var prop: ArtProp = node.get_parent() as ArtProp
-			blocked.append(Rect2(prop.global_position + prop.footprint.position,
-				prop.footprint.size))
+			for solid: Rect2 in ArtProp.solid_rects(prop.footprint, prop.doorway):
+				blocked.append(Rect2(prop.global_position + solid.position, solid.size))
 		if size != Vector2.ZERO:
 			blocked.append(Rect2((node as Node2D).global_position - size / 2.0, size))
 	var key: String = "%d %s" % [r.get_instance_id(), blocked]

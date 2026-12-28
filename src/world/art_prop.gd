@@ -17,6 +17,9 @@ extends Node2D
 		_show_state()
 ## Solid ground it stands on, in world px around this node; no area for none.
 @export var footprint: Rect2 = Rect2()
+## An opening this wide and deep in the middle of the footprint's lower edge,
+## where a house has its door; zero for none.
+@export var doorway: Vector2 = Vector2.ZERO
 ## Free-standing or tall: goes see-through while a hero is behind it.
 @export var fades: bool = false
 
@@ -46,8 +49,21 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	if footprint.has_area() and not picture.is_shown():
-		draw_rect(footprint, BLOCK_COLOR)
-		draw_rect(footprint, BLOCK_EDGE, false, 2.0)
+		for r: Rect2 in solid_rects(footprint, doorway):
+			draw_rect(r, BLOCK_COLOR)
+			draw_rect(r, BLOCK_EDGE, false, 2.0)
+
+
+## [param ground] without its [param opening] (see [member doorway]): what is
+## behind the opening, and what is left and right of it.
+static func solid_rects(ground: Rect2, opening: Vector2) -> Array[Rect2]:
+	if opening.x <= 0.0 or opening.y <= 0.0:
+		return [ground]
+	var side := Vector2((ground.size.x - opening.x) / 2.0, opening.y)
+	var top: float = ground.end.y - opening.y
+	return [Rect2(ground.position, Vector2(ground.size.x, ground.size.y - opening.y)),
+		Rect2(Vector2(ground.position.x, top), side),
+		Rect2(Vector2(ground.end.x - side.x, top), side)]
 
 
 ## True while a hero of any player stands behind the picture.
@@ -91,10 +107,11 @@ func _make_solid() -> void:
 	body.name = "Footprint"
 	body.collision_layer = CollisionLayers.WORLD
 	body.collision_mask = 0
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = footprint.size
-	shape.shape = rect
-	shape.position = footprint.get_center()
-	body.add_child(shape)
+	for r: Rect2 in solid_rects(footprint, doorway):
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = r.size
+		shape.shape = rect
+		shape.position = r.get_center()
+		body.add_child(shape)
 	add_child(body)

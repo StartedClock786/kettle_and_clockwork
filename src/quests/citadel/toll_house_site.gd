@@ -23,6 +23,10 @@ signal soldier_lost(kind: int)
 
 ## The house's front, from the door (local).
 const FRONT: Rect2 = Rect2(-140, -170, 280, 150)
+## Its walls either side of the door go on down to the foot of the picture, so
+## nobody walks onto it.
+const GROUND: Rect2 = Rect2(-140, -170, 280, 182)
+const DOORWAY: Vector2 = Vector2(64, 32)
 const WALLS: int = 4
 ## Seconds each wall takes to fold.
 const FOLD_TIME: float = 0.6
@@ -68,7 +72,7 @@ var roof_piece: ActorSprite
 var _respawn: Array[float] = [0.0, 0.0, 0.0]
 var _heard_at: Vector2 = Vector2.INF
 var _heard: Player = null
-var _front_shape: CollisionShape2D
+var _front_shapes: Array[CollisionShape2D] = []
 var _timber_shapes: Array[CollisionShape2D] = []
 var _timber_shown: bool = false
 var _standing: bool = true
@@ -81,12 +85,14 @@ func _ready() -> void:
 	front.name = "Front"
 	front.collision_layer = CollisionLayers.WORLD
 	front.collision_mask = 0
-	_front_shape = CollisionShape2D.new()
-	var box := RectangleShape2D.new()
-	box.size = FRONT.size
-	_front_shape.shape = box
-	_front_shape.position = FRONT.get_center()
-	front.add_child(_front_shape)
+	for r: Rect2 in ArtProp.solid_rects(GROUND, DOORWAY):
+		var wall := CollisionShape2D.new()
+		var box := RectangleShape2D.new()
+		box.size = r.size
+		wall.shape = box
+		wall.position = r.get_center()
+		front.add_child(wall)
+		_front_shapes.append(wall)
 	add_child(front)
 	var timber := StaticBody2D.new()
 	timber.name = "Timber"
@@ -104,7 +110,8 @@ func _ready() -> void:
 	add_child(timber)
 	guard = VandalGuard.new()
 	guard.name = "VandalGuard"
-	guard.areas = [FRONT]
+	# As far as its walls go: a hero can hit it from where they stop him.
+	guard.areas = ArtProp.solid_rects(GROUND, DOORWAY)
 	add_child(guard)
 	_build_pictures()
 	refresh()
@@ -162,7 +169,8 @@ func refresh() -> void:
 	var stands: bool = data == null or StructurallyUnsound.house_stands(data)
 	if stands != _standing:
 		_standing = stands
-		_front_shape.set_deferred(&"disabled", not stands)
+		for wall: CollisionShape2D in _front_shapes:
+			wall.set_deferred(&"disabled", not stands)
 		guard.active = stands
 		if not stands and not data.flag(StructurallyUnsound.FOLDED_FLAG):
 			fold_time_left = FOLD_TIME * WALLS
