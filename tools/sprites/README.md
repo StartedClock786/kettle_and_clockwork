@@ -55,6 +55,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `eel_lady_art.py`: the river fish, the eel lady's basket on the ground, and the
   front of the basket on her head, which hides half of the fish in it. Run it by
   itself after a new `fish_eel_painted.png`.
+- `falls_art.py`: the Great Falls and the little fall on the wall. Cuts the rock to
+  the water's width, cuts the bars out so that figures can stand behind them, and
+  makes the falling water repeat. `src/world/falls_art.gd` puts them together,
+  `falls.gdshader` and `trickle.gdshader` move them.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
 Chunk 3's enemies are in with what is painted so far. When a missing sheet
@@ -65,8 +69,7 @@ and Shielded's walks, the Heavy's walks left, down and up, the Shielded's shield
 A new animation or material also needs its line in `src/data/art_catalog.gd`. To
 check sizes, open `scenes/debug/sprite_preview.tscn` and press F6.
 
-`wharf_props.png`, `great_falls_rock.png` and
-`great_falls_water.png` are for later chunks of Slice 5.
+`wharf_props.png` is for later chunks of Slice 5.
 
 Also here and not in the game yet (28 Dec 2026): `dossie.png`,
 `miller_painted.png` and `wharf_travel.png`. What to watch for with each is at its

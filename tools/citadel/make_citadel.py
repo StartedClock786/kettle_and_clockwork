@@ -1195,6 +1195,8 @@ FRONT_THINGS = {"eel_barrel": (6960, 6414, 32, 14)}
 FREE_FRONTS = {"customs_house": 64}
 # A quest's own node stands there and draws the house (TollHouseSite).
 SITE_FRONTS = {"toll_house"}
+# The falls draw the gaol's front (FallsArt).
+DOOR_ART = {"water_gaol": "great_falls_bars"}
 # Doors moved from the spot the layout finds for them, in world px. Knot
 # Exactly's front would stand 64 px in the east river (x 10816 on).
 DOOR_MOVES = {"knot_exactly": (-96, 0)}
@@ -1206,6 +1208,8 @@ DOOR_MOVES = {"knot_exactly": (-96, 0)}
 FALLS_CURTAIN = (3200, 6382)
 FALLS_SIZE = (224, 156)
 FALLS_VOICE = (3200, 6450)
+# The foot of the little waterfall on the Wharf's retaining wall.
+WALL_FALL = (1200, 6332)
 # The Miller stands beside his wheel (the doc's (3200, 6100) is the wheel's
 # hub, 100 px east), and walks down the Mill-race Steps to the foot of the
 # falls and back.
@@ -2124,6 +2128,8 @@ def write_citadel(lay):
                 ("script", E(R("Script", "res://src/world/bridge_side.gd"))),
                 ("length", "%.1f" % (BRIDGE_POST_LINES[-1] - BRIDGE_POST_LINES[0])),
                 ("outward", "%.1f" % outward)])
+    sc.node("WallFall", "Node2D", "WharfProps", [("position", vec(WALL_FALL)),
+            ("script", E(R("Script", "res://src/world/wall_fall.gd")))])
     sc.node("Landmarks", "Node2D", ".", YSORT)
     for node, label, look, p in LANDMARKS:
         sc.node(node, "Node2D", "Landmarks", [("position", vec(p)), ("script", E(clandmark)),
@@ -2306,7 +2312,8 @@ def write_citadel(lay):
         sc.node(n + "Door", "Area2D", "Doors", [("position", vec(p)), ("script", E(gate)),
                 ("target_scene", '&"%s"' % iid), ("target_spawn", '&"door"'),
                 ("size", vec(DOOR_SIZE)), ("label", gd_str(name))]
-                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS or iid in SITE_FRONTS else []))
+                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS or iid in SITE_FRONTS else [])
+                + ([("front_art", '&"%s"' % DOOR_ART[iid])] if iid in DOOR_ART else []))
         sc.node(n + "Spawn", "Marker2D", "Doors", [("position", vec((p[0], p[1] + DOOR_SPAWN_OFFSET))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_door"' % iid)])
 
@@ -2464,7 +2471,8 @@ def write_scenery(sc, script):
     lcols.append(water); widths.append(16)  # moat ring
     lines.append([(4600, 120), (6900, 120)]); lcols.append(water); widths.append(20)  # cistern
     # Small waterfalls where canals drop over a wall (different x per wall).
-    for x, row in [(1200, 196), (2800, 168), (9200, 168), (7200, 123), (4100, 101), (6900, 56)]:
+    # The Wharf's own is painted (WallFall).
+    for x, row in [(2800, 168), (9200, 168), (7200, 123), (4100, 101), (6900, 56)]:
         lines.append([(x, row * TILE - 30), (x, row * TILE + 60)]); lcols.append(water); widths.append(22)
     # The Tally's chains beside the stair, through every tier.
     for x in (5960, 6040):

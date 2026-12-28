@@ -20,8 +20,8 @@ extends StaticBody2D
 ##   falls stay reachable.
 ##
 ## A scene loaded with the flags already set shows the end state at once,
-## with no animation. The landmark stays a waterfall (the [CitadelLandmark]
-## behind it is unchanged).
+## with no animation. The pictures are a [FallsArt]; without them the shapes in
+## [method _draw] show.
 
 ## The falls finished drying during play (not on a load already dry).
 signal dried
@@ -45,6 +45,7 @@ const LEDGE_WIDTH: float = 40.0
 @export var door_path: NodePath = NodePath("")
 
 var shape: CollisionShape2D
+var art: FallsArt
 var door: RegionGate
 ## How much water falls: 1 running, 0 dry.
 var flow: float = 1.0
@@ -71,8 +72,9 @@ func _ready() -> void:
 	shape.shape = rect
 	if not door_path.is_empty():
 		door = get_node_or_null(door_path) as RegionGate
-	z_index = 1
 	step(0.0)
+	art = FallsArt.new(self)
+	add_child(art)
 	_loading = false
 
 
@@ -132,6 +134,22 @@ func set_local_flags(p_stopped: bool, p_ledge: bool) -> void:
 	_local[LEDGE_FLAG] = p_ledge
 
 
+## The pictures came or went (also the F1 Placeholders switch): they sort by
+## depth with the figures, the plain shapes lie over everything.
+func art_switched() -> void:
+	y_sort_enabled = art.is_painted()
+	z_index = 0 if art.is_painted() else 1
+	_show_door_name()
+	queue_redraw()
+
+
+## The painted gaol keeps its name to itself while the water hides it, as the
+## plain shapes do by lying over it.
+func _show_door_name() -> void:
+	if door != null and is_instance_valid(door):
+		door.self_modulate.a = 1.0 if is_passable() or art == null or not art.is_painted() else 0.0
+
+
 func _physics_process(delta: float) -> void:
 	step(delta)
 
@@ -146,6 +164,7 @@ func _apply_passable() -> void:
 		queue_redraw()
 	if door != null and is_instance_valid(door) and door.monitoring != open:
 		door.set_deferred(&"monitoring", open)
+	_show_door_name()
 
 
 func _flag(id: StringName) -> bool:
@@ -156,6 +175,8 @@ func _flag(id: StringName) -> bool:
 
 
 func _draw() -> void:
+	if art != null and art.is_painted():
+		return
 	var half: Vector2 = size / 2.0
 	# The alcove behind the water: dark rock and the gaol's bars.
 	draw_rect(Rect2(-half, size), ROCK)

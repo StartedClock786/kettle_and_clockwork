@@ -236,7 +236,7 @@ Reference: `wharf_water.png`, `wharf_kit.png`
 
 > Same art style, outline, shading and level of detail as the reference images. The dry rock face behind a great waterfall, seen straight on from slightly above. Wide and low: 5 units wide, 3 units tall. Dark wet cliff rock with moss on both sides. In the middle third a wide, shallow, dark alcove, closed by a row of thick iron prison bars set into the stone, with a plain barred door in the exact middle. Along the left side of the alcove a narrow, flat stone ledge that a person can walk on. An empty, damp stone basin along the bottom. No water flowing anywhere. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-For chunk 5, not in the game yet.
+In the game since 28 Dec 2026 (`falls_art.py`). Its sides are cut off, so that the rock does not lie over quay a hero can walk on.
 
 ## great_falls_water.png
 
@@ -244,7 +244,7 @@ Reference: `wharf_water.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Parts of a great waterfall for a game, water only, no rock. Seen straight on. Sheet of 4 separate pictures. Picture 1, the largest: a broad rectangular curtain of falling blue-green water with white streaks, repeating seamlessly from top to bottom and with ragged left and right edges. Picture 2: a band of white foam and spray for the foot of the falls, as wide as the curtain. Picture 3: three thin, separate trickles of water falling straight down. Picture 4: a small, narrow waterfall, for a side wall, falling straight down. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-For chunk 5, not in the game yet.
+In the game since 28 Dec 2026 (`falls_art.py`). The curtain did not repeat; the script makes it.
 
 ## kit_walls_timber.png
 

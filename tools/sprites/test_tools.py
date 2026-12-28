@@ -13,6 +13,7 @@ from PIL import Image
 
 import build_art
 import eel_lady_art
+import falls_art
 import ground_tiles
 import house_kit
 import hero_poses
@@ -40,6 +41,31 @@ class Ground(unittest.TestCase):
         # and that one repeats: its rim is the unbroken middle of the picture.
         np.testing.assert_allclose(base[0], np.roll(tiles[0], 48, 1)[48], atol=0.01)
         np.testing.assert_allclose(base[-1], np.roll(tiles[0], 48, 1)[47], atol=0.01)
+
+
+class Falls(unittest.TestCase):
+    def test_the_water_repeats_from_top_to_bottom(self):
+        rng = np.random.default_rng(2)
+        img = Image.fromarray(rng.integers(0, 255, (100, 20, 3), np.uint8))
+        out = np.array(falls_art.repeating(img, 20))
+        self.assertEqual(len(out), 80)
+        # The row after the last one is the first.
+        np.testing.assert_array_equal(out[0], np.array(img)[80])
+        np.testing.assert_array_equal(out[-1], np.array(img)[79])
+
+    def test_the_bars_have_holes_and_the_basin_a_way_out(self):
+        rock, water = falls_art.build()
+        size = {name: picture.size for name, picture in rock.items()}
+        self.assertEqual(set(size.values()), {falls_art.FRAME})
+        bars = np.array(rock["great_falls_bars"])[..., 3]
+        row = bars[230, 130:500]                        # across the bars
+        self.assertGreater((row > 200).sum(), 60)
+        self.assertGreater((row == 0).sum(), 100)
+        self.assertEqual(bars[340:].max(), 0)           # nothing before their foot
+        face = np.array(rock["great_falls_rock"])[..., 3]
+        self.assertEqual(face[440, 272], 0)             # the channel
+        self.assertEqual(face[230, 272], 255)
+        self.assertEqual(water["falls_trickles"].width % 3, 0)
 
 
 class HighRes(unittest.TestCase):
