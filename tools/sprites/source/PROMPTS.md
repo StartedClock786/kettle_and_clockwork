@@ -358,6 +358,30 @@ Reference: `walker.png`, `walker_attack_b.png`
 
 From the front and back he holds the whip in his right hand only, which is fine. `whipple_wave.py` adds two more waving pictures.
 
+## dossie.png
+
+Reference: `walker.png`, `brute_directions.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A cheerful, small tour-guide automaton made of brass: round head with a painted smile, barrel-shaped body with a dark red sash, two thin arms spread in welcome, and one single wheel instead of legs. A small plain red flag on a thin pole is fixed upright to the middle of her back. Sprite sheet of this one automaton, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, rolling toward the viewer: 1 standing still, upright; 2 rolling, leaning into the movement; 3 rolling, leaning, the spokes of the wheel turned further. Row 2: exact back view, no face visible, rolling away: the same three poses. Row 3: exact side view facing right: 1 standing still, upright; 2 rolling, leaning forward; 3 rolling, leaning forward, the spokes of the wheel turned further. Row 4: exact side view facing left, the same three poses. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Not in the game yet. Rows: down, up, right, left. In the front and back rows picture 2 looks like picture 1, and picture 3 turns the wheel to the side, as if she steered: judge it in the game, or leave picture 3 out there. She is to be 150 px tall without the flag; `target_height` counts the flag, so that is about 43 art px.
+
+## miller_painted.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A stooped old miller: flat cap, floury white beard, flour-white apron over a brown shirt, heavy shoes, flour dust all over him. Both hands are empty. Sprite sheet of this one man, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Not in the game yet. The steps from the front and back are good. From the side both strides have the same leg in front: add `miller` to `people_steps.py` (`"far"` for RIGHT and LEFT only), which then writes `miller.png`.
+
+## wharf_travel.png
+
+Reference: `wharf_props.png`, `wharf_kit.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Parts of a clockwork funicular railway and a goods lift for a game, seen from the front and slightly above. Sheet of 2 rows of 3 pictures. Row 1: a small funicular station, a timber platform with a brass-trimmed canopy and a big gear wheel; an ornate dark red and brass funicular car with windows; one straight upright section of double rail track on timber sleepers, repeating seamlessly from top to bottom. Row 2: one tall timber trestle that holds the track up; a rough timber goods hoist with ropes and pulleys, its iron gate shut; the same hoist, unchanged, with its gate open and the platform empty. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+Not in the game yet. Pictures: station, car, track; trestle, hoist shut, hoist open. The track is seen from straight above and fits the game's view. The other five are drawn at an angle, not from the front. The station and the hoists stand alone, so judge them in the game; the car and the trestle's rails run diagonally and will not line up with the upright track.
+
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not
