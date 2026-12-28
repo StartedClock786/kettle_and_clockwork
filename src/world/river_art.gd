@@ -83,7 +83,7 @@ func _process(delta: float) -> void:
 		_things.position.y = BOB * sin(Time.get_ticks_msec() / 900.0)
 		drift.step(delta)
 		for node: Node in _woods.get_children():
-			(node as RiverWood).follow(drift, BOB)
+			(node as RiverWood).follow(BOB)
 
 
 func _physics_process(_delta: float) -> void:
@@ -235,6 +235,7 @@ func _float_wood() -> void:
 	for w: RiverDrift.Wood in drift.woods:
 		var node := RiverWood.new()
 		node.wood = w
+		node.drift = drift
 		node.sheet = _sheet
 		node.material = mat
 		_woods.add_child(node)

@@ -1,7 +1,8 @@
 class_name RiverWood
 extends Node2D
 ## Draws one piece of floating wood of [RiverDrift]: the painted picture, and
-## once it is broken its two halves drifting apart, splinters and drops.
+## once it is broken its two halves and the splinters, which drift on with the
+## river, and a burst of drops.
 
 ## Where the halves part, from top to bottom, in shares of the picture.
 const CUT: Array[Vector2] = [Vector2(0.54, 0), Vector2(0.45, 0.25), Vector2(0.55, 0.4),
@@ -14,14 +15,16 @@ const DROPS: int = 14
 const GRAVITY: float = 300.0
 
 var wood: RiverDrift.Wood
+var drift: RiverDrift
 var sheet: Texture2D
 
 var _was_broken: bool = false
 
 
-func follow(drift: RiverDrift, bob: float) -> void:
+func follow(bob: float) -> void:
 	position = wood.at + Vector2(0.0, bob * sin(Time.get_ticks_msec() / 900.0 + wood.number))
-	rotation = wood.angle
+	# Broken, each piece turns by itself.
+	rotation = wood.angle if wood.broken < 0.0 else 0.0
 	modulate.a = drift.shown(wood)
 	visible = modulate.a > 0.0
 	var is_broken: bool = wood.broken >= 0.0
@@ -31,45 +34,56 @@ func follow(drift: RiverDrift, bob: float) -> void:
 
 
 func _draw() -> void:
-	if wood == null or sheet == null:
+	if wood == null or drift == null or sheet == null:
 		return
 	if wood.broken < 0.0:
 		draw_texture_rect_region(sheet, Rect2(-RiverDrift.SIZE / 2.0, RiverDrift.SIZE),
 			Rect2(Vector2(RiverArt.THING_PX.x * wood.kind, 0), RiverArt.THING_PX), TINT)
 		return
 	var t: float = wood.broken
-	# Fast at first, then the water holds them.
+	# From where they lay, out into the river: fast at first, then slowly on.
 	var apart: float = 1.0 - exp(-t * 2.6)
+	for i: int in SPLINTERS:
+		_draw_splinter(i, t)
 	for side: int in 2:
 		var dir: float = -1.0 if side == 0 else 1.0
 		var middle := Vector2(dir * RiverDrift.SIZE.x / 4.0, 0)
-		draw_set_transform(middle + Vector2(dir * 15.0, -dir * 5.0) * apart, dir * 0.5 * apart)
+		var along: float = dir * (27.0 + 15.0 * (1.0 - exp(-t / 14.0)))
+		var there: Vector2 = drift.spot(wood, along) - wood.at
+		var turned: float = drift.way(wood, along) + dir * 0.22 \
+			+ 0.12 * sin(t * 0.5 + dir + wood.number)
+		# From a lying angle to the river's, the short way round.
+		draw_set_transform(middle.rotated(wood.angle).lerp(there, apart),
+			lerp_angle(wood.angle, turned, apart))
 		var points := PackedVector2Array()
 		var uvs := PackedVector2Array()
 		for share: Vector2 in _half(side):
 			points.append((share - Vector2(0.5, 0.5)) * RiverDrift.SIZE - middle)
 			uvs.append((share + Vector2(wood.kind, 0)) * RiverArt.THING_PX / sheet.get_size())
-		draw_colored_polygon(points, TINT.darkened(0.25 * clampf(t / RiverDrift.BREAK_TIME, 0.0, 1.0)), uvs, sheet)
-	# What flies does so up the screen, however the wood lay.
-	for i: int in SPLINTERS + DROPS:
-		var chip: bool = i < SPLINTERS
-		var out: Vector2 = Vector2.from_angle(TAU * _spread(i, 0.618034)) * Vector2(1.0, 0.6)
+		draw_colored_polygon(points, TINT, uvs, sheet)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	for i: int in DROPS:
 		var rise: float = 60.0 + 70.0 * _spread(i, 0.569840)
-		var air: float = 2.0 * rise / GRAVITY
-		if t > air and not chip:
+		if t > 2.0 * rise / GRAVITY:
 			continue
-		var fly: float = minf(t, air)
-		var reach: float = (25.0 + 45.0 * _spread(i, 0.754878)) * fly + 5.0 * maxf(t - air, 0.0)
-		var at: Vector2 = out * (8.0 + reach) - Vector2(0.0, rise * fly - GRAVITY * fly * fly / 2.0)
-		if chip:
-			draw_set_transform_matrix(Transform2D(-rotation, Vector2.ZERO)
-				* Transform2D(TAU * _spread(i, 0.324718) + 9.0 * fly, at))
-			var long: float = 4.0 + 6.0 * _spread(i, 0.430160)
-			draw_rect(Rect2(-long / 2.0, -1.6, long, 3.2), BARK)
-			draw_rect(Rect2(-long / 2.0 + 0.7, -0.9, long - 1.4, 1.3), PALE)
-		else:
-			draw_set_transform_matrix(Transform2D(-rotation, Vector2.ZERO))
-			draw_circle(at, 1.0 + 0.9 * _spread(i, 0.324718), Color(RiverSplash.FOAM, 0.8))
+		var out: Vector2 = Vector2.from_angle(TAU * _spread(i, 0.618034)) * Vector2(1.0, 0.6)
+		draw_circle(out * (8.0 + (25.0 + 45.0 * _spread(i, 0.754878)) * t)
+			- Vector2(0.0, rise * t - GRAVITY * t * t / 2.0),
+			1.0 + 0.9 * _spread(i, 0.324718), Color(RiverSplash.FOAM, 0.8))
+
+
+## One splinter: it flies up, lands in the river and floats along.
+func _draw_splinter(i: int, t: float) -> void:
+	var rise: float = 60.0 + 70.0 * _spread(i, 0.569840)
+	var fly: float = minf(t, 2.0 * rise / GRAVITY)
+	var part: float = fly * GRAVITY / (2.0 * rise)
+	var along: float = RiverDrift.SPREAD * (2.0 * _spread(i, 0.618034) - 1.0)
+	var there: Vector2 = drift.spot(wood, along, 9.0 * (2.0 * _spread(i, 0.754878) - 1.0)) - wood.at
+	draw_set_transform(there * part - Vector2(0.0, rise * fly - GRAVITY * fly * fly / 2.0),
+		TAU * _spread(i, 0.324718) + 9.0 * fly + 0.3 * sin(t * 0.6 + i))
+	var long: float = 4.0 + 6.0 * _spread(i, 0.430160)
+	draw_rect(Rect2(-long / 2.0, -1.6, long, 3.2), BARK)
+	draw_rect(Rect2(-long / 2.0 + 0.7, -0.9, long - 1.4, 1.3), PALE)
 
 
 static func _half(side: int) -> PackedVector2Array:

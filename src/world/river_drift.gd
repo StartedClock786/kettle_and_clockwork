@@ -4,7 +4,8 @@ extends RefCounted
 ## great falls, drifts down the shallow river, under the Stair Bridge, turns
 ## south in the east river, passes the drawbridge and leaves over the edge of
 ## the map, where no camera sees it go. Then it starts again at the falls.
-## A blow breaks it: the pieces drift apart and sink, and new wood follows.
+## A blow breaks it: the pieces drift on, each with the river, and leave the
+## same way; only then does it come back whole.
 ##
 ## Pure: time is passed in, and it never touches the game's random numbers.
 ## [RiverArt] feeds it, [RiverWood] draws it. Looks only.
@@ -36,12 +37,13 @@ const HALF_LENGTH: float = 28.0
 const HALF_WIDTH: float = 11.0
 ## Where it comes from (behind the falls) and where it is out of sight.
 const SOURCE_Y: float = 6380.0
-const END_Y: float = 8096.0 + 50.0
+const END_Y: float = 8096.0 + 100.0
 ## Ways through the wide east river; the first lies near the quay.
 const LANES: Array[float] = [10950.0, 11240.0, 11090.0, 11390.0]
 const PACE: float = 30.0
 const EAST_PACE: float = 20.0
-const BREAK_TIME: float = 2.8
+## Broken, nothing floats farther than this ahead of or behind the middle.
+const SPREAD: float = 58.0
 ## New wood keeps this far behind the last.
 const GAP: float = 600.0
 ## It surfaces over this many px.
@@ -92,7 +94,7 @@ func step(delta: float) -> void:
 		w.gone += delta * lerpf(PACE, EAST_PACE, _east(w.at))
 		if w.broken >= 0.0:
 			w.broken += delta
-		if w.broken >= BREAK_TIME or w.gone >= _lanes[w.lane].get_baked_length():
+		if w.gone >= _lanes[w.lane].get_baked_length():
 			w.waiting = true
 			w.broken = -1.0
 			w.gone = 0.0
@@ -108,24 +110,40 @@ func break_up(w: Wood) -> bool:
 	return true
 
 
-## How much of it shows: it rises at the falls, and sinks once broken.
+## How much of it shows: it rises at the falls.
 func shown(w: Wood) -> float:
 	if w.waiting:
 		return 0.0
-	var sunk: float = clampf(w.broken / BREAK_TIME, 0.0, 1.0)
-	return clampf(w.gone / SURFACE, 0.0, 1.0) * (1.0 - smoothstep(0.45, 1.0, sunk))
+	return clampf(w.gone / SURFACE, 0.0, 1.0)
+
+
+## The water [param along] px ahead of [param w] (behind it below 0), and
+## [param across] px to the right of the middle: where a piece of it floats.
+func spot(w: Wood, along: float, across: float = 0.0) -> Vector2:
+	var at: Vector2 = _middle_at(w.lane, w.gone + along)
+	return at + Vector2.from_angle(way(w, along) + PI / 2.0) * across
+
+
+## Which way the river runs there.
+func way(w: Wood, along: float) -> float:
+	var lane: Curve2D = _lanes[w.lane]
+	var back: Vector2 = lane.sample_baked(maxf(w.gone + along - 24.0, 0.0))
+	var ahead: Vector2 = lane.sample_baked(w.gone + along + 24.0)
+	return (ahead - back).angle() if ahead != back else PI / 2.0
 
 
 func _place(w: Wood) -> void:
-	var lane: Curve2D = _lanes[w.lane]
-	var back: Vector2 = lane.sample_baked(maxf(w.gone - 24.0, 0.0))
-	var ahead: Vector2 = lane.sample_baked(w.gone + 24.0)
-	w.at = (back + ahead + lane.sample_baked(w.gone)) / 3.0
+	w.at = _middle_at(w.lane, w.gone)
 	# Lengthwise in the narrow water, with a slow sway; freer in the east river.
-	var way: float = (ahead - back).angle() if ahead != back else PI / 2.0
 	var free: float = _east(w.at)
-	w.angle = way * (1.0 - 0.6 * free) \
+	w.angle = way(w, 0.0) * (1.0 - 0.6 * free) \
 		+ lerpf(0.05, 0.45, free) * sin(w.gone / lerpf(55.0, 90.0, free) + w.number * 1.7)
+
+
+func _middle_at(lane_index: int, gone: float) -> Vector2:
+	var lane: Curve2D = _lanes[lane_index]
+	return (lane.sample_baked(maxf(gone - 24.0, 0.0)) + lane.sample_baked(maxf(gone, 0.0))
+		+ lane.sample_baked(maxf(gone + 24.0, 0.0))) / 3.0
 
 
 static func _east(at: Vector2) -> float:

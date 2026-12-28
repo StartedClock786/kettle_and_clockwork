@@ -49,20 +49,38 @@ func test_the_river_is_wide_enough_for_it_all_the_way() -> void:
 		d.woods.clear()
 
 
-func test_a_blow_breaks_it_once_and_new_wood_follows_with_room() -> void:
+func test_a_blow_breaks_it_once_and_the_pieces_drift_on_to_the_end() -> void:
 	var d := RiverDrift.new()
 	var w: RiverDrift.Wood = d.add(Vector2(6620, 6780), 0)
-	var near_falls: RiverDrift.Wood = d.add(Vector2(3400, 6750), 2)
 	assert_bool(d.break_up(w)).is_true()
 	assert_bool(d.break_up(w)).is_false()
-	for i: int in ceili(RiverDrift.BREAK_TIME / DT) + 1:
+	var last: float = 0.0
+	for i: int in int(600.0 / DT):
 		d.step(DT)
+		if w.waiting:
+			break
+		assert_float(w.broken).is_greater(0.0)
+		assert_float(d.shown(w)).is_equal(1.0)
+		last = d.spot(w, -RiverDrift.SPREAD).y
+		if i % 40 == 0 and w.at.y < 8000.0:
+			for along: float in [-RiverDrift.SPREAD, -42.0, 42.0, RiverDrift.SPREAD]:
+				for across: float in [-9.0, 9.0]:
+					var at: Vector2 = d.spot(w, along, across)
+					if not RiverCourse.BRIDGE.grow(40.0).has_point(at):
+						assert_float(RiverCourse.inside(at)).override_failure_message(str(at)).is_greater(4.0)
+	# The last splinter was below the map's edge (y 8096) before they went.
 	assert_bool(w.waiting).is_true()
-	assert_float(d.shown(w)).is_equal(0.0)
-	assert_bool(d.break_up(w)).is_false()
-	for i: int in int(30.0 / DT):
+	assert_float(last).is_greater(8096.0 + 6.0)
+
+
+func test_new_wood_is_whole_and_keeps_its_distance() -> void:
+	var d := RiverDrift.new()
+	var w: RiverDrift.Wood = d.add(Vector2(11090, 8090), 0)
+	var near_falls: RiverDrift.Wood = d.add(Vector2(3400, 6750), 2)
+	d.break_up(w)
+	for i: int in int(60.0 / DT):
 		d.step(DT)
-		if not w.waiting:
+		if w.is_whole():
 			break
 	assert_bool(w.is_whole()).is_true()
 	assert_float(near_falls.gone).is_greater_equal(RiverDrift.GAP)
