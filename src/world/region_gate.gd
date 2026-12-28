@@ -1,6 +1,6 @@
 class_name RegionGate
 extends Area2D
-## A walk-through gate to another scene (Camp east gate, Test Field west
+## A walk-through gate to another scene (the Citadel's camp gate, Test Field west
 ## gate). When any player's body enters it, the whole party goes to
 ## [member target_spawn] in [member target_scene]. Slice 2 plan section 4.1.
 ##

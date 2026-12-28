@@ -146,21 +146,24 @@ func test_region_sizes_match_the_plan() -> void:
 	assert_int(_region().clusters().size()).is_equal(8)  # chunk 6
 
 
-## Slice 3 chunk 16 (approved rule change): camp's east gate leads to the
+## Slice 3 chunk 16 (approved rule change): camp's way out leads to the
 ## Gilded Citadel; the Test Field is reached from F1 only.
-func test_camp_has_the_kettle_spot_an_east_gate_and_a_kettle_door() -> void:
+func test_camp_has_the_kettle_spot_and_one_way_out_the_kettle_pad() -> void:
 	_router.go_to(WorldMap.CAMP, &"camp_fire")
 	var kettle: Array[KettleSpot] = []
 	_region()._collect(_region(), kettle, KettleSpot)
 	assert_int(kettle.size()).is_equal(1)
-	# The gate and the kettle pad both lead out (user, 26 Dec 2026).
-	assert_int(_region().gates().size()).is_equal(2)
+	# Only the kettle pad leads out (user, 28 Dec 2026).
+	assert_int(_region().gates().size()).is_equal(1)
 	assert_object(_region().get_node("KettleDoor") as CampDoor).is_not_null()
 	for way: RegionGate in _region().gates():
 		assert_str(String(way.target_scene)).is_equal("citadel")
 		assert_str(String(way.target_spawn)).is_equal("camp_gate")
-	var gate: RegionGate = _region().get_node("EastGate") as RegionGate
-	assert_float(gate.global_position.x).is_greater(_region().world_size().x * 0.8)
+	# In the south-east corner, with its whole picture clear of the walls.
+	var pad: Vector2 = (_region().get_node("KettleDoor") as CampDoor).global_position
+	var corner: Vector2 = _region().world_size() - Vector2(32, 32)
+	assert_float(corner.x - pad.x).is_between(65.0, 130.0)
+	assert_float(corner.y - pad.y).is_between(35.0, 100.0)
 
 
 func test_field_has_a_west_gate_back_to_camp_and_a_campfire_near_it() -> void:
@@ -223,7 +226,7 @@ func test_a_scene_change_saves() -> void:
 	assert_int(_on_disk().wallet.cores).is_equal(2)
 
 
-func test_walking_into_the_camp_gate_goes_to_the_citadel_camp_gate() -> void:
+func test_walking_onto_the_camp_pad_goes_to_the_citadel_camp_gate() -> void:
 	var camp: Region = _start()
 	var gate: RegionGate = camp.gates()[0]
 	_p1().global_position = gate.global_position

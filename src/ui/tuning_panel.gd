@@ -313,7 +313,7 @@ func go_to_lab() -> void:
 
 
 ## Takes the party to the Test Field's west entry (deferred). Since Slice 3
-## chunk 16 camp's east gate leads to the Citadel, so this is the only way
+## chunk 16 camp's way out leads to the Citadel, so this is the only way
 ## there (section 4.15). HP carries as through a gate; nothing rests.
 func go_to_test_field() -> void:
 	close()
