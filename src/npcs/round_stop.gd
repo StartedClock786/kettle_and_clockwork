@@ -13,3 +13,6 @@ extends Marker2D
 ## It goes in through a door here: out of sight, out of danger and not to be
 ## talked to until it comes out again.
 @export var indoors: bool = false
+## It catches fish here ([CitizenCatch]) and stays until that is done; then it
+## stays for [member pause]. One stop of a round at most.
+@export var catches: bool = false

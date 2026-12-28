@@ -56,6 +56,8 @@ var bubble: SpeechBubble
 var body_sprite: ActorSprite
 ## The talk with it, or null.
 var talk: CitizenTalk = null
+## Its work at the river, or null (only the eel lady has any).
+var catching: CitizenCatch = null
 
 ## Where it looks at each stop of its round.
 var _looks: Array[StringName] = []
@@ -101,6 +103,7 @@ func setup() -> void:
 	var pauses: Array[float] = []
 	var shelters: Array[bool] = []
 	_looks = []
+	var catch_stop: int = -1
 	for child: Node in get_children():
 		var marker: Marker2D = child as Marker2D
 		if marker == null:
@@ -114,6 +117,11 @@ func setup() -> void:
 		pauses.append(stop.pause if stop != null else -1.0)
 		shelters.append(stop != null and stop.indoors)
 		_looks.append(stop.look if stop != null else &"")
+		if stop != null and stop.catches:
+			catch_stop = points.size() - 1
+	if catch_stop >= 0 and catching == null:
+		catching = CitizenCatch.create(self, catch_stop)
+		add_child(catching)
 	brain = CitizenBrain.new(area, points, spread_seed)
 	brain.pauses = pauses
 	brain.shelters = shelters
@@ -121,6 +129,8 @@ func setup() -> void:
 	# A round that starts behind a door starts out of sight. Every load of the
 	# region begins here, also when a hero has just left that house.
 	brain.start_at(global_position)
+	if catching != null:
+		catching.tell(brain)
 	modulate.a = 0.0 if is_indoors() else 1.0
 	_update_solid()
 	if talk != null:
@@ -133,7 +143,8 @@ func _update_solid() -> void:
 
 
 func art() -> StringName:
-	return art_id if art_id != &"" else citizen_id
+	var plain: StringName = art_id if art_id != &"" else citizen_id
+	return catching.art(plain) if catching != null else plain
 
 
 func _process(_delta: float) -> void:
@@ -145,6 +156,12 @@ func _process(_delta: float) -> void:
 ## line shows, at the nearest one; and afterwards where it looked before (plan
 ## section 2 row 29). At a stop of its round it looks where that stop says.
 func update_sprite() -> void:
+	if catching != null:
+		catching.update_view()
+		if catching.is_working() and body_sprite.art_id == CitizenCatch.CATCH:
+			catching.update_pose(talk.partner() if is_talking() else null)
+			_looked = &""
+			return
 	body_sprite.update_pose(velocity)
 	if not body_sprite.is_shown():
 		return
@@ -198,7 +215,11 @@ func process_tick(delta: float) -> void:
 		return
 	brain.configure(Tuning.citizens)
 	var was_scattering: bool = brain.is_scattering()
+	if catching != null:
+		catching.tell(brain)
 	var motion: Vector2 = brain.step(global_position, delta, _awake_enemy_positions())
+	if catching != null:
+		catching.process_tick(delta)
 	_report(was_scattering)
 	var from: Vector2 = global_position
 	BodyMotion.move(self, motion)
@@ -229,7 +250,8 @@ func notice_hit(at: Vector2) -> void:
 		return
 	brain.configure(Tuning.citizens)
 	var was_scattering: bool = brain.is_scattering()
-	brain.hear_hit(global_position, at)
+	if brain.hear_hit(global_position, at) and catching != null:
+		catching.startle()
 	_report(was_scattering)
 
 

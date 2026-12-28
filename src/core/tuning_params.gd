@@ -478,6 +478,11 @@ static func _slice3_citizens() -> Array[TuningParam]:
 		TuningParam.of("citizens", "ambient_radius", 0.0, 300.0, 5.0),
 		TuningParam.of("citizens", "ambient_interval", 0.0, 120.0, 1.0),
 		TuningParam.of("citizens", "ambient_line_time", 0.1, 10.0, 0.1),
+		TuningParam.of("citizens", "catch_eel", 0.0, 100.0, 1.0),
+		TuningParam.of("citizens", "catch_roach", 0.0, 100.0, 1.0),
+		TuningParam.of("citizens", "catch_trout", 0.0, 100.0, 1.0),
+		TuningParam.of("citizens", "catch_count", 1.0, 10.0, 1.0, true),
+		TuningParam.of("citizens", "catch_wait", 0.2, 10.0, 0.1),
 	]
 	for p: TuningParam in out:
 		p.in_group(CITIZENS)

@@ -6,7 +6,8 @@ it where ArtCatalog looks for it.
   python3 tools/sprites/build_art.py [work folder]
 
 Figures: sprites.json (sprite_cleanup.py). Ground: wharf_ground.json
-(ground_tiles.py). Houses: houses.json (house_kit.py). Camps: camp_art.py. Previews and the report
+(ground_tiles.py). Houses: houses.json (house_kit.py). Camps: camp_art.py. The eel lady's
+fish and basket: eel_lady_art.py. Previews and the report
 stay in the work folder (default: tools/sprites/out). Import the project in
 Godot afterwards (opening the editor does it).
 """
@@ -18,6 +19,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance
 
 import camp_art
+import eel_lady_art
 import ground_tiles
 import house_kit
 import sprite_cleanup
@@ -74,6 +76,7 @@ def build(here, assets, out):
     if houses.exists():
         needed += [here / f for f in house_kit.sources(houses)]
     needed += [here / "source" / n for n in ("wharf_stairs.png",)]
+    needed += [here / f for f in eel_lady_art.sources()]
     missing = [p.name for p in needed if not p.exists()]
     if missing:
         sys.exit("Missing in %s: %s" % (here / "source", ", ".join(missing)))
@@ -84,6 +87,8 @@ def build(here, assets, out):
     pictures.update(house_kit.build(here / "houses.json"))
     pictures["bridge_post"] = bridge_post(here / "source" / "wharf_stairs.png")
     pictures["bridge_rail"] = bridge_rail(here / "source" / "wharf_stairs.png")
+
+    states = eel_lady_art.build(out / "people")
 
     for char in characters:
         name, folder = char["name"], char.get("folder", "")
@@ -101,6 +106,11 @@ def build(here, assets, out):
         folder = assets / "props" / name
         folder.mkdir(parents=True, exist_ok=True)
         picture.save(folder / (name + "_idle.png"))
+    for name, strips in states.items():
+        folder = assets / "props" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        for state, picture in strips.items():
+            picture.save(folder / f"{name}_{state}.png")
     print("Copied to", assets)
 
 
