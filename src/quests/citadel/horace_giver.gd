@@ -62,6 +62,7 @@ func _ready() -> void:
 		dialogue_file = OverQuota.DIALOGUE
 	start_title = "horace"
 	draw_body = false
+	quest_mark_height = 68.0  # over his cap
 	super._ready()
 	queue_redraw()
 
