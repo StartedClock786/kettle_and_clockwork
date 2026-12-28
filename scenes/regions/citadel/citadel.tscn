@@ -1038,36 +1038,50 @@ y_sort_enabled = true
 position = Vector2(3900, 6934)
 script = ExtResource("33")
 art_id = &"customs_house_front"
-footprint = Rect2(-192, -64, 384, 64)
+footprint = Rect2(-192, -64, 384, 96)
+doorway = Vector2(64, 32)
 fades = true
 
 [node name="LeakyLedgerFront" type="Node2D" parent="Fronts"]
 position = Vector2(1904, 6368)
 script = ExtResource("33")
 art_id = &"leaky_ledger_front"
-footprint = Rect2(-144, -64, 288, 64)
+footprint = Rect2(-144, -64, 288, 96)
+doorway = Vector2(64, 32)
 fades = true
 
 [node name="EelMongersShackFront" type="Node2D" parent="Fronts"]
 position = Vector2(7024, 6368)
 script = ExtResource("33")
 art_id = &"eel_mongers_shack_front"
-footprint = Rect2(-144, -64, 288, 64)
+footprint = Rect2(-144, -64, 288, 96)
+doorway = Vector2(64, 32)
 fades = true
 
 [node name="BargeesFlophouseFront" type="Node2D" parent="Fronts"]
 position = Vector2(8304, 6368)
 script = ExtResource("33")
 art_id = &"bargees_flophouse_front"
-footprint = Rect2(-192, -64, 384, 64)
+footprint = Rect2(-192, -64, 384, 96)
+doorway = Vector2(64, 32)
 fades = true
 
 [node name="KnotExactlyFront" type="Node2D" parent="Fronts"]
 position = Vector2(10640, 6368)
 script = ExtResource("33")
 art_id = &"knot_exactly_front"
-footprint = Rect2(-144, -64, 288, 64)
+footprint = Rect2(-144, -64, 288, 96)
+doorway = Vector2(64, 32)
 fades = true
+
+[node name="FrontThings" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="EelBarrel" type="Node2D" parent="FrontThings"]
+position = Vector2(6960, 6414)
+script = ExtResource("33")
+art_id = &"eel_barrel"
+footprint = Rect2(-16, -14, 32, 14)
 
 [node name="Doors" type="Node2D" parent="."]
 y_sort_enabled = true

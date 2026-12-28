@@ -26,6 +26,9 @@ houses.json holds:
                on each other, each in the middle of the one below
       "tilt"   degrees the house leans to the left
       "game"   false: a picture only, not in the game yet
+  "things"  single pieces that stand on the ground before a house, each a picture
+            of its own, so a hero can pass before them: "width" of the piece,
+            "frame" [width, height], "foot" its lower edge from the frame's top.
 
     python3 tools/sprites/house_kit.py out/      # every house as a picture
 """
@@ -165,6 +168,15 @@ class Kit:
                 roof.paste(art.crop((0, 0, wide, foot)), (0, up - foot))
         return walls, roof
 
+    def thing(self, name):
+        """A single piece in the middle of its frame, standing on its foot."""
+        cfg = self.cfg["things"][name]
+        art, width = self.pieces[cfg["piece"]], cfg["width"]
+        img = scaled(art, width, round(art.shape[0] * width / art.shape[1]))
+        out = Image.new("RGBA", tuple(cfg["frame"]))
+        self._lay(out, img, (out.width - img.width) // 2, cfg["foot"] - img.height)
+        return out
+
     def _roof(self, name):
         return self.roofs[name[:-1]][:, ::-1] if name.endswith("~") else self.roofs[name]
 
@@ -243,6 +255,8 @@ def build(config=HERE / "houses.json"):
         if "stack" in house:
             walls, out[name + "_roof"] = kit.storeys(name)
             out.update({f"{name}_wall_{i + 1}": wall for i, wall in enumerate(walls)})
+    for name in kit.cfg.get("things", {}):
+        out[name] = kit.thing(name)
     return out
 
 
