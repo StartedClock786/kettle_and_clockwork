@@ -45,6 +45,7 @@ npc_id = &"eel_mongers_shack_keeper"
 speaker_name = "Eel-Monger"
 start_title = "eel_mongers_shack"
 body_color = Color(0.413, 0.750, 0.511, 1)
+art_id = &"citizen_eel_seller"
 
 [node name="ShopGag" type="Area2D" parent="."]
 position = Vector2(160, 120)

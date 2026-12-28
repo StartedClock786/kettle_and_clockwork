@@ -175,3 +175,67 @@ func test_configure_reads_live_values() -> void:
 	b.configure(t)
 	var motion: Vector2 = b.step(Vector2(100, 100), 1.0)
 	assert_float(motion.x).is_equal_approx(100.0, 0.001)
+
+
+# --- the daily round (user, 28 Dec 2026) ---
+
+func _round(points: Array[Vector2], pauses: Array[float], shelters: Array[bool] = []) -> CitizenBrain:
+	var b := CitizenBrain.new(Rect2(), points)
+	b.pauses = pauses
+	b.shelters = shelters
+	return b
+
+
+func test_it_walks_round_a_corner_without_standing_still() -> void:
+	var b: CitizenBrain = _round([Vector2(100, 0), Vector2(100, 100), Vector2.ZERO], [0.0, 2.0, 2.0])
+	var pos := Vector2.ZERO
+	for i: int in 239:
+		var motion: Vector2 = b.step(pos, 1.0 / 60.0)
+		# Never a tick without a step; across the corner it is a little shorter.
+		assert_float(motion.length()).is_between(0.5, 50.0 / 60.0 + 0.001)
+		pos += motion
+	assert_float(pos.x).is_equal_approx(100.0, 0.01)
+	assert_float(pos.y).is_greater(98.0)
+
+
+func test_it_stays_at_a_stop_for_as_long_as_the_stop_says() -> void:
+	var b: CitizenBrain = _round([Vector2.ZERO, Vector2(100, 0)], [6.0, 2.0])
+	b.step(Vector2.ZERO, 0.1)
+	assert_bool(b.is_pausing()).is_true()
+	for i: int in 59:
+		b.step(Vector2.ZERO, 0.1)
+	assert_bool(b.is_pausing()).is_true()
+	b.step(Vector2.ZERO, 0.11)
+	assert_bool(b.is_pausing()).is_false()
+	assert_int(b.target_index).is_equal(1)
+
+
+func test_indoors_nothing_scares_it_and_it_waits_until_the_street_is_clear() -> void:
+	var b: CitizenBrain = _round([Vector2.ZERO, Vector2(100, 0)], [1.0, 1.0], [true, false])
+	b.step(Vector2.ZERO, 0.1)
+	assert_bool(b.is_sheltered()).is_true()
+	assert_bool(b.hear_hit(Vector2.ZERO, Vector2(10, 0))).is_false()
+	for i: int in 50:
+		b.step(Vector2.ZERO, 0.1, [Vector2(50, 0)])
+	assert_bool(b.is_sheltered()).is_true()
+	assert_bool(b.is_scattering()).is_false()
+	for i: int in 31:
+		b.step(Vector2.ZERO, 0.1)
+	assert_bool(b.is_sheltered()).is_false()
+
+
+func test_a_stop_it_cannot_reach_is_skipped() -> void:
+	var b: CitizenBrain = _round([Vector2(100, 0), Vector2(0, 100)], [1.0, 1.0])
+	for i: int in 12:
+		b.step(Vector2.ZERO, 0.1)  # a wall: it never moves
+	assert_int(b.target_index).is_equal(1)
+
+
+func test_after_a_fright_it_rejoins_its_round_where_that_is_nearest() -> void:
+	var b: CitizenBrain = _round([Vector2.ZERO, Vector2(1000, 0), Vector2(1000, 1000), Vector2(0, 1000)],
+		[1.0, 1.0, 1.0, 1.0])
+	b.alarm(Vector2(500, 500))
+	var pos := Vector2(900, 700)  # beside the leg that ends at the third stop
+	b.step(pos, b.calm_time + 0.1)
+	assert_bool(b.is_scattering()).is_false()
+	assert_int(b.target_index).is_equal(2)

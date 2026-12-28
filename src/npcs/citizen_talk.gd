@@ -1,0 +1,66 @@
+class_name CitizenTalk
+extends Talkable
+## The talk with a [Citizen]: the usual prompt and dialogue box, on an area the
+## citizen carries along. It draws nothing itself. The lines are in
+## [constant DIALOGUE], one title per citizen id, with another line for each
+## hero. A talk gives and takes nothing.
+##
+## Interact picks a citizen only when nothing else is in reach
+## ([method Player.try_interact]), so a passer-by never gets between a player
+## and a quest.
+
+const DIALOGUE: String = "res://dialogue/citadel/citizens.dialogue"
+## Reaches a player's sensor (24 px) as far out as the prompt shows (56 px):
+## with somebody who walks, a prompt that does nothing yet is a nuisance.
+const REACH: float = 32.0
+
+var citizen: Citizen
+
+
+static func create(p_citizen: Citizen) -> CitizenTalk:
+	var talk := CitizenTalk.new()
+	talk.name = "Talk"
+	talk.citizen = p_citizen
+	talk.npc_id = p_citizen.citizen_id
+	talk.speaker_name = p_citizen.speaker_name
+	talk.start_title = String(p_citizen.citizen_id)
+	talk.dialogue_file = DIALOGUE
+	talk.draw_body = false
+	return talk
+
+
+func _ready() -> void:
+	super._ready()
+	((get_node(^"CollisionShape2D") as CollisionShape2D).shape as CircleShape2D).radius = REACH
+	remove_from_group(&"poi")
+
+
+func mark_height(today: float, gap: float) -> float:
+	return ArtCatalog.mark_height(citizen.art(), today, gap)
+
+
+## The citizen's art changed: the prompt and the "…" go over its head again.
+func place_marks() -> void:
+	_place_marks()
+
+
+## Whether it can be talked to now (not while it runs or is indoors).
+func set_available(on: bool) -> void:
+	if on == is_in_group(&"interactables"):
+		return
+	if on:
+		add_to_group(&"interactables")
+	else:
+		remove_from_group(&"interactables")
+		_prompt.hide()
+
+
+func update_prompt() -> void:
+	if is_in_group(&"interactables"):
+		super.update_prompt()
+
+
+func interact(player: Player) -> DialogueBox:
+	if not is_in_group(&"interactables"):
+		return null
+	return super.interact(player)
