@@ -1067,7 +1067,7 @@ y_sort_enabled = true
 
 [node name="EelBarrel" type="Node2D" parent="FrontThings"]
 position = Vector2(6960, 6414)
-script = ExtResource("33")
+script = ExtResource("32")
 art_id = &"eel_barrel"
 footprint = Rect2(-16, -14, 32, 14)
 
