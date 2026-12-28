@@ -26,3 +26,13 @@ extends Resource
 @export var ambient_interval: float = 20.0
 ## How long a line stays in its bubble.
 @export var ambient_line_time: float = 3.0
+
+@export_group("Catching")
+## The eel lady's catch (Eel Lady Plan, part 1): how the kinds share it.
+@export var catch_eel: float = 70.0
+@export var catch_roach: float = 20.0
+@export var catch_trout: float = 10.0
+## Fish per trip.
+@export var catch_count: int = 5
+## Seconds she waits with her hands in the water, on average.
+@export var catch_wait: float = 1.8

@@ -51,6 +51,9 @@ var challenges_failed: Array[StringName] = []
 ## Campfire id -> player index -> hero id -> HP its Banked Embers have given
 ## since the last rest (Slice 4.5 plan section 4.4).
 var embers_given: Dictionary = {}
+## Citizen id -> its [CatchTrip], while the party is in another scene than one
+## who is out catching fish (the eel lady). Gone after a rest in camp.
+var trips: Dictionary[StringName, CatchTrip] = {}
 ## Player index -> index of the active hero, carried with [member party_hp]
 ## across scene changes.
 var party_active: Dictionary = {}
@@ -663,6 +666,7 @@ func reset_session() -> void:
 	parties.clear()
 	near_camp_door = &""
 	embers_given.clear()
+	trips.clear()
 	party_hp.clear()
 	party_active.clear()
 	clusters_cleared.clear()
@@ -982,6 +986,7 @@ func rest_at(campfire_id: StringName, region_id: StringName) -> void:
 	data.until_rest.clear()
 	data.tonics = CampLevels.tonics_after_rest(data.campfire_level, data.tonics)
 	if region_id == WorldMap.CAMP:
+		trips.clear()
 		clusters_cleared.clear()
 		runner_escaped.clear()
 		challenges_failed.clear()

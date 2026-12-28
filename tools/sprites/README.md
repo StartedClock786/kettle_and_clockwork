@@ -52,6 +52,9 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `house_kit.py` with `houses.json`: puts houses together from building blocks
   (`kit_*.png`). A new house is a new recipe there, no code; the file's head
   explains the recipe. `python3 tools/sprites/house_kit.py out/` shows them all.
+- `eel_lady_art.py`: the river fish, the eel lady's basket on the ground, and the
+  front of the basket on her head, which hides half of the fish in it. Run it by
+  itself after a new `fish_eel_painted.png`.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
 Chunk 3's enemies are in with what is painted so far. When a missing sheet

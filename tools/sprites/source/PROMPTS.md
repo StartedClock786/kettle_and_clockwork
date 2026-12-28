@@ -391,3 +391,43 @@ the bank on both sides of them (second row, first picture). The Leaky Ledger's f
 ## brute_*.png, vampire_*.png
 
 December 2026, before prompts were recorded.
+
+## eel_seller_empty_painted.png, eel_seller_empty.png
+
+Reference: `citizen_eel_seller.png`
+
+> The same old woman as in the reference, unchanged in every detail, same style, same size, same proportions and the same poses. Only one thing is different: the wide, flat basket on top of her head is completely empty, no eels in it and none hanging over its edge, only the bare woven wicker and its low rim. She steadies it with both hands, the same way in every frame. Sprite sheet of this one woman, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No eels, no fish, no text, no ground shadow, no effects.
+
+The left row's third picture faced right, and both strides from the side were the same. Repaired by `people_steps.py`: the left row is the right one flipped.
+
+## eel_seller_catch.png
+
+Reference: `citizen_eel_seller.png`, `eel_seller_empty.png`
+
+> The same old woman as in the references, unchanged in every detail, same style and proportions, but without the basket on her head: her faded blue headscarf is fully visible. She catches fish with her bare hands, but no fish is ever visible: her hands are empty in every picture. Sprite sheet, exactly 3 rows, 7 separate pictures. Rows 1 and 2, 3 pictures each, six full-body figures of this one woman, all at the same scale, exact side view facing right, feet planted apart and on the same line in each row. Row 1: 1 standing upright, looking down at the ground in front of her, hands ready; 2 bent forward at the hips, both hands stretched down to the ground in front of her feet, waiting, fingers open; 3 the same bent pose, both hands snapped shut, elbows pulled up a little, gripping. Row 2: 4 half upright, both arms stretched forward to the right at belly height, clear of her body, one hand a little above the other, both closed as if gripping something slippery; 5 the same grip in the same place, she leans back and squints as if it were wriggling; 6 standing upright, both hands raised together in front of her at chest height, closed as if holding something up by its end, with a proud little smile. Nothing in her hands, and empty space below them. Row 3, no person, 1 picture: her wide, flat wicker basket alone, standing on the ground, completely empty, seen from the front and slightly above, so that its inside is clearly visible behind the front rim. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No fish, no eels, no water, no splashes, no text, no ground shadow, no effects.
+
+Used as painted. The game puts the fish into her hands and flips her for the left.
+
+## fish_trout.png
+
+Reference: `citizen_eel_seller.png` (style), `wharf_water_2.png` (colours)
+
+> Same art style, outline, shading and level of detail as the reference images. A plump brown river trout, seen from straight above, looking down on its back: olive brown back with dark spots, paler golden sides just visible, two small side fins spread out, a broad tail. A little lighter than the dark river water in the reference, so it stands out on it. Bold, simple shape, easy to recognise at a very small size. Sprite sheet of this one fish, exactly 4 rows of 3 pictures, 12 fish, all the same size, each at least 200 pixels long. Row 1: the head points exactly to the right. Row 2: the head points exactly to the left. Row 3: the head points exactly to the top of the picture. Row 4: the head points exactly to the bottom of the picture. In each row: 1 body straight; 2 swimming, the tail bent to one side; 3 swimming, the tail bent to the other side. Pictures 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No water, no ripples, no bubbles, no text, no shadow, no effects.
+
+Used as painted.
+
+## fish_roach.png
+
+Reference: `fish_trout.png`, `wharf_water_2.png` (colours)
+
+> Same art style, outline, shading, level of detail and view from above as the fish in the first reference, but a clearly different kind of fish. A small, slim silver roach, seen from straight above, looking down on its back: blue-grey back, bright silver sides, small orange-red fins, a forked tail. Bold, simple shape, easy to recognise at a very small size. Sprite sheet of this one fish, exactly 4 rows of 3 pictures, 12 fish, all the same size, each at least 200 pixels long. Row 1: the head points exactly to the right. Row 2: the head points exactly to the left. Row 3: the head points exactly to the top of the picture. Row 4: the head points exactly to the bottom of the picture. In each row: 1 body straight; 2 swimming, the tail bent to one side; 3 swimming, the tail bent to the other side. Pictures 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No water, no ripples, no bubbles, no text, no shadow, no effects.
+
+Used as painted.
+
+## fish_eel_painted.png, fish_eel.png
+
+Reference: `citizen_eel_seller.png` (her eels), `fish_trout.png`
+
+> Same art style, outline, shading, level of detail and view from above as the fish in the second reference. A long, thin river eel like the ones in the basket in the first reference, seen from straight above, looking down on its back: smooth olive green back, a thin yellowish edge along both sides, a small pointed head, a tail that ends in a point. Light enough to stand out on dark river water. Bold, simple shape, easy to recognise at a very small size. Sprite sheet of this one eel, exactly 4 rows of 3 pictures, 12 eels, all the same size, each at least 200 pixels long, never curled up. Row 1: the head points exactly to the right. Row 2: the head points exactly to the left. Row 3: the head points exactly to the top of the picture. Row 4: the head points exactly to the bottom of the picture. In each row: 1 body almost straight; 2 swimming, the body in a gentle S-shaped wave; 3 swimming, the same wave mirrored, bending the other way. Pictures 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No water, no ripples, no bubbles, no text, no shadow, no effects.
+
+Both swimming pictures in the left row bent the same way, and the eel was as dark as the river. `eel_lady_art.py` flips the right row for it and makes the eel lighter.

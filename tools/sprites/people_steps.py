@@ -12,6 +12,7 @@ the figure to the side. Such a third picture is made again from the second one:
   apart is which leg is the far one, so that one is darker: the back leg in the
   second picture, the front leg in the third. "body" says whose body the third
   picture has: 2, or 3 where its own is good (the bargee's arms swing).
+- "flip": the whole row is that other row, flipped, after its repair.
 
 Reads `source/<name>_painted.png` and writes `source/<name>.png`.
 
@@ -34,6 +35,10 @@ REPAIRS = {
     "citizen_eel_seller": {
         RIGHT: {"far": 222, "body": 2},
         LEFT: {"far": 222, "body": 2},   # its third picture faced right
+    },
+    "eel_seller_empty": {
+        RIGHT: {"far": 222, "body": 2},
+        LEFT: {"flip": RIGHT},           # its third picture faced right
     },
     "citizen_mudlark": {
         FRONT: {"legs": 203}, BACK: {"legs": 203},
@@ -103,6 +108,10 @@ def shade_far(img, y, front_is_far, facing_right):
 def repair(sheet, rows):
     out = sheet.copy()
     for row, job in rows.items():
+        if "flip" in job:
+            for picture in (1, 2, 3):
+                cell(out, row, picture)[:] = cell(out, job["flip"], picture)[:, ::-1]
+            continue
         second = cell(sheet, row, 2)
         if "legs" in job:
             cell(out, row, 3)[:] = mirror_legs(second, job["legs"], job.get("blend", 0))

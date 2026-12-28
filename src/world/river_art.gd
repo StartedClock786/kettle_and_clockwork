@@ -200,7 +200,9 @@ static func _wades(figure: Node2D) -> bool:
 ## How wide the water closes round [param figure]'s feet.
 static func _girth(figure: Node2D) -> float:
 	var hero: Player = figure as Player
-	var broad: bool = figure is Heavy or (hero != null and hero.hero_sprite.art_id == &"brute")
+	var her: Citizen = figure as Citizen  # catching fish, she stands with her feet apart
+	var broad: bool = figure is Heavy or (hero != null and hero.hero_sprite.art_id == &"brute") \
+		or (her != null and her.catching != null and her.catching.is_working())
 	return RiverSplash.BROAD if broad else RiverSplash.SLIM
 
 
