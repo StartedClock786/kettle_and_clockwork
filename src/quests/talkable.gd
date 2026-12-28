@@ -12,6 +12,9 @@ extends Area2D
 ## A brass "?" ([QuestMark]) bobs over it while it has a quest to give.
 ## It is drawn as a placeholder unless [member draw_body] is off (when the
 ## owning NPC draws itself).
+##
+## People are solid for heroes ([PersonBody]); things you read are not
+## ([method is_person]).
 
 ## A conversation started with [param player].
 signal talk_started(player: Player)
@@ -92,6 +95,20 @@ func _ready() -> void:
 	body_sprite.art_changed.connect(_place_marks)
 	body_sprite.set_art(art_id)
 	_place_marks()
+	if is_person():
+		PersonBody.attach(self, func() -> Vector2:
+			return Vector2.ZERO if is_solid() else PersonBody.NOWHERE)
+
+
+## False for things you read or use (and ghosts): heroes walk through them.
+func is_person() -> bool:
+	return true
+
+
+## True while the person stands here in a hero's way: shown, and there to be
+## talked to.
+func is_solid() -> bool:
+	return is_visible_in_tree() and is_in_group(&"interactables")
 
 
 ## How high over the feet something floats ([method ArtCatalog.mark_height]).

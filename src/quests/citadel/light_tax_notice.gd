@@ -9,6 +9,10 @@ extends Talkable
 ## burnt notice is drawn as ash; a paid one stamped PAID.
 
 
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = LightTax.NOTICE

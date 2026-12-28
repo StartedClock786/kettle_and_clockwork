@@ -40,6 +40,10 @@ var ambush: Array[Enemy] = []
 var last_stamp: WorldStamp = null
 
 
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	var sid: String = String(HeritageTour.STOP_IDS[stop])
 	var k: String = "exhibit" if kind == Kind.EXHIBIT else "plaque"

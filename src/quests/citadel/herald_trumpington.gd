@@ -13,6 +13,11 @@ const CALL: String = "Call the bout"
 @export var arena_path: NodePath = ^"../EnGardeArena"
 
 
+## Also during a bout, when nobody can talk to him.
+func is_solid() -> bool:
+	return is_visible_in_tree()
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = EnGarde.HERALD

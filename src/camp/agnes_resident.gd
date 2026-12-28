@@ -7,9 +7,15 @@ extends CampResident
 
 const STRAIGHTEN_EVERY: float = 6.0
 const STRAIGHTEN_TIME: float = 1.0
+## Where she stands, behind her door.
+const BODY_AT := Vector2(28, -12)
 
 var door: AgnesDoor
 var _t: float = 0.0
+
+
+func body_spot() -> Vector2:
+	return BODY_AT
 
 
 func _init() -> void:
@@ -31,6 +37,6 @@ func _tick(delta: float) -> void:
 func _draw() -> void:
 	# Behind the door: Agnes and a shelf she keeps levelling.
 	var busy: bool = _t > STRAIGHTEN_EVERY - STRAIGHTEN_TIME
-	Agnes.draw_figure(self, Vector2(34.0 if busy else 28.0, -12))
+	Agnes.draw_figure(self, BODY_AT + Vector2(6.0 if busy else 0.0, 0))
 	draw_rect(Rect2(44, -42, 40, 5), Color(0.55, 0.42, 0.27))
 	draw_rect(Rect2(54, -50, 18, 7), Color(0.75, 0.3, 0.2))

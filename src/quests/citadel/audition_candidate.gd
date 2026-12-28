@@ -23,6 +23,11 @@ var trotting: bool = false
 var _trotted: float = 0.0
 
 
+## Also while it is still tied up, but not on its trot.
+func is_solid() -> bool:
+	return is_visible_in_tree() and not trotting
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = OverQuota.CANDIDATE_IDS[kind]

@@ -5,6 +5,10 @@ extends CampResident
 ## "Still my pistol, though."
 
 
+func body_spot() -> Vector2:
+	return PersonBody.NOWHERE
+
+
 func _init() -> void:
 	resident_id = &"gus_lantern"
 	line = "Still my pistol, though."

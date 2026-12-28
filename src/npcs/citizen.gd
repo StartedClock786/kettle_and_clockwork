@@ -5,7 +5,7 @@ extends CharacterBody2D
 ## awake enemies and landed player attacks, and says an ambient line in a
 ## speech bubble when a player comes close. It has no hurtbox: no attack can
 ## hurt it, and enemies only ever chase the [code]players[/code] group, so
-## nothing targets it. Beyond [member GlobalTuning.sim_radius] from every
+## nothing targets it. It and a hero cannot walk through each other. Beyond [member GlobalTuning.sim_radius] from every
 ## player it sleeps (no movement, no timers).
 ##
 ## With a [member speaker_name] a player can talk to it ([CitizenTalk]): it
@@ -25,7 +25,7 @@ signal scattered(citizen: Citizen)
 ## It went back to wandering after the calm time.
 signal calmed(citizen: Citizen)
 
-const BODY_RADIUS: float = 8.0
+const BODY_RADIUS: float = PersonBody.RADIUS
 const BUBBLE_OFFSET := Vector2(0, -38)
 ## Seconds to fade out of sight in a doorway, and back.
 const DOOR_TIME: float = 0.3
@@ -68,7 +68,7 @@ var _looked: StringName = &""
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	collision_layer = CollisionLayers.NPCS
-	collision_mask = CollisionLayers.WORLD | CollisionLayers.LOW_RAIL
+	collision_mask = CollisionLayers.WORLD | CollisionLayers.LOW_RAIL | CollisionLayers.PLAYERS
 	add_to_group(&"citizens")
 	add_to_group(&"poi")
 	var shape := CollisionShape2D.new()
@@ -122,8 +122,14 @@ func setup() -> void:
 	# region begins here, also when a hero has just left that house.
 	brain.start_at(global_position)
 	modulate.a = 0.0 if is_indoors() else 1.0
+	_update_solid()
 	if talk != null:
 		talk.set_available(not is_indoors())
+
+
+## Nobody bumps into someone who went in through a door.
+func _update_solid() -> void:
+	collision_layer = 0 if is_indoors() else CollisionLayers.NPCS
 
 
 func art() -> StringName:
@@ -185,6 +191,7 @@ func process_tick(delta: float) -> void:
 	sleeping = not SimRadius.awake(global_position, positions, Tuning.globals.sim_radius)
 	if sleeping:
 		return
+	PersonBody.let_out(self)
 	if is_talking():
 		velocity = Vector2.ZERO
 		_fade(delta)  # talked to in the doorway, it still comes fully into sight
@@ -193,8 +200,11 @@ func process_tick(delta: float) -> void:
 	var was_scattering: bool = brain.is_scattering()
 	var motion: Vector2 = brain.step(global_position, delta, _awake_enemy_positions())
 	_report(was_scattering)
+	var from: Vector2 = global_position
 	BodyMotion.move(self, motion)
-	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+	# How far it really came: held up by a hero, it stands.
+	velocity = (global_position - from) / delta if delta > 0.0 else Vector2.ZERO
+	_update_solid()
 	_fade(delta)
 	if is_indoors():
 		bubble.clear()

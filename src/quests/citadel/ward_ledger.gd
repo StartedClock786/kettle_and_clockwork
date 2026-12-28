@@ -10,6 +10,10 @@ extends Talkable
 const READ: String = "Read"
 
 
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = Collateral.LEDGER

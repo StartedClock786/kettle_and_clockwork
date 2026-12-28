@@ -35,6 +35,11 @@ var auto_step: bool = true
 var bubble: SpeechBubble
 
 
+## A ghost: heroes walk through him.
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = PendingDeceased.PENDLEWORTH

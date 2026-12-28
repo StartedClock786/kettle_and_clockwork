@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Slice 5 chunk 5: the painted city coach. It stands at all seven stops of the
 ## Citadel and nowhere else, on ground that is floor; the coachman and the map
-## post hide neither the horse nor the cabin; it is not solid and goes
+## post hide neither the horse nor the cabin; it is solid and goes
 ## see-through for a hero of either player behind it.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
@@ -60,7 +60,7 @@ func test_it_is_at_all_seven_stops_and_the_camp_keeps_its_cart() -> void:
 	assert_int(stops.size()).is_equal(7)
 	for s: CarriageStop in stops:
 		assert_bool(s.coach.picture.is_shown()).override_failure_message(s.stop_id).is_true()
-		assert_object(s.coach.body).is_null()
+		assert_object(s.coach.body).is_not_null()
 
 
 func test_wheels_hooves_and_map_post_are_on_floor() -> void:
@@ -105,3 +105,34 @@ func test_the_placeholder_comes_back_without_art() -> void:
 	var s: CarriageStop = _citadel()[0]
 	await get_tree().process_frame
 	assert_bool(s.coach.picture.is_shown()).is_false()
+
+
+func test_the_guide_leads_to_open_ground_beside_the_coach() -> void:
+	for s: CarriageStop in _citadel():
+		var at: Vector2 = Guide._middle_of(_region(), _region().district_at(s.global_position))
+		var grid: GuideGrid = _region().guide_grid()
+		grid.refresh()
+		assert_bool(grid.is_open(grid.cell_of(at))).override_failure_message(s.stop_id).is_true()
+
+
+func test_no_citizens_round_runs_into_a_coach() -> void:
+	var solids: Array[Rect2] = []
+	for s: CarriageStop in _citadel():
+		solids.append(Rect2(s.coach.global_position + s.coach.footprint.position,
+			s.coach.footprint.size).grow(Citizen.BODY_RADIUS))
+	var checked: int = 0
+	for node: Node in get_tree().get_nodes_in_group(&"citizens"):
+		var c: Citizen = node as Citizen
+		if not _region().is_ancestor_of(c):
+			continue
+		checked += 1
+		var round: Array[Vector2] = c.brain.waypoints
+		for i: int in round.size():
+			var a: Vector2 = round[i]
+			var b: Vector2 = round[(i + 1) % round.size()]
+			for k: int in ceili(a.distance_to(b) / 4.0) + 1:
+				var at: Vector2 = a.move_toward(b, k * 4.0)
+				for r: Rect2 in solids:
+					assert_bool(r.has_point(at)).override_failure_message(
+						"%s at %s" % [c.name, at]).is_false()
+	assert_int(checked).is_greater(30)
