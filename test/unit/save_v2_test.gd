@@ -219,8 +219,8 @@ func test_wrong_types_of_the_new_keys_take_defaults() -> void:
 	assert_same(back, SaveData.new())
 
 
-func test_version_five_is_refused() -> void:
-	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 5}")
+func test_version_six_is_refused() -> void:
+	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 6}")
 	assert_int(r.status).is_equal(SaveDecodeResult.Status.TOO_NEW)
 
 

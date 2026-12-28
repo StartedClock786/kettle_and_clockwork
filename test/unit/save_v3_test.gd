@@ -93,10 +93,10 @@ func test_wrong_values_of_the_new_keys_take_defaults() -> void:
 	assert_str(String(back.region(&"citadel").tobin_hero)).is_empty()
 
 
-func test_version_five_is_refused() -> void:
-	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 5}")
+func test_version_six_is_refused() -> void:
+	var r: SaveDecodeResult = SaveCodec.decode("{\"version\": 6}")
 	assert_int(r.status).is_equal(SaveDecodeResult.Status.TOO_NEW)
-	assert_int(r.file_version).is_equal(5)
+	assert_int(r.file_version).is_equal(6)
 
 
 # --- migration from Slice 3 (version 2) ---
