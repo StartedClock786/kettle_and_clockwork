@@ -62,6 +62,20 @@ extends Resource
 @export var salts_heal: float = 0.3
 @export var salts_safety: float = 1.5
 
+@export_group("The eel lady")
+## Three eels, eaten on the spot, and the share of max HP they heal. They stay
+## the weakest healing there is.
+@export var eels_price: int = 2
+@export var eels_heal: float = 0.1
+@export var eel_licence_price: int = 3
+## The points she needs for her next stage, and what earns them ([EelLady]).
+@export var eel_stage_points: int = 6
+@export var eel_rest_points: int = 2
+@export var eel_bought_points: int = 1
+@export var eel_licence_points: int = 2
+## Never a new stage in fewer rests than this.
+@export var eel_min_rests: int = 2
+
 @export_group("Gag items")
 @export var gag_eel_price: int = 5
 @export var gag_hat_price: int = 10
@@ -144,6 +158,10 @@ func good_price(id: StringName) -> int:
 			return soup_price
 		BrassGoods.CANDLE:
 			return candle_price
+		BrassGoods.EELS:
+			return eels_price
+		BrassGoods.EEL_LICENCE:
+			return eel_licence_price
 	return gag_price(id)
 
 
@@ -165,4 +183,8 @@ func good_effect(id: StringName) -> String:
 			return "+%d%% max HP for every hero until you rest." % roundi(soup_share * 100.0)
 		BrassGoods.CANDLE:
 			return "Your light at night reaches further until you rest."
+		BrassGoods.EELS:
+			return "Eaten on the spot: heals %d%% of max HP." % roundi(eels_heal * 100.0)
+		BrassGoods.EEL_LICENCE:
+			return "Hers, not yours. It does nothing for you."
 	return "Does nothing. Stands on the shelf at camp."

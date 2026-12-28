@@ -18,3 +18,5 @@ catch_roach = 20.0
 catch_trout = 10.0
 catch_count = 5
 catch_wait = 1.8
+net_min = 2
+net_max = 3

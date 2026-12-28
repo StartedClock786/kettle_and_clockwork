@@ -1060,6 +1060,80 @@
       "detail": 4
     },
     {
+      "name": "eel_seller_net",
+      "folder": "people",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/eel_seller_net.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle",
+              "swing",
+              "throw"
+            ],
+            [
+              "pull",
+              "haul",
+              "full"
+            ],
+            [
+              "x_net"
+            ]
+          ],
+          "anchor": [
+            [
+              [
+                147
+              ],
+              [
+                546
+              ],
+              [
+                840
+              ]
+            ],
+            [
+              [
+                164
+              ],
+              [
+                580
+              ],
+              [
+                992
+              ]
+            ],
+            [
+              [
+                1114
+              ]
+            ]
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
       "name": "citizen_mudlark",
       "folder": "people",
       "target_height": 40,

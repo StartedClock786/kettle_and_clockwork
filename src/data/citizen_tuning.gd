@@ -32,7 +32,11 @@ extends Resource
 @export var catch_eel: float = 70.0
 @export var catch_roach: float = 20.0
 @export var catch_trout: float = 10.0
-## Fish per trip.
+## Fish per trip. With the net she throws until she has at least this many.
 @export var catch_count: int = 5
-## Seconds she waits with her hands in the water, on average.
+## Seconds she waits with her hands in the water, or for the net to sink, on
+## average.
 @export var catch_wait: float = 1.8
+## Fish per throw of the net (stage 2), at least and at most.
+@export var net_min: int = 2
+@export var net_max: int = 3

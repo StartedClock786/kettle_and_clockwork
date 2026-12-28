@@ -155,7 +155,7 @@ func respawn_after_wipe() -> Region:
 	var fire: Campfire = region.campfire(game_state.data.respawn_campfire) \
 			if game_state != null else null
 	if fire != null:
-		region.rest_at(fire)
+		region.rest_at(fire, &"", true)
 	for p: Player in region.players():
 		if p.wipe_fade != null and not p.wipe_fade.is_playing():
 			p.wipe_fade.play()

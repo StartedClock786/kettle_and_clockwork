@@ -1,0 +1,267 @@
+extends GdUnitTestSuite
+## Eel Lady Plan part 2, the pure half: her points and stages ([EelLady]), the
+## save that keeps them, her two shop rows, and the round with the net
+## ([FishCatch]). Play is in test/slow/eel_lady_stages_test.gd.
+
+const DT: float = 1.0 / 60.0
+const C: StringName = &"citadel"
+const P := FishCatch.Phase
+
+var e: EconomyTuning
+
+
+func before_test() -> void:
+	e = EconomyTuning.new()
+
+
+# --- points and stages ---
+
+func _rests_to_stage_2(her: EelLady, buys: bool) -> int:
+	for n: int in range(1, 20):
+		if buys:
+			her.buy_eels()
+		if her.rest(e):
+			assert_int(her.stage).is_equal(2)
+			return n
+	return -1
+
+
+func test_three_rests_alone_and_two_with_eels_before_each() -> void:
+	assert_int(_rests_to_stage_2(EelLady.new(), false)).is_equal(3)
+	assert_int(_rests_to_stage_2(EelLady.new(), true)).is_equal(2)
+
+
+func test_the_licence_saves_a_rest_and_counts_once() -> void:
+	var her := EelLady.new()
+	assert_bool(her.pay_licence(e)).is_true()
+	assert_bool(her.pay_licence(e)).is_false()
+	assert_int(her.points).is_equal(2)
+	assert_int(_rests_to_stage_2(her, false)).is_equal(2)
+
+
+func test_eels_count_once_per_rest() -> void:
+	var her := EelLady.new()
+	assert_bool(her.buy_eels()).is_true()
+	assert_bool(her.buy_eels()).is_false()
+	assert_int(her.purchases).is_equal(1)
+	her.rest(e)
+	assert_int(her.points).is_equal(3)
+	assert_bool(her.buy_eels()).is_true()
+
+
+## However much is banked, a stage takes two rests.
+func test_never_a_stage_in_one_rest() -> void:
+	var her := EelLady.new()
+	her.points = 500
+	her.buy_eels()
+	her.pay_licence(e)
+	assert_bool(her.rest(e)).is_false()
+	assert_int(her.stage).is_equal(1)
+	assert_bool(her.rest(e)).is_true()
+	assert_int(her.stage).is_equal(2)
+	assert_int(her.rests).is_equal(0)
+
+
+func test_spare_points_carry_over() -> void:
+	var her := EelLady.new()
+	her.pay_licence(e)
+	_rests_to_stage_2(her, true)
+	assert_int(her.points).is_equal(2)
+
+
+## At the last stage built she saves for one more stage and no further.
+func test_at_the_last_stage_she_keeps_one_stages_worth() -> void:
+	var her := EelLady.new()
+	for i: int in 30:
+		her.buy_eels()
+		her.rest(e)
+	her.pay_licence(e)
+	assert_int(her.stage).is_equal(EelLady.LAST)
+	assert_int(her.points).is_equal(e.eel_stage_points)
+	assert_bool(her.raise_stage()).is_false()
+
+
+func test_every_number_is_tunable() -> void:
+	e.eel_stage_points = 10
+	e.eel_rest_points = 3
+	assert_int(_rests_to_stage_2(EelLady.new(), false)).is_equal(4)
+	e.eel_min_rests = 6
+	assert_int(_rests_to_stage_2(EelLady.new(), false)).is_equal(6)
+
+
+# --- the save ---
+
+func test_the_save_keeps_everything_about_her() -> void:
+	var data := SaveData.new()
+	data.eel_lady.stage = 2
+	data.eel_lady.points = 4
+	data.eel_lady.rests = 1
+	data.eel_lady.buy_eels()
+	data.eel_lady.licence = true
+	data.set_flag(EelLady.NET_TOLD, true)
+	var r: SaveDecodeResult = SaveCodec.decode(SaveCodec.encode(data))
+	assert_int(r.file_version).is_equal(5)
+	var her: EelLady = r.data.eel_lady
+	assert_array([her.stage, her.points, her.rests, her.bought, her.purchases, her.licence]) \
+		.is_equal([2, 4, 1, true, 1, true])
+	assert_bool(r.data.flag(EelLady.NET_TOLD)).is_true()
+	assert_dict(SaveCodec.to_dict(r.data)).is_equal(SaveCodec.to_dict(data))
+
+
+func test_old_saves_load_and_start_at_stage_1() -> void:
+	var v4: Dictionary = SaveCodec.to_dict(SaveFixture.full_save())
+	v4.erase("eel_lady")
+	v4["version"] = 4
+	var texts: Array[String] = [JSON.stringify(v4)]
+	for path: String in ["res://test/fixtures/slice2_save_v1.json",
+			"res://test/fixtures/slice3_save_v2.json", "res://test/fixtures/slice4_save_v3.json"]:
+		texts.append(FileAccess.get_file_as_string(path))
+	for i: int in texts.size():
+		var r: SaveDecodeResult = SaveCodec.decode(texts[i])
+		assert_int(r.status).is_equal(SaveDecodeResult.Status.OK)
+		assert_int(r.file_version).is_equal([4, 1, 2, 3][i])
+		var her: EelLady = r.data.eel_lady
+		assert_array([her.stage, her.points, her.rests, her.bought, her.purchases, her.licence]) \
+			.is_equal([1, 0, 0, false, 0, false])
+	# Nothing else of a version 4 save changes.
+	var back: Dictionary = SaveCodec.to_dict(SaveCodec.decode(texts[0]).data)
+	back.erase("eel_lady")
+	back["version"] = 4
+	assert_dict(back).is_equal(v4)
+
+
+func test_bad_values_are_clamped() -> void:
+	var her: EelLady = SaveCodec.decode(JSON.stringify({"version": 5,
+		"eel_lady": {"stage": 9, "points": -3, "rests": "x", "licence": 1}})).data.eel_lady
+	assert_array([her.stage, her.points, her.rests, her.licence]).is_equal([2, 0, 0, false])
+	assert_int(SaveCodec.decode("{\"version\": 5, \"eel_lady\": 7}").data.eel_lady.stage).is_equal(1)
+
+
+# --- the shop rows ---
+
+func test_her_rows_their_prices_and_when_they_are_sold_out() -> void:
+	var data := SaveData.new()
+	assert_array(BrassGoods.for_shop(&"eel_mongers_shack")).is_equal(
+		[GagItems.EEL, BrassGoods.EELS, BrassGoods.EEL_LICENCE])
+	assert_int(e.good_price(BrassGoods.EELS)).is_equal(2)
+	assert_int(e.good_price(BrassGoods.EEL_LICENCE)).is_equal(3)
+	assert_str(e.good_effect(BrassGoods.EELS)).contains("10%")
+	for id: StringName in [BrassGoods.EELS, BrassGoods.EEL_LICENCE]:
+		assert_bool(BrassGoods.give(data, id, C, 3)).is_true()
+		assert_bool(BrassGoods.give(data, id, C, 3)).is_false()
+	assert_array(data.gags_owned).is_empty()
+	data.eel_lady.rest(e)
+	assert_bool(BrassGoods.give(data, BrassGoods.EELS, C, 3)).is_true()
+	assert_bool(BrassGoods.give(data, BrassGoods.EEL_LICENCE, C, 3)).is_false()
+
+
+## Eels stay the weakest healing, by what is healed at once.
+func test_eels_heal_least() -> void:
+	assert_float(e.eels_heal).is_less(e.tonic_heal)
+	assert_float(e.eels_heal).is_less(e.soup_share)
+	assert_float(e.eels_heal).is_less(e.embers_heal)
+	assert_float(e.eels_heal).is_less(e.salts_heal)
+
+
+# --- the net ---
+
+func _tuning(count: int = 5) -> CitizenTuning:
+	var t := CitizenTuning.new()
+	t.catch_count = count
+	return t
+
+
+func _with_net() -> FishCatch:
+	var c := FishCatch.new()
+	c.sell(true)
+	return c
+
+
+func _run_until(c: FishCatch, t: CitizenTuning, phase: P) -> void:
+	for i: int in 6000:
+		if c.phase == phase:
+			return
+		c.step(DT, t)
+	fail("never came to phase %d" % phase)
+
+
+## Two or three fish a throw, both of them often; every fish in the net comes
+## into the basket, in that order, and she throws until she has enough.
+func test_several_fish_a_throw_and_all_of_them_into_the_basket() -> void:
+	var t: CitizenTuning = _tuning()
+	var sizes: Dictionary = {}
+	for trip: int in 60:
+		var c: FishCatch = _with_net()
+		c.dice.seed = trip
+		c.begin(t)
+		var landed: Array[StringName] = []
+		while c.is_working():
+			var held: Array[StringName] = c.in_net.duplicate()
+			var was: P = c.phase
+			assert_bool(c.on_ground).is_true()
+			assert_str(c.in_hand).is_empty()
+			c.step(DT, t)
+			if was == P.GRAB and c.phase == P.HOLD:
+				sizes[c.in_net.size()] = int(sizes.get(c.in_net.size(), 0)) + 1
+			if was == P.STOW and c.phase != P.STOW:
+				assert_int(landed.size()).is_less(5)  # no throw too many
+				landed.append_array(held)
+				assert_array(c.in_net).is_empty()
+				assert_array(c.basket).is_equal(landed)
+		assert_bool(c.done).is_true()
+		assert_int(c.basket.size()).is_between(5, 7)
+	assert_array(sizes.keys()).contains_exactly_in_any_order([2, 3])
+	for n: int in sizes.values():
+		assert_int(n).is_greater(30)
+
+
+func test_the_size_of_a_throw_is_tunable_and_the_shares_are_the_same() -> void:
+	var t: CitizenTuning = _tuning(1)
+	var on_disk: CitizenTuning = load("res://src/data/citizen_tuning.tres") as CitizenTuning
+	assert_array([on_disk.net_min, on_disk.net_max]).is_equal([2, 3])
+	t.net_min = 4
+	t.net_max = 4
+	t.catch_eel = 0.0
+	t.catch_roach = 0.0
+	var c: FishCatch = _with_net()
+	c.begin(t)
+	_run_until(c, t, P.NONE)
+	assert_array(c.basket).is_equal([FishCatch.TROUT, FishCatch.TROUT, FishCatch.TROUT, FishCatch.TROUT])
+
+
+func test_a_fright_at_every_step_of_the_throw_loses_only_what_is_in_the_net() -> void:
+	var t: CitizenTuning = _tuning()
+	for phase: P in P.values():
+		if phase == P.NONE:
+			continue
+		var c: FishCatch = _with_net()
+		c.begin(t)
+		if phase not in [P.PUT_DOWN, P.PICK_UP]:
+			_run_until(c, t, P.STOW)
+			_run_until(c, t, P.READY)
+		_run_until(c, t, phase)
+		var had: Array[StringName] = c.basket.duplicate()
+		c.startle(t)
+		assert_array(c.basket).is_equal(had)
+		assert_array(c.in_net).is_empty()
+		assert_bool(c.on_ground).is_false()
+		c.begin(t)
+		_run_until(c, t, P.NONE)
+		assert_bool(c.done).is_true()
+		assert_bool(c.net).is_true()
+		assert_array(c.basket.slice(0, had.size())).is_equal(had)
+		assert_int(c.basket.size()).is_greater_equal(5)
+
+
+## She takes the net along only from home.
+func test_the_net_changes_only_at_home() -> void:
+	var t: CitizenTuning = _tuning(1)
+	var c := FishCatch.new()
+	assert_bool(c.net).is_false()
+	c.begin(t)
+	_run_until(c, t, P.NONE)
+	assert_int(c.basket.size()).is_equal(1)
+	assert_bool(c.net).is_false()
+	c.sell(true)
+	assert_bool(c.net).is_true()
+	assert_array(c.basket).is_empty()

@@ -37,6 +37,18 @@ elif active_hero == "vampire"
 => END
 
 ~ citadel_citizen_03
+# The eel lady's news (Eel Lady Plan section 5) is the same here and in
+# citadel_interiors.dialogue. All of it is a draft, open to veto.
+if eel_news("net")
+	if eel_helped()
+		Eel-Monger: That net? Half of it's yours. The half with the holes.
+	else
+		Eel-Monger: See the net? New.
+		Eel-Monger: Did it all myself. Eel by eel.
+	do set_flag("eel_net_told")
+if eel_news("licence")
+	Eel-Monger: Three brass, just like that? The Citadel will think I'm somebody.
+	do set_flag("eel_licence_told")
 if boss_beaten()
 	Eel-Monger: Nobody's audited the eels all week.
 else

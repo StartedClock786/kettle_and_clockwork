@@ -78,6 +78,6 @@ func test_a_slice3_save_continues_and_is_written_back_as_the_current_version() -
 	assert_int(gs.save()).is_equal(OK)
 	var file: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(_dir.path_join("save_slot_1.json")))
-	assert_int(int(file["version"])).is_equal(4)
+	assert_int(int(file["version"])).is_equal(5)
 	assert_array(file["stamps"]).is_equal(["collateral", "off_with_his_head"])
 	assert_str(file["time_phase"]).is_equal("day")
