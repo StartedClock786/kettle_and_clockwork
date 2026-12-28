@@ -350,6 +350,14 @@ Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
 
 The second step turned to the side from the front, and both strides from the side were the same. Repaired by `people_steps.py`.
 
+## whipple_painted.png, whipple.png
+
+Reference: `walker.png`, `walker_attack_b.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A dignified coachman: very tall black top hat, grey side whiskers, long black coat with brass buttons and a dark red collar, white gloves, polished black boots. He holds a long, thin coach whip upright in front of him with both hands, the same way in every picture except the last one. Sprite sheet of this one man, unchanged in every picture, 2 rows, 5 full-body figures, all the same size, each at least 300 pixels tall, always standing still, feet together. Row 1, 3 figures: exact front view; exact back view, no face visible; exact side view facing right. Row 2, 2 figures: exact side view facing left; exact front view again, one arm raised high and waving, the whip in the other hand. Light from the upper left. Transparent background, wide empty gaps between figures and rows. No text, no ground shadow, no effects.
+
+From the front and back he holds the whip in his right hand only, which is fine. `whipple_wave.py` adds two more waving pictures.
+
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not

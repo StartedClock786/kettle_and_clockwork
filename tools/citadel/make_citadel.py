@@ -622,7 +622,7 @@ CITIZEN_AFTER_BOSS = {
 # Terrace landing. The Whipples line up west of the Bridge-Keeper.
 PETTIBONE_WALK = ((5700, 4700), (5700, 2500))
 PETTIBONE_BENCH = (5560, 3700)
-WHIPPLE_ROW = (10330, 7480)
+WHIPPLE_ROW = (10270, 7480)
 
 CITIZEN_COLORS = [(0.85, 0.72, 0.55), (0.6, 0.75, 0.85), (0.8, 0.6, 0.75),
                   (0.7, 0.8, 0.55), (0.9, 0.85, 0.7), (0.75, 0.65, 0.5)]

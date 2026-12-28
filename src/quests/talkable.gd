@@ -53,6 +53,8 @@ var box: DialogueBox = null
 var talk_bubble: TalkBubble
 var body_sprite: ActorSprite
 var _prompt: Label
+## Where it looked before it turned to a player; empty when it has not turned.
+var _looked: StringName = &""
 
 
 func _ready() -> void:
@@ -173,8 +175,30 @@ func update_prompt() -> void:
 	_prompt.visible = near
 
 
+## The player it has to do with now: the one it talks to, or null. An NPC with
+## another use (a coachman's travel menu) adds to it.
+func partner() -> Player:
+	return box.player if is_talking() else null
+
+
+## With art, it turns to its [method partner] and, once that is over, back to
+## where it looked before (Slice 5 plan section 2 row 29).
+func update_look() -> void:
+	if not body_sprite.is_shown():
+		return
+	var with: Player = partner()
+	if with != null:
+		if _looked == &"":
+			_looked = body_sprite.facing
+		body_sprite.look_along(with.global_position - global_position)
+	elif _looked != &"":
+		body_sprite.look_along(ActorSprite.DIRECTIONS[_looked])
+		_looked = &""
+
+
 func _process(_delta: float) -> void:
 	update_prompt()
+	update_look()
 
 
 func _on_finished(player: Player) -> void:

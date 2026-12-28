@@ -38,6 +38,9 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   leg darker (so it is the far one) from the side. Reads
   `source/citizen_*_painted.png`. Run it **before** `build_art.py`, and only after
   changing it. Who a citizen is: `CITIZEN_ART` in `tools/citadel/make_citadel.py`.
+- `whipple_wave.py`: makes two more waving pictures for Coachman Whipple by swinging
+  his forearm. Reads `source/whipple_painted.png`. Run it **before** `build_art.py`,
+  and only after changing it.
 - `ground_tiles.py` with `wharf_ground.json`: ground. Evens out the light and
   makes variants fit beside each other. Look at the `_repeat.png` previews.
   Also cuts the edges, banks and walls out of long strips (`"strips"`: one repeat

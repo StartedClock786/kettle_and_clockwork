@@ -267,6 +267,19 @@ const TABLE: Dictionary = {
 			&"walk_left": [4, 64, WALK_FPS, true],
 		},
 	},
+	# The seven Whipple coachmen ([Coachman], [WhippleReveal]). He only ever
+	# stands. His head mark is over the hat.
+	&"whipple": {
+		"path": "res://assets/people/whipple/whipple_", "view": FOUR, "head": 50,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"wave_down": [4, 64, 7.0, true],
+		},
+	},
 	# A wall-side front stands on the line at the top of its door's trigger and
 	# is painted 16 art px further down, past the door, so a hero in the
 	# doorway is in front of it. The roof reaches 64 world px into Baker's Row;

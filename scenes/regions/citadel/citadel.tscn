@@ -239,7 +239,7 @@ position = Vector2(10650, 7400)
 script = ExtResource("21")
 
 [node name="WhippleReveal" type="Node2D" parent="."]
-position = Vector2(10330, 7480)
+position = Vector2(10270, 7480)
 script = ExtResource("31")
 bridge_path = NodePath("../Drawbridge")
 
