@@ -14,6 +14,8 @@ extends Talkable
 const DIALOGUE: String = "res://dialogue/citadel_interiors.dialogue"
 ## The counter in front of the keeper (placeholder), px.
 const COUNTER := Rect2(-34, 4, 68, 14)
+## How far a painted keeper stands down behind the counter, px.
+const BEHIND_COUNTER: float = 8.0
 
 
 func _ready() -> void:
@@ -21,6 +23,8 @@ func _ready() -> void:
 		dialogue_file = DIALOGUE
 	draw_body = false
 	super._ready()
+	body_sprite.show_behind_parent = true
+	body_sprite.position.y = BEHIND_COUNTER
 	add_to_group(&"shop_keepers")
 	queue_redraw()
 
@@ -55,8 +59,10 @@ func _shop_id() -> StringName:
 
 func _draw() -> void:
 	# Placeholder: a figure in the shop's colour behind a plain counter.
-	draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(12, 5)), Color(0, 0, 0, 0.3))
-	draw_circle(Vector2(0, -10), 10.0, body_color)
-	draw_rect(Rect2(-9, -26, 18, 6), body_color.darkened(0.4))
+	# With art only the counter is drawn, in front of the picture.
+	if not body_sprite.is_shown():
+		draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(12, 5)), Color(0, 0, 0, 0.3))
+		draw_circle(Vector2(0, -10), 10.0, body_color)
+		draw_rect(Rect2(-9, -26, 18, 6), body_color.darkened(0.4))
 	draw_rect(COUNTER, Color(0.42, 0.3, 0.18))
 	draw_rect(Rect2(COUNTER.position, Vector2(COUNTER.size.x, 3)), Color(0.55, 0.4, 0.25))

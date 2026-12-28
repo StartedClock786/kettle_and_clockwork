@@ -1,0 +1,725 @@
+# The Citadel's citizens (user, 28 Dec 2026): what each of them says when a
+# player talks to them. One title per citizen id (CITIZEN_PEOPLE in
+# tools/citadel/make_citadel.py has their names): after the Tax Collector one
+# line about that, before it a line of their own; then a line meant for the
+# active hero, and that hero's answer. These lines set nothing and call nothing.
+
+~ citadel_citizen_01
+if boss_beaten()
+	Mudlark: Collector's gone? Mud's still taxed, mind. Just less.
+else
+	Mudlark: Found a boot today. Found its fine, too.
+if active_hero == "brute"
+	Mudlark: You'd sink. You're heavy as a safe. Can I look for you after?
+	Brute: Finders keepers.
+elif active_hero == "gunslinger"
+	Mudlark: Drop any bullets? I sell them back for one brass.
+	Gunslinger: I'd sooner pick them up myself.
+elif active_hero == "vampire"
+	Mudlark: You've got no reflection in the puddles. I checked twice.
+	Vampire: Then the puddles have taste.
+=> END
+
+~ citadel_citizen_02
+if boss_beaten()
+	Dock Clerk: Heard the Tally stopped. The tide came in on time.
+else
+	Dock Clerk: Nine crates in, ten crates out. Somebody is being generous.
+if active_hero == "brute"
+	Dock Clerk: One Brute, large. Are you cargo or a passenger?
+	Brute: I'm walking.
+elif active_hero == "gunslinger"
+	Dock Clerk: Firearms are declared at the third window. There are two windows.
+	Gunslinger: Then I'll wait for the third.
+elif active_hero == "vampire"
+	Dock Clerk: Your date of birth has too many digits for the box.
+	Vampire: Write "some time ago".
+=> END
+
+~ citadel_citizen_03
+if boss_beaten()
+	Eel-Monger: Nobody's audited the eels all week.
+else
+	Eel-Monger: Just in and out for fresh eels. The shop's behind me, love.
+if active_hero == "brute"
+	Eel-Monger: Big hands! You could hold six. They'd let you, too.
+	Brute: Do they bite?
+elif active_hero == "gunslinger"
+	Eel-Monger: Quick fingers, have you? Eel's quicker. One brass says so.
+	Gunslinger: I don't draw on fish.
+elif active_hero == "vampire"
+	Eel-Monger: You're pale, dear. Eel broth. Puts the colour back.
+	Vampire: It would be the first thing in two hundred years.
+=> END
+
+~ citadel_citizen_04
+if boss_beaten()
+	Bargee: They say the bridge'll come down now.
+else
+	Bargee: My barge is moored upstream. The mooring fee is moored on top of it.
+if active_hero == "brute"
+	Bargee: You could pull my barge with one arm. I'd say thank you.
+	Brute: Which arm?
+elif active_hero == "gunslinger"
+	Bargee: Seen you shoot. Ever shot a rope? Mine's knotted, and certified.
+	Gunslinger: Cheaper to buy a new rope.
+elif active_hero == "vampire"
+	Bargee: Running water, eh? Does it bother your sort?
+	Vampire: Only when it is billed by the bucket.
+=> END
+
+~ citadel_citizen_05
+if boss_beaten()
+	Net-Mender: Gone, is he? I'll believe it when the mud's free.
+else
+	Net-Mender: One hole mended, two found. That's the job.
+if active_hero == "brute"
+	Net-Mender: Don't lean on the net. I only finished it on Sunday.
+	Brute: I wasn't leaning. I was standing near.
+elif active_hero == "gunslinger"
+	Net-Mender: You put holes in things. I take them out. We should share a stall.
+	Gunslinger: You'd do the better trade.
+elif active_hero == "vampire"
+	Net-Mender: A net is only holes tied together. You look like you'd understand.
+	Vampire: I have attended marriages like that.
+=> END
+
+~ citadel_night_01
+if boss_beaten()
+	Lost Old Man: Collector's gone and still no lamps. Some things take time.
+else
+	Lost Old Man: I only went out to see who was knocking. That was in spring.
+if active_hero == "brute"
+	Lost Old Man: Is that a wall? It's warm. Walls aren't warm.
+	Brute: Not a wall. Hello.
+elif active_hero == "gunslinger"
+	Lost Old Man: Those are spurs. I'm near the stables, then!
+	Gunslinger: There's no stables here, old-timer. Mind the step.
+elif active_hero == "vampire"
+	Lost Old Man: You walk very quietly. You see in this dark, don't you?
+	Vampire: Perfectly. Your left slipper is in the river.
+=> END
+
+~ citadel_citizen_06
+if boss_beaten()
+	Hatless Man: Flour's down one brass! First time ever.
+else
+	Hatless Man: They took my hat as evidence. I go in every day to visit it.
+if active_hero == "brute"
+	Hatless Man: You've no hat either. When did they take yours?
+	Brute: Never had one. Head's too wide.
+elif active_hero == "gunslinger"
+	Hatless Man: That's a fine hat. Hold on to it. With both hands.
+	Gunslinger: They can ask it nicely. Through me.
+elif active_hero == "vampire"
+	Hatless Man: A hood, a cape, a collar... what do they tax you by, the yard?
+	Vampire: By the century.
+=> END
+
+~ citadel_citizen_07
+if boss_beaten()
+	Flour Carter: The wheel still turns. Nobody's charging for it, though.
+else
+	Flour Carter: Six sacks up, five sacks down. The Row eats one on the way.
+if active_hero == "brute"
+	Flour Carter: Carry a sack? I'd pay you in flour.
+	Brute: I'll carry two. Keep the flour.
+elif active_hero == "gunslinger"
+	Flour Carter: Mind the dust. One spark and I'm a cloud.
+	Gunslinger: I'll keep it holstered.
+elif active_hero == "vampire"
+	Flour Carter: You're whiter than my flour, sir. What's your secret?
+	Vampire: I avoid lunch.
+=> END
+
+~ citadel_night_02
+if boss_beaten()
+	Hungry Sleepwalker: Night market, they're saying. Once someone finds the lamps.
+else
+	Hungry Sleepwalker: I followed a bun here. I think I was dreaming it.
+if active_hero == "brute"
+	Hungry Sleepwalker: Are you a bakery? You're the right size, and warm.
+	Brute: No. But I'm hungry too.
+elif active_hero == "gunslinger"
+	Hungry Sleepwalker: Hands up? I haven't got a bun either.
+	Gunslinger: Easy. Go home to bed.
+elif active_hero == "vampire"
+	Hungry Sleepwalker: You're up late as well. Can't sleep?
+	Vampire: I slept all day, thank you. Splendidly.
+=> END
+
+~ citadel_citizen_08
+if boss_beaten()
+	Candle Buyer: No collector. The bread tastes the same, somehow better.
+else
+	Candle Buyer: One candle, please. No, the short one. No, half.
+if active_hero == "brute"
+	Candle Buyer: You block the sun something lovely. I could save on shutters.
+	Brute: I can stand here a bit.
+elif active_hero == "gunslinger"
+	Candle Buyer: Can you snuff a candle at twenty paces?
+	Gunslinger: Yes. You'd still owe the Light Tax on it.
+elif active_hero == "vampire"
+	Candle Buyer: You don't buy candles, do you? You've the look.
+	Vampire: I find them rather bright.
+=> END
+
+~ citadel_citizen_09
+if boss_beaten()
+	Bread Buyer: I paid my fees this morning. Out of habit.
+else
+	Bread Buyer: If I walk past the bakery slowly, I can have breakfast for free.
+if active_hero == "brute"
+	Bread Buyer: You look like a two-loaf man.
+	Brute: Four.
+elif active_hero == "gunslinger"
+	Bread Buyer: Edmund never asks who you are. Hungry's enough, he says.
+	Gunslinger: Then he's the only one in town who doesn't take names.
+elif active_hero == "vampire"
+	Bread Buyer: Edmund's bread has no garlic in it. I asked, for a friend.
+	Vampire: Your friend has my gratitude.
+=> END
+
+~ citadel_citizen_10
+if boss_beaten()
+	Queuer: Who do I pay now? Anyone?
+else
+	Queuer: This isn't a queue yet. I'm just early.
+if active_hero == "brute"
+	Queuer: You could go to the front. Nobody would mention it.
+	Brute: I'd mention it. I'll wait.
+elif active_hero == "gunslinger"
+	Queuer: Are you last? I need somebody to be behind.
+	Gunslinger: I'm just passing. Queue behind the lamp post.
+elif active_hero == "vampire"
+	Queuer: How long is the longest you've queued?
+	Vampire: There was a coronation. I missed it. And the next.
+=> END
+
+~ citadel_citizen_11
+if boss_beaten()
+	Market Shopper: The Row's quiet without the knocking.
+else
+	Market Shopper: I came for turnips. I have a receipt for turnips. I have no turnips.
+if active_hero == "brute"
+	Market Shopper: Would you reach that top shelf? The stall's taller since the shelf tax.
+	Brute: Here. Which one's the turnip?
+elif active_hero == "gunslinger"
+	Market Shopper: Nobody haggles like a person with a gun. Come shopping with me!
+	Gunslinger: I pay the price on the sign. It's quicker.
+elif active_hero == "vampire"
+	Market Shopper: The tomatoes are very red today, sir. Just a suggestion.
+	Vampire: I have been fooled by tomatoes before.
+=> END
+
+~ citadel_citizen_12
+if boss_beaten()
+	Street Sweeper: Bread's still Tuesday's. Some things don't change.
+else
+	Street Sweeper: I sweep it that way. The wind sweeps it back. We're both paid by the hour.
+if active_hero == "brute"
+	Street Sweeper: You've left footprints. In stone.
+	Brute: Sorry. It was soft stone.
+elif active_hero == "gunslinger"
+	Street Sweeper: Casings! Always casings! Do you know what brass does to a broom?
+	Gunslinger: Keep the brass. Call it wages.
+elif active_hero == "vampire"
+	Street Sweeper: You leave no dust at all. I wish they were all like you.
+	Vampire: I used to leave quite a lot. In the mornings.
+=> END
+
+~ citadel_night_03
+if boss_beaten()
+	Lampless Man: Darker than ever, and nobody to charge for it.
+else
+	Lampless Man: I count my steps home. Four hundred and six. I've had four hundred and six, twice.
+if active_hero == "brute"
+	Lampless Man: Whoever you are, you're standing on my street.
+	Brute: All of it?
+elif active_hero == "gunslinger"
+	Lampless Man: Strike a match, would you? Quickly, before they bill it.
+	Gunslinger: There. That's your door. You're holding the handle.
+elif active_hero == "vampire"
+	Lampless Man: Your eyes are shining. Is there a tax on that?
+	Vampire: Do not give them ideas.
+=> END
+
+~ citadel_citizen_13
+if boss_beaten()
+	One-Shoed Man: I baked a cake. Didn't declare it.
+else
+	One-Shoed Man: Left shoe, right shoe. The left one's a luxury. I'm saving up.
+if active_hero == "brute"
+	One-Shoed Man: Your boots! Both of them! You must be rich.
+	Brute: They came with the feet.
+elif active_hero == "gunslinger"
+	One-Shoed Man: Boots with spurs. Four things to tax and you walk about in daylight.
+	Gunslinger: Let them come and count.
+elif active_hero == "vampire"
+	One-Shoed Man: Is it true you can fly? You'd save a fortune in shoes.
+	Vampire: On occasion. I still dress for the landing.
+=> END
+
+~ citadel_citizen_14
+if boss_beaten()
+	Fortune Seeker: Heard a hero did it. Bought them a bun.
+else
+	Fortune Seeker: Madame Fortuna saw a fine in my future. I paid it. She saw another.
+if active_hero == "brute"
+	Fortune Seeker: She said a large stranger would block my light.
+	Brute: That's me. Shall I move?
+elif active_hero == "gunslinger"
+	Fortune Seeker: She said beware of a stranger with a quick hand. Are you quick?
+	Gunslinger: Only when folks finish that sentence badly.
+elif active_hero == "vampire"
+	Fortune Seeker: She read your palm? What did she say?
+	Vampire: She ran out of palm. The line goes round to the back.
+=> END
+
+~ citadel_citizen_15
+if boss_beaten()
+	Retired Baker: Free bread? Don't be daft. Cheaper bread.
+else
+	Retired Baker: Forty years I got up at three. Now I get up at three and stand here.
+if active_hero == "brute"
+	Retired Baker: You knead with those? You'd have the dough ready in one punch.
+	Brute: I'd say sorry to the dough.
+elif active_hero == "gunslinger"
+	Retired Baker: A steady hand. You'd have been good at icing.
+	Gunslinger: Never had the patience. Or the sugar.
+elif active_hero == "vampire"
+	Retired Baker: I always baked at night. Lovely hours. You'll know.
+	Vampire: The best ones. You smell of 1840. It is a compliment.
+=> END
+
+~ citadel_citizen_16
+if boss_beaten()
+	Barge Watcher: The barges sailed without a toll. Nobody knew where to stop.
+else
+	Barge Watcher: I watch the barges. Somebody has to, and there's a licence for it.
+if active_hero == "brute"
+	Barge Watcher: If one gets stuck, they'll send for you. They always send for the big one.
+	Brute: I'll push.
+elif active_hero == "gunslinger"
+	Barge Watcher: Long eyes, you've got. What's written on that far barge?
+	Gunslinger: "Overdue." They all say "Overdue".
+elif active_hero == "vampire"
+	Barge Watcher: Would a barge carry you? Over the water, I mean.
+	Vampire: In a box, marked "fragile". It was dignified enough.
+=> END
+
+~ citadel_citizen_17
+if boss_beaten()
+	Off-Duty Guard: Drill's cancelled. Nobody to salute.
+else
+	Off-Duty Guard: I'm off duty. I still guard things. I'm guarding this bit of street.
+if active_hero == "brute"
+	Off-Duty Guard: I'm not to let anyone past. But I'm off duty. And you're you.
+	Brute: Good talk.
+elif active_hero == "gunslinger"
+	Off-Duty Guard: Weapons check! No. Sorry. Habit.
+	Gunslinger: Checked it this morning. Still works.
+elif active_hero == "vampire"
+	Off-Duty Guard: Nobody told us what to do about a vampire. There's a gap in the manual.
+	Vampire: Leave it blank. I prefer it.
+=> END
+
+~ citadel_citizen_18
+if boss_beaten()
+	Drill Sergeant: Halt! Oh. No one to halt for now.
+else
+	Drill Sergeant: Left, right, left! Nobody's here. They march better that way.
+if active_hero == "brute"
+	Drill Sergeant: Stand up straight! ...Oh. You are. How far up do you go?
+	Brute: To the top.
+elif active_hero == "gunslinger"
+	Drill Sergeant: Your boots are dusty, your collar's crooked and you never miss. I hate it.
+	Gunslinger: Thank you kindly, Sergeant.
+elif active_hero == "vampire"
+	Drill Sergeant: You there! Present... whatever it is you've got!
+	Vampire: Fangs, Sergeant. Shall I shoulder them?
+=> END
+
+~ citadel_night_04
+if boss_beaten()
+	Night Watchman: Ten o'clock and nobody's audited. Feels wrong to say it.
+else
+	Night Watchman: Nothing to report. I've written "nothing" eleven times. It's a long form.
+if active_hero == "brute"
+	Night Watchman: Halt! I say, halt. I'll need a bigger "halt".
+	Brute: I stopped at the first one.
+elif active_hero == "gunslinger"
+	Night Watchman: Name and business? Quietly, people are asleep.
+	Gunslinger: Just passing. Quietly.
+elif active_hero == "vampire"
+	Night Watchman: I only see your teeth in this light. Is that a smile?
+	Vampire: For your report, let us say yes.
+=> END
+
+~ citadel_citizen_19
+if boss_beaten()
+	Kitchen Corporal: Somebody owes the jam back. Collector's not asking.
+else
+	Kitchen Corporal: There were nine jars of jam. There are eight. I have questions.
+if active_hero == "brute"
+	Kitchen Corporal: Show me your hands. Both. Hm. No jam.
+	Brute: I'd have eaten the jar too.
+elif active_hero == "gunslinger"
+	Kitchen Corporal: You notice things. Did you notice who took the jam?
+	Gunslinger: The fellow with jam on him, usually.
+elif active_hero == "vampire"
+	Kitchen Corporal: It was red and it's missing. You see why I'm asking you.
+	Vampire: Strawberry has never been my vintage.
+=> END
+
+~ citadel_citizen_20
+if boss_beaten()
+	New Guard: The Collector's gone. Who signs our pay?
+else
+	New Guard: First week. They gave me the helmet. The sword's next month, if I behave.
+if active_hero == "brute"
+	New Guard: Are you the training dummy? They said it was big.
+	Brute: No. But you can have one go.
+elif active_hero == "gunslinger"
+	New Guard: Is it hard, the shooting? They won't let us hold the loud end.
+	Gunslinger: Hold the other end. That's most of it.
+elif active_hero == "vampire"
+	New Guard: They told me to ring the bell if I saw you. I can't find the bell.
+	Vampire: Then we have both had a restful evening.
+=> END
+
+~ citadel_citizen_21
+if boss_beaten()
+	Form Filler: Form B-7 is void. I don't know what to do with my hands.
+else
+	Form Filler: This form asks why I'm filling in this form. There's only one line.
+if active_hero == "brute"
+	Form Filler: You'd better not hold the pen. They cost a brass each.
+	Brute: I use my thumb. It's quicker.
+elif active_hero == "gunslinger"
+	Form Filler: Box twelve: "Reason for firearm." What do you put?
+	Gunslinger: "Twelve boxes."
+elif active_hero == "vampire"
+	Form Filler: Box four: "Next of kin." Do you leave that blank?
+	Vampire: I attach a family tree. They need a second desk.
+=> END
+
+~ citadel_citizen_22
+if boss_beaten()
+	Tea Clerk: The queue moved! Nobody knows why.
+else
+	Tea Clerk: Tea's at four. Permission for tea is at half past four.
+if active_hero == "brute"
+	Tea Clerk: You'll want the big cup. The big cup needs two stamps.
+	Brute: I'll have the pot.
+elif active_hero == "gunslinger"
+	Tea Clerk: How do you take it?
+	Gunslinger: Black, and in a room with one door.
+elif active_hero == "vampire"
+	Tea Clerk: We've no... I mean, there's only tea.
+	Vampire: Tea is charming. I shall hold it and look interested.
+=> END
+
+~ citadel_citizen_23
+if boss_beaten()
+	Ticket Holder: Pending? Not anymore. Nothing's pending.
+else
+	Ticket Holder: I'm number nine thousand and something. The something changes.
+if active_hero == "brute"
+	Ticket Holder: What's your number?
+	Brute: One. I only counted me.
+elif active_hero == "gunslinger"
+	Ticket Holder: If you shot the bell, would they call the next one?
+	Gunslinger: They'd fine the bell. Then you.
+elif active_hero == "vampire"
+	Ticket Holder: You could outwait them all, couldn't you?
+	Vampire: I have. It was a different office. Same chairs.
+=> END
+
+~ citadel_night_05
+if boss_beaten()
+	Night Clerk: No night shift tonight. No shift at all, I think.
+else
+	Night Clerk: I do the day clerk's mistakes again, but in the dark.
+if active_hero == "brute"
+	Night Clerk: Please don't lean on the building. It's all paper past the first wall.
+	Brute: Explains the draught.
+elif active_hero == "gunslinger"
+	Night Clerk: Late, isn't it? You'll want the after-hours form. It's locked in.
+	Gunslinger: Then I was never here. Saves us both ink.
+elif active_hero == "vampire"
+	Night Clerk: Finally, a visitor who keeps office hours!
+	Vampire: I have always said so. Nobody civilised files before dusk.
+=> END
+
+~ citadel_citizen_24
+if boss_beaten()
+	Pending Man: Who stamps the stamps now?
+else
+	Pending Man: I'm not standing here. I'm pending here. There's a difference of two brass.
+if active_hero == "brute"
+	Pending Man: Could you be pending too? It's lonely.
+	Brute: I can stand next to you. For free.
+elif active_hero == "gunslinger"
+	Pending Man: They said "any moment now". Do you think they mean it?
+	Gunslinger: How long ago was that? ...Then no.
+elif active_hero == "vampire"
+	Pending Man: They say you were pending once. For ages.
+	Vampire: Undead, my good man. It is a different counter.
+=> END
+
+~ citadel_citizen_25
+if boss_beaten()
+	Sluice Inspector: The sluice has lost its form number. It seems happier.
+else
+	Sluice Inspector: Water goes in at the top and invoices come out at the bottom.
+if active_hero == "brute"
+	Sluice Inspector: Don't touch the valve. It turns very easily, for some people.
+	Brute: I'm not touching it. I'm looking at it hard.
+elif active_hero == "gunslinger"
+	Sluice Inspector: A leak! No. That's just the noise I make when I'm worried.
+	Gunslinger: You've got a lot of pipes. I'd worry too.
+elif active_hero == "vampire"
+	Sluice Inspector: You don't cross running water, they say. This is only walking water.
+	Vampire: Then we shall get along.
+=> END
+
+~ citadel_citizen_26
+if boss_beaten()
+	Queue Captain: Triplicate? Single copy, now. Madness.
+else
+	Queue Captain: Single file! Even if there's only one of you. Especially then.
+if active_hero == "brute"
+	Queue Captain: You count as two. Stand behind yourself.
+	Brute: Give me a minute.
+elif active_hero == "gunslinger"
+	Queue Captain: No drawing in the queue. Pistols or pictures.
+	Gunslinger: I left my crayons at camp.
+elif active_hero == "vampire"
+	Queue Captain: No turning into mist to get ahead. It's on the sign now.
+	Vampire: I see my reputation arrived first. It must have queued.
+=> END
+
+~ citadel_citizen_27
+if boss_beaten()
+	Queue Follower: I filed a complaint about the Collector. It came back APPROVED.
+else
+	Queue Follower: I don't know what it's for. But look how long it is! It must be good.
+if active_hero == "brute"
+	Queue Follower: I can't see the front any more. Is it nice there?
+	Brute: It's a wall.
+elif active_hero == "gunslinger"
+	Queue Follower: You look like you know where you're going. May I stand behind you?
+	Gunslinger: Not when I'm working. Stand well to the side.
+elif active_hero == "vampire"
+	Queue Follower: I'd wait forever if I had to. How is it, forever?
+	Vampire: Bring a book. Then bring the rest of them.
+=> END
+
+~ citadel_citizen_28
+if boss_beaten()
+	Stamp Collector: There's no queue. I'm queuing anyway.
+else
+	Stamp Collector: I've got APPROVED, DENIED and a very rare SORRY.
+if active_hero == "brute"
+	Stamp Collector: Oh, your fist would make a lovely stamp! What would it say?
+	Brute: "Ow."
+elif active_hero == "gunslinger"
+	Stamp Collector: Is that a bullet hole or a punch hole? Clerks pay more for punch holes.
+	Gunslinger: Bullet. The clerk ducked.
+elif active_hero == "vampire"
+	Stamp Collector: You must have old ones. From before the Bureau, even?
+	Vampire: A wax seal or two. One still screams a little.
+=> END
+
+~ citadel_citizen_29
+if boss_beaten()
+	Patient Lady: Stamped, unstamped, it hardly matters now.
+else
+	Patient Lady: My husband went in to pay a fee. That was his lunch break. It's been two.
+if active_hero == "brute"
+	Patient Lady: If you see him, he's about up to your belt.
+	Brute: I'll look down more.
+elif active_hero == "gunslinger"
+	Patient Lady: If you find him in there, don't startle him. He signs things when he's startled.
+	Gunslinger: I'll knock first, ma'am.
+elif active_hero == "vampire"
+	Patient Lady: You know how to wait, I can tell by the coat.
+	Vampire: Madam, I have worn out three coats waiting.
+=> END
+
+~ citadel_citizen_30
+if boss_beaten()
+	Junior Clerk: The Bureau's closing early. First time on record.
+else
+	Junior Clerk: I'm carrying this to a man who carries it back. We've never met.
+if active_hero == "brute"
+	Junior Clerk: Could you hold this file? Not so tight. ...It was only the original.
+	Brute: I'll hold the copy softer.
+elif active_hero == "gunslinger"
+	Junior Clerk: Is it exciting, out there, without a desk?
+	Gunslinger: Some days I'd trade. Not many.
+elif active_hero == "vampire"
+	Junior Clerk: You're in our records eleven times. Nobody dares to tidy you up.
+	Vampire: How thoughtful. Keep the portrait from page six.
+=> END
+
+~ citadel_citizen_31
+if boss_beaten()
+	Courier: Is a form still a form without a collector?
+else
+	Courier: Can't stop! I'm paid by the step, so I go round twice.
+if active_hero == "brute"
+	Courier: Would you deliver a parcel? Nobody would refuse a signature.
+	Brute: Who do I give it to? Everybody?
+elif active_hero == "gunslinger"
+	Courier: You're fast. Are you fast with letters?
+	Gunslinger: Mine arrive before folks hear them. You keep the letters.
+elif active_hero == "vampire"
+	Courier: Bats carry post where you're from, don't they?
+	Vampire: Only bad news. They do enjoy it so.
+=> END
+
+~ citadel_citizen_32
+if boss_beaten()
+	Perfumed Lady: The Collector beaten? How frightfully common of him.
+else
+	Perfumed Lady: This scent is called Exemption. One dab and nobody asks what you earn.
+if active_hero == "brute"
+	Perfumed Lady: Goodness. What is that you're wearing?
+	Brute: Smoke. And some soup.
+elif active_hero == "gunslinger"
+	Perfumed Lady: Gunpowder and leather. In this district one would bottle that.
+	Gunslinger: In mine one just washes it off.
+elif active_hero == "vampire"
+	Perfumed Lady: Garlic-free, darling, from the ears to the hem. In your honour.
+	Vampire: You are the first person on this hill to be considerate.
+=> END
+
+~ citadel_citizen_33
+if boss_beaten()
+	Nobleman: Appointments are optional now. I feel naked.
+else
+	Nobleman: I'm taking the air. It's included, up here.
+if active_hero == "brute"
+	Nobleman: You there, porter. My luggage. ...You're not a porter, are you.
+	Brute: No. Where's it going, though?
+elif active_hero == "gunslinger"
+	Nobleman: Is that thing loaded? How rustic.
+	Gunslinger: It's only rude if I point.
+elif active_hero == "vampire"
+	Nobleman: We must have met. At the old Duke's ball?
+	Vampire: I believe I had the Duke.
+=> END
+
+~ citadel_night_06
+if boss_beaten()
+	Lost Nobleman: My people have left with the Collector. I'm walking myself home.
+else
+	Lost Nobleman: My house has a door. That narrows it down.
+if active_hero == "brute"
+	Lost Nobleman: You're not my butler. My butler is narrower.
+	Brute: What's a butler?
+elif active_hero == "gunslinger"
+	Lost Nobleman: Take my purse! Oh, you're not a robber? How awkward for us both.
+	Gunslinger: Keep the purse. Home's uphill, going by your shoes.
+elif active_hero == "vampire"
+	Lost Nobleman: A gentleman, at last! Do walk me home.
+	Vampire: With pleasure. Do not invite me in. It is a legal matter.
+=> END
+
+~ citadel_citizen_34
+if boss_beaten()
+	Baroness: My wig bracket's been lowered. I'm devastated.
+else
+	Baroness: This wig has its own bedroom. It's taxed as a lodger.
+if active_hero == "brute"
+	Baroness: Do not breathe out, please. It took nine hours.
+	Brute: ...
+elif active_hero == "gunslinger"
+	Baroness: Were you staring at my wig?
+	Gunslinger: Looking for the front of it, ma'am.
+elif active_hero == "vampire"
+	Baroness: Your hair is your own? In this economy?
+	Vampire: One keeps what one has, Baroness. For centuries, if possible.
+=> END
+
+~ citadel_citizen_35
+if boss_beaten()
+	Anxious Suitor: Garlic, I hear, was involved. Ghastly business.
+else
+	Anxious Suitor: I practise my smile in there and lose it out here. How's this one?
+if active_hero == "brute"
+	Anxious Suitor: Too many teeth? Be gentle.
+	Brute: It's good. Show less throat.
+elif active_hero == "gunslinger"
+	Anxious Suitor: Do I look nervous? You people can always tell.
+	Gunslinger: Your hands do. Put them in your pockets.
+elif active_hero == "vampire"
+	Anxious Suitor: Your smile's famous. How do you do it?
+	Vampire: Slowly. And never with the lights behind you.
+=> END
+
+~ citadel_citizen_36
+if boss_beaten()
+	Smiling Lady: One must still dress for the fall of a tyrant.
+else
+	Smiling Lady: They painted my smile on this morning. I'm furious, actually.
+if active_hero == "brute"
+	Smiling Lady: You don't smile much. It saves you the fee.
+	Brute: This is me smiling.
+elif active_hero == "gunslinger"
+	Smiling Lady: A straight face, all day long. However do you afford it?
+	Gunslinger: Lots of practice at cards.
+elif active_hero == "vampire"
+	Smiling Lady: They'd charge you double. Per fang.
+	Vampire: Then I shall go on scowling. It is free, and it suits me.
+=> END
+
+~ citadel_citizen_37
+if boss_beaten()
+	Gate Guard: The Tally's stopped. It's so quiet up here.
+else
+	Gate Guard: I guard the gate. The other one guards me. Nobody guards him, and it shows.
+if active_hero == "brute"
+	Gate Guard: You're wider than the gate. That's meant to be the gate's job.
+	Brute: I'll go in sideways.
+elif active_hero == "gunslinger"
+	Gate Guard: No shooting at the bell, the Tally or the soup. In that order.
+	Gunslinger: What did the soup do?
+elif active_hero == "vampire"
+	Gate Guard: I'm not to invite you in. It's underlined.
+	Vampire: A pity. The door was already open.
+=> END
+
+~ citadel_citizen_38
+if boss_beaten()
+	Tally Watcher: Gate's open past lunch. Unheard of.
+else
+	Tally Watcher: I watch the Tally and the Tally watches me. It has never blinked.
+if active_hero == "brute"
+	Tally Watcher: It added you up when you came in. The wheel squeaked.
+	Brute: I had a big breakfast.
+elif active_hero == "gunslinger"
+	Tally Watcher: Eleven ticks since you got here. Who's it counting?
+	Gunslinger: Me, I hope. I'd hate to be missed.
+elif active_hero == "vampire"
+	Tally Watcher: It can't work you out, you know. You're stuck at nought.
+	Vampire: Two hundred years without a pulse. It rounds down.
+=> END
+
+~ citadel_citizen_39
+if boss_beaten()
+	Kitchen Maid: They're letting the cabbages out of guard.
+else
+	Kitchen Maid: Forty cabbages for one dinner. Thirty-nine are for show.
+if active_hero == "brute"
+	Kitchen Maid: Are you here about the big pot? Nobody else can lift it.
+	Brute: I can lift it. Is it full?
+elif active_hero == "gunslinger"
+	Kitchen Maid: Could you get that pigeon off the roof? Without the bang?
+	Gunslinger: I can ask it. The bang is how I ask.
+elif active_hero == "vampire"
+	Kitchen Maid: Cook says to hide the garlic when you visit. I hid it in the soup.
+	Vampire: Then I shall admire the soup from the hall.
+=> END
