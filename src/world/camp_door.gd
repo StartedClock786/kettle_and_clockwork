@@ -5,8 +5,8 @@ extends RegionGate
 ## bonfire is only in camp; out in a region a kettle pad is the way in. It lies on
 ## the ground: heroes walk over it from every side, and its middle takes them.
 ##
-## The way out of camp, by its kettle ([member door_id] empty) or its gate, is
-## always where the party came in: a kettle, the front gate or a carriage stop.
+## Camp's own pad ([member door_id] empty) is the only way out on foot (user, 28
+## Dec 2026; there was a gate in the east wall too). It always leads to where the party came in: a kettle, the front gate or a carriage stop.
 ## That is kept in the save as a flag; at first it is [constant
 ## WorldMap.FIRST_CAMP_EXIT]. A wipe counts as going in by the kettle of the
 ## district the party was in.
@@ -59,18 +59,14 @@ func _process(delta: float) -> void:
 			and DayPhase.hero_light_on(region.phase(), region.is_outdoor())
 
 
-## Every way out of camp leads to where the party came in: points
-## [param gate] there.
-static func aim(gate: RegionGate, data: SaveData) -> void:
+## Camp's pad leads to where the party came in: points [param door] there.
+static func aim(door: CampDoor, data: SaveData) -> void:
 	var spawn: StringName = way_back(data)
 	var exits: Dictionary = WorldMap.camp_exits()
-	gate.target_scene = exits[spawn][0]
-	gate.target_spawn = spawn
-	if gate is CampDoor:
-		gate.label = exits[spawn][1]
-	elif spawn != WorldMap.FIRST_CAMP_EXIT:
-		gate.label = "Exit"
-	gate.queue_redraw()
+	door.target_scene = exits[spawn][0]
+	door.target_spawn = spawn
+	door.label = exits[spawn][1]
+	door.queue_redraw()
 
 
 ## The spawn marker where the party last went into camp.

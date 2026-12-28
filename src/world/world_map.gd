@@ -27,7 +27,7 @@ const TALLY_HATCH_SPAWN: StringName = &"tally_hatch"
 ## The Gilded Citadel's outdoor area (Slice 3 chunk 16): one region scene,
 ## seven districts. Its interiors are separate scenes (generated, below).
 const CITADEL: StringName = &"citadel"
-## Where camp's east gate puts the party: inside the Citadel's camp gate.
+## Where camp's kettle pad first puts the party: inside the Citadel's camp gate.
 const CITADEL_ENTRY_SPAWN: StringName = &"camp_gate"
 ## Where the Great Tally Works' exit puts the party: in the Keep, by its door.
 const KEEP_TALLY_SPAWN: StringName = &"keep_tally"

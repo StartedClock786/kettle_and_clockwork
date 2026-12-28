@@ -368,12 +368,12 @@ func test_the_funicular_and_both_lifts_are_locked_below_and_unlock_from_the_top(
 
 # --- the entrance, the Test Field, doors ---
 
-func test_camps_gate_leads_here_and_the_camp_gate_leads_back() -> void:
+func test_camps_pad_leads_here_and_the_camp_gate_leads_back() -> void:
 	_gs.new_game()
 	_router.start_game()
 	var camp: Region = _region()
-	var east: RegionGate = camp.gates()[0]
-	_p().global_position = east.global_position
+	var pad: RegionGate = camp.gates()[0]
+	_p().global_position = pad.global_position
 	await _frames(3)
 	assert_str(String(_router.current_scene_id)).is_equal("citadel")
 	var spawn: Vector2 = _region().spawn_marker(WorldMap.CITADEL_ENTRY_SPAWN).global_position
