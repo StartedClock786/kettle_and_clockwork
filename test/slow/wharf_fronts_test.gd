@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Slice 5 chunk 1: the building fronts on the Floodgate Wharf (plan sections
-## 2 rows 9, 11 and 25, and 4.5). A front is solid behind its door, the door still
-## works on foot, and nothing placed by the layout is inside it: the same with and
+## 2 rows 9, 11 and 25, and 4.5). A front is solid down to the foot of its picture,
+## but for the doorway (user, 28 Dec 2026), the door still works on foot, and nothing placed by the layout is inside it: the same with and
 ## without art. Its roof reaches 64 px into Baker's Row, hides nothing placed
 ## there, and goes see-through for a hero behind it.
 
@@ -69,6 +69,18 @@ func _door(front: ArtProp) -> RegionGate:
 	return null
 
 
+## The solid ground of [param prop], piece by piece, in the world.
+func _solids(prop: ArtProp) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for shape: CollisionShape2D in prop.body.get_children():
+		out.append(shape.global_transform * shape.shape.get_rect())
+	return out
+
+
+func _in_solid(prop: ArtProp, at: Vector2, margin: float = 0.0) -> bool:
+	return _solids(prop).any(func(r: Rect2) -> bool: return r.grow(margin).has_point(at))
+
+
 ## Walks player 1 toward [param dir] for [param ticks].
 func _walk(dir: Vector2, ticks: int) -> void:
 	var p: Player = _region().player(1)
@@ -86,7 +98,8 @@ func test_each_front_fills_the_ground_between_the_wall_and_its_door() -> void:
 		var solid: Rect2 = _solid(front)
 		assert_object(front.body).is_not_null()
 		assert_float(solid.position.y).is_equal(WALL_FOOT)
-		assert_float(solid.end.y).is_equal(gate.global_position.y - gate.size.y / 2.0)
+		assert_float(solid.end.y).is_equal(gate.global_position.y + gate.size.y / 2.0)
+		assert_float(solid.end.y).is_equal(front.picture_rect().end.y)
 		assert_float(solid.get_center().x).is_equal(gate.global_position.x)
 		var entry: Dictionary = ArtCatalog.entry(front.art_id)
 		assert_float(solid.size.x).is_equal(entry["anims"][&"idle"][1] * ArtCatalog.ART_SCALE)
@@ -98,7 +111,6 @@ func test_each_front_fills_the_ground_between_the_wall_and_its_door() -> void:
 func test_nothing_the_layout_placed_is_inside_a_front() -> void:
 	var region: Region = _region()
 	for front: ArtProp in _fronts():
-		var area: Rect2 = _solid(front).grow(12.0)
 		var spots: Array[Node] = get_tree().get_nodes_in_group(&"poi")
 		spots.append_array(region.find_children("*", "Marker2D", true, false))
 		spots.append_array(region.find_children("*", "CharacterBody2D", true, false))
@@ -106,7 +118,7 @@ func test_nothing_the_layout_placed_is_inside_a_front() -> void:
 		for node: Node in spots:
 			if node is Node2D and region.is_ancestor_of(node):
 				seen += 1
-				assert_bool(area.has_point((node as Node2D).global_position)) \
+				assert_bool(_in_solid(front, (node as Node2D).global_position, 12.0)) \
 					.override_failure_message(str(node.get_path())).is_false()
 		assert_int(seen).is_greater(200)
 
@@ -158,7 +170,7 @@ func test_the_customs_house_stands_free_behind_its_door() -> void:
 	var front: ArtProp = _customs()
 	var gate: RegionGate = _door(front)
 	var line: float = gate.global_position.y - gate.size.y / 2.0
-	assert_that(_solid(front)).is_equal(Rect2(gate.global_position.x - 192.0, line - 64.0, 384.0, 64.0))
+	assert_that(_solid(front)).is_equal(Rect2(gate.global_position.x - 192.0, line - 64.0, 384.0, 96.0))
 	assert_vector(front.picture_rect().size).is_equal(Vector2(384, 288))
 	# On foot: stopped from behind and from both sides.
 	var solid: Rect2 = _solid(front)
@@ -196,7 +208,7 @@ func test_the_guide_leads_round_the_customs_house() -> void:
 		solid.get_center() + Vector2(0, -90), _door(_customs()).global_position + Vector2(0, 64))
 	assert_int(way.size()).is_greater(5)
 	for at: Vector2 in way:
-		assert_bool(solid.has_point(at)).is_false()
+		assert_bool(_in_solid(_customs(), at)).is_false()
 
 
 func test_no_citizen_walks_through_a_front() -> void:
@@ -207,7 +219,7 @@ func test_no_citizen_walks_through_a_front() -> void:
 			var b: Vector2 = (stops[(i + 1) % stops.size()] as Node2D).global_position
 			for front: ArtProp in _fronts():
 				for step: int in 51:
-					assert_bool(_solid(front).has_point(a.lerp(b, step / 50.0))) \
+					assert_bool(_in_solid(front, a.lerp(b, step / 50.0))) \
 						.override_failure_message(str(c.name)).is_false()
 
 
@@ -229,6 +241,52 @@ func test_a_hero_is_stopped_by_the_front_beside_the_door() -> void:
 	p.global_position = Vector2(solid.position.x - 60.0, solid.get_center().y)
 	await _walk(Vector2.RIGHT, 60)
 	assert_float(p.global_position.x).is_between(solid.position.x - 16.0, solid.position.x)
+
+
+func test_no_hero_walks_onto_the_picture_of_a_house() -> void:
+	var p: Player = _region().player(1)
+	p.set_physics_process(false)
+	var pictures: Array[Rect2] = []
+	for front: ArtProp in _fronts():
+		pictures.append(front.picture_rect())
+	var toll: TollHouseSite = get_tree().get_first_node_in_group(&"toll_house_sites")
+	pictures.append(toll.house.picture_rect())
+	for picture: Rect2 in pictures:
+		var foot: float = picture.end.y
+		for x: float in [picture.position.x + 20.0, picture.get_center().x - 45.0,
+				picture.get_center().x + 45.0, picture.end.x - 20.0]:
+			p.global_position = Vector2(x, foot + 50.0)
+			await _walk(Vector2.UP, 60)
+			assert_float(p.global_position.y).is_between(foot, foot + 26.0)
+
+
+func test_the_eel_barrel_stands_on_the_ground_in_front_of_the_shack() -> void:
+	var barrel: ArtProp = _region().get_node(^"FrontThings/EelBarrel") as ArtProp
+	var shack: ArtProp = _fronts().filter(
+		func(f: ArtProp) -> bool: return f.art_id == &"eel_mongers_shack_front")[0]
+	var wall_foot: float = shack.picture_rect().end.y
+	assert_bool(ArtCatalog.shown(barrel.art_id)).is_true()
+	assert_bool((_region().get_node(^"FrontThings") as Node2D).y_sort_enabled).is_true()
+	assert_float(barrel.global_position.y).is_greater(wall_foot)
+	# No gap to squeeze into between it and the wall, and the door stays free.
+	assert_float(_solid(barrel).position.y).is_equal(wall_foot)
+	assert_float(_solid(barrel).end.x).is_less(_door(shack).global_position.x - 32.0)
+	# A hero is stopped before it.
+	var p: Player = _region().player(1)
+	p.set_physics_process(false)
+	p.global_position = barrel.global_position + Vector2(0, 50)
+	await _walk(Vector2.UP, 60)
+	assert_float(p.global_position.y).is_between(barrel.global_position.y, barrel.global_position.y + 12.0)
+
+
+func test_the_guide_finds_every_door_of_the_wharf() -> void:
+	for front: ArtProp in _fronts():
+		var gate: RegionGate = _door(front)
+		var way: PackedVector2Array = _region().guide_grid().route(
+			gate.global_position + Vector2(-200, 100), gate.global_position)
+		assert_int(way.size()).is_greater(2)
+		for at: Vector2 in way:
+			assert_bool(_in_solid(front, at)).is_false()
 
 
 func test_the_door_opens_on_foot_with_and_without_art() -> void:
