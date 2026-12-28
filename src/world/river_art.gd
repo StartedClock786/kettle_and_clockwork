@@ -2,7 +2,7 @@ class_name RiverArt
 extends Node2D
 ## The Wharf's rivers, drawn in one piece by [code]river.gdshader[/code] over
 ## the painted ground (Slice 5 chunk 4), with driftwood, lilies and weed
-## floating on them. Looks only: no collision, no say in what is floor.
+## floating on them, and moving where someone wades ([RiverWakes]). Looks only: no collision, no say in what is floor.
 ## Without its pictures, or with the F1 Placeholders switch on, it is hidden
 ## and the greybox water shows.
 
@@ -14,6 +14,12 @@ const THINGS: String = "res://assets/tiles/river_things.png"
 ## One floating thing on the sheet, in picture px (2 to a world px).
 const THING_PX: Vector2 = Vector2(192, 112)
 const BOB: float = 1.5
+## Everyone who can stir the water, by group.
+const WADERS: Array[StringName] = [&"players", &"enemies", &"citizens"]
+## Only figures this close to a player do (world px, more than a screen away).
+const WAKE_REACH: float = 620.0
+## The water's edge as in the shader, plus a little: feet on the bank stay dry.
+const WET: float = 9.0
 
 ## The parts of the world it may draw on, in px. They must not overlap.
 @export var areas: Array[Rect2] = []
@@ -24,6 +30,11 @@ const BOB: float = 1.5
 var _seen: int = -1
 var _things: Node2D
 var _sheet: Texture2D
+## The rings and drops, and one [RiverSplash] per wading figure.
+var wakes := RiverWakes.new()
+var _splashes: Node2D
+var _splash_of: Dictionary[int, RiverSplash] = {}
+var _fresh: bool = true
 
 
 ## True when the painted rivers replace the greybox water.
@@ -39,14 +50,85 @@ func _ready() -> void:
 	_things.name = "Things"
 	_things.draw.connect(_draw_things)
 	add_child(_things)
+	# Beside the figures, not under the river: it sorts by depth with them.
+	_splashes = Node2D.new()
+	_splashes.name = "RiverSplashes"
+	_splashes.y_sort_enabled = true
+	get_parent().add_child.call_deferred(_splashes)
 	_refresh()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _seen != ArtCatalog.revision:
 		_refresh()
+	_stir(delta)
 	if visible and _sheet != null:
 		_things.position.y = BOB * sin(Time.get_ticks_msec() / 900.0)
+
+
+func _stir(delta: float) -> void:
+	var had: int = wakes.rings.size()
+	var figures: Dictionary[int, Vector2] = {}
+	if visible:
+		figures = _wading()
+	wakes.step(delta, figures, not _fresh)
+	_fresh = false
+	for id: int in _splash_of.keys():
+		if not wakes.waders.has(id):
+			_splash_of[id].queue_free()
+			_splash_of.erase(id)
+	for id: int in wakes.waders:
+		if not _splash_of.has(id):
+			_splash_of[id] = RiverSplash.new()
+			_splashes.add_child(_splash_of[id])
+		# Every frame: a Quick-Swap changes who stands there.
+		_splash_of[id].half_width = _girth(instance_from_id(id) as Node2D)
+		_splash_of[id].follow(wakes.waders[id], delta)
+	var mat: ShaderMaterial = material as ShaderMaterial
+	if mat != null and (had > 0 or not wakes.rings.is_empty()):
+		var packed: PackedVector4Array = wakes.packed()
+		mat.set_shader_parameter(&"ring_count", packed.size())
+		packed.resize(RiverWakes.MAX_RINGS)
+		mat.set_shader_parameter(&"rings", packed)
+
+
+## The feet of everyone near a player who stands in the river now.
+func _wading() -> Dictionary[int, Vector2]:
+	var out: Dictionary[int, Vector2] = {}
+	var region: Node = get_parent()
+	var heroes: Array[Vector2] = []
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		if region.is_ancestor_of(node):
+			heroes.append((node as Node2D).global_position)
+	for group: StringName in WADERS:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var figure: Node2D = node as Node2D
+			if figure == null or not region.is_ancestor_of(figure) or not _wades(figure):
+				continue
+			var at: Vector2 = figure.global_position
+			if heroes.any(func(h: Vector2) -> bool: return h.distance_to(at) < WAKE_REACH) and is_wet(at):
+				out[figure.get_instance_id()] = at
+	return out
+
+
+static func _wades(figure: Node2D) -> bool:
+	if not figure.is_visible_in_tree() or figure is Flyer:
+		return false
+	var enemy: Enemy = figure as Enemy
+	return enemy == null or enemy.alive
+
+
+## How wide the water closes round [param figure]'s feet.
+static func _girth(figure: Node2D) -> float:
+	var hero: Player = figure as Player
+	var broad: bool = figure is Heavy or (hero != null and hero.hero_sprite.art_id == &"brute")
+	return RiverSplash.BROAD if broad else RiverSplash.SLIM
+
+
+## True where feet at [param at] stand in water (not on the bank or a bridge).
+func is_wet(at: Vector2) -> bool:
+	return areas.any(func(r: Rect2) -> bool: return r.has_point(at)) \
+		and not RiverCourse.BRIDGE.has_point(at) and RiverCourse.inside(at) > WET
 
 
 func _refresh() -> void:

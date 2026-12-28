@@ -15,6 +15,9 @@ uniform vec2 east = vec2(10816.0, 11520.0); // the east river's two banks
 uniform float quay_end = 6560.0;            // the channel is cut through the quay above this
 uniform vec4 bridge = vec4(5600.0, 6688.0, 5920.0, 6816.0); // the Stair Bridge: x0 y0 x1 y1
 uniform float half_width = 50.0;
+// The rings of whoever wades (RiverWakes): x, y, age from 0 to 1, strength.
+uniform int ring_count = 0;
+uniform vec4 rings[32];
 
 varying vec2 place;
 
@@ -37,6 +40,7 @@ float join(float a, float b, float k) {
 	return mix(b, a, h) + k * h * (1.0 - h);
 }
 
+// (RiverCourse holds the same sums for the code: change both together.)
 // How far [p] is from the bank: more than 0 in the water.
 float inside(vec2 p) {
 	float wild = smoothstep(quay_end - 4.0, quay_end + 70.0, p.y);
@@ -76,6 +80,27 @@ vec3 carried(sampler2D tex, vec2 p, vec2 dir, float t, float size) {
 	return mix(one, two, abs(a - 0.5) * 2.0);
 }
 
+// The rings at [p]: xy how the water leans there, z how high it stands.
+vec3 wake(vec2 p) {
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < ring_count; i++) {
+		vec2 v = p - rings[i].xy;
+		v.y *= 1.45;
+		float far = length(v);
+		float age = rings[i].z;
+		float away = far - (5.0 + 33.0 * sqrt(age));
+		if (abs(away) > 11.0) {
+			continue;
+		}
+		// A crest with a smaller one behind it, not perfectly round.
+		away += 2.4 * (noise(rings[i].xy / 9.0 + v / 14.0) - 0.5);
+		float high = exp(-away * away / 3.4) + 0.55 * exp(-(away + 6.5) * (away + 6.5) / 3.0);
+		high *= rings[i].w * (1.0 - age) * (1.0 - age * 0.4);
+		sum += vec3(v / max(far, 1.0), 1.0) * high;
+	}
+	return sum;
+}
+
 void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
@@ -109,6 +134,9 @@ void fragment() {
 	float d = raw / clamp(steep, 0.75, 1.6);
 	vec2 inward = slope / max(steep, 0.001);
 	float t = TIME;
+	// Everything on and under the water bends with the rings.
+	vec3 stir = wake(p);
+	p += clamp(stir.xy, -1.5, 1.5) * 5.0;
 	float sea = smoothstep(east.x - 70.0, east.x + 110.0, p.x);
 	float level = smoothstep(bend.x - 10.0, bend.x + 90.0, p.x) * smoothstep(bend.y - 110.0, bend.y - 40.0, p.y);
 	level *= 1.0 - smoothstep(east.x - 30.0, east.x + 120.0, p.x);
@@ -127,6 +155,10 @@ void fragment() {
 	vec3 c = mix(ground, water, 0.38 + 0.6 * depth);
 	c = mix(c, c * 0.72, cur.y * (0.25 + 0.5 * depth));
 	c = mix(c, vec3(0.48, 0.66, 0.66), cur.x * (0.30 + 0.16 * depth));
+	// The rings catch the light from the upper left; their far side is dark.
+	float lit = dot(stir.xy, vec2(-0.6, -0.8));
+	c = mix(c, vec3(0.62, 0.78, 0.76), clamp(stir.z * 0.44 + lit * 0.26, 0.0, 0.7));
+	c *= 1.0 - clamp(-lit * 0.3, 0.0, 0.38);
 	if (p.y > bridge.y && p.y < bridge.w && p.x >= bridge.z) {
 		c *= mix(0.45, 1.0, smoothstep(6.0, 26.0, p.x - bridge.z));
 	}
@@ -143,6 +175,7 @@ void fragment() {
 	} else {
 		float across = smoothstep(0.42, 0.72, abs(inward.y));
 		vec4 b = painted_bank(p, d, across);
+		b.rgb = mix(b.rgb, vec3(0.62, 0.78, 0.76), clamp(stir.z * 0.3, 0.0, 0.45) * smoothstep(9.0, 14.0, d));
 		// The earth edge takes the mud's colour; it is darker on the near bank,
 		// which turns away from the light.
 		float edge = 1.0 - smoothstep(8.0, 11.0, d);
