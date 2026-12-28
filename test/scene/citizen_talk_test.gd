@@ -35,8 +35,9 @@ func _citizen(points: Array[Vector2], indoors_first: bool = false) -> Citizen:
 
 func _player(at: Vector2) -> Player:
 	var p: Player = auto_free((load(RIG) as PackedScene).instantiate() as Player)
+	# Placed before it enters: a citizen on the same spot would be pushed away.
+	p.position = at
 	add_child(p)
-	p.global_position = at
 	p.set_physics_process(false)
 	return p
 

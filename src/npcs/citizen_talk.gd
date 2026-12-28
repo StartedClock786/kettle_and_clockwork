@@ -29,6 +29,11 @@ static func create(p_citizen: Citizen) -> CitizenTalk:
 	return talk
 
 
+## The citizen is solid itself.
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	super._ready()
 	((get_node(^"CollisionShape2D") as CollisionShape2D).shape as CircleShape2D).radius = REACH

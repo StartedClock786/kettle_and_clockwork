@@ -11,6 +11,8 @@ const VAMPIRE: StringName = &"vampire"
 const INTRO_FLAG: StringName = &"vampire_camp_intro_seen"
 const INTRO_LINE: String = "Charming. Who does one see about the rent?"
 const LINE_TIME: float = 4.0
+## Where he sits, from this node; solid for heroes.
+const SEAT := Vector2(-2, 0)
 
 var bubble: SpeechBubble
 
@@ -19,6 +21,8 @@ func _ready() -> void:
 	add_to_group(&"vampire_camp_spots")
 	bubble = SpeechBubble.new()
 	add_child(bubble)
+	PersonBody.attach(self, func() -> Vector2:
+		return SEAT if is_seated() else PersonBody.NOWHERE)
 
 
 ## True once he has joined the roster (the table is here).

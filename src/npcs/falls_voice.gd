@@ -49,6 +49,10 @@ var hummed: bool = false
 var _near_time: float = 0.0
 
 
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = NPC_ID

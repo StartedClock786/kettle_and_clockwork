@@ -16,6 +16,11 @@ const READ: String = "Read"
 @export var kind: Kind = Kind.POSTER
 
 
+## Mrs. Higgle is a ghost: heroes walk through her too.
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	if dialogue_file == "":
 		dialogue_file = PendingDeceased.DIALOGUE

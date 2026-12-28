@@ -246,7 +246,9 @@ static func _to_edge(way: PackedVector2Array, area: District) -> PackedVector2Ar
 static func _middle_of(region: Region, d: District) -> Vector2:
 	var stop: CarriageStop = _stop_in(region, d)
 	if stop != null:
-		return stop.global_position
+		# Where its travellers arrive: the carriage itself is solid.
+		var arrival: SpawnMarker = stop.spawn_marker()
+		return arrival.global_position if arrival != null else stop.global_position
 	var grid: GuideGrid = region.guide_grid()
 	var middle: Vector2i = grid.cell_of(d.world_rect().get_center())
 	for ring: int in maxi(region.cols, region.rows):

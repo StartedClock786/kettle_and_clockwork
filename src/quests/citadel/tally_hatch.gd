@@ -18,6 +18,10 @@ var open: bool = false
 var _set_up: bool = false
 
 
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	if npc_id == &"":
 		npc_id = Overtime.HATCH

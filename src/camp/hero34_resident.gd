@@ -14,6 +14,10 @@ var said: bool = false
 var said_by: Player = null
 
 
+func body_spot() -> Vector2:
+	return PersonBody.NOWHERE
+
+
 func _init() -> void:
 	resident_id = &"hero_34"
 	line = ""

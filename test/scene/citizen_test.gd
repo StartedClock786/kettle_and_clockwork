@@ -77,7 +77,7 @@ func test_a_citizen_is_an_npc_in_the_citizens_and_poi_groups() -> void:
 	_district()
 	var c: Citizen = _citizen(Vector2(100, 100), [Vector2(300, 100)])
 	assert_int(c.collision_layer).is_equal(CollisionLayers.NPCS)
-	assert_int(c.collision_mask).is_equal(CollisionLayers.WORLD | CollisionLayers.LOW_RAIL)
+	assert_int(c.collision_mask).is_equal(CollisionLayers.WORLD | CollisionLayers.LOW_RAIL | CollisionLayers.PLAYERS)
 	assert_bool(c.is_in_group(&"citizens")).is_true()
 	assert_bool(c.is_in_group(&"poi")).is_true()
 	assert_object(c.district).is_not_null()

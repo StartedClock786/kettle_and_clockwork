@@ -7,6 +7,10 @@ extends Talkable
 const KNOCK: String = "Knock"
 
 
+func is_person() -> bool:
+	return false
+
+
 func _ready() -> void:
 	npc_id = &"agnes_door"
 	speaker_name = "Agnes"
