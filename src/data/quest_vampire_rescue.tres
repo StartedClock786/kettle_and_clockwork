@@ -133,3 +133,4 @@ quest_id = &"quest_vampire_rescue"
 display_name = "Is It Tuesday?"
 main = true
 stages = Array[ExtResource("2_stage")]([SubResource("Stage_voice"), SubResource("Stage_miller"), SubResource("Stage_clerk"), SubResource("Stage_tell"), SubResource("Stage_miller_again"), SubResource("Stage_falls"), SubResource("Stage_cell"), SubResource("Stage_keepers"), SubResource("Stage_quay")])
+unmarked = true
