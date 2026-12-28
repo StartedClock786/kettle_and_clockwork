@@ -18,6 +18,8 @@ extends RefCounted
 ##   its top down to the ground line.
 ## - optional "detail": picture px in one art px, if not [constant DETAIL].
 ## - optional "shadow": the ground shadow's radii in world px.
+## - optional "stride": world px walked in one round of the walk. The walk then
+##   keeps pace with the figure's speed; without it, it always plays at its fps.
 ## - optional "textures": animation name -> Texture2D, in place of files
 ##   (tests).
 
@@ -35,6 +37,8 @@ const FOUR: StringName = &"four"
 const FRAME_HEIGHT: int = 64
 const FEET: int = 60
 const SHADOW: Vector2 = Vector2(24.0, 7.0)
+const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
+const PEOPLE_STRIDE: float = 64.0
 
 const TABLE: Dictionary = {
 	&"brute": {
@@ -198,6 +202,69 @@ const TABLE: Dictionary = {
 			&"strike_down": [1, 96, 1.0, false],
 			&"strike_up": [1, 96, 1.0, false],
 			&"strike_right": [1, 96, 1.0, false],
+		},
+	},
+	# The Wharf's citizens: stand, step, stand, other step, so the first picture
+	# is also how they stand.
+	# Her head mark is over the basket.
+	&"citizen_eel_seller": {
+		"path": "res://assets/people/citizen_eel_seller/citizen_eel_seller_", "view": FOUR, "head": 54,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_mudlark": {
+		"path": "res://assets/people/citizen_mudlark/citizen_mudlark_", "view": FOUR, "head": 40,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_bargee": {
+		"path": "res://assets/people/citizen_bargee/citizen_bargee_", "view": FOUR, "head": 44,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_net_mender": {
+		"path": "res://assets/people/citizen_net_mender/citizen_net_mender_", "view": FOUR, "head": 46,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_dock_clerk": {
+		"path": "res://assets/people/citizen_dock_clerk/citizen_dock_clerk_", "view": FOUR, "head": 41,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_night_wanderer": {
+		"path": "res://assets/people/citizen_night_wanderer/citizen_night_wanderer_", "view": FOUR, "head": 42,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
 		},
 	},
 	# A wall-side front stands on the line at the top of its door's trigger and
@@ -407,6 +474,16 @@ static func draw_scale(id: StringName) -> float:
 
 static func feet(id: StringName) -> int:
 	return entry(id).get("feet", FEET)
+
+
+## How fast the walk [param anim] of [param id] plays at [param speed] (world
+## px/s), as a share of its fps.
+static func walk_pace(id: StringName, anim: StringName, speed: float) -> float:
+	var stride: float = entry(id).get("stride", 0.0)
+	if stride <= 0.0:
+		return 1.0
+	var spec: Array = (entry(id)["anims"] as Dictionary).get(anim, [1, 0, 1.0, true])
+	return speed / stride * float(spec[0]) / float(spec[2])
 
 
 static func shadow(id: StringName) -> Vector2:

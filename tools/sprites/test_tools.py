@@ -15,6 +15,7 @@ import build_art
 import ground_tiles
 import house_kit
 import hero_poses
+import people_steps
 import sprite_cleanup
 
 HERE = Path(__file__).resolve().parent
@@ -116,6 +117,15 @@ class HeroPoses(unittest.TestCase):
         self.assertEqual(out[106, 100, 3], 0)
         self.assertEqual(out[106, 60, 3], 255)
         self.assertEqual(out[109, 60, 3], 255)
+
+
+class PeopleSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, rows in people_steps.REPAIRS.items():
+            painted = np.array(Image.open(people_steps.SOURCE / f"{name}_painted.png").convert("RGBA"))
+            made = people_steps.repair(painted, rows)
+            np.testing.assert_array_equal(
+                made, np.array(Image.open(people_steps.SOURCE / f"{name}.png")), name)
 
 
 class Strips(unittest.TestCase):

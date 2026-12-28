@@ -33,6 +33,11 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   right foot, by mirroring the legs of another picture. Reads the painted sheets
   `source/walker_walk_down_painted.png` and `..._up_painted.png`. Run it **before**
   `build_art.py`, and only after changing it.
+- `people_steps.py`: makes the citizens' second step where the generator repeated
+  the first or turned the figure: mirrored legs from the front and back, the other
+  leg darker (so it is the far one) from the side. Reads
+  `source/citizen_*_painted.png`. Run it **before** `build_art.py`, and only after
+  changing it. Who a citizen is: `CITIZEN_ART` in `tools/citadel/make_citadel.py`.
 - `ground_tiles.py` with `wharf_ground.json`: ground. Evens out the light and
   makes variants fit beside each other. Look at the `_repeat.png` previews.
   Also cuts the edges, banks and walls out of long strips (`"strips"`: one repeat

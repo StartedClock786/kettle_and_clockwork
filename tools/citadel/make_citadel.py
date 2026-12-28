@@ -495,6 +495,16 @@ NIGHT_SWAPS = [  # day citizen id, night id, lines, after-boss line
      ["One doesn't carry a lamp. One has people for that.", "Has anyone seen my people?"],
      "My people have left with the Collector. I'm walking myself home."),
 ]
+# Slice 5 chunk 6: the painted citizens of the Wharf (ArtCatalog ids), each
+# with the lines that fit: the mud, the audited tide, the eels, the bridge.
+CITIZEN_ART = {
+    "citadel_citizen_01": "citizen_mudlark",
+    "citadel_citizen_02": "citizen_dock_clerk",
+    "citadel_citizen_03": "citizen_eel_seller",
+    "citadel_citizen_04": "citizen_bargee",
+    "citadel_citizen_05": "citizen_net_mender",
+    "citadel_night_01": "citizen_night_wanderer",
+}
 # The day market's stalls on Baker's Row, round Ambrose (shut at night).
 MARKET_STALLS = [(6600, 5880), (6800, 5880), (7200, 5880), (7400, 5880)]
 
@@ -1536,6 +1546,11 @@ def plan():
     return lay, walk
 
 
+def citizen_art(cid):
+    """The art_id line of a citizen who is painted; none for the others."""
+    return [("art_id", '&"%s"' % CITIZEN_ART[cid])] if cid in CITIZEN_ART else []
+
+
 def citizen_ok(p):
     if near_stair(p, 40):
         return False
@@ -2020,7 +2035,8 @@ def write_citadel(lay):
     for cid, did, wps, lines, seed, c, ab in lay.citizens:
         n = pascal(cid)
         sc.node(n, "CharacterBody2D", "Citizens", [
-            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % cid),
+            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % cid)]
+            + citizen_art(cid) + [
             ("district_id", '&"%s"' % did),
             ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in lines)),
             ("after_boss_lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in ab)),
@@ -2037,7 +2053,8 @@ def write_citadel(lay):
         _, did, wps, _, seed, _, _ = by_id[day_id]
         n = pascal(nid)
         sc.node(n, "CharacterBody2D", "Citizens", [
-            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % nid),
+            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % nid)]
+            + citizen_art(nid) + [
             ("district_id", '&"%s"' % did),
             ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in lines)),
             ("after_boss_lines", "PackedStringArray(%s)" % gd_str(ab)),

@@ -29,7 +29,8 @@ What it does, per sheet:
      "anchor" (per row, per picture: [x] or [x, y]) gives the spot it stands on
      instead, in sheet px, for a picture whose lowest part is not its feet (a
      hammer on the ground, a hole). "order": {"walk_right": [1, 2, 0]} on a character plays an
-     animation's pictures in another order than the sheet's.
+     animation's pictures in another order than the sheet's; one may come twice
+     (step, stand, other step, stand).
 
 A character's "folder" (e.g. "enemies", "people", "props", "fx") puts it in
 out/<folder>/<name>/ instead of out/<name>/.
@@ -378,8 +379,8 @@ def main(cfg_path, out_dir):
             if clipped:
                 report.append(f"  WARNING {anim}_{n}: sprite {size} cut off by {fw}x{fh} frame")
         for anim, order in char.get("order", {}).items():
-            if sorted(order) != list(range(len(anims[anim]))):
-                sys.exit(f"{name}: order of {anim} does not name each picture once")
+            if sorted(set(order)) != list(range(len(anims[anim]))):
+                sys.exit(f"{name}: order of {anim} does not name every picture")
             anims[anim] = [anims[anim][i] for i in order]
         if char.get("mirror"):
             mirror_left(anims, name)
