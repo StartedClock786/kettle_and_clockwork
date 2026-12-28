@@ -6,6 +6,6 @@
 script = ExtResource("1_a")
 bullet_lift = 36.0
 shoot_pose_time = 0.15
-behind_alpha = 0.6
+behind_alpha = 0.35
 shield_arc_radius = 28.0
 effect_shape_alpha = 0.5

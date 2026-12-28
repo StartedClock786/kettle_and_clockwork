@@ -113,7 +113,7 @@ materials = PackedStringArray("sea_wall", "sea_wall", "cliff_west", "quay_edge",
 z_index = -1
 script = ExtResource("30")
 areas = Array[Rect2]([Rect2(3080, 6304, 240, 336), Rect2(3080, 6640, 7720, 240), Rect2(10800, 6304, 720, 1792)])
-thing_places = PackedVector2Array(3420, 6790, 3860, 6738, 4330, 6775, 4390, 6742, 4980, 6764, 5400, 6786, 6180, 6736, 6620, 6780, 7120, 6748, 7580, 6776, 7655, 6756, 8230, 6744, 8760, 6782, 9240, 6750, 9850, 6772, 10330, 6748, 10905, 6520, 10980, 6560, 11390, 6700, 10900, 7080, 11200, 6960, 11420, 7180, 10920, 7640, 11330, 7720, 11090, 7930)
+thing_places = PackedVector2Array(3420, 6790, 3600, 6738, 4330, 6775, 4390, 6742, 4980, 6764, 5400, 6786, 6180, 6736, 6620, 6780, 7120, 6748, 7580, 6776, 7655, 6756, 8230, 6744, 8760, 6782, 9240, 6750, 9850, 6772, 10330, 6748, 10905, 6520, 10980, 6560, 11390, 6700, 10900, 7080, 11200, 6960, 11420, 7180, 10920, 7640, 11330, 7720, 11090, 7930)
 thing_kinds = PackedInt32Array(3, 0, 1, 3, 2, 3, 1, 0, 3, 1, 1, 2, 3, 0, 1, 3, 1, 1, 0, 3, 2, 1, 1, 3, 0)
 
 [node name="Districts" type="Node2D" parent="."]
@@ -1021,11 +1021,40 @@ stalls = PackedVector2Array(6600, 5880, 6800, 5880, 7200, 5880, 7400, 5880)
 [node name="Fronts" type="Node2D" parent="."]
 y_sort_enabled = true
 
+[node name="CustomsHouseFront" type="Node2D" parent="Fronts"]
+position = Vector2(3900, 6934)
+script = ExtResource("33")
+art_id = &"customs_house_front"
+footprint = Rect2(-192, -64, 384, 64)
+fades = true
+
 [node name="LeakyLedgerFront" type="Node2D" parent="Fronts"]
 position = Vector2(1904, 6368)
 script = ExtResource("33")
 art_id = &"leaky_ledger_front"
-footprint = Rect2(-112, -64, 224, 64)
+footprint = Rect2(-144, -64, 288, 64)
+fades = true
+
+[node name="EelMongersShackFront" type="Node2D" parent="Fronts"]
+position = Vector2(7024, 6368)
+script = ExtResource("33")
+art_id = &"eel_mongers_shack_front"
+footprint = Rect2(-144, -64, 288, 64)
+fades = true
+
+[node name="BargeesFlophouseFront" type="Node2D" parent="Fronts"]
+position = Vector2(8304, 6368)
+script = ExtResource("33")
+art_id = &"bargees_flophouse_front"
+footprint = Rect2(-192, -64, 384, 64)
+fades = true
+
+[node name="KnotExactlyFront" type="Node2D" parent="Fronts"]
+position = Vector2(10640, 6368)
+script = ExtResource("33")
+art_id = &"knot_exactly_front"
+footprint = Rect2(-144, -64, 288, 64)
+fades = true
 
 [node name="Doors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -1037,6 +1066,7 @@ target_scene = &"bargees_flophouse"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "The Bargee's Flophouse"
+front_art = &"bargees_flophouse_front"
 
 [node name="BargeesFlophouseSpawn" type="Marker2D" parent="Doors"]
 position = Vector2(8304, 6448)
@@ -1050,6 +1080,7 @@ target_scene = &"customs_house"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "The Half-Sunk Customs House"
+front_art = &"customs_house_front"
 
 [node name="CustomsHouseSpawn" type="Marker2D" parent="Doors"]
 position = Vector2(3900, 7014)
@@ -1063,6 +1094,7 @@ target_scene = &"eel_mongers_shack"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "Eel-Monger's Shack"
+front_art = &"eel_mongers_shack_front"
 
 [node name="EelMongersShackSpawn" type="Marker2D" parent="Doors"]
 position = Vector2(7024, 6448)
@@ -1070,15 +1102,16 @@ script = ExtResource("4")
 spawn_id = &"eel_mongers_shack_door"
 
 [node name="KnotExactlyDoor" type="Area2D" parent="Doors"]
-position = Vector2(10736, 6384)
+position = Vector2(10640, 6384)
 script = ExtResource("5")
 target_scene = &"knot_exactly"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "Knot Exactly"
+front_art = &"knot_exactly_front"
 
 [node name="KnotExactlySpawn" type="Marker2D" parent="Doors"]
-position = Vector2(10736, 6448)
+position = Vector2(10640, 6448)
 script = ExtResource("4")
 spawn_id = &"knot_exactly_door"
 
@@ -1103,6 +1136,7 @@ target_scene = &"toll_house"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "Bridge-Keeper's Toll House"
+front_art = &"toll_house_front"
 
 [node name="TollHouseSpawn" type="Marker2D" parent="Doors"]
 position = Vector2(10450, 7314)
@@ -1718,6 +1752,7 @@ y_sort_enabled = true
 position = Vector2(624, 6848)
 script = ExtResource("10")
 citizen_id = &"citadel_citizen_01"
+art_id = &"citizen_mudlark"
 district_id = &"wharf"
 lines = PackedStringArray("Mind the mud. It's taxed.", "Tide's late. Probably audited.")
 after_boss_lines = PackedStringArray("Collector's gone? Mud's still taxed, mind. Just less.")
@@ -1737,6 +1772,7 @@ position = Vector2(120, 156)
 position = Vector2(1904, 6848)
 script = ExtResource("10")
 citizen_id = &"citadel_citizen_02"
+art_id = &"citizen_dock_clerk"
 district_id = &"wharf"
 lines = PackedStringArray("Tide's late. Probably audited.", "Eels again for supper.")
 after_boss_lines = PackedStringArray("Heard the Tally stopped. The tide came in on time.")
@@ -1760,6 +1796,7 @@ when = 0
 position = Vector2(3504, 7104)
 script = ExtResource("10")
 citizen_id = &"citadel_citizen_03"
+art_id = &"citizen_eel_seller"
 district_id = &"wharf"
 lines = PackedStringArray("Eels again for supper.", "That bridge has been up since spring.")
 after_boss_lines = PackedStringArray("Nobody's audited the eels all week.")
@@ -1779,6 +1816,7 @@ position = Vector2(134, -149)
 position = Vector2(7024, 6848)
 script = ExtResource("10")
 citizen_id = &"citadel_citizen_04"
+art_id = &"citizen_bargee"
 district_id = &"wharf"
 lines = PackedStringArray("That bridge has been up since spring.", "Mind the mud. It's taxed.")
 after_boss_lines = PackedStringArray("They say the bridge'll come down now.")
@@ -1798,6 +1836,7 @@ position = Vector2(-224, -65)
 position = Vector2(8304, 6848)
 script = ExtResource("10")
 citizen_id = &"citadel_citizen_05"
+art_id = &"citizen_net_mender"
 district_id = &"wharf"
 lines = PackedStringArray("Mind the mud. It's taxed.", "Tide's late. Probably audited.")
 after_boss_lines = PackedStringArray("Gone, is he? I'll believe it when the mud's free.")
@@ -2483,6 +2522,7 @@ position = Vector2(239, 13)
 position = Vector2(1904, 6848)
 script = ExtResource("10")
 citizen_id = &"citadel_night_01"
+art_id = &"citizen_night_wanderer"
 district_id = &"wharf"
 lines = PackedStringArray("Is this the quay or the mud? Can't tell in the dark.", "Lamp oil's taxed. So I walk blind.")
 after_boss_lines = PackedStringArray("Collector's gone and still no lamps. Some things take time.")

@@ -201,7 +201,7 @@ BRIDGE_POSTS = [(x, y) for y in (6692, 6818) for x in (5608, 5912)]
 # river, the east river. The shader holds their course; it does not overlap.
 RIVER_AREAS = [(3080, 6304, 240, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
 # Driftwood 0, lilies 1, flotsam 2, weed 3. Never by the bridge or the falls.
-RIVER_THINGS = [(3420, 6790, 3), (3860, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
+RIVER_THINGS = [(3420, 6790, 3), (3600, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
                 (5400, 6786, 3), (6180, 6736, 1), (6620, 6780, 0), (7120, 6748, 3), (7580, 6776, 1),
                 (7655, 6756, 1), (8230, 6744, 2), (8760, 6782, 3), (9240, 6750, 0), (9850, 6772, 1),
                 (10330, 6748, 3), (10905, 6520, 1), (10980, 6560, 1), (11390, 6700, 0), (10900, 7080, 3),
@@ -495,6 +495,16 @@ NIGHT_SWAPS = [  # day citizen id, night id, lines, after-boss line
      ["One doesn't carry a lamp. One has people for that.", "Has anyone seen my people?"],
      "My people have left with the Collector. I'm walking myself home."),
 ]
+# Slice 5 chunk 6: the painted citizens of the Wharf (ArtCatalog ids), each
+# with the lines that fit: the mud, the audited tide, the eels, the bridge.
+CITIZEN_ART = {
+    "citadel_citizen_01": "citizen_mudlark",
+    "citadel_citizen_02": "citizen_dock_clerk",
+    "citadel_citizen_03": "citizen_eel_seller",
+    "citadel_citizen_04": "citizen_bargee",
+    "citadel_citizen_05": "citizen_net_mender",
+    "citadel_night_01": "citizen_night_wanderer",
+}
 # The day market's stalls on Baker's Row, round Ambrose (shut at night).
 MARKET_STALLS = [(6600, 5880), (6800, 5880), (7200, 5880), (7400, 5880)]
 
@@ -997,7 +1007,16 @@ DOOR_SIZE = (48, 32)
 # Slice 5: buildings with a front (plan sections 2 row 9 and 4.5): interior id
 # -> width in world px. The front is solid from the retaining wall down to the
 # top of the door's trigger, and stands on that line.
-FRONTS = {"leaky_ledger": 224}
+FRONTS = {"leaky_ledger": 288, "bargees_flophouse": 384, "eel_mongers_shack": 288, "knot_exactly": 288,
+          "customs_house": 384}
+# These stand free, with people walking all round them: solid for so many world
+# px above the door's trigger.
+FREE_FRONTS = {"customs_house": 64}
+# A quest's own node stands there and draws the house (TollHouseSite).
+SITE_FRONTS = {"toll_house"}
+# Doors moved from the spot the layout finds for them, in world px. Knot
+# Exactly's front would stand 64 px in the east river (x 10816 on).
+DOOR_MOVES = {"knot_exactly": (-96, 0)}
 
 # --- the Vampire rescue quest (chunk 18; quest doc sections 2, 4 and 6) ---
 # The falls cover the alcove behind them, from the wall row above the Wharf
@@ -1260,8 +1279,9 @@ def check(p, what):
 
 def front_rect(iid, p):
     """The solid ground of the front of the door at p, in world px."""
-    top = WALKABLE[0][1] * TILE
-    return (p[0] - FRONTS[iid] // 2, top, FRONTS[iid], p[1] - DOOR_SIZE[1] // 2 - top)
+    foot = p[1] - DOOR_SIZE[1] // 2
+    top = foot - FREE_FRONTS[iid] if iid in FREE_FRONTS else WALKABLE[0][1] * TILE
+    return (p[0] - FRONTS[iid] // 2, top, FRONTS[iid], foot - top)
 
 
 def check_camps(lay):
@@ -1457,6 +1477,9 @@ def plan():
                 for p in candidates_in_cell(cell, did):
                     if door_ok(p, lay):
                         iid, name, _, _ = todo.pop(0)
+                        if iid in DOOR_MOVES:
+                            p = (p[0] + DOOR_MOVES[iid][0], p[1] + DOOR_MOVES[iid][1])
+                            assert door_ok(p, lay), iid
                         lay.doors.append((iid, name, did, p))
                         lay.add(p)
                         lay.report.append("shell %s -> cell %s" % (iid, cell))
@@ -1521,6 +1544,11 @@ def plan():
     assert not missing, missing
     check_camps(lay)
     return lay, walk
+
+
+def citizen_art(cid):
+    """The art_id line of a citizen who is painted; none for the others."""
+    return [("art_id", '&"%s"' % CITIZEN_ART[cid])] if cid in CITIZEN_ART else []
 
 
 def citizen_ok(p):
@@ -1985,7 +2013,8 @@ def write_citadel(lay):
             sc.node(pascal(iid) + "Front", "Node2D", "Fronts", [
                 ("position", vec((p[0], y + h))), ("script", prop),
                 ("art_id", '&"%s_front"' % iid),
-                ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h))])
+                ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h)),
+                ("fades", "true")])
 
     sc.node("Doors", "Node2D", ".", YSORT)
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):
@@ -1993,7 +2022,7 @@ def write_citadel(lay):
         sc.node(n + "Door", "Area2D", "Doors", [("position", vec(p)), ("script", E(gate)),
                 ("target_scene", '&"%s"' % iid), ("target_spawn", '&"door"'),
                 ("size", vec(DOOR_SIZE)), ("label", gd_str(name))]
-                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS else []))
+                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS or iid in SITE_FRONTS else []))
         sc.node(n + "Spawn", "Marker2D", "Doors", [("position", vec((p[0], p[1] + DOOR_SPAWN_OFFSET))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_door"' % iid)])
 
@@ -2006,7 +2035,8 @@ def write_citadel(lay):
     for cid, did, wps, lines, seed, c, ab in lay.citizens:
         n = pascal(cid)
         sc.node(n, "CharacterBody2D", "Citizens", [
-            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % cid),
+            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % cid)]
+            + citizen_art(cid) + [
             ("district_id", '&"%s"' % did),
             ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in lines)),
             ("after_boss_lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in ab)),
@@ -2023,7 +2053,8 @@ def write_citadel(lay):
         _, did, wps, _, seed, _, _ = by_id[day_id]
         n = pascal(nid)
         sc.node(n, "CharacterBody2D", "Citizens", [
-            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % nid),
+            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % nid)]
+            + citizen_art(nid) + [
             ("district_id", '&"%s"' % did),
             ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in lines)),
             ("after_boss_lines", "PackedStringArray(%s)" % gd_str(ab)),

@@ -13,7 +13,9 @@ from PIL import Image
 
 import build_art
 import ground_tiles
+import house_kit
 import hero_poses
+import people_steps
 import sprite_cleanup
 
 HERE = Path(__file__).resolve().parent
@@ -117,6 +119,15 @@ class HeroPoses(unittest.TestCase):
         self.assertEqual(out[109, 60, 3], 255)
 
 
+class PeopleSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, rows in people_steps.REPAIRS.items():
+            painted = np.array(Image.open(people_steps.SOURCE / f"{name}_painted.png").convert("RGBA"))
+            made = people_steps.repair(painted, rows)
+            np.testing.assert_array_equal(
+                made, np.array(Image.open(people_steps.SOURCE / f"{name}.png")), name)
+
+
 class Strips(unittest.TestCase):
     def test_a_strip_repeats_without_a_seam(self):
         cfg = json.loads((HERE / "wharf_ground.json").read_text())
@@ -139,6 +150,64 @@ class Strips(unittest.TestCase):
                 joint = np.abs(b[:, 0] - b[:, -1]).mean()
                 inside = np.abs(b[:, 1:] - b[:, :-1]).mean((0, 2))
                 self.assertLess(joint, inside.max() * 1.5, name)
+
+
+class Houses(unittest.TestCase):
+    def test_every_recipe_uses_known_blocks_and_builds_a_house_of_its_size(self):
+        kit = house_kit.Kit()
+        for name, house in kit.cfg["houses"].items():
+            if "stack" in house:
+                continue
+            for block in sum(house["walls"], []):
+                self.assertIn(block, kit.blocks, name)
+            for block in house["roof"]:
+                self.assertIn(block.rstrip("~"), kit.roofs, name)
+            for item in house["on"]:
+                self.assertTrue(item[0] in kit.pieces or item[0] in kit.roofs, item[0])
+            picture = np.asarray(kit.build(name))
+            self.assertEqual((picture.shape[1], picture.shape[0]), kit.size(name))
+            if house.get("tilt"):
+                continue
+            # No gap between two blocks.
+            middle = picture[-kit.block // 2, kit.inset + 4:-kit.inset - 4, 3]
+            self.assertGreater(middle.min(), 250, name)
+
+    def test_the_ridge_runs_on_from_one_roof_block_to_the_next(self):
+        kit = house_kit.Kit()
+        for name, house in kit.cfg["houses"].items():
+            if not house.get("roof"):
+                continue
+            wide, high = kit.size(name)
+            size = kit.block
+            roof = np.asarray(kit._whole_roof(house["roof"], wide, high))
+            for x in range(size, wide, size):
+                left, right = house_kit.ridge(roof[:, x - 12:x - 4]), house_kit.ridge(roof[:, x + 4:x + 12])
+                self.assertLessEqual(abs(left - right), 2, (name, x))
+
+    def test_the_doors_are_as_tall_as_the_brute(self):
+        # He is 91 world px tall; one picture px is half a world px.
+        kit = house_kit.Kit()
+        for name in ("leaky_ledger", "bargees_flophouse", "eel_mongers_shack", "knot_exactly", "customs_house",
+                     "toll_house_ground"):
+            door = next(p for p in kit.cfg["houses"][name]["on"] if p[0].startswith("door"))
+            art = kit.pieces[door[0]]
+            high = art.shape[0] / art.shape[1] * door[3] * house_kit.BLOCK / 100
+            self.assertGreaterEqual(high / 2, 90, name)
+
+
+    def test_the_toll_house_falls_into_four_storeys_and_a_roof_that_make_the_whole(self):
+        kit = house_kit.Kit()
+        whole = kit.build("toll_house")
+        walls, roof = kit.storeys("toll_house")
+        self.assertEqual([w.size for w in walls], [(576, 192)] + [(512, 128)] * 3)
+        self.assertEqual(sum(w.height for w in walls) + 128, whole.height)
+        # Below the shadow of the eaves, the pieces are the same pixels.
+        foot, picture = whole.height, np.asarray(whole)
+        for wall in walls:
+            x = (whole.width - wall.width) // 2
+            part = picture[foot - wall.height:foot, x:x + wall.width]
+            self.assertTrue(np.array_equal(part[40:], np.asarray(wall)[40:]))
+            foot -= wall.height
 
 
 class BuildArt(unittest.TestCase):

@@ -18,6 +18,8 @@ extends RefCounted
 ##   its top down to the ground line.
 ## - optional "detail": picture px in one art px, if not [constant DETAIL].
 ## - optional "shadow": the ground shadow's radii in world px.
+## - optional "stride": world px walked in one round of the walk. The walk then
+##   keeps pace with the figure's speed; without it, it always plays at its fps.
 ## - optional "textures": animation name -> Texture2D, in place of files
 ##   (tests).
 
@@ -35,6 +37,8 @@ const FOUR: StringName = &"four"
 const FRAME_HEIGHT: int = 64
 const FEET: int = 60
 const SHADOW: Vector2 = Vector2(24.0, 7.0)
+const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
+const PEOPLE_STRIDE: float = 64.0
 
 const TABLE: Dictionary = {
 	&"brute": {
@@ -200,13 +204,131 @@ const TABLE: Dictionary = {
 			&"strike_right": [1, 96, 1.0, false],
 		},
 	},
+	# The Wharf's citizens: stand, step, stand, other step, so the first picture
+	# is also how they stand.
+	# Her head mark is over the basket.
+	&"citizen_eel_seller": {
+		"path": "res://assets/people/citizen_eel_seller/citizen_eel_seller_", "view": FOUR, "head": 54,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_mudlark": {
+		"path": "res://assets/people/citizen_mudlark/citizen_mudlark_", "view": FOUR, "head": 40,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_bargee": {
+		"path": "res://assets/people/citizen_bargee/citizen_bargee_", "view": FOUR, "head": 44,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_net_mender": {
+		"path": "res://assets/people/citizen_net_mender/citizen_net_mender_", "view": FOUR, "head": 46,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_dock_clerk": {
+		"path": "res://assets/people/citizen_dock_clerk/citizen_dock_clerk_", "view": FOUR, "head": 41,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"citizen_night_wanderer": {
+		"path": "res://assets/people/citizen_night_wanderer/citizen_night_wanderer_", "view": FOUR, "head": 42,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
 	# A wall-side front stands on the line at the top of its door's trigger and
-	# is painted 16 art px further down, past the door: the roof stays below
-	# Baker's Row, and a hero in the doorway is in front of it.
+	# is painted 16 art px further down, past the door, so a hero in the
+	# doorway is in front of it. The roof reaches 64 world px into Baker's Row;
+	# the front goes see-through while a hero is behind it. Put together from
+	# building blocks: tools/sprites/houses.json.
 	&"leaky_ledger_front": {
 		"path": "res://assets/props/leaky_ledger_front/leaky_ledger_front_",
-		"view": SIDE, "head": 48, "base": &"idle", "height": 64, "feet": 48,
-		"anims": {&"idle": [1, 112, 1.0, true]},
+		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
+		"anims": {&"idle": [1, 144, 1.0, true]},
+	},
+	&"bargees_flophouse_front": {
+		"path": "res://assets/props/bargees_flophouse_front/bargees_flophouse_front_",
+		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
+		"anims": {&"idle": [1, 192, 1.0, true]},
+	},
+	&"eel_mongers_shack_front": {
+		"path": "res://assets/props/eel_mongers_shack_front/eel_mongers_shack_front_",
+		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
+		"anims": {&"idle": [1, 144, 1.0, true]},
+	},
+	&"knot_exactly_front": {
+		"path": "res://assets/props/knot_exactly_front/knot_exactly_front_",
+		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
+		"anims": {&"idle": [1, 144, 1.0, true]},
+	},
+	# Free-standing: two storeys and a roof, so it hides more behind it.
+	&"customs_house_front": {
+		"path": "res://assets/props/customs_house_front/customs_house_front_",
+		"view": SIDE, "head": 128, "base": &"idle", "height": 144, "feet": 128,
+		"anims": {&"idle": [1, 192, 1.0, true]},
+	},
+	# The Toll House ([TollHouseSite]): whole while it stands; its storeys (the
+	# ground one first) and roof, each on its own foot, for when it folds.
+	&"toll_house_front": {
+		"path": "res://assets/props/toll_house_front/toll_house_front_",
+		"view": SIDE, "head": 160, "base": &"idle", "height": 176, "feet": 160,
+		"anims": {&"idle": [1, 144, 1.0, true]},
+	},
+	&"toll_house_wall_1": {
+		"path": "res://assets/props/toll_house_wall_1/toll_house_wall_1_",
+		"view": SIDE, "head": 48, "base": &"idle", "height": 48, "feet": 48,
+		"anims": {&"idle": [1, 144, 1.0, true]},
+	},
+	&"toll_house_wall_2": {
+		"path": "res://assets/props/toll_house_wall_2/toll_house_wall_2_",
+		"view": SIDE, "head": 32, "base": &"idle", "height": 32, "feet": 32,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	&"toll_house_wall_3": {
+		"path": "res://assets/props/toll_house_wall_3/toll_house_wall_3_",
+		"view": SIDE, "head": 32, "base": &"idle", "height": 32, "feet": 32,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	&"toll_house_wall_4": {
+		"path": "res://assets/props/toll_house_wall_4/toll_house_wall_4_",
+		"view": SIDE, "head": 32, "base": &"idle", "height": 32, "feet": 32,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	&"toll_house_roof": {
+		"path": "res://assets/props/toll_house_roof/toll_house_roof_",
+		"view": SIDE, "head": 35, "base": &"idle", "height": 35, "feet": 35,
+		"anims": {&"idle": [1, 128, 1.0, true]},
 	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {
@@ -352,6 +474,16 @@ static func draw_scale(id: StringName) -> float:
 
 static func feet(id: StringName) -> int:
 	return entry(id).get("feet", FEET)
+
+
+## How fast the walk [param anim] of [param id] plays at [param speed] (world
+## px/s), as a share of its fps.
+static func walk_pace(id: StringName, anim: StringName, speed: float) -> float:
+	var stride: float = entry(id).get("stride", 0.0)
+	if stride <= 0.0:
+		return 1.0
+	var spec: Array = (entry(id)["anims"] as Dictionary).get(anim, [1, 0, 1.0, true])
+	return speed / stride * float(spec[0]) / float(spec[2])
 
 
 static func shadow(id: StringName) -> Vector2:

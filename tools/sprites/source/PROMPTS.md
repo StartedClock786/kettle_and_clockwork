@@ -246,6 +246,110 @@ Reference: `wharf_water.png`
 
 For chunk 5, not in the game yet.
 
+## kit_walls_timber.png
+
+Reference: `wharf_kit.png`
+
+> Same art style, outline, shading and level of detail as the reference image. Building blocks for a game: wall pieces only, seen exactly straight on, flat, no perspective. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them. Every block is a full square, completely filled from edge to edge, all exactly the same size. Row 1, dark tarred vertical planks with one horizontal beam along the top edge and one along the bottom edge: left end piece with a thick corner post on its left side; plain middle piece; second middle piece with a few patched boards; right end piece with a thick corner post on its right side. Row 2, the same four pieces in stained cream plaster with dark timber framing. In each row the beams are at the same height in all four blocks, so any block fits seamlessly beside any other. Light from the upper left. Transparent background. No doors, no windows, no roof, no ground, no shadow outside the blocks, no text.
+
+## kit_roofs_slate.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: roof pieces only, the front slope of a roof seen straight on from slightly above, no perspective. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them, all exactly the same size. Row 1, blue-grey slate shingles with a dark wooden ridge beam along the top edge and a straight row of eaves along the bottom edge: left end piece, its left side finished with a wooden edge board and hanging over a little; plain middle piece; second middle piece with missing and patched shingles; right end piece, its right side finished with a wooden edge board. Row 2, the same four pieces in rusty corrugated tin sheets, badly nailed. The sides of the pieces are vertical, not slanted. In each row the ridge, the rows of shingles and the eaves are at the same height in all four blocks, so any block fits seamlessly beside any other. Light from the upper left. Transparent background. No walls, no windows, no chimneys, no ground, no shadow outside the blocks, no text.
+
+## carriage.png
+
+Reference: `wharf_props.png`, `brute_directions.png`
+
+> Same art style, outline, shading and level of detail as the reference images. A black lacquered city coach with polished brass trim, brass lamps, dark red curtains and big spoked wheels, with one sturdy brown horse harnessed in front. Exact side view, the horse on the left, facing left. Standing still. The driver's seat is empty. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+Not in the game yet.
+
+## kit_walls_stone.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: wall pieces only, seen exactly straight on, flat, no perspective. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them. Every block is a full square, completely filled from edge to edge, all exactly the same size. Row 1, large old slate grey cut stones: left end piece with big corner stones on its left side; plain middle piece; second middle piece with cracks and a little moss; right end piece with big corner stones on its right side. Row 2, poor crooked walls nailed together from mismatched boards of different colours and patches of rusty tin, with one straight horizontal beam along the top edge: left end piece with a corner post on its left side; middle piece; a different middle piece; right end piece with a corner post on its right side. In each row the joints and beams meet, so any block fits seamlessly beside any other. Light from the upper left. Transparent background. No doors, no windows, no roof, no ground, no shadow outside the blocks, no text.
+
+## kit_roofs_2.png
+
+Reference: `wharf_kit.png`, `kit_roofs_slate.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: roof pieces only, seen straight on from slightly above, no perspective. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them. Row 1, four equal square blocks of an old green copper sheet roof with a ridge along the top edge and straight eaves along the bottom edge: left end piece with a finished left side; plain middle piece; second middle piece with dents and dark streaks; right end piece with a finished right side. The sides are vertical, and any block fits seamlessly beside any other. Row 2: a triangular gable front with dark timber and a blue-grey slate edge, as wide as one block; a small slate dormer with one dark window; a crooked brick chimney; a thin bent tin stovepipe with a little hat. Light from the upper left. Transparent background. No walls, no smoke, no ground, no shadow outside the pieces, no text.
+
+## kit_doors.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: closed doors only, each with its own frame, seen exactly straight on, no perspective. A grid of 8 separate doors, 4 columns and 2 rows, wide empty gaps between them, all the same height and standing on the same line in each row. Row 1: a plain tarred plank door with iron hinges; a neat green-painted door with a brass knob; a dark door in an arched grey stone surround; a crooked door patched with boards and tin. Row 2: a heavy official double door with iron studs; a plain, perfectly straight, well-made light wooden door; a narrow red door that is a little too small; a narrow blue door hanging askew in its frame. Light from the upper left. Transparent background. No wall around the frames, no steps, no ground, no shadow outside the doors, no text.
+
+## kit_windows.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: windows only, each with its own wooden or stone frame, seen exactly straight on, no perspective. A grid of 8 separate windows, 4 columns and 2 rows, wide empty gaps between them. Row 1: a small square window with four panes, warm yellow light inside; the same window, unchanged, dark; a wide window with open wooden shutters, warm light inside; the same window with its shutters closed. Row 2: a tiny crooked window with warm light; a tiny round window, dark; a tall official window in a grey stone frame with closed green shutters; a barred window, dark. Light from the upper left. Transparent background. No wall around the frames, no ground, no glow or shadow outside the windows, no text.
+
+## kit_parts.png
+
+Reference: `wharf_kit.png`, `kit_walls_timber.png`, `kit_walls_stone.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game, seen exactly straight on, no perspective. 8 separate pieces in 2 rows, wide empty gaps between them. Row 1, four long low horizontal strips, each repeating seamlessly from left to right: a thick straight dark timber beam; a low base of rough grey stones for the foot of a wall; a sagging striped cloth awning in faded dark red; a band of wet mud and green algae with a ragged upper edge, to lie over the foot of a wall. Row 2: a small round grey stone pillar with a square top and foot; a thick dark timber post; a tiny crooked wooden staircase going up to the right; a short straight wooden ladder. Light from the upper left. Transparent background. No walls, no doors, no people, no ground, no shadow outside the pieces, no text.
+
+## kit_signs.png
+
+Reference: `wharf_kit.png`, `wharf_props.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Details to hang on or stand against house fronts in a game, seen straight on, no perspective. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them. Row 1: a blank wooden sign hanging from an iron rod; a blank notice board; a blank stone coat of arms; one perfect rope knot in a gilded picture frame. Row 2: a row of dried eels hanging from a wooden rail; a wooden barrel with eel tails poking out; a row of thick rope coils on iron hooks; a washing line with a sock and a shirt. Light from the upper left. Transparent background. No walls, no people, no ground, no shadow outside the pieces, no readable text.
+
+## citizen_eel_seller_painted.png, citizen_eel_seller.png
+
+Reference: `walker.png`, `walker_attack_b.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A stout old woman who sells eels, poor but proud: faded blue headscarf, wet grey apron over a brown dress that ends above her ankles, rolled-up sleeves, wooden clogs. She balances a wide, flat basket full of eels on top of her head and steadies it with both hands, the same way in every frame. Sprite sheet of this one woman, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The left row's third picture faced right, and both strides from the side were the same. Repaired by `people_steps.py`.
+
+## citizen_mudlark_painted.png, citizen_mudlark.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A skinny teenage boy who searches the river mud for things to sell: messy sandy hair, patched shirt far too big for him, trousers rolled up to the knees, bare feet, mud up to his knees. A big round sieve is strapped flat on his back like a shield; from the front only its rim shows behind his shoulders. Both hands are empty. Sprite sheet of this one boy, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other foot visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The second step repeated the first in every row. Repaired by `people_steps.py`.
+
+## citizen_bargee_painted.png, citizen_bargee.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A broad, bearded bargeman: dark red knitted cap, thick grey beard, striped shirt, wide brown trousers with braces, heavy boots. A thick coil of rope hangs around his neck and lies on his chest, the same way in every frame. Both hands are empty, his arms swing a little as he walks. Sprite sheet of this one man, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The second step turned to the side from the front and repeated the first from the back; from the side only the arms changed. Repaired by `people_steps.py`.
+
+## citizen_net_mender_painted.png, citizen_net_mender.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A tall, thin woman who mends nets: long face, grey hair in a tight bun with a big wooden net needle stuck through it, plain slate blue dress that ends above her ankles, worn boots. A heavy brown fishing net with cork floats lies over both her shoulders like a short cape. Both hands hold its front edges together, the same way in every frame. Sprite sheet of this one woman, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Both strides from the side had the same leg in front. Repaired by `people_steps.py`.
+
+## citizen_dock_clerk_painted.png, citizen_dock_clerk.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A small, stiff dock clerk: black bowler hat, small moustache, white shirt with black sleeve garters, dark waistcoat, narrow grey trousers, polished shoes. He holds a wooden clipboard with both hands close in front of his nose and reads while he walks, the same way in every frame; from behind only his elbows show. Sprite sheet of this one man, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a short, stiff stride, the near leg forward, the far leg back; 3 the same stride with the far leg forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No readable text, no ground shadow, no effects.
+
+The second step turned to the side from the front and repeated the first in the other rows. Repaired by `people_steps.py`.
+
+## citizen_night_wanderer_painted.png, citizen_night_wanderer.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A lost old man at night: long white nightshirt that ends below the knees, open brown overcoat, drooping nightcap, bare thin shins, slippers. An unlit brass lantern hangs on a cord on his chest and gives no light. He stretches both arms out in front of him to feel his way, eyes squinting, the same way in every frame. Sprite sheet of this one man, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other slipper visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a small, careful stride, the near leg forward, the far leg back; 3 the same stride with the far leg forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The second step turned to the side from the front, and both strides from the side were the same. Repaired by `people_steps.py`.
+
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not

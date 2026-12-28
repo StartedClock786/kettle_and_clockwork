@@ -33,6 +33,11 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   right foot, by mirroring the legs of another picture. Reads the painted sheets
   `source/walker_walk_down_painted.png` and `..._up_painted.png`. Run it **before**
   `build_art.py`, and only after changing it.
+- `people_steps.py`: makes the citizens' second step where the generator repeated
+  the first or turned the figure: mirrored legs from the front and back, the other
+  leg darker (so it is the far one) from the side. Reads
+  `source/citizen_*_painted.png`. Run it **before** `build_art.py`, and only after
+  changing it. Who a citizen is: `CITIZEN_ART` in `tools/citadel/make_citadel.py`.
 - `ground_tiles.py` with `wharf_ground.json`: ground. Evens out the light and
   makes variants fit beside each other. Look at the `_repeat.png` previews.
   Also cuts the edges, banks and walls out of long strips (`"strips"`: one repeat
@@ -41,7 +46,9 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   `ArtCatalog.TILES` must say the same. `"rivers"` makes the bed, the deep water,
   the painted bank and the floating things that `src/world/river.gdshader` draws the rivers with;
   their course and banks are in the shader.
-- `leaky_ledger.py`: builds the tavern's front from pieces of `wharf_kit.png`.
+- `house_kit.py` with `houses.json`: puts houses together from building blocks
+  (`kit_*.png`). A new house is a new recipe there, no code; the file's head
+  explains the recipe. `python3 tools/sprites/house_kit.py out/` shows them all.
 - `camp_art.py`: paints the camp's fire and the giant kettle whose door leads
   to camp.
 

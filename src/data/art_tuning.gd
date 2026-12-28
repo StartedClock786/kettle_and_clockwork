@@ -8,7 +8,7 @@ extends Resource
 ## How long the shooting pose is held after a shot, in seconds.
 @export var shoot_pose_time: float = 0.15
 ## Opacity of a building or tall prop while a hero is behind it.
-@export var behind_alpha: float = 0.6
+@export var behind_alpha: float = 0.35
 ## Radius of the arc on the floor that shows what a drawn shield blocks, in
 ## world px (a placeholder's arc keeps 15).
 @export var shield_arc_radius: float = 28.0

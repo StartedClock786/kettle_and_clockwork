@@ -480,6 +480,52 @@ func test_the_house_folds_once_wall_by_wall_and_its_door_stays_shut() -> void:
 	assert_int(_site().walls_up()).is_equal(0)
 
 
+func test_the_painted_house_is_whole_then_folds_in_pieces_then_is_gone() -> void:
+	await _start(S.FETCH_STAGE)
+	var site: TollHouseSite = _site()
+	assert_bool(site.house.visible and site.house.picture.is_shown()).is_true()
+	assert_bool(site.pieces.visible).is_false()
+	assert_vector(site.house.picture_rect().size).is_equal(Vector2(288, 352))
+	# The whole picture and the unfolded pieces reach equally high.
+	var top: float = site.house.picture_rect().position.y
+	await _to_the_collapse()
+	await _go(WorldMap.CITADEL)
+	site = _site()
+	site.auto_step = false
+	site.fold_time_left = TollHouseSite.FOLD_TIME * TollHouseSite.WALLS
+	site.tick(0.0)
+	assert_bool(site.house.visible).is_false()
+	assert_bool(site.pieces.visible).is_true()
+	var roof: float = site.roof_piece.global_position.y
+	assert_float(roof - ArtCatalog.frame_height(TollHouseSite.ROOF_ART) * 2.0).is_equal_approx(top, 2.0)
+	for up: int in [3, 2, 1]:
+		site.tick(TollHouseSite.FOLD_TIME)
+		var shown: int = 0
+		for piece: ActorSprite in site.wall_pieces:
+			shown += 1 if piece.visible else 0
+		assert_int(shown).is_equal(up)
+		assert_int(site.walls_up()).is_equal(up)
+		# The roof rides down.
+		assert_float(site.roof_piece.global_position.y).is_equal_approx(roof + 64.0 * (4 - up), 0.1)
+	site.tick(TollHouseSite.FOLD_TIME)
+	assert_bool(site.pieces.visible).is_false()
+
+
+func test_the_toll_house_is_see_through_and_hides_nobody_in_front() -> void:
+	await _start(S.FETCH_STAGE)
+	var site: TollHouseSite = _site()
+	var region: Region = _router.current_region()
+	var line: float = site.house.global_position.y
+	for path: NodePath in [^"Agnes", ^"Signposts/SignDrawbridge", ^"Doors/TollHouseDoor"]:
+		assert_float((region.get_node(path) as Node2D).global_position.y).is_greater(line)
+	_p().global_position = site.house.global_position + Vector2(60, -200)
+	site.house.update_fade()
+	assert_float(site.house.picture.modulate.a).is_equal_approx(Tuning.art.behind_alpha, 0.001)
+	_p().global_position = S.DOOR + Vector2(0, 60)
+	site.house.update_fade()
+	assert_float(site.house.picture.modulate.a).is_equal(1.0)
+
+
 func test_the_bridge_keeper_works_without_his_toll_house() -> void:
 	await _start(S.RETURN_STAGE)
 	_gs.give_key_item(&"foreclosure_seal")

@@ -886,6 +886,384 @@
         }
       ],
       "detail": 4
+    },
+    {
+      "name": "citizen_eel_seller",
+      "folder": "people",
+      "target_height": 54,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/citizen_eel_seller.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "citizen_mudlark",
+      "folder": "people",
+      "target_height": 40,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/citizen_mudlark.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "citizen_bargee",
+      "folder": "people",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/citizen_bargee.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "citizen_net_mender",
+      "folder": "people",
+      "target_height": 46,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/citizen_net_mender.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "citizen_dock_clerk",
+      "folder": "people",
+      "target_height": 41,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/citizen_dock_clerk.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "citizen_night_wanderer",
+      "folder": "people",
+      "target_height": 42,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/citizen_night_wanderer.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
     }
   ]
 }

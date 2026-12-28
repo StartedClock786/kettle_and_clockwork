@@ -443,7 +443,7 @@ func test_a_prop_goes_see_through_for_either_player_and_back() -> void:
 		var was: Vector2 = p.global_position
 		p.global_position = Vector2(520, 460)
 		prop.update_fade()
-		assert_float(prop.picture.modulate.a).is_equal_approx(0.6, 0.001)
+		assert_float(prop.picture.modulate.a).is_equal_approx(0.35, 0.001)
 		p.global_position = was
 		prop.update_fade()
 		assert_float(prop.picture.modulate.a).is_equal(1.0)

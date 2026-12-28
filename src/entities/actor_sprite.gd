@@ -18,6 +18,9 @@ const MOVING_SPEED: float = 5.0
 ## A side view turns round only when the sideways share of the direction is
 ## more than this, so walking straight up or down never flickers.
 const FLIP_SHARE: float = 0.1
+const DIRECTIONS: Dictionary[StringName, Vector2] = {
+	&"down": Vector2.DOWN, &"up": Vector2.UP, &"right": Vector2.RIGHT, &"left": Vector2.LEFT,
+}
 const FLASH_SHADER: Shader = preload("res://src/entities/flash.gdshader")
 
 ## The catalog id shown now; empty for none.
@@ -102,9 +105,20 @@ func update_pose(velocity: Vector2, pose: StringName = &"", pose_dir: Vector2 = 
 	var moving: bool = velocity.length() > MOVING_SPEED
 	if moving:
 		facing = turned(velocity)
+	speed_scale = 1.0
 	if pose != &"" and show_pose(pose, pose_dir):
 		return
 	_play_walk(moving)
+	if moving:
+		speed_scale = ArtCatalog.walk_pace(art_id, animation, velocity.length())
+
+
+## Turns a standing figure to look along [param dir].
+func look_along(dir: Vector2) -> void:
+	if not is_shown():
+		return
+	facing = turned(dir)
+	_play_walk(false)
 
 
 ## Like [method update_pose] for a figure that knows where it looks: it does

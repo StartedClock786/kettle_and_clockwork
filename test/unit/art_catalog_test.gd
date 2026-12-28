@@ -71,7 +71,7 @@ func test_bullets_are_lifted_except_with_placeholders() -> void:
 func test_art_values_are_the_plans_and_all_on_the_panel() -> void:
 	var fresh := ArtTuning.new()
 	var on_disk: ArtTuning = load("res://src/data/art_tuning.tres") as ArtTuning
-	var want: Dictionary = {"bullet_lift": 36.0, "shoot_pose_time": 0.15, "behind_alpha": 0.6,
+	var want: Dictionary = {"bullet_lift": 36.0, "shoot_pose_time": 0.15, "behind_alpha": 0.35,
 		"shield_arc_radius": 28.0, "effect_shape_alpha": 0.5}
 	var on_panel: Array[String] = []
 	for p: TuningParam in TuningParams.slice5():
