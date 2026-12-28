@@ -232,6 +232,51 @@ func test_wading_stirs_the_river_and_changes_nothing() -> void:
 		func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()).is_equal(1)
 
 
+## Driftwood (28 Dec 2026): the Brute's punch and a bullet break it, out of
+## reach it stays whole, and the attack notices nothing.
+func test_attacks_break_the_driftwood_and_nothing_else_changes() -> void:
+	_start("driftwood")
+	_router.go_to(&"citadel", &"camp_gate")
+	var region: Region = _router.current_region()
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.free()
+	var rivers: RiverArt = region.get_node(^"Rivers") as RiverArt
+	rivers.set_process(false)
+	var p: Player = region.player(1)
+	p.set_physics_process(false)
+	for hero: String in ["brute", "gunslinger"]:
+		if hero == "gunslinger":
+			for i: int in 60:
+				p.step(DT, Vector2.ZERO, Vector2.RIGHT, false, i == 0, false)
+				await get_tree().physics_frame
+		assert_str(String(p.hero_sprite.art_id)).is_equal(hero)
+		var w: RiverDrift.Wood = rivers.drift.woods[0 if hero == "brute" else 1]
+		for painted: bool in [false, true]:
+			ArtCatalog.set_placeholders(not painted)
+			rivers._refresh()
+			p.global_position = w.at - Vector2(50, 0)
+			var hits: Array = []
+			for h: Node in p.find_children("*", "Hitbox", true, false):
+				(h as Hitbox).hit.connect(func(_b: Hurtbox) -> void: hits.append(h))
+			# Turned away from it: whole.
+			await _attack(p, Vector2.LEFT)
+			assert_bool(w.is_whole()).override_failure_message(hero + " hit behind him").is_true()
+			await _attack(p, Vector2.RIGHT)
+			assert_bool(w.is_whole()).override_failure_message(hero).is_equal(not painted)
+			assert_array(hits).is_empty()
+	var third: RiverDrift.Wood = rivers.drift.woods[2]
+	rivers.blast(third.at + Vector2(500, 0), 100.0)
+	assert_bool(third.is_whole()).is_true()
+	rivers.blast(third.at + Vector2(50, 0), 100.0)
+	assert_bool(third.is_whole()).is_false()
+
+
+func _attack(p: Player, aim: Vector2) -> void:
+	for i: int in 45:
+		p.step(DT, Vector2.ZERO, aim, false, false, i < 3)
+		await get_tree().physics_frame
+
+
 func test_things_a_hero_can_walk_behind_are_y_sorted() -> void:
 	_start("sorted")
 	_router.go_to(&"citadel", &"camp_gate")

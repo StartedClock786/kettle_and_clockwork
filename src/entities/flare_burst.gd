@@ -67,6 +67,8 @@ func explode() -> void:
 		if f != null and FlareRules.in_burst(center, f.global_position, t.ignite_radius) \
 				and f.ignite():
 			lit.append(f)
+	for node: Node in get_tree().get_nodes_in_group(RiverArt.GROUP):
+		(node as RiverArt).blast(center, t.burst_radius)
 	light = PointLight2D.new()
 	light.name = "Light"
 	light.texture = HeroLight.shared_texture()

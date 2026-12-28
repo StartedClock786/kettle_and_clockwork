@@ -89,7 +89,7 @@ func step(delta: float, figures: Dictionary[int, Vector2], jumped_in: bool = tru
 			w.at = at
 			waders[id] = w
 			if jumped_in:
-				_ring(at, 1.0)
+				add_ring(at, 1.0)
 				_splash(w, Vector2.ZERO, 6)
 		_wade(w, at, delta)
 
@@ -111,7 +111,7 @@ func _wade(w: Wader, to: Vector2, delta: float) -> void:
 		w.still += delta
 		if w.still >= STILL_GAP:
 			w.still = 0.0
-			_ring(to, 0.4)
+			add_ring(to, 0.4)
 		return
 	w.still = 0.0
 	w.walked += moved.length()
@@ -122,11 +122,12 @@ func _wade(w: Wader, to: Vector2, delta: float) -> void:
 	var dir: Vector2 = moved.normalized()
 	var side: float = FOOT_SIDE if w.steps % 2 == 0 else -FOOT_SIDE
 	var rush: bool = w.speed > RUSH
-	_ring(to + dir.orthogonal() * side, 1.0 if rush else 0.75)
+	add_ring(to + dir.orthogonal() * side, 1.0 if rush else 0.75)
 	_splash(w, dir, 7 if rush else 3)
 
 
-func _ring(at: Vector2, strength: float) -> void:
+## A new ring at [param at]; a full one has strength 1.
+func add_ring(at: Vector2, strength: float) -> void:
 	if rings.size() >= MAX_RINGS:
 		rings.remove_at(0)
 	rings.append(Ring.new(at, strength))
