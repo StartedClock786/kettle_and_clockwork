@@ -623,8 +623,8 @@ func has_modal() -> bool:
 
 
 ## Uses the nearest interactable in range (a Campfire, or a [Talkable] NPC
-## on the [code]npcs[/code] layer). Returns true
-## when something was interacted with.
+## on the [code]npcs[/code] layer). A passing citizen comes last, however
+## near. Returns true when something was interacted with.
 func try_interact() -> bool:
 	var nearest: Area2D = null
 	var nearest_dist: float = INF
@@ -632,9 +632,14 @@ func try_interact() -> bool:
 		if not area.is_in_group(&"interactables") or not area.has_method("interact"):
 			continue
 		var dist: float = global_position.distance_squared_to(area.global_position)
-		if dist < nearest_dist:
-			nearest = area
-			nearest_dist = dist
+		var passer_by: bool = area is CitizenTalk
+		if nearest != null and passer_by != (nearest is CitizenTalk):
+			if passer_by:
+				continue
+		elif dist >= nearest_dist:
+			continue
+		nearest = area
+		nearest_dist = dist
 	if nearest == null:
 		return false
 	nearest.call("interact", self)

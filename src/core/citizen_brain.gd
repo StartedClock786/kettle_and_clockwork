@@ -5,12 +5,15 @@ extends RefCounted
 ##
 ## Wander: walks from waypoint to waypoint at [member wander_speed], pausing
 ## at each for [member pause_min] to [member pause_max] seconds, spread by a
-## fixed sequence (no RNG). Scatter: an awake enemy within
+## fixed sequence (no RNG), or for as long as that stop says
+## ([member pauses]; 0 is a corner, walked round without stopping). Scatter: an awake enemy within
 ## [member scatter_radius], or a landed player attack that close
 ## ([method alarm]), sends it running straight away from the threat at
 ## [member scatter_speed] until it is out of that radius; after
-## [member calm_time] seconds without a threat it walks on to its next
-## waypoint. Every motion is clamped into [member area] (its district), so it
+## [member calm_time] seconds without a threat it rejoins its round where that
+## is nearest. A waypoint it cannot get to is skipped ([constant STUCK_TIME]).
+## Indoors ([member shelters]) nothing scares it, and it stays in until the
+## street is clear. Every motion is clamped into [member area] (its district), so it
 ## never leaves it. Ambient lines: [method try_line] allows one line per
 ## [member ambient_interval] seconds, in order, never while scattering.
 
@@ -20,6 +23,9 @@ enum State { WALK, PAUSE, SCATTER }
 const SPREAD_STEP: float = 0.6180339887
 ## A waypoint counts as reached this close (the last step lands on it).
 const ARRIVE_EPSILON: float = 0.01
+## Seconds without getting nearer to the waypoint (a wall in the way after
+## running from a fight) before it goes on to the next one.
+const STUCK_TIME: float = 1.0
 
 var wander_speed: float = 50.0
 var pause_min: float = 1.0
@@ -32,6 +38,10 @@ var ambient_interval: float = 20.0
 ## The district's rect (world space). Waypoints are clamped into it.
 var area: Rect2 = Rect2()
 var waypoints: Array[Vector2] = []
+## Seconds to stay at each waypoint; below 0, or missing: the spread pause.
+var pauses: Array[float] = []
+## Which waypoints are indoors (missing: none).
+var shelters: Array[bool] = []
 ## Shifts this citizen's pause sequence, so neighbours do not move in step.
 var spread_seed: int = 0
 
@@ -47,6 +57,9 @@ var visits: int = 0
 var line_cooldown: float = 0.0
 ## The next ambient line, as an index into the citizen's lines.
 var next_line: int = 0
+
+var _nearest: float = INF
+var _stuck: float = 0.0
 
 
 func _init(p_area: Rect2 = Rect2(), p_waypoints: Array[Vector2] = [], p_seed: int = 0) -> void:
@@ -86,6 +99,16 @@ func pause_for(n: int) -> float:
 	return pause_min + (pause_max - pause_min) * f
 
 
+## Standing at a stop of its round.
+func is_pausing() -> bool:
+	return state == State.PAUSE
+
+
+## Inside the door its waypoint is at.
+func is_sheltered() -> bool:
+	return state == State.PAUSE and target_index < shelters.size() and shelters[target_index]
+
+
 func is_scattering() -> bool:
 	return state == State.SCATTER
 
@@ -101,7 +124,7 @@ func alarm(at: Vector2) -> void:
 ## Heard a landed player attack at [param at]: alarms only within
 ## [member scatter_radius] of [param pos]. Returns true when it alarmed.
 func hear_hit(pos: Vector2, at: Vector2) -> bool:
-	if pos.distance_to(at) > scatter_radius:
+	if is_sheltered() or pos.distance_to(at) > scatter_radius:
 		return false
 	alarm(at)
 	return true
@@ -114,14 +137,17 @@ func step(pos: Vector2, delta: float, enemies: Array[Vector2] = []) -> Vector2:
 	line_cooldown = maxf(line_cooldown - delta, 0.0)
 	var seen: int = _nearest_within(pos, enemies, scatter_radius)
 	if seen >= 0:
-		alarm(enemies[seen])
+		if is_sheltered():
+			pause_left = maxf(pause_left, calm_time)
+		else:
+			alarm(enemies[seen])
 	var motion := Vector2.ZERO
 	match state:
 		State.SCATTER:
 			if seen < 0:
 				calm_left -= delta
 			if calm_left <= 0.0:
-				state = State.WALK
+				_head_for(_rejoin_index(pos))
 			elif pos.distance_to(threat) < scatter_radius:
 				var away: Vector2 = pos - threat
 				if away.is_zero_approx():
@@ -131,8 +157,7 @@ func step(pos: Vector2, delta: float, enemies: Array[Vector2] = []) -> Vector2:
 		State.PAUSE:
 			pause_left -= delta
 			if pause_left <= 0.0:
-				state = State.WALK
-				target_index = _next_index()
+				_head_for(_next_index())
 		State.WALK:
 			motion = _walk(pos, delta)
 	return clamp_point(pos + motion) - pos
@@ -156,12 +181,52 @@ func _walk(pos: Vector2, delta: float) -> Vector2:
 		return Vector2.ZERO
 	target_index = clampi(target_index, 0, waypoints.size() - 1)
 	var to: Vector2 = waypoints[target_index] - pos
+	var reach: float = wander_speed * delta
+	if _pause_at(target_index) == 0.0 and waypoints.size() > 1 and to.length() <= reach:
+		# A corner: round it in the same tick, without standing still.
+		_head_for(_next_index())
+		return to + (waypoints[target_index] - pos - to).limit_length(reach - to.length())
 	if to.length() <= ARRIVE_EPSILON:
 		state = State.PAUSE
-		pause_left = pause_for(visits)
+		pause_left = _pause_at(target_index)
+		if pause_left < 0.0:
+			pause_left = pause_for(visits)
 		visits += 1
 		return Vector2.ZERO
-	return to.limit_length(wander_speed * delta)
+	if to.length() < _nearest - ARRIVE_EPSILON:
+		_nearest = to.length()
+		_stuck = 0.0
+	else:
+		_stuck += delta
+		if _stuck >= STUCK_TIME:
+			_head_for(_next_index())
+			return Vector2.ZERO
+	return to.limit_length(reach)
+
+
+func _pause_at(index: int) -> float:
+	return pauses[index] if index < pauses.size() else -1.0
+
+
+func _head_for(index: int) -> void:
+	state = State.WALK
+	target_index = index
+	_nearest = INF
+	_stuck = 0.0
+
+
+## The waypoint at the end of the leg of its round that is nearest to
+## [param pos].
+func _rejoin_index(pos: Vector2) -> int:
+	var best: int = target_index
+	var best_d: float = INF
+	for i: int in waypoints.size():
+		var from: Vector2 = waypoints[posmod(i - 1, waypoints.size())]
+		var d: float = pos.distance_to(Geometry2D.get_closest_point_to_segment(pos, from, waypoints[i]))
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
 
 
 func _next_index() -> int:

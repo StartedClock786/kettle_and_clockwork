@@ -8,7 +8,12 @@ extends CharacterBody2D
 ## nothing targets it. Beyond [member GlobalTuning.sim_radius] from every
 ## player it sleeps (no movement, no timers).
 ##
-## Waypoints are its [Marker2D] children, read once in [method _ready] and
+## With a [member speaker_name] a player can talk to it ([CitizenTalk]): it
+## stands still and turns to them until the talk is over.
+##
+## Its waypoints are its daily round, walked in order and from the last back to
+## the first. They are its [Marker2D] children (a [RoundStop] says more about
+## its stop), read once in [method _ready] and
 ## pinned where they were placed (they stay in the [code]poi[/code] group for
 ## the one-reason-per-screen test). All logic is in [CitizenBrain]; one frame
 ## is [method process_tick], so tests drive it with an injected delta.
@@ -22,9 +27,13 @@ signal calmed(citizen: Citizen)
 
 const BODY_RADIUS: float = 8.0
 const BUBBLE_OFFSET := Vector2(0, -38)
+## Seconds to fade out of sight in a doorway, and back.
+const DOOR_TIME: float = 0.3
 const ALARM_COLOR: Color = Color(1.0, 0.85, 0.2)
 
 @export var citizen_id: StringName = &""
+## Its name in the dialogue box. Empty: it cannot be talked to.
+@export var speaker_name: String = ""
 ## Its [ArtCatalog] entry (Slice 5 chunk 6). Empty: the one named like
 ## [member citizen_id], if there is one.
 @export var art_id: StringName = &""
@@ -45,7 +54,11 @@ var sleeping: bool = false
 var bubble: SpeechBubble
 ## Its art ([method art]); hidden while it has none.
 var body_sprite: ActorSprite
+## The talk with it, or null.
+var talk: CitizenTalk = null
 
+## Where it looks at each stop of its round.
+var _looks: Array[StringName] = []
 var _drawn_scatter: bool = false
 ## Where it looked before it turned to the player it talks to; empty when it
 ## has not turned.
@@ -68,6 +81,10 @@ func _ready() -> void:
 	add_child(body_sprite)
 	bubble = SpeechBubble.new()
 	add_child(bubble)
+	if speaker_name != "":
+		talk = CitizenTalk.create(self)
+		add_child(talk)
+		talk.talk_started.connect(func(_player: Player) -> void: bubble.clear())
 	body_sprite.art_changed.connect(_place_marks)
 	body_sprite.set_art(art())
 	_place_marks()
@@ -81,6 +98,9 @@ func setup() -> void:
 	district = District.find(get_tree(), district_id) if is_inside_tree() else null
 	var area: Rect2 = district.world_rect() if district != null else Rect2()
 	var points: Array[Vector2] = []
+	var pauses: Array[float] = []
+	var shelters: Array[bool] = []
+	_looks = []
 	for child: Node in get_children():
 		var marker: Marker2D = child as Marker2D
 		if marker == null:
@@ -90,7 +110,13 @@ func setup() -> void:
 		marker.global_position = at
 		marker.add_to_group(&"poi")
 		points.append(at)
+		var stop: RoundStop = marker as RoundStop
+		pauses.append(stop.pause if stop != null else -1.0)
+		shelters.append(stop != null and stop.indoors)
+		_looks.append(stop.look if stop != null else &"")
 	brain = CitizenBrain.new(area, points, spread_seed)
+	brain.pauses = pauses
+	brain.shelters = shelters
 	brain.configure(Tuning.citizens)
 
 
@@ -103,15 +129,17 @@ func _process(_delta: float) -> void:
 		update_sprite()
 
 
-## Walks or stands. While it stands and its line shows, it looks at the
-## nearest player, and afterwards where it looked before (plan section 2
-## row 29).
+## Walks or stands. In a talk it looks at that player; while it stands and its
+## line shows, at the nearest one; and afterwards where it looked before (plan
+## section 2 row 29). At a stop of its round it looks where that stop says.
 func update_sprite() -> void:
 	body_sprite.update_pose(velocity)
 	if not body_sprite.is_shown():
 		return
 	var talks_to: Node2D = null
-	if velocity.length() <= ActorSprite.MOVING_SPEED and bubble.is_showing():
+	if is_talking():
+		talks_to = talk.partner()
+	elif velocity.length() <= ActorSprite.MOVING_SPEED and bubble.is_showing():
 		talks_to = _nearest_player()
 	if talks_to != null:
 		if _looked == &"":
@@ -121,10 +149,18 @@ func update_sprite() -> void:
 		if velocity.length() <= ActorSprite.MOVING_SPEED:
 			body_sprite.look_along(ActorSprite.DIRECTIONS[_looked])
 		_looked = &""
+	elif brain.is_pausing() and _look_here() != &"":
+		body_sprite.look_along(ActorSprite.DIRECTIONS[_look_here()])
+
+
+func _look_here() -> StringName:
+	return _looks[brain.target_index] if brain.target_index < _looks.size() else &""
 
 
 func _place_marks() -> void:
 	bubble.position = Vector2(0.0, -ArtCatalog.mark_height(art(), -BUBBLE_OFFSET.y, 16.0))
+	if talk != null:
+		talk.place_marks()
 	queue_redraw()
 
 
@@ -143,13 +179,22 @@ func process_tick(delta: float) -> void:
 	sleeping = not SimRadius.awake(global_position, positions, Tuning.globals.sim_radius)
 	if sleeping:
 		return
+	if is_talking():
+		velocity = Vector2.ZERO
+		return
 	brain.configure(Tuning.citizens)
 	var was_scattering: bool = brain.is_scattering()
 	var motion: Vector2 = brain.step(global_position, delta, _awake_enemy_positions())
 	_report(was_scattering)
 	BodyMotion.move(self, motion)
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
-	_try_line(positions)
+	modulate.a = move_toward(modulate.a, 0.0 if is_indoors() else 1.0, delta / DOOR_TIME)
+	if is_indoors():
+		bubble.clear()
+	else:
+		_try_line(positions)
+	if talk != null:
+		talk.set_available(not is_indoors() and not is_scattering())
 	if brain.is_scattering() != _drawn_scatter:
 		queue_redraw()
 
@@ -158,12 +203,21 @@ func process_tick(delta: float) -> void:
 ## [Enemy] calls this on the [code]citizens[/code] group). Within the scatter
 ## radius it runs.
 func notice_hit(at: Vector2) -> void:
-	if sleeping or brain == null:
+	if sleeping or brain == null or is_talking():
 		return
 	brain.configure(Tuning.citizens)
 	var was_scattering: bool = brain.is_scattering()
 	brain.hear_hit(global_position, at)
 	_report(was_scattering)
+
+
+func is_talking() -> bool:
+	return talk != null and talk.is_talking()
+
+
+## Inside the house whose door its round goes through.
+func is_indoors() -> bool:
+	return brain != null and brain.is_sheltered()
 
 
 func is_scattering() -> bool:

@@ -37,6 +37,10 @@ and spot keeps 400 px from every cluster member.
 Slice 4 chunk 18 (interiors) adds the interactable gag in nine gag shops
 and the Head Cook in the Castle Kitchens.
 
+Slice 5 (user, 28 Dec 2026): every citizen walks a daily round of places that
+mean something to them (CITIZEN_ROUNDS) instead of the layout's waypoints, and
+can be talked to (CITIZEN_PEOPLE, dialogue/citadel/citizens.dialogue).
+
 Run from the project root:  python3 tools/citadel/make_citadel.py
 then re-import (godot --headless --path . --import). The output is
 deterministic: running it twice gives the same files.
@@ -624,6 +628,168 @@ PETTIBONE_WALK = ((5700, 4700), (5700, 2500))
 PETTIBONE_BENCH = (5560, 3700)
 WHIPPLE_ROW = (10270, 7480)
 
+# The citizens as people (user, 28 Dec 2026): citizen id -> the name in the
+# dialogue box and a line of their own, said in passing before their district's
+# two. What they say in a talk, another line to each hero, is in
+# dialogue/citadel/citizens.dialogue.
+CITIZEN_PEOPLE = {
+    "citadel_citizen_01": ("Mudlark",
+        "Found a boot today. Found its fine, too."),
+    "citadel_citizen_02": ("Dock Clerk",
+        "Nine crates in, ten crates out. Somebody is being generous."),
+    "citadel_citizen_03": ("Eel-Monger",
+        "Just in and out for fresh eels. The shop's behind me, love."),
+    "citadel_citizen_04": ("Bargee",
+        "My barge is moored upstream. The mooring fee is moored on top of it."),
+    "citadel_citizen_05": ("Net-Mender",
+        "One hole mended, two found. That's the job."),
+    "citadel_night_01": ("Lost Old Man",
+        "I only went out to see who was knocking. That was in spring."),
+    "citadel_citizen_06": ("Hatless Man",
+        "They took my hat as evidence. I go in every day to visit it."),
+    "citadel_citizen_07": ("Flour Carter",
+        "Six sacks up, five sacks down. The Row eats one on the way."),
+    "citadel_night_02": ("Hungry Sleepwalker",
+        "I followed a bun here. I think I was dreaming it."),
+    "citadel_citizen_08": ("Candle Buyer",
+        "One candle, please. No, the short one. No, half."),
+    "citadel_citizen_09": ("Bread Buyer",
+        "If I walk past the bakery slowly, I can have breakfast for free."),
+    "citadel_citizen_10": ("Queuer",
+        "This isn't a queue yet. I'm just early."),
+    "citadel_citizen_11": ("Market Shopper",
+        "I came for turnips. I have a receipt for turnips. I have no turnips."),
+    "citadel_citizen_12": ("Street Sweeper",
+        "I sweep it that way. The wind sweeps it back. We're both paid by the hour."),
+    "citadel_night_03": ("Lampless Man",
+        "I count my steps home. Four hundred and six. I've had four hundred and six, twice."),
+    "citadel_citizen_13": ("One-Shoed Man",
+        "Left shoe, right shoe. The left one's a luxury. I'm saving up."),
+    "citadel_citizen_14": ("Fortune Seeker",
+        "Madame Fortuna saw a fine in my future. I paid it. She saw another."),
+    "citadel_citizen_15": ("Retired Baker",
+        "Forty years I got up at three. Now I get up at three and stand here."),
+    "citadel_citizen_16": ("Barge Watcher",
+        "I watch the barges. Somebody has to, and there's a licence for it."),
+    "citadel_citizen_17": ("Off-Duty Guard",
+        "I'm off duty. I still guard things. I'm guarding this bit of street."),
+    "citadel_citizen_18": ("Drill Sergeant",
+        "Left, right, left! Nobody's here. They march better that way."),
+    "citadel_night_04": ("Night Watchman",
+        "Nothing to report. I've written \"nothing\" eleven times. It's a long form."),
+    "citadel_citizen_19": ("Kitchen Corporal",
+        "There were nine jars of jam. There are eight. I have questions."),
+    "citadel_citizen_20": ("New Guard",
+        "First week. They gave me the helmet. The sword's next month, if I behave."),
+    "citadel_citizen_21": ("Form Filler",
+        "This form asks why I'm filling in this form. There's only one line."),
+    "citadel_citizen_22": ("Tea Clerk",
+        "Tea's at four. Permission for tea is at half past four."),
+    "citadel_citizen_23": ("Ticket Holder",
+        "I'm number nine thousand and something. The something changes."),
+    "citadel_night_05": ("Night Clerk",
+        "I do the day clerk's mistakes again, but in the dark."),
+    "citadel_citizen_24": ("Pending Man",
+        "I'm not standing here. I'm pending here. There's a difference of two brass."),
+    "citadel_citizen_25": ("Sluice Inspector",
+        "Water goes in at the top and invoices come out at the bottom."),
+    "citadel_citizen_26": ("Queue Captain",
+        "Single file! Even if there's only one of you. Especially then."),
+    "citadel_citizen_27": ("Queue Follower",
+        "I don't know what it's for. But look how long it is! It must be good."),
+    "citadel_citizen_28": ("Stamp Collector",
+        "I've got APPROVED, DENIED and a very rare SORRY."),
+    "citadel_citizen_29": ("Patient Lady",
+        "My husband went in to pay a fee. That was his lunch break. It's been two."),
+    "citadel_citizen_30": ("Junior Clerk",
+        "I'm carrying this to a man who carries it back. We've never met."),
+    "citadel_citizen_31": ("Courier",
+        "Can't stop! I'm paid by the step, so I go round twice."),
+    "citadel_citizen_32": ("Perfumed Lady",
+        "This scent is called Exemption. One dab and nobody asks what you earn."),
+    "citadel_citizen_33": ("Nobleman",
+        "I'm taking the air. It's included, up here."),
+    "citadel_night_06": ("Lost Nobleman",
+        "My house has a door. That narrows it down."),
+    "citadel_citizen_34": ("Baroness",
+        "This wig has its own bedroom. It's taxed as a lodger."),
+    "citadel_citizen_35": ("Anxious Suitor",
+        "I practise my smile in there and lose it out here. How's this one?"),
+    "citadel_citizen_36": ("Smiling Lady",
+        "They painted my smile on this morning. I'm furious, actually."),
+    "citadel_citizen_37": ("Gate Guard",
+        "I guard the gate. The other one guards me. Nobody guards him, and it shows."),
+    "citadel_citizen_38": ("Tally Watcher",
+        "I watch the Tally and the Tally watches me. It has never blinked."),
+    "citadel_citizen_39": ("Kitchen Maid",
+        "Forty cabbages for one dinner. Thirty-nine are for show."),
+}
+
+
+def at_door(iid, secs):
+    """A stop of a round: in through a door, for so many seconds."""
+    return (iid, None, secs, "", True)
+
+
+# Their daily rounds (user, 28 Dec 2026: "less random"): citizen id -> stops
+# (x, y, seconds, where they look), walked in order and from the last back to
+# the first. Between two stops they walk along the street and then across it,
+# never diagonally; citizen_round() adds the corners and checks every step. The
+# night citizens walk their day twin's round, but knock at no doors.
+# They are laid over the layout's own waypoints, which stay its input
+# (plan()), so no door or cache moves.
+CITIZEN_ROUNDS = {
+    # The Wharf. The mudlark digs in three places and shows his finds outside the Ledger.
+    "citadel_citizen_01": [(1000, 6860, 5, "down"), (1000, 7060, 4, "down"), (1560, 7060, 6, "down"), (1800, 6470, 6, "up")],
+    # The dock clerk counts crates west and south of the Customs House.
+    "citadel_citizen_02": [at_door("customs_house", 8), (3900, 7060, 3, "down"), (3640, 7060, 5, "left"), (3640, 7240, 4, "down"), (4200, 7240, 5, "right")],
+    # The eel-monger: her shop, her step, the traps in the river, the quay, home.
+    "citadel_citizen_03": [at_door("eel_mongers_shack", 10), (7024, 6470, 6, "down"), (7300, 6680, 7, "down"), (6760, 6680, 5, "down"), (6760, 6470, 5, "down")],
+    # The bargee sleeps at the Flophouse and looks at the river.
+    "citadel_citizen_04": [at_door("bargees_flophouse", 8), (8304, 6470, 4, "down"), (8620, 6680, 8, "down"), (8000, 6680, 5, "right"), (8000, 6470, 4, "down")],
+    # The net-mender fetches twine at Knot Exactly and mends on the quay.
+    "citadel_citizen_05": [at_door("knot_exactly", 8), (10640, 6470, 3, "down"), (10200, 6470, 10, "down"), (10200, 6680, 6, "down"), (10640, 6680, 4, "right")],
+    # Baker's Row.
+    "citadel_citizen_06": [at_door("confiscated_hats", 10), (900, 5472, 4, "down"), (900, 5664, 4, "down"), at_door("teeth_pulled", 8)],
+    "citadel_citizen_07": [(1904, 5500, 5, "down"), (2300, 5500, 4, "up"), (2300, 5680, 5, "left"), (1904, 5680, 4, "down")],
+    "citadel_citizen_08": [at_door("wick_and_wax", 8), (3184, 5600, 4, "down"), (2940, 5600, 6, "right"), (2940, 5472, 4, "down")],
+    "citadel_citizen_09": [at_door("edmunds_bakery", 8), (4350, 5720, 5, "right"), (4350, 5500, 4, "down"), (4700, 5500, 4, "down")],
+    "citadel_citizen_10": [(6000, 5480, 5, "right"), (6400, 5480, 4, "down"), (6400, 5620, 6, "left"), (6000, 5620, 4, "up")],
+    "citadel_citizen_11": [(7024, 5500, 4, "up"), (7300, 5500, 4, "down"), (7300, 5800, 6, "down"), (6700, 5800, 6, "down"), (6700, 5500, 3, "right")],
+    "citadel_citizen_12": [(8304, 5500, 5, "down"), (8600, 5500, 4, "left"), (8600, 5720, 5, "down"), (8304, 5720, 5, "right")],
+    "citadel_citizen_13": [at_door("one_shoe_cobbler", 9), (9584, 5600, 5, "down"), (9300, 5600, 6, "down"), (9300, 5472, 4, "right")],
+    "citadel_citizen_14": [at_door("madame_fortuna", 9), (10800, 5620, 4, "down"), (10500, 5620, 6, "left"), (10500, 5472, 4, "right")],
+    "citadel_citizen_15": [(688, 6100, 5, "down"), (1000, 6100, 4, "down"), (1000, 5960, 5, "up"), (688, 5960, 4, "right")],
+    "citadel_citizen_16": [(1904, 6128, 6, "down"), (1500, 6128, 5, "down"), (1500, 5960, 5, "right"), (1904, 5960, 4, "down")],
+    # Garrison Steps.
+    "citadel_citizen_17": [(9400, 4688, 5, "down"), (9840, 4688, 4, "right"), (9840, 4860, 5, "left"), (9400, 4860, 4, "up")],
+    "citadel_citizen_18": [(3220, 4040, 5, "down"), (3520, 4040, 4, "left"), (3520, 4150, 6, "down"), (3220, 4150, 4, "right")],
+    "citadel_citizen_19": [(4464, 4040, 5, "down"), (4800, 4040, 4, "left"), (4800, 4240, 6, "down"), (4464, 4240, 4, "right")],
+    "citadel_citizen_20": [(6020, 4040, 5, "right"), (6500, 4040, 4, "down"), (6500, 4240, 6, "left"), (6020, 4240, 4, "down")],
+    # Bureau Terrace.
+    "citadel_citizen_21": [at_door("office_of_forms", 10), (2140, 3312, 4, "down"), (2140, 3504, 5, "left"), at_door("ministry_of_queues", 10)],
+    "citadel_citizen_22": [at_door("notary_of_notaries", 8), (3184, 3420, 4, "right"), (3440, 3420, 4, "up"), at_door("the_rubber_stamp", 10)],
+    "citadel_citizen_23": [at_door("hall_of_windows", 10), (4464, 3560, 5, "left"), (4464, 3330, 5, "down"), (4200, 3330, 4, "down")],
+    "citadel_citizen_24": [(5100, 3290, 5, "right"), (5500, 3290, 6, "down"), (5500, 3350, 3, "left"), (5100, 3350, 5, "up")],
+    "citadel_citizen_25": [(7024, 3300, 5, "right"), (7400, 3300, 5, "down"), (7400, 3480, 6, "up"), (7024, 3480, 4, "right")],
+    "citadel_citizen_26": [(8304, 3300, 5, "left"), (8000, 3300, 4, "down"), (8000, 3480, 6, "right"), (8304, 3480, 4, "up")],
+    "citadel_citizen_27": [(9520, 3300, 5, "left"), (9280, 3300, 4, "down"), (9280, 3480, 5, "right"), (9520, 3480, 5, "up")],
+    "citadel_citizen_28": [(1968, 3840, 5, "right"), (2300, 3840, 4, "up"), (2300, 3680, 5, "left"), (1968, 3680, 5, "down")],
+    "citadel_citizen_29": [(3184, 3840, 5, "up"), (3500, 3840, 4, "left"), (3500, 3680, 5, "right"), (3184, 3680, 6, "right")],
+    "citadel_citizen_30": [(4464, 3840, 4, "left"), (4150, 3840, 3, "up"), (4150, 3700, 4, "up"), (4464, 3700, 3, "down")],
+    "citadel_citizen_31": [(5110, 3830, 2, "right"), (5500, 3830, 2, "down"), (5500, 3900, 2, "left"), (5110, 3900, 2, "up")],
+    # Gilded Heights.
+    "citadel_citizen_32": [at_door("parfumerie_exquise", 9), (3184, 2000, 5, "down"), (3440, 2000, 4, "up"), at_door("croquet_club", 10)],
+    "citadel_citizen_33": [(4464, 1860, 5, "down"), (4900, 1860, 5, "left"), (4900, 2060, 6, "down"), (4464, 2060, 4, "right")],
+    "citadel_citizen_34": [(5200, 1870, 5, "right"), (5540, 1870, 4, "down"), (5540, 2050, 6, "left"), (5200, 2050, 5, "down")],
+    "citadel_citizen_35": [at_door("hall_of_smiles", 9), (6700, 1980, 4, "down"), (7100, 1980, 6, "down"), (7100, 1880, 4, "left")],
+    "citadel_citizen_36": [at_door("smile_studio", 9), (8880, 1872, 5, "down"), (8880, 2100, 6, "left"), (8720, 2100, 4, "right")],
+    # The Outer Ward.
+    "citadel_citizen_37": [(4144, 900, 5, "right"), (4144, 1080, 5, "down"), (3900, 1080, 5, "right"), (3900, 900, 4, "down")],
+    "citadel_citizen_38": [(4250, 820, 6, "up"), (3700, 820, 4, "down"), (3700, 1000, 5, "right"), (4250, 1000, 5, "up")],
+    "citadel_citizen_39": [(6050, 1290, 5, "right"), (6500, 1290, 4, "up"), (6500, 1160, 6, "right"), (6050, 1160, 4, "down")],
+}
+
 CITIZEN_COLORS = [(0.85, 0.72, 0.55), (0.6, 0.75, 0.85), (0.8, 0.6, 0.75),
                   (0.7, 0.8, 0.55), (0.9, 0.85, 0.7), (0.75, 0.65, 0.5)]
 
@@ -1042,6 +1208,9 @@ KEEPER_SPOT = (352, 136)
 # A keeper's title is its interior id, except where the id holds a word the
 # dialogue reward search bans (section 3 rule 2 checks titles whole).
 KEEPER_TITLES = {"recruiting_office": "enlistment_office"}
+# Painted keepers. The Eel-Monger is the eel-seller who walks the quay: when
+# you come in, she stands behind her counter.
+KEEPER_ART = {"eel_mongers_shack": "citizen_eel_seller"}
 SHOP_KEEPERS = [
     ("leaky_ledger", "Landlord"),
     ("eel_mongers_shack", "Eel-Monger"),
@@ -1189,7 +1358,7 @@ for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
             ("speaker_name", '"%s"' % _speaker),
             ("start_title", '"%s"' % KEEPER_TITLES.get(_iid, _iid)),
             ("body_color", keeper_color(_i)),
-        ]),
+        ] + ([("art_id", '&"%s"' % KEEPER_ART[_iid])] if _iid in KEEPER_ART else [])),
     ]
 # Slice 4 chunk 17: one cache in each of six gag shops (plan section 4.10).
 for _iid, _cid, _note in SHOP_CACHES:
@@ -1560,6 +1729,92 @@ def citizen_ok(p):
     return all(math.dist(p, q) >= 300 for q in CLUSTER_MEMBERS)
 
 
+def solid_houses(lay):
+    """The solid ground of every house on the Wharf."""
+    toll = next(d[3] for d in lay.doors if d[0] == "toll_house")
+    return [front_rect(d[0], d[3]) for d in lay.doors if d[0] in FRONTS] \
+        + [(toll[0] - 140, toll[1] - 170, 280, 150)]  # TollHouseSite.FRONT
+
+
+# People and things a hero stands before: no citizen stops next to them.
+ROUND_KEEP_CLEAR = [EDMUND, DIMBLE, NELL, REAPER, DOSSIE, HETTIE, GUS_BENCH, MORTIMER_WARDROBE, GALA_WALTZ,
+                    AMBROSE, MILLER, AGNES, BRIDGE_KEEPER, FALLS_VOICE] \
+    + [p for _, p, _ in SIGNPOSTS] + PEBBLES + [c[2] for c in CACHES + NEW_CACHES] \
+    + [c[2] for c in HERO_SPOTS] + [c[1] for c in AUDITION_PENS]
+
+
+def round_step_ok(p, did, houses):
+    """Whether a citizen may walk here: floor of its district, off the stair and
+    the landings, past every solid house and kettle, and 300 px from every
+    cluster member (doc section 8)."""
+    if district_at(*p) != did or near_stair(p, 40):
+        return False
+    for dx, dy in ((-10, 0), (10, 0), (0, -10), (0, 10)):
+        if not is_floor_px(p[0] + dx, p[1] + dy):
+            return False
+    return not any(in_rect(p, r, 10) for r in houses) \
+        and not any(in_rect(p, (x + CAMP_BOX[0], y + CAMP_BOX[1], CAMP_BOX[2] - CAMP_BOX[0], CAMP_BOX[3] - CAMP_BOX[1]))
+                    for _, (x, y), _ in ALL_CAMP_DOORS) \
+        and all(math.dist(p, q) >= 300 for q in CLUSTER_MEMBERS)
+
+
+def leg_ok(a, b, did, houses):
+    n = max(1, int(math.dist(a, b) // 8))
+    return all(round_step_ok((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n), did, houses)
+               for k in range(n + 1))
+
+
+def citizen_round(cid, did, lay):
+    """The round of [cid] with its corners: (x, y, seconds, look, indoors)."""
+    doors = {d[0]: d[3] for d in lay.doors}
+    houses = solid_houses(lay)
+    stops = []
+    for a, b, secs, look, *indoors in CITIZEN_ROUNDS[cid]:
+        if indoors:
+            # A little below the door's middle where a front stands behind it.
+            x, y = doors[a]
+            stops.append((x, y + 8 if a in FRONTS else y, secs, look, True))
+        else:
+            assert all(math.dist((a, b), q) >= 70 for q in ROUND_KEEP_CLEAR), "%s waits on somebody's toes at %r" % (cid, (a, b))
+            stops.append((a, b, secs, look, False))
+    out = []
+    for i, stop in enumerate(stops):
+        nxt = stops[(i + 1) % len(stops)]
+        out.append(stop)
+        a, b = stop[:2], nxt[:2]
+        if a[0] == b[0] or a[1] == b[1]:
+            assert leg_ok(a, b, did, houses), "%s: %r to %r is blocked" % (cid, a, b)
+            continue
+        for corner in ((b[0], a[1]), (a[0], b[1])):
+            if leg_ok(a, corner, did, houses) and leg_ok(corner, b, did, houses):
+                out.append(corner + (0, "", False))
+                break
+        else:
+            raise AssertionError("%s: no way from %r to %r" % (cid, a, b))
+    return out
+
+
+def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour):
+    """One citizen with its round, under Citizens."""
+    name, own = CITIZEN_PEOPLE[cid]
+    n = pascal(cid)
+    x0, y0 = stops[0][:2]
+    sc.node(n, "CharacterBody2D", "Citizens", [
+        ("position", vec((x0, y0))), ("script", E(sc.res("Script", "res://src/npcs/citizen.gd"))),
+        ("citizen_id", '&"%s"' % cid), ("speaker_name", gd_str(name))]
+        + citizen_art(cid) + [
+        ("district_id", '&"%s"' % did),
+        ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in [own] + lines)),
+        ("after_boss_lines", "PackedStringArray(%s)" % gd_str(after)),
+        ("spread_seed", str(seed)), ("body_color", colour)])
+    for k, (x, y, secs, look, indoors) in enumerate(stops):
+        sc.node("Stop%d" % (k + 1), "Marker2D", "Citizens/" + n,
+                [("position", vec((x - x0, y - y0))), ("script", E(sc.res("Script", "res://src/npcs/round_stop.gd"))),
+                 ("pause", "%.1f" % secs)]
+                + ([("look", '&"%s"' % look)] if look else [])
+                + ([("indoors", "true")] if indoors else []))
+
+
 def companions(p, did, i):
     out = []
     for ang in range(0, 360, 30):
@@ -1726,7 +1981,6 @@ def write_citadel(lay):
     overlay = R("Script", "res://src/ui/debug_overlay.gd")
     talk = R("Script", "res://src/quests/talkable.gd")
     district = R("Script", "res://src/world/district.gd")
-    citizen = R("Script", "res://src/npcs/citizen.gd")
     stop = R("Script", "res://src/world/carriage_stop.gd")
     coach = R("Script", "res://src/npcs/coachman.gd")
     style = R("Resource", "res://src/data/carriage_style_citadel.tres")
@@ -2034,34 +2288,18 @@ def write_citadel(lay):
     sc.node("Citizens", "Node2D", ".", [("y_sort_enabled", "true")])
     for cid, did, wps, lines, seed, c, ab in lay.citizens:
         n = pascal(cid)
-        sc.node(n, "CharacterBody2D", "Citizens", [
-            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % cid)]
-            + citizen_art(cid) + [
-            ("district_id", '&"%s"' % did),
-            ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in lines)),
-            ("after_boss_lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in ab)),
-            ("spread_seed", str(seed)), ("body_color", col(tuple(c) + (1,)))])
-        for k, w in enumerate(wps):
-            sc.node("Waypoint%d" % (k + 1), "Marker2D", "Citizens/" + n,
-                    [("position", vec((w[0] - wps[0][0], w[1] - wps[0][1])))])
+        write_citizen(sc, E, cid, did, citizen_round(cid, did, lay), lines, ab[0], seed, col(c + (1,)))
         # Slice 4 chunk 17: a swapped citizen keeps the day only.
         if cid in [d for d, _, _, _ in NIGHT_SWAPS]:
             sc.node("PhaseOnly", "Node", "Citizens/" + n, [("script", E(phase_only)), ("when", "0")])
     # Slice 4 chunk 17: the night citizens walk the swapped ones' waypoints.
     by_id = {c[0]: c for c in lay.citizens}
-    for k, (day_id, nid, lines, ab) in enumerate(NIGHT_SWAPS):
-        _, did, wps, _, seed, _, _ = by_id[day_id]
+    for day_id, nid, lines, ab in NIGHT_SWAPS:
+        _, did, _, _, seed, _, _ = by_id[day_id]
         n = pascal(nid)
-        sc.node(n, "CharacterBody2D", "Citizens", [
-            ("position", vec(wps[0])), ("script", E(citizen)), ("citizen_id", '&"%s"' % nid)]
-            + citizen_art(nid) + [
-            ("district_id", '&"%s"' % did),
-            ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in lines)),
-            ("after_boss_lines", "PackedStringArray(%s)" % gd_str(ab)),
-            ("spread_seed", str(seed)), ("body_color", col((0.35, 0.38, 0.55, 1)))])
-        for j, w in enumerate(wps):
-            sc.node("Waypoint%d" % (j + 1), "Marker2D", "Citizens/" + n,
-                    [("position", vec((w[0] - wps[0][0], w[1] - wps[0][1])))])
+        # By night every door is shut: they stop outside it.
+        stops = [stop[:4] + (False,) for stop in citizen_round(day_id, did, lay)]
+        write_citizen(sc, E, nid, did, stops, lines, ab, seed, col((0.35, 0.38, 0.55, 1)))
         sc.node("PhaseOnly", "Node", "Citizens/" + n, [("script", E(phase_only)), ("when", "1")])
 
     write_combat(sc, E)
