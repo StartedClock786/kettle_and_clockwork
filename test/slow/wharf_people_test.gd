@@ -5,6 +5,9 @@ extends GdUnitTestSuite
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
+const CUSTOMERS: Dictionary = {&"citadel_citizen_10": "citizen_queuer",
+	&"citadel_citizen_11": "citizen_market_shopper"}
+
 var _dir: String
 var _gs: Node
 var _router: Node
@@ -52,7 +55,11 @@ func test_every_wharf_citizen_has_a_picture_of_its_own_and_nobody_else_has() -> 
 	assert_int(seen.size()).is_equal(6)
 	for node: Node in _region().get_node(^"Citizens").get_children():
 		var c: Citizen = node as Citizen
-		if c.district_id != &"wharf":
+		if CUSTOMERS.has(c.citizen_id):
+			# The eel lady's two customers: their own, never a borrowed one.
+			assert_str(c.art_id).is_equal(CUSTOMERS[c.citizen_id])
+			assert_bool(c.body_sprite.is_shown()).is_equal(ArtCatalog.has_art(c.art_id))
+		elif c.district_id != &"wharf":
 			assert_str(c.art_id).override_failure_message(c.name).is_empty()
 
 
