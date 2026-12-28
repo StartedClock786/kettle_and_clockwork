@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The Stair Bridge's sides (28 Dec 2026): posts and chains stop everyone on
+## The Stair Bridge's sides (28 Dec 2026): posts and railings stop everyone on
 ## foot, with and without art; the way over the bridge stays open; bullets and
 ## Flyers pass over.
 
@@ -43,22 +43,22 @@ func _walk(from: Vector2, dir: Vector2, ticks: int, dash: bool = false) -> Vecto
 	return p.global_position
 
 
-func test_posts_and_chains_stop_a_hero_from_both_sides_with_and_without_art() -> void:
+func test_posts_and_railings_stop_a_hero_from_both_sides_with_and_without_art() -> void:
 	for painted: bool in [true, false]:
 		ArtCatalog.set_placeholders(not painted)
-		# The first post, the middle of the chain, the last post.
+		# The first post, the middle of the railing, the last post.
 		for y: float in [6688.0, 6755.0, 6814.0]:
 			var out_west: Vector2 = await _walk(Vector2(5660, y), Vector2.LEFT, 40)
-			assert_float(out_west.x).override_failure_message("out west at %s" % y).is_greater(5608.0)
+			assert_float(out_west.x).override_failure_message("out west at %s" % y).is_greater(5624.0)
 			var in_west: Vector2 = await _walk(Vector2(5560, y), Vector2.RIGHT, 40)
-			assert_float(in_west.x).override_failure_message("in west at %s" % y).is_less(5608.0)
+			assert_float(in_west.x).override_failure_message("in west at %s" % y).is_less(5592.0)
 			var out_east: Vector2 = await _walk(Vector2(5860, y), Vector2.RIGHT, 40)
-			assert_float(out_east.x).override_failure_message("out east at %s" % y).is_less(5912.0)
+			assert_float(out_east.x).override_failure_message("out east at %s" % y).is_less(5896.0)
 			var in_east: Vector2 = await _walk(Vector2(5960, y), Vector2.LEFT, 40)
-			assert_float(in_east.x).override_failure_message("in east at %s" % y).is_greater(5912.0)
+			assert_float(in_east.x).override_failure_message("in east at %s" % y).is_greater(5928.0)
 
 
-func test_a_dash_does_not_go_through_the_chain() -> void:
+func test_a_dash_does_not_go_through_the_railing() -> void:
 	var at: Vector2 = await _walk(Vector2(5640, 6755), Vector2.LEFT, 30, true)
 	assert_float(at.x).is_greater(5608.0)
 
@@ -86,7 +86,7 @@ func test_only_those_on_foot_are_stopped() -> void:
 		e.free()
 
 
-func test_the_guide_does_not_lead_through_a_chain() -> void:
+func test_the_guide_does_not_lead_through_a_railing() -> void:
 	var grid := GuideGrid.new(_region)
 	grid.refresh()
 	assert_bool(grid.is_open(grid.cell_of(Vector2(5608, 6755)))).is_false()

@@ -534,13 +534,13 @@ art_id = &"bridge_post"
 [node name="BridgeSideWest" type="Node2D" parent="WharfProps"]
 position = Vector2(5608, 6692)
 script = ExtResource("34")
-posts = PackedFloat32Array(0, 126)
+length = 126.0
 outward = -1.0
 
 [node name="BridgeSideEast" type="Node2D" parent="WharfProps"]
 position = Vector2(5912, 6692)
 script = ExtResource("34")
-posts = PackedFloat32Array(0, 126)
+length = 126.0
 outward = 1.0
 
 [node name="Landmarks" type="Node2D" parent="."]

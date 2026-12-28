@@ -356,16 +356,10 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 28, "base": &"idle", "height": 32, "feet": 30,
 		"anims": {&"idle": [1, 16, 1.0, true]},
 	},
-	# Its sides ([BridgeSide]): one chain link seen flat and one seen on its edge,
-	# and the beam along the deck.
-	&"bridge_chain": {
-		"path": "res://assets/props/bridge_chain/bridge_chain_",
-		"view": SIDE, "head": 7, "base": &"idle", "height": 7, "feet": 7,
-		"anims": {&"idle": [2, 5, 1.0, true]},
-	},
-	&"bridge_beam": {
-		"path": "res://assets/props/bridge_beam/bridge_beam_",
-		"view": SIDE, "head": 68, "base": &"idle", "height": 68, "feet": 68,
+	# Its railing, seen from above ([BridgeSide]).
+	&"bridge_rail": {
+		"path": "res://assets/props/bridge_rail/bridge_rail_",
+		"view": SIDE, "head": 63, "base": &"idle", "height": 63, "feet": 63,
 		"anims": {&"idle": [1, 8, 1.0, true]},
 	},
 	# The camp's fire ([Campfire]) and the kettle that leads there ([CampDoor]),

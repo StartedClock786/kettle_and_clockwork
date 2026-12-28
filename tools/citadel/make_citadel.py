@@ -195,8 +195,8 @@ WHARF_EDGES = (
        ("mud_from_west", (WET_MUD[0], WET_MUD[1] + 1, 1, WET_MUD[3] - 1)),
        ("mud_from_east", (WET_MUD[0] + WET_MUD[2] - 1, WET_MUD[1] + 1, 1, WET_MUD[3] - 1))]
 )
-# The Stair Bridge's posts, at its four corners (px). BridgeSide hangs a chain
-# between the two of a side and makes that side solid.
+# The Stair Bridge's posts, at its four corners (px). BridgeSide draws the
+# railing between the two of a side and makes that side solid.
 BRIDGE_SIDES = {"West": (5608, -1), "East": (5912, 1)}
 BRIDGE_POST_LINES = (6692, 6818)
 BRIDGE_POSTS = [(x, y) for y in BRIDGE_POST_LINES for x, _ in BRIDGE_SIDES.values()]
@@ -1853,7 +1853,7 @@ def write_citadel(lay):
         sc.node("BridgeSide" + side, "Node2D", "WharfProps", [
                 ("position", vec((x, BRIDGE_POST_LINES[0]))),
                 ("script", E(R("Script", "res://src/world/bridge_side.gd"))),
-                ("posts", "PackedFloat32Array(%s)" % ", ".join(str(y - BRIDGE_POST_LINES[0]) for y in BRIDGE_POST_LINES)),
+                ("length", "%.1f" % (BRIDGE_POST_LINES[-1] - BRIDGE_POST_LINES[0])),
                 ("outward", "%.1f" % outward)])
     sc.node("Landmarks", "Node2D", ".", YSORT)
     for node, label, look, p in LANDMARKS:

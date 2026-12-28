@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qgnlywt0ai4r"
-path="res://.godot/imported/bridge_beam_idle.png-de0b853d5b78a24867531457b33c6b68.ctex"
+uid="uid://mx7j221sn7kj"
+path="res://.godot/imported/bridge_rail_idle.png-28faa66715ee3edf8c08ab205b411032.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/bridge_beam/bridge_beam_idle.png"
-dest_files=["res://.godot/imported/bridge_beam_idle.png-de0b853d5b78a24867531457b33c6b68.ctex"]
+source_file="res://assets/props/bridge_rail/bridge_rail_idle.png"
+dest_files=["res://.godot/imported/bridge_rail_idle.png-28faa66715ee3edf8c08ab205b411032.ctex"]
 
 [params]
 
