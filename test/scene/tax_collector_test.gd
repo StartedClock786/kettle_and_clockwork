@@ -5,8 +5,8 @@ extends GdUnitTestSuite
 ## in (or hits him), then the doors lock and the boss bar shows; phases at
 ## 66% and 33%; the 0.8 s slam for 24 in its circle; the coin fan; the ledger
 ## shield (60% from the front, broken for 6 s by a shield-breaking hit); the
-## 2.0 s filing window at x1.5 without the shield; adds every 15 s, at most 4,
-## never counted; the suction within 300 px only; FORECLOSED patches in phase
+## 2.0 s filing window at x1.5 without the shield; he fights alone (Tax
+## Collector Rework Plan, chunk 0); the suction within 300 px only; FORECLOSED patches in phase
 ## 3 (10/s, at most 40% of the floor); a wipe resets everything; his death
 ## pays the Seal, 1 Core and the flag and is a DEFEAT quest event; re-entry
 ## shows only the ledger, with its gag line, and no rematch.
@@ -177,7 +177,7 @@ func test_stepping_out_of_the_slam_circle_dodges_it() -> void:
 func test_the_coin_fan_is_7_coins_across_70_degrees_toward_the_target() -> void:
 	_enter()
 	var b: TaxCollector = _fight(Vector2(0, 200))
-	b.phases._slam_next = false
+	b.phases._round_index = 1
 	var fired: Array = []
 	b.coins_fired.connect(func(c: Array[EnemyBullet]) -> void: fired.append(c))
 	_until(S.FAN_TELEGRAPH)
@@ -195,6 +195,12 @@ func test_the_coin_fan_is_7_coins_across_70_degrees_toward_the_target() -> void:
 		assert_float(c.flight.speed).is_equal(220.0)
 		assert_bool(c.enemy_bullet).is_true()
 		assert_str(String(c.source_id)).is_equal("tax_collector")
+
+
+func test_the_arena_has_no_add_spawns_and_nobody_but_him() -> void:
+	_enter()
+	assert_object(_region().get_node_or_null("AddSpawns")).is_null()
+	assert_array(get_tree().get_nodes_in_group(&"enemies")).is_equal([_boss()])
 
 
 func test_the_ledger_is_hidden_before_he_is_beaten() -> void:

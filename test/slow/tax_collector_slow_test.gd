@@ -8,8 +8,8 @@ extends GdUnitTestSuite
 ## in (or hits him), then the doors lock and the boss bar shows; phases at
 ## 66% and 33%; the 0.8 s slam for 24 in its circle; the coin fan; the ledger
 ## shield (60% from the front, broken for 6 s by a shield-breaking hit); the
-## 2.0 s filing window at x1.5 without the shield; adds every 15 s, at most 4,
-## never counted; the suction within 300 px only; FORECLOSED patches in phase
+## 2.0 s filing window at x1.5 without the shield; he fights alone (Tax
+## Collector Rework Plan, chunk 0); the suction within 300 px only; FORECLOSED patches in phase
 ## 3 (10/s, at most 40% of the floor); a wipe resets everything; his death
 ## pays the Seal, 1 Core and the flag and is a DEFEAT quest event; re-entry
 ## shows only the ledger, with its gag line, and no rematch.
@@ -313,14 +313,14 @@ func test_a_shield_breaking_hit_breaks_the_ledger_for_6_s() -> void:
 func test_filing_lasts_2_s_without_the_ledger_and_takes_x1_5() -> void:
 	_enter()
 	var b: TaxCollector = _fight(Vector2(0, 150))
-	_until(S.FILING)
-	assert_bool(b.is_filing()).is_true()
+	_until(S.OPENING)
+	assert_bool(b.is_open()).is_true()
 	assert_bool(b.ledger_up()).is_false()
 	assert_bool(b.shield.is_broken()).is_false()
 	assert_array(_hit(b.global_position + Vector2(0, 100), 100.0)).is_equal([150.0])
 	var at: Vector2 = b.global_position
 	var ticks: int = 0
-	while b.phases.state == S.FILING and ticks < 300:
+	while b.phases.state == S.OPENING and ticks < 300:
 		assert_vector(b.global_position).is_equal(at)
 		b.process_tick(DT)
 		ticks += 1
@@ -332,37 +332,15 @@ func test_filing_lasts_2_s_without_the_ledger_and_takes_x1_5() -> void:
 
 # --- phase 2 ---
 
-func test_adds_come_every_15_s_at_most_4_alive_and_never_count() -> void:
+func test_he_fights_alone_in_every_phase() -> void:
 	_enter()
 	var b: TaxCollector = _fight()
-	var kills: Array[int] = []
-	_region().loot_director().kill_recorded.connect(
-		func(k: int, _d: LootCurve.Drop, _m: bool) -> void: kills.append(k))
-	b.health.current = 500.0
-	_tick(1)
-	assert_int(b.alive_adds()).is_equal(3)
-	var points: Array[Vector2] = []
-	for m: Node in _region().get_node("AddSpawns").get_children():
-		points.append((m as Node2D).global_position)
-	for add: Enemy in b.adds:
-		assert_bool(add.counts_for_loot).is_false()
-		assert_int(add.garlic).is_equal(GarlicRules.Kind.RING)
-		assert_bool(add.dormant).is_false()
-		assert_bool(points.has(add.global_position)).is_true()
-		add.set_physics_process(false)
-	b.adds[0].health.damage(999.0)
-	b.adds[0]._die()
-	assert_int(b.alive_adds()).is_equal(2)
-	_tick(15 * 60 - 2)
-	assert_int(b.adds.size()).is_equal(3)
-	_tick(2)
-	assert_int(b.alive_adds()).is_equal(4)
-	for add: Enemy in b.adds:
-		add.set_physics_process(false)
-	_tick(15 * 60)
-	assert_int(b.alive_adds()).is_equal(4)
-	assert_array(kills).is_empty()
-	assert_int(_gs.data.regions.size()).is_equal(0)
+	for hp: float in [900.0, 500.0, 200.0]:
+		b.health.current = hp
+		for i: int in 60 * 35:
+			b.process_tick(DT)
+			assert_int(get_tree().get_node_count_in_group(&"enemies")).is_equal(1)
+	assert_int(b.phases.phase).is_equal(3)
 
 
 func test_the_suction_pulls_players_within_300_px_only() -> void:
@@ -371,9 +349,7 @@ func test_the_suction_pulls_players_within_300_px_only() -> void:
 	var p: Player = _p1()
 	b.health.current = 500.0
 	_tick(1)
-	for add: Enemy in b.adds:
-		add.set_physics_process(false)
-	b.phases._actions_in_phase = 2
+	b.phases._round_index = 2
 	assert_int(_until(S.SUCTION)).is_greater(0)
 	b.global_position = Vector2(480, 300)
 	p.global_position = Vector2(230, 300)  # 250 px
@@ -391,7 +367,7 @@ func test_the_suction_pulls_players_within_300_px_only() -> void:
 	assert_float(p.global_position.x).is_equal(x)
 
 
-func test_no_suction_and_no_adds_in_phase_1() -> void:
+func test_no_suction_in_phase_1() -> void:
 	_enter()
 	var b: TaxCollector = _fight()
 	var pulls: Array[bool] = []
@@ -400,7 +376,6 @@ func test_no_suction_and_no_adds_in_phase_1() -> void:
 		if b.phases.state == S.SUCTION_TELEGRAPH or b.phases.state == S.SUCTION:
 			pulls.append(true)
 	assert_array(pulls).is_empty()
-	assert_int(b.adds.size()).is_equal(0)
 
 
 # --- phase 3 ---
@@ -411,10 +386,6 @@ func test_phase_3_slams_stamp_foreclosed_patches_that_deal_10_per_s() -> void:
 	var p: Player = _p1()
 	b.health.current = 200.0
 	_tick(1)
-	for add: Enemy in b.adds:
-		add.set_physics_process(false)
-	b.phases._actions_in_phase = 0
-	b.phases._slam_next = true
 	_until(S.SLAM_TELEGRAPH)
 	p.global_position = b.slam_point + Vector2(200, 0)
 	_until(S.SLAM)
@@ -456,10 +427,6 @@ func test_slams_before_phase_3_stamp_nothing() -> void:
 	var b: TaxCollector = _fight(Vector2(0, 160))
 	b.health.current = 500.0
 	_tick(1)
-	for add: Enemy in b.adds:
-		add.set_physics_process(false)
-	b.phases._actions_in_phase = 0
-	b.phases._slam_next = true
 	_until(S.SLAM)
 	assert_int(_arena().grid.covered_count()).is_equal(0)
 
@@ -483,8 +450,6 @@ func test_a_wipe_resets_the_fight() -> void:
 	var b: TaxCollector = _fight(Vector2(0, 160))
 	b.health.current = 200.0
 	_tick(1)
-	var adds: Array[Enemy] = b.adds.duplicate()
-	assert_int(adds.size()).is_equal(3)
 	_arena()._on_slammed(Vector2(300, 300), 3)
 	assert_int(_arena().grid.covered_count()).is_equal(4)
 	b.global_position = Vector2(700, 400)
@@ -498,8 +463,6 @@ func test_a_wipe_resets_the_fight() -> void:
 	assert_int(_arena().grid.covered_count()).is_equal(0)
 	assert_bool(_arena().doors_locked()).is_false()
 	assert_int(_arena().boss_bars.size()).is_equal(0)
-	for add: Enemy in adds:
-		assert_bool(not is_instance_valid(add) or add.is_queued_for_deletion()).is_true()
 	# The region sends the party to the last rested Campfire (camp).
 	await _frames(SETTLE)
 	assert_str(String(_region().region_id)).is_equal("camp")
@@ -514,7 +477,6 @@ func test_his_death_pays_the_seal_one_core_and_the_flag() -> void:
 	var b: TaxCollector = _fight()
 	b.health.current = 300.0
 	_tick(1)
-	var adds: Array[Enemy] = b.adds.duplicate()
 	var defeated: Array[StringName] = []
 	b.defeated.connect(func(id: StringName) -> void: defeated.append(id))
 	var cores: int = _gs.wallet().cores
@@ -536,8 +498,6 @@ func test_his_death_pays_the_seal_one_core_and_the_flag() -> void:
 	assert_bool(_arena().doors_locked()).is_false()
 	assert_int(_arena().boss_bars.size()).is_equal(0)
 	assert_bool((_region().get_node("Ledger") as BossLedger).shown).is_true()
-	for add: Enemy in adds:
-		assert_bool(not is_instance_valid(add) or add.is_queued_for_deletion()).is_true()
 	var stamps: Array[String] = []
 	for s: Node in get_tree().get_nodes_in_group(&"world_stamps"):
 		stamps.append((s as WorldStamp).text)
