@@ -12,3 +12,5 @@ const PICKUPS: int = 32
 const TRIGGERS: int = 64
 ## Slice 3: citizens and talkable NPCs. Enemies and player attacks never mask it.
 const NPCS: int = 128
+## Low rails ([BridgeSide]): everyone on foot masks it; bullets and Flyers pass over.
+const LOW_RAIL: int = 256

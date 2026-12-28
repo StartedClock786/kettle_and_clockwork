@@ -178,7 +178,7 @@ func test_walker_uses_the_walker_stats() -> void:
 func test_walker_collision_layers() -> void:
 	var w: Walker = _walker()
 	assert_int(w.collision_layer).is_equal(CollisionLayers.ENEMIES)
-	assert_int(w.collision_mask).is_equal(CollisionLayers.WORLD | CollisionLayers.ENEMIES)
+	assert_int(w.collision_mask).is_equal(CollisionLayers.WORLD | CollisionLayers.LOW_RAIL | CollisionLayers.ENEMIES)
 	var hit_box: Hitbox = w.get_node("Hitbox") as Hitbox
 	assert_int(hit_box.collision_layer).is_equal(CollisionLayers.ENEMY_ATTACKS)
 	assert_int(hit_box.collision_mask).is_equal(CollisionLayers.PLAYERS)

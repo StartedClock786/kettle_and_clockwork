@@ -13,6 +13,11 @@ func _init() -> void:
 	enemy_id = &"flyer"
 
 
+func _ready() -> void:
+	super()
+	collision_mask &= ~CollisionLayers.LOW_RAIL  # it flies over
+
+
 ## How high the sprite is drawn above the shadow right now, in px.
 func sprite_height() -> float:
 	if cycle == null:
