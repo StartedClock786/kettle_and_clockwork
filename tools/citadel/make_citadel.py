@@ -260,7 +260,7 @@ CAMP_DOORS = [  # id, position, display name
     ("citadel_gilded", (6250, 2500), "Gilded Kettle"),
     ("citadel_outer_ward", (6250, 1550), "Outer Ward Kettle"),
 ]
-# The giant kettles that lead to the Camp Hub, where the only bonfire is (user,
+# The kettle pads that lead to the Camp Hub, where the only bonfire is (user,
 # 26 Dec 2026). They stand where the Campfires were, and in these places more:
 # the two districts that had none, and both far
 # ends of the Wharf, which is 9 screens wide. They are checked after everything
@@ -272,8 +272,8 @@ MORE_CAMP_DOORS = [
     ("citadel_drawbridge", (9850, 7700), "Drawbridge Kettle"),
 ]
 ALL_CAMP_DOORS = CAMP_DOORS + MORE_CAMP_DOORS
-CAMP_BOX = (-110, -130, 110, 110)  # the ground a kettle and its step take
-DOOR_STEP = 56                     # its spawn, below the doorway
+CAMP_BOX = (-110, -130, 110, 110)  # the clear ground around a kettle pad
+DOOR_STEP = 56                     # its spawn, just below the pad
 
 # --- shortcuts (doc 2.1): node, flag, kind (0 funicular, 1 lift), label, path top -> bottom ---
 SHORTCUTS = [
@@ -1172,10 +1172,16 @@ BRIAR_SIGN = (12100, 7392)
 DOOR_SPAWN_OFFSET = 64
 DOOR_SIZE = (48, 32)
 # Slice 5: buildings with a front (plan sections 2 row 9 and 4.5): interior id
-# -> width in world px. The front is solid from the retaining wall down to the
-# top of the door's trigger, and stands on that line.
+# -> width in world px. The front stands on the top line of the door's trigger;
+# its picture goes on down to the trigger's bottom line, and it is solid from the
+# retaining wall down to there, but for the doorway.
 FRONTS = {"leaky_ledger": 288, "bargees_flophouse": 384, "eel_mongers_shack": 288, "knot_exactly": 288,
           "customs_house": 384}
+# As wide as the painted doors, as deep as the trigger.
+DOORWAY = (64, DOOR_SIZE[1])
+# Things on the ground before a front: art id -> (x, ground line y, width and
+# depth of its solid ground), which reaches back to the front's foot.
+FRONT_THINGS = {"eel_barrel": (6960, 6414, 32, 14)}
 # These stand free, with people walking all round them: solid for so many world
 # px above the door's trigger.
 FREE_FRONTS = {"customs_house": 64}
@@ -1448,7 +1454,7 @@ def check(p, what):
 
 
 def front_rect(iid, p):
-    """The solid ground of the front of the door at p, in world px."""
+    """The ground of the front of the door at p behind its trigger, in world px."""
     foot = p[1] - DOOR_SIZE[1] // 2
     top = foot - FREE_FRONTS[iid] if iid in FREE_FRONTS else WALKABLE[0][1] * TILE
     return (p[0] - FRONTS[iid] // 2, top, FRONTS[iid], foot - top)
@@ -2268,8 +2274,13 @@ def write_citadel(lay):
             sc.node(pascal(iid) + "Front", "Node2D", "Fronts", [
                 ("position", vec((p[0], y + h))), ("script", prop),
                 ("art_id", '&"%s_front"' % iid),
-                ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h)),
-                ("fades", "true")])
+                ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h + DOORWAY[1])),
+                ("doorway", vec(DOORWAY)), ("fades", "true")])
+    sc.node("FrontThings", "Node2D", ".", YSORT)
+    for art, (x, y, w, h) in FRONT_THINGS.items():
+        sc.node(pascal(art), "Node2D", "FrontThings", [
+            ("position", vec((x, y))), ("script", prop), ("art_id", '&"%s"' % art),
+            ("footprint", "Rect2(%d, %d, %d, %d)" % (-w // 2, -h, w, h))])
 
     sc.node("Doors", "Node2D", ".", YSORT)
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):

@@ -153,7 +153,7 @@ func test_camp_has_the_kettle_spot_an_east_gate_and_a_kettle_door() -> void:
 	var kettle: Array[KettleSpot] = []
 	_region()._collect(_region(), kettle, KettleSpot)
 	assert_int(kettle.size()).is_equal(1)
-	# The gate and the giant kettle's door both lead out (user, 26 Dec 2026).
+	# The gate and the kettle pad both lead out (user, 26 Dec 2026).
 	assert_int(_region().gates().size()).is_equal(2)
 	assert_object(_region().get_node("KettleDoor") as CampDoor).is_not_null()
 	for way: RegionGate in _region().gates():

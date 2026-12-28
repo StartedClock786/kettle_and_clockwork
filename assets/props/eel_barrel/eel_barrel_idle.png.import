@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcsajsnt4k18t"
-path="res://.godot/imported/camp_kettle_idle.png-d5a5f996f86baaf0d6474deec4739d85.ctex"
+uid="uid://cocnaxbgc33b0"
+path="res://.godot/imported/eel_barrel_idle.png-7b790566ac384777d32cfe3f59a28338.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/camp_kettle/camp_kettle_idle.png"
-dest_files=["res://.godot/imported/camp_kettle_idle.png-d5a5f996f86baaf0d6474deec4739d85.ctex"]
+source_file="res://assets/props/eel_barrel/eel_barrel_idle.png"
+dest_files=["res://.godot/imported/eel_barrel_idle.png-7b790566ac384777d32cfe3f59a28338.ctex"]
 
 [params]
 

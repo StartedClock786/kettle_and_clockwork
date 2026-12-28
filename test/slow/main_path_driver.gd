@@ -13,7 +13,7 @@ extends GdUnitTestSuite
 ##  1. New Game in camp, on foot through camp's east gate into the Citadel.
 ##  2. Primus Whipple's carriage stop at the Wharf landing unlocked; a rest.
 ##     The only bonfire is in camp (user, 26 Dec 2026): every rest walks in by
-##     the district's giant kettle, rests there and walks back out by camp's.
+##     the district's kettle pad, rests there and walks back out by camp's.
 ##  3. Slice 4 chunk 8: the three stamp quests stamp the slip, resting on
 ##     the way: *Collateral* (Edmund on Baker's Row, the Matron and Ivy in
 ##     the Collateral Ward, Edmund again), *Pending Deceased* (Pendleworth
@@ -908,8 +908,8 @@ func _grids(r: Region) -> Array:
 			size = (node as FallsCurtain).size
 		elif node.get_parent() is ArtProp:
 			var prop: ArtProp = node.get_parent() as ArtProp
-			blocked.append(Rect2(prop.global_position + prop.footprint.position,
-				prop.footprint.size))
+			for solid: Rect2 in ArtProp.solid_rects(prop.footprint, prop.doorway):
+				blocked.append(Rect2(prop.global_position + solid.position, solid.size))
 		if size != Vector2.ZERO:
 			blocked.append(Rect2((node as Node2D).global_position - size / 2.0, size))
 	var key: String = "%d %s" % [r.get_instance_id(), blocked]

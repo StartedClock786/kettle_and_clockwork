@@ -9,7 +9,7 @@ const EXTENSIONS: Array[String] = ["gd", "tscn", "tres", "dialogue", "py"]
 const KEEPERS: String = "res://dialogue/citadel_interiors.dialogue"
 const HEROES: Array[String] = ["brute", "gunslinger", "vampire"]
 ## Row 15: the story quests, the kettle spot's line and the Refund's cheque.
-## The art script paints a copper kettle: the metal, not a price.
+## The art script paints a copper kettle on the pad: the metal, not a price.
 const KEEP_COPPER: Array[String] = [
 	"res://dialogue/citadel/collateral.dialogue",
 	"res://dialogue/citadel/death_and_taxes.dialogue",
