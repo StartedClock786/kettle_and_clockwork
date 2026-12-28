@@ -201,6 +201,7 @@ BRIDGE_POSTS = [(x, y) for y in (6692, 6818) for x in (5608, 5912)]
 # river, the east river. The shader holds their course; it does not overlap.
 RIVER_AREAS = [(3080, 6304, 240, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
 # Driftwood 0, lilies 1, flotsam 2, weed 3. Never by the bridge or the falls.
+# Driftwood and flotsam only start here: they drift downriver (RiverDrift).
 RIVER_THINGS = [(3420, 6790, 3), (3600, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
                 (5400, 6786, 3), (6180, 6736, 1), (6620, 6780, 0), (7120, 6748, 3), (7580, 6776, 1),
                 (7655, 6756, 1), (8230, 6744, 2), (8760, 6782, 3), (9240, 6750, 0), (9850, 6772, 1),

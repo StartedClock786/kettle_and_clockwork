@@ -1,8 +1,10 @@
 class_name RiverArt
 extends Node2D
 ## The Wharf's rivers, drawn in one piece by [code]river.gdshader[/code] over
-## the painted ground (Slice 5 chunk 4), with driftwood, lilies and weed
-## floating on them, and moving where someone wades ([RiverWakes]). Looks only: no collision, no say in what is floor.
+## the painted ground (Slice 5 chunk 4), with lilies and weed on them, moving
+## where someone wades ([RiverWakes]), and wood that drifts down them and
+## breaks when a hero's attack hits it ([RiverDrift]). Looks only: no
+## collision, no say in what is floor, and a blow at wood changes nothing else.
 ## Without its pictures, or with the F1 Placeholders switch on, it is hidden
 ## and the greybox water shows.
 
@@ -14,6 +16,11 @@ const THINGS: String = "res://assets/tiles/river_things.png"
 ## One floating thing on the sheet, in picture px (2 to a world px).
 const THING_PX: Vector2 = Vector2(192, 112)
 const BOB: float = 1.5
+## The things that drift: driftwood and flotsam. Lilies and weed have roots.
+const DRIFTING: Array[int] = [0, 2]
+const WOOD_SHADER: Shader = preload("res://src/world/river_wood.gdshader")
+## [FlareBurst] looks for this group.
+const GROUP: StringName = &"river_wood"
 ## Everyone who can stir the water, by group.
 const WADERS: Array[StringName] = [&"players", &"enemies", &"citizens"]
 ## Only figures this close to a player do (world px, more than a screen away).
@@ -23,7 +30,7 @@ const WET: float = 9.0
 
 ## The parts of the world it may draw on, in px. They must not overlap.
 @export var areas: Array[Rect2] = []
-## Where things float, and which one (same length).
+## Where things float, and which one (same length). Wood starts there.
 @export var thing_places: PackedVector2Array = PackedVector2Array()
 @export var thing_kinds: PackedInt32Array = PackedInt32Array()
 
@@ -35,6 +42,9 @@ var wakes := RiverWakes.new()
 var _splashes: Node2D
 var _splash_of: Dictionary[int, RiverSplash] = {}
 var _fresh: bool = true
+var drift := RiverDrift.new()
+var _woods: Node2D
+var _blow: PhysicsShapeQueryParameters2D
 
 
 ## True when the painted rivers replace the greybox water.
@@ -50,6 +60,13 @@ func _ready() -> void:
 	_things.name = "Things"
 	_things.draw.connect(_draw_things)
 	add_child(_things)
+	add_to_group(GROUP)
+	_woods = Node2D.new()
+	_woods.name = "Wood"
+	add_child(_woods)
+	for i: int in mini(thing_places.size(), thing_kinds.size()):
+		if DRIFTING.has(thing_kinds[i]):
+			drift.add(thing_places[i], thing_kinds[i])
 	# Beside the figures, not under the river: it sorts by depth with them.
 	_splashes = Node2D.new()
 	_splashes.name = "RiverSplashes"
@@ -64,6 +81,71 @@ func _process(delta: float) -> void:
 	_stir(delta)
 	if visible and _sheet != null:
 		_things.position.y = BOB * sin(Time.get_ticks_msec() / 900.0)
+		drift.step(delta)
+		for node: Node in _woods.get_children():
+			(node as RiverWood).follow(BOB)
+
+
+func _physics_process(_delta: float) -> void:
+	if not visible or _sheet == null:
+		return
+	var heroes: Array[Vector2] = _heroes()
+	for w: RiverDrift.Wood in drift.woods:
+		if w.is_whole() and heroes.any(func(h: Vector2) -> bool: return h.distance_to(w.at) < WAKE_REACH) \
+				and _is_struck(w):
+			break_wood(w)
+
+
+## Breaks [param w] with a splash.
+func break_wood(w: RiverDrift.Wood) -> void:
+	if not drift.break_up(w):
+		return
+	var along: Vector2 = Vector2.from_angle(w.angle) * RiverDrift.HALF_LENGTH * 0.6
+	for at: Vector2 in [w.at, w.at - along, w.at + along]:
+		wakes.add_ring(at, 1.0)
+
+
+## A flare burst breaks the wood it reaches.
+func blast(center: Vector2, radius: float) -> void:
+	if not visible:
+		return
+	for w: RiverDrift.Wood in drift.woods:
+		if w.is_whole() and is_wet(w.at) and FlareRules.in_burst(center, w.at, radius):
+			break_wood(w)
+
+
+## True when a hero's attack reaches [param w] now. The wood asks, so the
+## attack itself never knows: no hit, no heal, no stopped bullet.
+func _is_struck(w: RiverDrift.Wood) -> bool:
+	if not is_wet(w.at):
+		return false
+	if _blow == null:
+		var box := RectangleShape2D.new()
+		box.size = 2.0 * Vector2(RiverDrift.HALF_LENGTH, RiverDrift.HALF_WIDTH)
+		_blow = PhysicsShapeQueryParameters2D.new()
+		_blow.shape = box
+		_blow.collision_mask = CollisionLayers.PLAYER_ATTACKS
+		_blow.collide_with_areas = true
+		_blow.collide_with_bodies = false
+	_blow.transform = Transform2D(w.angle, w.at)
+	var along: Vector2 = Vector2.from_angle(w.angle) * RiverDrift.HALF_LENGTH
+	for found: Dictionary in get_world_2d().direct_space_state.intersect_shape(_blow, 16):
+		var hitbox: Hitbox = found["collider"] as Hitbox
+		if hitbox == null or not hitbox.is_active():
+			continue
+		for share: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			if ArcUtil.contains(hitbox.global_position, hitbox.arc_dir, w.at + along * share,
+					hitbox.arc_deg, hitbox.arc_radius):
+				return true
+	return false
+
+
+func _heroes() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		if get_parent().is_ancestor_of(node):
+			out.append((node as Node2D).global_position)
+	return out
 
 
 func _stir(delta: float) -> void:
@@ -96,10 +178,7 @@ func _stir(delta: float) -> void:
 func _wading() -> Dictionary[int, Vector2]:
 	var out: Dictionary[int, Vector2] = {}
 	var region: Node = get_parent()
-	var heroes: Array[Vector2] = []
-	for node: Node in get_tree().get_nodes_in_group(&"players"):
-		if region.is_ancestor_of(node):
-			heroes.append((node as Node2D).global_position)
+	var heroes: Array[Vector2] = _heroes()
 	for group: StringName in WADERS:
 		for node: Node in get_tree().get_nodes_in_group(group):
 			var figure: Node2D = node as Node2D
@@ -145,8 +224,21 @@ func _refresh() -> void:
 		material = mat
 		if ResourceLoader.exists(THINGS, "Texture2D"):
 			_sheet = load(THINGS) as Texture2D
+			_float_wood()
 	queue_redraw()
 	_things.queue_redraw()
+
+
+func _float_wood() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = WOOD_SHADER
+	for w: RiverDrift.Wood in drift.woods:
+		var node := RiverWood.new()
+		node.wood = w
+		node.drift = drift
+		node.sheet = _sheet
+		node.material = mat
+		_woods.add_child(node)
 
 
 func _draw() -> void:
@@ -158,6 +250,8 @@ func _draw_things() -> void:
 	if _sheet == null:
 		return
 	for i: int in mini(thing_places.size(), thing_kinds.size()):
+		if DRIFTING.has(thing_kinds[i]):
+			continue
 		_things.draw_texture_rect_region(_sheet,
 			Rect2(thing_places[i] - THING_PX / 4.0, THING_PX / 2.0),
 			Rect2(Vector2(THING_PX.x * thing_kinds[i], 0), THING_PX), Color(0.86, 0.9, 0.9))
