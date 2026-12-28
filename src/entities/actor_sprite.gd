@@ -209,10 +209,24 @@ func _play_walk(moving: bool) -> void:
 		_set_flip(anim)
 	if moving:
 		if animation != anim or not is_playing():
-			play(anim)
+			_start_walk(anim)
 	else:
 		# Standing: one frame, held.
 		if animation != anim:
 			animation = anim
 		stop()
 		frame = 0
+
+
+## Starts the walk [param anim]. Where its first picture is the standing one,
+## it sets off with the step after it, so the feet do not drag, and a turn
+## while walking goes on where the last direction was.
+func _start_walk(anim: StringName) -> void:
+	var step: int = 1
+	var progress: float = 0.0
+	if is_playing() and String(animation).begins_with("walk"):
+		step = frame
+		progress = frame_progress
+	play(anim)
+	if ArtCatalog.walk_starts_standing(art_id):
+		set_frame_and_progress(step, progress)

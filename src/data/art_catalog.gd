@@ -20,6 +20,7 @@ extends RefCounted
 ## - optional "shadow": the ground shadow's radii in world px.
 ## - optional "stride": world px walked in one round of the walk. The walk then
 ##   keeps pace with the figure's speed; without it, it always plays at its fps.
+##   Such a walk is drawn stand, step, stand, other step.
 ## - optional "textures": animation name -> Texture2D, in place of files
 ##   (tests).
 
@@ -503,6 +504,12 @@ static func walk_pace(id: StringName, anim: StringName, speed: float) -> float:
 		return 1.0
 	var spec: Array = (entry(id)["anims"] as Dictionary).get(anim, [1, 0, 1.0, true])
 	return speed / stride * float(spec[0]) / float(spec[2])
+
+
+## True when the first picture of the walk of [param id] is the standing one
+## (the walks with a stride), so setting off must skip it.
+static func walk_starts_standing(id: StringName) -> bool:
+	return entry(id).get("stride", 0.0) > 0.0
 
 
 static func shadow(id: StringName) -> Vector2:
