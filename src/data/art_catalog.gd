@@ -343,6 +343,12 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 35, "base": &"idle", "height": 35, "feet": 35,
 		"anims": {&"idle": [1, 128, 1.0, true]},
 	},
+	# The city coach and its horse at the Citadel's stops ([CarriageStop]).
+	&"citadel_coach": {
+		"path": "res://assets/props/citadel_coach/citadel_coach_",
+		"view": SIDE, "head": 62, "base": &"idle", "height": 72, "feet": 66,
+		"anims": {&"idle": [1, 168, 1.0, true]},
+	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {
 		"path": "res://assets/props/bridge_post/bridge_post_",

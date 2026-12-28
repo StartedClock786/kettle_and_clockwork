@@ -264,7 +264,7 @@ Reference: `wharf_props.png`, `brute_directions.png`
 
 > Same art style, outline, shading and level of detail as the reference images. A black lacquered city coach with polished brass trim, brass lamps, dark red curtains and big spoked wheels, with one sturdy brown horse harnessed in front. Exact side view, the horse on the left, facing left. Standing still. The driver's seat is empty. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-Not in the game yet.
+In the game as `citadel_coach`, at every stop in the Citadel.
 
 ## kit_walls_stone.png
 

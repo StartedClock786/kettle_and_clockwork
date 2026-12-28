@@ -1317,6 +1317,46 @@
           2
         ]
       }
+    },
+    {
+      "name": "citadel_coach",
+      "folder": "props",
+      "target_height": 62,
+      "frame": [
+        168,
+        72
+      ],
+      "attack_frame": [
+        168,
+        72
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 66,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/carriage.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "anchor": [
+            [
+              [
+                672
+              ]
+            ]
+          ],
+          "rows": [
+            "idle"
+          ]
+        }
+      ],
+      "detail": 4
     }
   ]
 }

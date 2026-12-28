@@ -10,3 +10,4 @@ body_color = Color(0.09, 0.08, 0.1, 1)
 trim_color = Color(0.78, 0.6, 0.25, 1)
 wheel_color = Color(0.15, 0.12, 0.2, 1)
 horse_color = Color(0.92, 0.9, 0.85, 1)
+art_id = &"citadel_coach"

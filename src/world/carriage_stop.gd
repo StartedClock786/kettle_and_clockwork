@@ -14,11 +14,23 @@ extends Node2D
 const DEFAULT_STYLE: String = "res://src/data/carriage_style_camp.tres"
 ## Where the map post stands, from the stop (east of the name post).
 const MAP_POST_OFFSET: Vector2 = Vector2(104, 24)
+## The same beside a carriage that has a picture: past its rear wheel.
+const COACH_MAP_POST_OFFSET: Vector2 = Vector2(204, 24)
+## Where the middle of a painted carriage stands, from the stop: the coachman is
+## then beside his seat, and hides neither the horse nor the cabin.
+const COACH_OFFSET: Vector2 = Vector2(12, 0)
+## The middle of the name over a painted carriage: over its cabin.
+const COACH_NAME_AT: Vector2 = Vector2(88, -132)
+const COACH_SHADOW: Vector2 = Vector2(152, 11)
 
 ## The id in the save and in [WorldMap].
 @export var stop_id: StringName = &""
 ## How the carriage looks (per region). Null = the camp cart.
 @export var style: CarriageStyle = null
+
+## The painted carriage; hidden while [member style] has no art. It is not
+## solid, like the placeholder, and goes see-through for a hero behind it.
+var coach: ArtProp
 
 ## Unlocked state without a GameState (a stop opened on its own).
 var _unlocked_local: bool = false
@@ -32,11 +44,21 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	if style == null:
 		style = load(DEFAULT_STYLE) as CarriageStyle
+	# A hero between the carriage and the coachman is behind the one and in
+	# front of the other.
+	y_sort_enabled = true
+	coach = ArtProp.new()
+	coach.name = "Coach"
+	coach.position = COACH_OFFSET
+	coach.art_id = style.art_id
+	coach.fades = true
+	add_child(coach)
+	coach.picture.art_changed.connect(queue_redraw)
 	var region: Region = Region.of(self)
 	if region != null and region.has_map() and map_post() == null:
 		var post := MapPost.new()
 		post.name = "MapPost"
-		post.position = MAP_POST_OFFSET
+		post.position = MAP_POST_OFFSET if style.art_id == &"" else COACH_MAP_POST_OFFSET
 		add_child(post)
 	queue_redraw()
 
@@ -126,6 +148,12 @@ func _game_state() -> Node:
 
 
 func _draw() -> void:
+	if coach.picture.is_shown():
+		draw_colored_polygon(Talkable._ellipse(COACH_OFFSET + Vector2(0, -4), COACH_SHADOW),
+			Color(0, 0, 0, 0.3))
+		draw_string(ThemeDB.fallback_font, COACH_NAME_AT + Vector2(-80, 0), display_name(),
+			HORIZONTAL_ALIGNMENT_CENTER, 160, 12, Color(0.95, 0.85, 0.6))
+		return
 	# Placeholder: a box carriage on two wheels, a horse in front (west), and a
 	# post with the stop's name.
 	var c: Array[Color] = drawn_colors()
