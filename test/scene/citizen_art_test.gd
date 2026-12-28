@@ -81,6 +81,34 @@ func test_the_walk_keeps_pace_with_the_speed() -> void:
 	assert_float(ArtCatalog.walk_pace(&"brute", &"walk_down", 300.0)).is_equal(1.0)
 
 
+## The first picture is the standing one: setting off with it would drag the
+## feet, so the walk begins with a step, every time.
+func test_setting_off_begins_with_a_step() -> void:
+	for id: StringName in PEOPLE:
+		var c: Citizen = _citizen(id)
+		for way: String in WAYS:
+			c.velocity = WAYS[way] * 50.0
+			c.update_sprite()
+			assert_int(c.body_sprite.frame).override_failure_message("%s %s" % [id, way]).is_equal(1)
+			c.velocity = Vector2.ZERO
+			c.update_sprite()
+			assert_int(c.body_sprite.frame).is_equal(0)
+
+
+## Turning a corner goes on with the same step, not back to standing.
+func test_turning_while_walking_keeps_the_step() -> void:
+	var c: Citizen = _citizen(&"citizen_bargee")
+	c.velocity = Vector2(50, 0)
+	c.update_sprite()
+	c.body_sprite.set_frame_and_progress(3, 0.5)
+	c.velocity = Vector2(0, 50)
+	c.update_sprite()
+	assert_str(c.body_sprite.animation).is_equal("walk_down")
+	assert_bool(c.body_sprite.is_playing()).is_true()
+	assert_int(c.body_sprite.frame).is_equal(3)
+	assert_float(c.body_sprite.frame_progress).is_equal_approx(0.5, 0.001)
+
+
 func test_a_standing_one_turns_to_whoever_hears_it_and_back() -> void:
 	_player(Vector2(900, 900))
 	var hero: Player = _player(Vector2(800, 800))
