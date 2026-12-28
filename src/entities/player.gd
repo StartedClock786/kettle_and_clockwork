@@ -210,6 +210,7 @@ func change_party(ids: Array[StringName]) -> void:
 				party.active = i
 				break
 	refresh_hud()
+	update_sprite()
 	queue_redraw()
 
 
@@ -569,6 +570,7 @@ func respawn() -> void:
 	global_position = spawn_position
 	velocity = Vector2.ZERO
 	refresh_hud()
+	update_sprite()
 	_show_garlic()
 	queue_redraw()
 
@@ -600,6 +602,7 @@ func apply_party_snapshot(snapshot: Dictionary) -> void:
 		active = 1 - active
 	party.active = active
 	refresh_hud()
+	update_sprite()  # now, not on the first tick: the scene may be drawn before it
 	queue_redraw()
 
 

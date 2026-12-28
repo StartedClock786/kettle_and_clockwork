@@ -194,6 +194,89 @@ func test_the_painted_rivers_are_looks_only_and_make_way_for_the_greybox() -> vo
 	assert_bool(rivers.visible).is_true()
 
 
+## Wading (28 Dec 2026): only in the water, never on the bank or the bridge, for
+## every kind of figure, and the hero walks exactly as without the pictures.
+func test_wading_stirs_the_river_and_changes_nothing() -> void:
+	_start("wading")
+	_router.go_to(&"citadel", &"camp_gate")
+	var region: Region = _router.current_region()
+	var rivers: RiverArt = region.get_node(^"Rivers") as RiverArt
+	assert_bool(rivers.is_wet(Vector2(4700, 6750))).is_true()
+	assert_bool(rivers.is_wet(Vector2(4700, 6660))).is_false()
+	assert_bool(rivers.is_wet(Vector2(5760, 6750))).is_false()
+	var p: Player = region.player(1)
+	p.set_physics_process(false)
+	var citizen: Citizen = get_tree().get_nodes_in_group(&"citizens")[0] as Citizen
+	citizen.set_physics_process(false)
+	citizen.global_position = Vector2(4760, 6750)
+	citizen.show()
+	var ends: Array[Vector2] = []
+	for painted: bool in [true, false]:
+		ArtCatalog.set_placeholders(not painted)
+		p.global_position = Vector2(4600, 6750)
+		await await_idle_frame()
+		for i: int in 30:
+			p.step(1.0 / 60.0, Vector2.RIGHT, Vector2.ZERO, false)
+			await get_tree().physics_frame
+		await await_idle_frame()
+		ends.append(p.global_position)
+		assert_bool(rivers.wakes.waders.has(p.get_instance_id())).is_equal(painted)
+		assert_bool(rivers.wakes.waders.has(citizen.get_instance_id())).is_equal(painted)
+	assert_vector(ends[1]).is_equal(ends[0])
+	ArtCatalog.set_placeholders(false)
+	p.global_position = Vector2(4600, 6900)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(rivers.wakes.waders.has(p.get_instance_id())).is_false()
+	assert_int(region.get_node(^"RiverSplashes").get_children().filter(
+		func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()).is_equal(1)
+
+
+## Driftwood (28 Dec 2026): the Brute's punch and a bullet break it, out of
+## reach it stays whole, and the attack notices nothing.
+func test_attacks_break_the_driftwood_and_nothing_else_changes() -> void:
+	_start("driftwood")
+	_router.go_to(&"citadel", &"camp_gate")
+	var region: Region = _router.current_region()
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.free()
+	var rivers: RiverArt = region.get_node(^"Rivers") as RiverArt
+	rivers.set_process(false)
+	var p: Player = region.player(1)
+	p.set_physics_process(false)
+	for hero: String in ["brute", "gunslinger"]:
+		if hero == "gunslinger":
+			for i: int in 60:
+				p.step(DT, Vector2.ZERO, Vector2.RIGHT, false, i == 0, false)
+				await get_tree().physics_frame
+		assert_str(String(p.hero_sprite.art_id)).is_equal(hero)
+		var w: RiverDrift.Wood = rivers.drift.woods[0 if hero == "brute" else 1]
+		for painted: bool in [false, true]:
+			ArtCatalog.set_placeholders(not painted)
+			rivers._refresh()
+			p.global_position = w.at - Vector2(50, 0)
+			var hits: Array = []
+			for h: Node in p.find_children("*", "Hitbox", true, false):
+				(h as Hitbox).hit.connect(func(_b: Hurtbox) -> void: hits.append(h))
+			# Turned away from it: whole.
+			await _attack(p, Vector2.LEFT)
+			assert_bool(w.is_whole()).override_failure_message(hero + " hit behind him").is_true()
+			await _attack(p, Vector2.RIGHT)
+			assert_bool(w.is_whole()).override_failure_message(hero).is_equal(not painted)
+			assert_array(hits).is_empty()
+	var third: RiverDrift.Wood = rivers.drift.woods[2]
+	rivers.blast(third.at + Vector2(500, 0), 100.0)
+	assert_bool(third.is_whole()).is_true()
+	rivers.blast(third.at + Vector2(50, 0), 100.0)
+	assert_bool(third.is_whole()).is_false()
+
+
+func _attack(p: Player, aim: Vector2) -> void:
+	for i: int in 45:
+		p.step(DT, Vector2.ZERO, aim, false, false, i < 3)
+		await get_tree().physics_frame
+
+
 func test_things_a_hero_can_walk_behind_are_y_sorted() -> void:
 	_start("sorted")
 	_router.go_to(&"citadel", &"camp_gate")

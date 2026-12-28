@@ -208,3 +208,38 @@ func test_title_continue_lands_at_the_saved_respawn_campfire() -> void:
 	await _frames(2)
 	assert_str(String(_router.current_scene_id)).is_equal("test_field")
 	assert_vector(_p1().global_position).is_equal(_spawn_pos(&"field_fire"))
+
+
+# --- the active hero's sprite on arrival ---
+
+func test_arriving_shows_the_active_hero_before_the_first_tick() -> void:
+	_start()
+	var p: Player = _p1()
+	assert_bool(p.party.request_swap()).is_true()
+	var hero: StringName = p.active_hero_id()
+	assert_str(String(hero)).is_not_equal(String(p.party.slots[0].hero_id()))
+	# In and back out: no physics tick between arriving and looking.
+	for trip: Array in [[WorldMap.TEST_FIELD, &"field_fire"],
+			[WorldMap.CAMP, WorldMap.campfire_spawn(WorldMap.CAMP_CAMPFIRE)]]:
+		_router.go_to(trip[0], trip[1])
+		assert_str(String(_p1().active_hero_id())).is_equal(String(hero))
+		assert_str(String(_p1().hero_sprite.art_id)).is_equal(String(hero))
+
+
+func test_a_wipe_shows_the_first_hero_at_once() -> void:
+	_start()
+	var p: Player = _p1()
+	p.party.request_swap()
+	p.update_sprite()
+	p.respawn()
+	assert_str(String(p.hero_sprite.art_id)).is_equal(String(p.active_hero_id()))
+
+
+func test_choosing_a_party_led_by_a_fallen_hero_shows_the_living_one() -> void:
+	_start()
+	var p: Player = _p1()
+	var ids: Array[StringName] = p.party_ids()
+	p.party.slots[0].health.damage(99999.0)
+	p.change_party(ids)
+	assert_str(String(p.active_hero_id())).is_equal(String(ids[1]))
+	assert_str(String(p.hero_sprite.art_id)).is_equal(String(ids[1]))
