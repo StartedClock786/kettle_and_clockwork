@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The painted Campfire and the kettles that lead to camp, where the only
+## The painted Campfire and the kettle pads that lead to camp, where the only
 ## bonfire is (user, 26 Dec 2026).
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
@@ -90,7 +90,10 @@ func test_the_citadel_has_kettles_and_no_campfire() -> void:
 	for door: CampDoor in r.camp_doors():
 		assert_str(String(door.target_scene)).is_equal("camp")
 		assert_object(r.spawn_marker(WorldMap.camp_door_spawn(door.door_id))).is_not_null()
-		assert_object(door.kettle.body).is_not_null()
+		# A flat pad (user, 28 Dec 2026): nothing solid, and under the heroes.
+		assert_bool(door.pad.picture.is_shown()).is_true()
+		assert_object(door.pad.body).is_null()
+		assert_int(door.pad.z_index).is_less(0)
 
 
 func test_every_way_out_of_camp_is_where_the_party_came_in() -> void:
