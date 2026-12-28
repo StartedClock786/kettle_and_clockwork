@@ -1,7 +1,9 @@
 class_name CampDoor
 extends RegionGate
-## A giant kettle whose round door leads to the one Camp Hub (user, 26 Dec
-## 2026). The bonfire is only there; out in a region a kettle is the way in.
+## A kettle pad: a flat, round pad with a kettle on it that leads to the one Camp
+## Hub (user, 28 Dec 2026; a giant kettle before, which stood out too much). The
+## bonfire is only in camp; out in a region a kettle pad is the way in. It lies on
+## the ground: heroes walk over it from every side, and its middle takes them.
 ##
 ## The way out of camp, by its kettle ([member door_id] empty) or its gate, is
 ## always where the party came in: a kettle, the front gate or a carriage stop.
@@ -9,18 +11,16 @@ extends RegionGate
 ## WorldMap.FIRST_CAMP_EXIT]. A wipe counts as going in by the kettle of the
 ## district the party was in.
 
-const ART: StringName = &"camp_kettle"
+const ART: StringName = &"camp_pad"
 const FLAG_PREFIX: String = "camp_exit_"
-## The kettle's ground line and solid ground, from the middle of the doorway.
-const KETTLE_AT: Vector2 = Vector2(6, -12)
-const SOLID: Rect2 = Rect2(-84, -44, 156, 44)
-const LIGHT_AT: Vector2 = Vector2(0, -30)
-const LIGHT_RADIUS: float = 240.0
+## From the middle of the pad up to its name, in world px.
+const LABEL_UP: float = 36.0
+const LIGHT_RADIUS: float = 130.0
 
 ## Its id in [constant WorldMap.CAMP_DOORS]; empty for the one in camp.
 @export var door_id: StringName = &""
 
-var kettle: ArtProp
+var pad: ArtProp
 var light: PointLight2D
 
 
@@ -33,22 +33,23 @@ func _ready() -> void:
 		target_spawn = WorldMap.CAMP_DOOR_SPAWN
 		label = "To Camp"
 	super._ready()
-	kettle = ArtProp.new()
-	kettle.name = "Kettle"
-	kettle.art_id = ART
-	kettle.position = KETTLE_AT
-	kettle.footprint = SOLID
-	kettle.fades = true
-	add_child(kettle)
+	pad = ArtProp.new()
+	pad.name = "Pad"
+	pad.art_id = ART
+	pad.z_index = -1  # on the ground, under everyone's feet
+	add_child(pad)
 	light = PointLight2D.new()
 	light.name = "Light"
-	light.position = LIGHT_AT
 	light.texture = HeroLight.shared_texture()
 	light.texture_scale = LIGHT_RADIUS * 2.0 / HeroLight.TEXTURE_SIZE
 	light.color = Campfire.LIGHT_COLOR
-	light.energy = 0.8
+	light.energy = 0.6
 	light.enabled = false
 	add_child(light)
+
+
+func label_height() -> float:
+	return LABEL_UP if ArtCatalog.shown(front_art) else super.label_height()
 
 
 func _process(delta: float) -> void:

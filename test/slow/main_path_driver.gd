@@ -13,7 +13,7 @@ extends GdUnitTestSuite
 ##  1. New Game in camp, on foot through camp's east gate into the Citadel.
 ##  2. Primus Whipple's carriage stop at the Wharf landing unlocked; a rest.
 ##     The only bonfire is in camp (user, 26 Dec 2026): every rest walks in by
-##     the district's giant kettle, rests there and walks back out by camp's.
+##     the district's kettle pad, rests there and walks back out by camp's.
 ##  3. Slice 4 chunk 8: the three stamp quests stamp the slip, resting on
 ##     the way: *Collateral* (Edmund on Baker's Row, the Matron and Ivy in
 ##     the Collateral Ward, Edmund again), *Pending Deceased* (Pendleworth

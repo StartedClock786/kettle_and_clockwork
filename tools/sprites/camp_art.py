@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
 camp_art.py - paints the camp's pictures: the fire's stones and logs, its flame
-(6 frames) and the giant kettle whose door leads to camp (6 frames). Sizes are
+(6 frames) and the flat kettle pad that leads to camp (8 frames). Sizes are
 picture px (4 to an art px, 2 to a world px).
 """
 import math
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 SS = 3                       # drawn this much larger, then shrunk
 OUTLINE = (24, 17, 14, 255)
@@ -160,89 +160,62 @@ def oval(cx, cy, rx, ry, n=48, start=0.0, end=1.0):
              cy + ry * math.sin(math.tau * (start + (end - start) * i / n))) for i in range(n + 1)]
 
 
-KETTLE = (416, 384)          # one frame; the ground line is at y 360
-KETTLE_FRAMES = 6
+PAD = (288, 160)             # one frame; the middle of the pad is at (144, 72)
+PAD_FRAMES = 8
+PAD_FLAT = 0.46              # a circle on the ground is this much flatter
 
 
-def kettle_body():
-    """A giant copper kettle with a round door in its side: the way to camp."""
-    c = Canvas(*KETTLE)
-    copper, dark = (214, 128, 74), (104, 50, 34)
-    brass, brass_dark = (226, 178, 84), (128, 84, 34)
-    # The handle over the top, and the spout.
-    c.line(oval(196, 118, 104, 92, 40, 0.5, 1.0), 25)
-    c.line(oval(196, 118, 104, 92, 40, 0.5, 1.0), 18, (112, 70, 44, 255))
-    c.line(oval(196, 115, 102, 90, 40, 0.56, 0.8), 5, (176, 118, 74, 255))
-    c.shape([(308, 262), (344, 214), (358, 150), (392, 138), (404, 152), (384, 178), (374, 250),
-             (330, 316)], copper, dark, 4, 14, 3)
-    c.shape([(352, 152), (394, 132), (408, 150), (366, 170)], brass, brass_dark, 4)
-    # Feet, then the round body.
-    for x in (92, 300):
-        c.shape([(x - 22, 330), (x + 22, 330), (x + 16, 360), (x - 16, 360)], brass, brass_dark, 4)
-    body = [(196 + 150 * math.copysign(abs(math.cos(t)) ** 0.85, math.cos(t)),
-             234 + 112 * math.copysign(abs(math.sin(t)) ** 0.85, math.sin(t)))
-            for t in (math.tau * i / 72 for i in range(72))]
-    c.shape(body, copper, dark, 5, 16, 7)
-    mask = Image.new("L", c.img.size)
-    ImageDraw.Draw(mask).polygon([(x * SS, y * SS) for x, y in body], fill=255)
-    mask = mask.filter(ImageFilter.MinFilter(9))
-    for layer in (soft(KETTLE, oval(330, 270, 60, 110), (60, 24, 24, 150), 22),
-                  soft(KETTLE, oval(112, 178, 30, 44), (255, 214, 160, 190), 13),
-                  soft(KETTLE, oval(104, 168, 8, 20), (255, 246, 224, 230), 4),
-                  soft(KETTLE, oval(150, 330, 110, 10), (70, 110, 96, 120), 9)):
-        layer.putalpha(ImageChops.multiply(layer.getchannel("A"), mask))
-        c.img.alpha_composite(layer)
-    # A riveted band, the lid and its knob.
-    c.line(oval(196, 160, 118, 22, 40, 0.02, 0.48), 15)
-    c.line(oval(196, 160, 118, 22, 40, 0.02, 0.48), 10, brass + (255,))
-    for x, y in oval(196, 160, 116, 22, 10, 0.05, 0.45):
-        c.shape(oval(x, y, 3.4, 3.4, 10), (255, 232, 160), brass_dark, 1.5)
-    c.shape(oval(196, 132, 76, 26), copper, dark, 4, 12, 9)
-    c.shape(oval(196, 122, 58, 18), (232, 152, 96), (150, 80, 48), 3, 10, 10)
-    c.shape(oval(196, 98, 15, 14), brass, brass_dark, 4)
-    # The door: warm light inside, a brass ring, one half swung open.
-    c.shape(oval(196, 290, 62, 66)[:], brass, brass_dark, 5)
-    hole = oval(196, 292, 49, 54)
-    c.shape(hole, (255, 206, 104), (212, 96, 32), 4)
-    glow = soft(KETTLE, oval(196, 316, 26, 26), (255, 246, 196, 230), 12)
-    c.img.alpha_composite(glow)
-    c.shape([(147, 262), (118, 252), (112, 268), (110, 316), (118, 338), (150, 330)],
-            (122, 76, 46), (70, 42, 28), 4, 26, 12)
-    c.line([(114, 280), (147, 284)], 5, (54, 50, 52, 255))
-    c.line([(113, 312), (148, 312)], 5, (54, 50, 52, 255))
-    for x, y in oval(196, 290, 55.5, 60, 12)[:-1]:
-        c.shape(oval(x, y, 3.6, 3.6, 10), (255, 236, 170), brass_dark, 1.5)
-    # The doorstep, down to the ground line.
-    c.shape([(146, 342), (246, 342), (262, 360), (130, 360)], (150, 142, 130), (84, 78, 72), 4, 30, 14)
-    # A pressure gauge.
-    c.shape(oval(290, 236, 21, 21), brass, brass_dark, 4)
-    c.shape(oval(290, 236, 14, 14), (246, 238, 214), (206, 194, 164), 2)
-    c.line([(290, 236), (298, 227)], 3, (170, 40, 30, 255))
+def on_pad(points):
+    """Points drawn flat round (0, 0), laid on the pad's top."""
+    return [(144 + x, 72 + y * PAD_FLAT) for x, y in points]
+
+
+def pad_ring(r, n=72):
+    return on_pad(oval(0, 0, r, r, n))
+
+
+def pad_frame(glow):
+    """A low round pad set in the ground, a copper kettle inlaid in its middle:
+    the way to camp. [glow], 0 to 1, is how warm its inlay burns."""
+    c = Canvas(*PAD)
+    brass, brass_dark = (206, 160, 78), (126, 84, 38)
+    warm = tuple(round(a + (b - a) * glow) for a, b in zip((196, 92, 34), (255, 196, 92)))
+
+    # The stone it is set in, its front edge, then the brass rim.
+    c.shape([(x, y + 15) for x, y in pad_ring(130)], (92, 84, 78), (48, 42, 40), 4, 26, 5)
+    c.shape(pad_ring(130), (132, 124, 114), (94, 87, 80), 3, 30, 6)
+    c.shape([(x, y + 5) for x, y in pad_ring(112)], brass_dark, (74, 48, 26), 3)
+    c.shape(pad_ring(112), brass, brass_dark, 3, 18, 7)
+    for x, y in on_pad(oval(0, 0, 102, 102, 16))[:-1]:
+        c.shape(oval(x, y, 3.6, 2.6, 10), (250, 222, 146), brass_dark, 1.5)
+    # The plate, and the glowing ring let into it.
+    c.shape(pad_ring(91), (52, 44, 44), (72, 60, 56), 3, 20, 8)
+    halo = soft(PAD, pad_ring(84), (255, 140, 44, round(50 + 70 * glow)), 9)
+    c.img.alpha_composite(halo)
+    c.line(pad_ring(79), 5.5, warm + (255,))
+    c.shape(pad_ring(74), (46, 39, 40), (64, 53, 50), 2, 20, 9)
+
+    # The kettle: handle, spout, body, lid.
+    copper, dark = (226, 146, 88), (150, 80, 46)
+    edge = (30, 21, 18, 255)
+    c.line(on_pad(oval(-2, -14, 33, 42, 30, 0.5, 1.0)), 9, edge)
+    c.line(on_pad(oval(-2, -14, 33, 42, 30, 0.5, 1.0)), 5, copper + (255,))
+    c.shape(on_pad([(26, 18), (42, -6), (46, -26), (60, -26), (58, -4), (38, 36)]), copper, dark, 2.5)
+    c.shape(on_pad(oval(-2, 16, 42, 37)), copper, dark, 2.5, 12, 11)
+    c.line(on_pad(oval(-2, -4, 32, 13, 24, 0.04, 0.46)), 2.5, dark + (255,))
+    c.shape(on_pad(oval(-2, -22, 7, 9, 16)), copper, dark, 2)
     return c.done()
 
 
-def kettle():
-    """The kettle with steam from its spout, 6 frames."""
-    w, h = KETTLE
-    body = kettle_body()
-    strip = Image.new("RGBA", (w * KETTLE_FRAMES, h))
-    for f in range(KETTLE_FRAMES):
-        steam = Canvas(w, h)
-        for k in range(4):
-            u = (f / KETTLE_FRAMES + k) / 4
-            r = 7 + 17 * u
-            x = 390 - 26 * u + 7 * math.sin(u * 7 + k)
-            puff = blob(min(x, w - r - 4), 126 - 100 * u, r, r * 0.85, 60 + k, 12, 0.1)
-            steam.shape(puff, (250, 248, 240), (206, 206, 204), 0)
-        cloud = steam.done()
-        fade = np.asarray(cloud, float).copy()
-        fade[:, :, 3] *= np.clip((np.arange(h) - 4) / 110, 0, 0.85)[:, None]
-        frame = body.copy()
-        frame.alpha_composite(Image.fromarray(np.round(fade).astype("uint8"), "RGBA"))
-        strip.paste(frame, (w * f, 0))
+def pad():
+    """The pad with its inlay glowing slowly up and down."""
+    w, h = PAD
+    strip = Image.new("RGBA", (w * PAD_FRAMES, h))
+    for f in range(PAD_FRAMES):
+        strip.paste(pad_frame(0.5 - 0.5 * math.cos(math.tau * f / PAD_FRAMES)), (w * f, 0))
     return strip
 
 
 def build():
     """Prop name -> its picture."""
-    return {"campfire_base": base(), "campfire_flame": flame(), "camp_kettle": kettle()}
+    return {"campfire_base": base(), "campfire_flame": flame(), "camp_pad": pad()}

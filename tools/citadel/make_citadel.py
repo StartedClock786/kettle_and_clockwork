@@ -255,7 +255,7 @@ CAMP_DOORS = [  # id, position, display name
     ("citadel_gilded", (6250, 2500), "Gilded Kettle"),
     ("citadel_outer_ward", (6250, 1550), "Outer Ward Kettle"),
 ]
-# The giant kettles that lead to the Camp Hub, where the only bonfire is (user,
+# The kettle pads that lead to the Camp Hub, where the only bonfire is (user,
 # 26 Dec 2026). They stand where the Campfires were, and in these places more:
 # the two districts that had none, and both far
 # ends of the Wharf, which is 9 screens wide. They are checked after everything
@@ -267,8 +267,8 @@ MORE_CAMP_DOORS = [
     ("citadel_drawbridge", (9850, 7700), "Drawbridge Kettle"),
 ]
 ALL_CAMP_DOORS = CAMP_DOORS + MORE_CAMP_DOORS
-CAMP_BOX = (-110, -130, 110, 110)  # the ground a kettle and its step take
-DOOR_STEP = 56                     # its spawn, below the doorway
+CAMP_BOX = (-110, -130, 110, 110)  # the clear ground around a kettle pad
+DOOR_STEP = 56                     # its spawn, just below the pad
 
 # --- shortcuts (doc 2.1): node, flag, kind (0 funicular, 1 lift), label, path top -> bottom ---
 SHORTCUTS = [
