@@ -34,7 +34,7 @@ func _run(seconds: float) -> void:
 func _actions() -> Array[String]:
 	var out: Array[String] = []
 	for e: String in _events:
-		if e in ["SLAM", "FAN", "SUCTION"]:
+		if e in ["SLAM", "FAN", "SUCTION", "TRIPLICATE"]:
 			out.append(e)
 	return out
 
@@ -70,8 +70,8 @@ func test_the_phase_only_goes_up_and_reports_each_step() -> void:
 func test_each_phase_repeats_its_round_in_order() -> void:
 	var rounds: Dictionary[float, Array] = {
 		1.0: ["SLAM", "FAN"],
-		0.5: ["SLAM", "FAN", "SUCTION"],
-		0.2: ["SLAM", "FAN", "SUCTION"],
+		0.5: ["TRIPLICATE", "FAN", "SUCTION"],
+		0.2: ["TRIPLICATE", "FAN", "SUCTION"],
 	}
 	for hp: float in rounds:
 		_p.reset()
@@ -90,16 +90,16 @@ func test_a_new_phase_starts_its_round_from_the_first_action() -> void:
 	_run(1.0 + DT)  # phase 1's slam starts: its coin fan would be next
 	assert_int(_p.next_action()).is_equal(A.FAN)
 	_p.update_phase(0.5)
-	assert_int(_p.next_action()).is_equal(A.SLAM)
+	assert_int(_p.next_action()).is_equal(A.TRIPLICATE)
 	_events.clear()
 	while _actions().size() < 2:
 		_p.tick(DT)
 	assert_int(_p.next_action()).is_equal(A.SUCTION)
 	_p.update_phase(0.2)
-	assert_int(_p.next_action()).is_equal(A.SLAM)
+	assert_int(_p.next_action()).is_equal(A.TRIPLICATE)
 	_events.clear()
 	_run(30.0)
-	assert_array(_actions().slice(0, 3)).is_equal(["SLAM", "FAN", "SUCTION"])
+	assert_array(_actions().slice(0, 3)).is_equal(["TRIPLICATE", "FAN", "SUCTION"])
 
 
 func test_a_new_phase_lets_the_running_action_finish() -> void:
@@ -125,6 +125,33 @@ func test_slam_telegraph_is_0_8_s_then_a_short_hit_then_2_s_of_filing() -> void:
 	assert_bool(_p.is_open()).is_false()
 	assert_int(_p.opening).is_equal(BossPhases.Opening.NONE)
 	assert_array(_events).is_equal(["SLAM", "slammed", "FILING", "closed"])
+
+
+func test_in_triplicate_is_three_telegraphed_stamps_then_3_s_of_filing() -> void:
+	_p.slam_telegraphed.connect(func() -> void: _events.append("circle"))
+	_p.update_phase(0.5)
+	_until_state_changes()  # the gap
+	for stamp: int in 3:
+		assert_int(_p.state).is_equal(S.SLAM_TELEGRAPH)
+		assert_float(_until_state_changes()).is_equal_approx(0.6, DT)
+		assert_bool(_p.is_slam_live()).is_true()
+		assert_bool(_p.is_open()).is_false()
+		assert_float(_until_state_changes()).is_equal_approx(BossPhases.SLAM_ACTIVE, DT)
+	assert_int(_p.opening).is_equal(BossPhases.Opening.FILING)
+	assert_float(_until_state_changes()).is_equal_approx(3.0, DT)
+	_events.erase("TRIPLICATE")
+	assert_array(_events).is_equal(["circle", "slammed", "circle", "slammed", "circle",
+		"slammed", "FILING", "closed"])
+
+
+func test_a_reset_during_in_triplicate_leaves_no_stamps_for_the_next_slam() -> void:
+	_p.update_phase(0.5)
+	_run(1.2)
+	assert_int(_p.stamps_left).is_equal(2)
+	_p.reset()
+	_events.clear()
+	_run(2.0)
+	assert_array(_events).is_equal(["SLAM", "slammed", "FILING"])
 
 
 func test_he_is_open_only_in_the_opening_and_planted_during_every_action() -> void:
@@ -160,9 +187,10 @@ func test_phase_3_runs_telegraphs_and_gaps_20_percent_faster_but_not_filing() ->
 	_p.update_phase(0.2)
 	_p._timer = _p.action_gap / 1.2
 	assert_float(_until_state_changes()).is_equal_approx(1.0 / 1.2, DT)
-	assert_float(_until_state_changes()).is_equal_approx(0.8 / 1.2, DT)
-	_until_state_changes()  # the hit window
-	assert_float(_until_state_changes()).is_equal_approx(2.0, DT)
+	for stamp: int in 3:
+		assert_float(_until_state_changes()).is_equal_approx(0.6 / 1.2, DT)
+		_until_state_changes()  # the hit window
+	assert_float(_until_state_changes()).is_equal_approx(3.0, DT)
 	assert_float(_until_state_changes()).is_equal_approx(1.0 / 1.2, DT)
 
 

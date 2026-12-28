@@ -1,7 +1,8 @@
 class_name TaxCollectorStats
 extends Resource
 ## The Clockwork Tax Collector, the Citadel's boss. Slice 3 plan section 4.11,
-## changed by the Tax Collector Rework Plan (no adds, a fixed round per phase).
+## changed by the Tax Collector Rework Plan (no adds, a fixed round per phase,
+## new moves).
 ## His matchup multipliers are 1.0 for every hero (no rows in the table).
 
 @export var enemy_id: StringName = &"tax_collector"
@@ -31,6 +32,16 @@ extends Resource
 @export var slam_radius: float = 70.0
 @export var slam_telegraph: float = 0.8
 @export var slam_damage: float = 24.0
+
+@export_group("In Triplicate")
+## Phases 2 and 3, in place of the slam: this many stamps, one after another,
+## each locking onto the target when its own telegraph starts.
+@export var stamp_count: int = 3
+@export var stamp_radius: float = 55.0
+@export var stamp_telegraph: float = 0.6
+@export var stamp_damage: float = 16.0
+## The filing after the last stamp (the slam's is [member weak_time]).
+@export var stamp_weak_time: float = 3.0
 
 @export_group("Coin fan")
 @export var coin_count: int = 7
