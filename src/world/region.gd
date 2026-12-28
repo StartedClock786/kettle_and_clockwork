@@ -655,12 +655,17 @@ func restore_session() -> void:
 
 
 ## Called by the router just before this scene is removed: sweeps the
-## ground loot into the wallet and keeps the party HP.
+## ground loot into the wallet, keeps the party HP, and where a citizen out
+## catching fish was.
 func before_exit() -> void:
 	for ch: AuditChallenge in challenges():
 		ch.abandon()
 	sweep_loot()
 	capture_session()
+	for node: Node in get_tree().get_nodes_in_group(&"citizens"):
+		var citizen: Citizen = node as Citizen
+		if citizen != null and citizen.catching != null and is_ancestor_of(citizen):
+			citizen.catching.remember(game_state)
 
 
 # --- internals ---

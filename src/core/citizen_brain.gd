@@ -26,7 +26,8 @@ const ARRIVE_EPSILON: float = 0.01
 ## Seconds without getting nearer to the waypoint (a wall in the way after
 ## running from a fight) before it goes on to the next one.
 const STUCK_TIME: float = 1.0
-## This close to its [member work_stop] it waits for whoever is in the way.
+## This close to its [member work_stop], and to its home after it, it waits
+## for whoever is in the way.
 const WORK_WAIT: float = 40.0
 
 var wander_speed: float = 50.0
@@ -115,6 +116,20 @@ func start_at(pos: Vector2) -> void:
 			and pos.distance_to(waypoints[0]) <= ARRIVE_EPSILON:
 		target_index = 0
 		_arrive()
+
+
+## Goes on with its round after a while away: standing at stop [param index]
+## for [param secs] more, or, with [param pausing] false, walking there.
+func resume(index: int, pausing: bool, secs: float) -> void:
+	_head_for(clampi(index, 0, maxi(waypoints.size() - 1, 0)))
+	if pausing:
+		state = State.PAUSE
+		pause_left = secs
+
+
+## Where it would go on with its round from [param pos] once it is calm.
+func rejoin_target(pos: Vector2) -> int:
+	return _rejoin_index(pos) if is_scattering() else target_index
 
 
 ## Standing at a stop of its round.
@@ -213,7 +228,8 @@ func _walk(pos: Vector2, delta: float) -> Vector2:
 		_stuck = 0.0
 	else:
 		_stuck += delta
-		if _stuck >= STUCK_TIME and (target_index != work_stop or to.length() > WORK_WAIT):
+		var must: bool = work_stop >= 0 and (target_index == work_stop or target_index == 0)
+		if _stuck >= STUCK_TIME and not (must and to.length() <= WORK_WAIT):
 			if target_index == work_stop:
 				work_done = true  # no way there: it gives up for this round
 			_head_for(_next_index())

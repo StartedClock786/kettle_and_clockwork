@@ -35,11 +35,7 @@ func before_test() -> void:
 			_her = node as Citizen
 		node.set_physics_process(false)
 		node.set_process(false)
-	# Nothing but this test frightens her; the heroes only watch, from the quay.
-	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
-		(node as Enemy).process_mode = Node.PROCESS_MODE_DISABLED
-	for node: Node in region.find_children("*", "RunnerSpawner", true, false):
-		node.process_mode = Node.PROCESS_MODE_DISABLED
+	_quiet()
 	var second: Player = (load(RIG) as PackedScene).instantiate() as Player
 	second.player_index = 2
 	_heroes = [region.player(1), second]
@@ -49,6 +45,17 @@ func before_test() -> void:
 		h.set_physics_process(false)
 	_heroes[0].global_position = Vector2(7300, 6520)
 	await get_tree().physics_frame
+
+
+## Nothing but the test frightens her, and the hero only watches, from the quay.
+func _quiet() -> void:
+	var region: Region = _router.current_region()
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		(node as Enemy).process_mode = Node.PROCESS_MODE_DISABLED
+	for node: Node in region.find_children("*", "RunnerSpawner", true, false):
+		node.process_mode = Node.PROCESS_MODE_DISABLED
+	region.player(1).set_physics_process(false)
+	region.player(1).global_position = Vector2(7300, 6520)
 
 
 func after_test() -> void:
@@ -249,18 +256,163 @@ func _without(id: StringName) -> Dictionary:
 	return out
 
 
-## A save made while she works holds nothing about her, and after a load her
-## day starts at home, with an empty basket.
+## A save made while she works, or while the party is in her shop, holds
+## nothing about her.
 func test_nothing_is_saved() -> void:
 	_until(func() -> bool: return _her.catching.rules.basket.size() == 2)
+	_router.go_to(SHOP, &"door")
+	assert_bool(_gs.trips.has(_ID)).is_true()
 	var saved: String = JSON.stringify(SaveCodec.to_dict(_gs.data))
-	for word: String in ["fish_", "eel_seller", "basket", "catch"]:
+	for word: String in ["fish_", "eel_seller", "basket", "catch", "trip"]:
 		assert_bool(saved.contains(word)).override_failure_message(word).is_false()
-	_router.go_to(&"eel_mongers_shack", &"door")
-	await get_tree().process_frame
-	assert_int(get_tree().get_nodes_in_group(&"citizens").size()).is_equal(0)
+
+
+# --- the bell on her counter ---
+
+const SHOP: StringName = &"eel_mongers_shack"
+const _ID: StringName = &"citadel_citizen_03"
+
+
+func _enter_shop() -> ShopKeeper:
+	_router.go_to(SHOP, &"door")
+	var keeper: ShopKeeper = _router.current_region().get_node(^"ShopKeeper") as ShopKeeper
+	keeper.set_process(false)
+	keeper.bell.set_process(false)
+	return keeper
+
+
+func _back_out() -> void:
 	_router.go_to(WorldMap.CITADEL, &"eel_mongers_shack_door")
 	for node: Node in _router.current_region().get_node(^"Citizens").get_children():
-		if (node as Citizen).art_id == &"citizen_eel_seller":
-			assert_bool((node as Citizen).is_indoors()).is_true()
-			assert_array((node as Citizen).catching.rules.basket).is_empty()
+		if (node as Citizen).citizen_id == _ID:
+			_her = node as Citizen
+			_her.set_physics_process(false)
+			_her.set_process(false)
+	_quiet()
+
+
+## At every step of her trip: nobody behind the counter, and outside she goes
+## on exactly there, with the same fish, the one in her hands included.
+func test_while_she_is_out_the_counter_is_empty_and_she_goes_on_where_she_was() -> void:
+	var steps: Array[Callable] = [
+		func() -> bool: return _her.global_position.y > 6550.0,
+		func() -> bool: return _her.catching.rules.done and _her.velocity.x < -1.0,
+		func() -> bool: return _her.catching.rules.done and _her.brain.is_pausing() \
+			and _her.brain.target_index > _her.catching.stop_index,
+	]
+	for phase: FishCatch.Phase in P.values():
+		if phase != P.NONE:
+			steps.append(func() -> bool: return _her.catching.rules.phase == phase)
+	Tuning.citizens.catch_count = 2
+	for i: int in steps.size():
+		var what: String = "step %d" % i
+		_until(func() -> bool: return _her.is_indoors())
+		_until(_outdoors)
+		_until(steps[i])
+		_tick()
+		var rules: FishCatch = _her.catching.rules
+		var want: Array = [_her.global_position, rules.phase, rules.left, rules.in_hand,
+			rules.basket.duplicate(), rules.done, _her.brain.target_index, _her.brain.state,
+			_her.brain.pause_left if _her.brain.is_pausing() else 0.0]
+		var keeper: ShopKeeper = _enter_shop()
+		assert_bool(keeper.is_out()).override_failure_message(what).is_true()
+		assert_bool(keeper.body_sprite.is_shown()).is_false()
+		assert_bool(keeper.is_solid()).is_false()
+		assert_str(keeper.prompt_text()).is_equal("Ring")
+		_back_out()
+		var now: FishCatch = _her.catching.rules
+		assert_array([_her.global_position, now.phase, now.left, now.in_hand, now.basket, now.done,
+			_her.brain.target_index, _her.brain.state,
+			_her.brain.pause_left if _her.brain.is_pausing() else 0.0]) \
+			.override_failure_message(what).is_equal(want)
+		assert_float(_her.modulate.a).is_equal(1.0)
+		assert_bool(_gs.trips.is_empty()).is_true()
+		await get_tree().process_frame
+		_her.update_sprite()
+		_one_basket()
+
+
+## Either player rings; about 3 seconds later she stands there with her real
+## catch and can be talked to. Afterwards she is at home.
+func test_the_bell_brings_her_in() -> void:
+	for index: int in 2:
+		_until(_outdoors)
+		_until(func() -> bool: return _her.catching.rules.basket.size() == 2)
+		var fish: Array[StringName] = _her.catching.rules.basket.duplicate()
+		var keeper: ShopKeeper = _enter_shop()
+		var hero: Player = _router.current_region().player(1)
+		hero.player_index = index + 1
+		hero.global_position = keeper.global_position + Vector2(0, 36)
+		keeper.update_prompt()
+		assert_bool(keeper.is_prompt_showing()).is_true()
+		# Over the head of a hero who stands in front of it.
+		assert_float(keeper.mark_height(44.0, 0.0)).is_greater(90.0)
+		assert_object(keeper.interact(hero)).is_null()
+		var time: float = 0.0
+		var seen_coming: bool = false
+		while keeper.is_out() and time < 10.0:
+			keeper.update_prompt()
+			assert_bool(keeper.is_prompt_showing()).is_false()
+			assert_bool(keeper.is_in_group(&"interactables")).is_false()
+			# Ringing again changes nothing.
+			keeper.bell.ring()
+			keeper.bell.tick(DT)
+			time += DT
+			if keeper.bell.walker != null:
+				seen_coming = true
+				assert_bool(keeper.body_sprite.is_shown()).is_false()
+		assert_float(time).is_between(2.5, 3.5)
+		assert_bool(seen_coming).is_true()
+		assert_object(keeper.bell.walker).is_null()
+		assert_str(keeper.body_sprite.art_id).is_equal("eel_seller_empty")
+		assert_array(keeper.bell.trip.rules.basket).is_equal(fish)
+		assert_bool(keeper.is_solid()).is_true()
+		assert_str(keeper.prompt_text()).is_equal("Talk")
+		var box: DialogueBox = keeper.interact(hero)
+		assert_object(box).is_not_null()
+		assert_str(box.speaker()).is_equal("Eel-Monger")
+		box.close()
+		_back_out()
+		assert_bool(_her.is_indoors()).is_true()
+		assert_array(_her.catching.rules.basket).is_empty()
+		await get_tree().process_frame
+
+
+func test_at_home_she_stands_behind_the_counter_as_ever() -> void:
+	assert_bool(_her.is_indoors()).is_true()
+	var keeper: ShopKeeper = _enter_shop()
+	assert_bool(keeper.is_out()).is_false()
+	assert_str(keeper.body_sprite.art_id).is_equal("citizen_eel_seller")
+	assert_str(keeper.prompt_text()).is_equal("Talk")
+	assert_object(keeper.interact(_router.current_region().player(1))).is_not_null()
+
+
+## Frightened when the party leaves: calm again when they are back, still on
+## the right side of her work. A rest in camp starts her day over.
+func test_a_fright_is_forgotten_and_a_rest_begins_the_day_anew() -> void:
+	_until(func() -> bool: return _her.catching.rules.basket.size() == 1 \
+		and _her.catching.rules.phase == P.WRIGGLE)
+	_her.notice_hit(_her.global_position + Vector2(40, 0))
+	_enter_shop()
+	_back_out()
+	assert_bool(_her.is_scattering()).is_false()
+	assert_int(_her.catching.rules.basket.size()).is_equal(1)
+	_until(func() -> bool: return _her.catching.rules.done)
+	assert_int(_her.catching.rules.basket.size()).is_equal(Tuning.citizens.catch_count)
+	_enter_shop()
+	_gs.rest_at(WorldMap.CAMP_CAMPFIRE, WorldMap.CAMP)
+	assert_bool(_gs.trips.is_empty()).is_true()
+	_back_out()
+	assert_bool(_her.is_indoors()).is_true()
+
+
+## Without pictures the bell works just the same.
+func test_the_bell_works_without_art() -> void:
+	ArtCatalog.set_placeholders(true)
+	_until(func() -> bool: return _her.catching.rules.basket.size() == 1)
+	var keeper: ShopKeeper = _enter_shop()
+	keeper.interact(_router.current_region().player(1))
+	for i: int in roundi(4.0 / DT):
+		keeper.bell.tick(DT)
+	assert_bool(keeper.is_out()).is_false()
+	assert_object(keeper.interact(_router.current_region().player(1))).is_not_null()

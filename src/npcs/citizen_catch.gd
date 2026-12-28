@@ -150,6 +150,44 @@ func is_working() -> bool:
 	return rules.is_working()
 
 
+## The party leaves the region: keeps her trip in [param gs] for as long as they
+## are away. Indoors she is on none.
+func remember(gs: Node) -> void:
+	if gs == null:
+		return
+	var trips: Dictionary = gs.get(&"trips")
+	var brain: CitizenBrain = citizen.brain
+	if brain.is_sheltered():
+		trips.erase(citizen.citizen_id)
+		return
+	if brain.is_scattering():
+		rules.startle(Tuning.citizens)
+	var trip := CatchTrip.new()
+	trip.at = citizen.global_position
+	trip.facing = citizen.body_sprite.facing
+	trip.rules = rules
+	trip.target = brain.rejoin_target(citizen.global_position)
+	trip.pausing = brain.is_pausing()
+	trip.pause_left = brain.pause_left
+	trips[citizen.citizen_id] = trip
+
+
+## The party is back: she goes on where she was, if she was out.
+func resume() -> void:
+	var region: Region = Region.of(citizen)
+	if region == null or region.game_state == null:
+		return
+	var trips: Dictionary = region.game_state.get(&"trips")
+	var trip: CatchTrip = trips.get(citizen.citizen_id) as CatchTrip
+	if trip == null:
+		return
+	trips.erase(citizen.citizen_id)
+	rules = trip.rules
+	citizen.global_position = trip.at
+	citizen.brain.resume(trip.target, trip.pausing, trip.pause_left)
+	citizen.body_sprite.look_along(ActorSprite.DIRECTIONS[trip.facing])
+
+
 ## The sheet she is drawn from now. Without the new sheets she carries the old
 ## basket of eels, as before.
 func art(plain: StringName) -> StringName:
@@ -159,8 +197,10 @@ func art(plain: StringName) -> StringName:
 
 
 ## How many baskets can be seen: on her head and on the ground. Always one.
+## A placeholder has none drawn on its head: it counts while it is carried.
 func baskets_shown() -> int:
-	var on_head: bool = citizen.body_sprite.art_id != CATCH
+	var on_head: bool = citizen.body_sprite.art_id != CATCH \
+		and (citizen.body_sprite.is_shown() or not rules.on_ground)
 	return int(on_head) + int(ground.visible)
 
 
@@ -277,8 +317,13 @@ func _is_dropping() -> bool:
 
 
 func _draw_load() -> void:
-	var sprite: ActorSprite = citizen.body_sprite
-	if rules.basket.is_empty() or sprite.art_id != EMPTY or not sprite.is_shown():
+	draw_load(_load, citizen.body_sprite, rules.basket)
+
+
+## Draws [param fish] on [param on], a child of [param sprite], into the empty
+## basket on its head: half of them behind the basket's front.
+static func draw_load(on: Node2D, sprite: ActorSprite, fish: Array[StringName]) -> void:
+	if fish.is_empty() or sprite.art_id != EMPTY or not sprite.is_shown():
 		return
 	var rim: Texture2D = _picture(RIM, sprite.animation, sprite.frame)
 	if rim == null:
@@ -286,8 +331,8 @@ func _draw_load() -> void:
 	var opening: Vector2 = HEAD_OPENING[sprite.facing]
 	if opening.x != 0.0 and sprite.frame % 2 == 1:
 		opening.y += SIDE_STEP_DOWN
-	_draw_fish_in(_load, rules.basket, opening + Vector2(0, DEEP_ON_HEAD), 1.0)
-	_load.draw_texture(rim, Vector2(-rim.get_width() / 2.0,
+	_draw_fish_in(on, fish, opening + Vector2(0, DEEP_ON_HEAD), 1.0)
+	on.draw_texture(rim, Vector2(-rim.get_width() / 2.0,
 		-ArtCatalog.FEET * ArtCatalog.DETAIL))
 
 

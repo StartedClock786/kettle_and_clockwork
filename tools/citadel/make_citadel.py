@@ -1223,9 +1223,11 @@ KEEPER_SPOT = (352, 136)
 # A keeper's title is its interior id, except where the id holds a word the
 # dialogue reward search bans (section 3 rule 2 checks titles whole).
 KEEPER_TITLES = {"recruiting_office": "enlistment_office"}
-# Painted keepers. The Eel-Monger is the eel-seller who walks the quay: when
-# you come in, she stands behind her counter.
+# Painted keepers. The Eel-Monger is the eel-seller who walks the quay.
 KEEPER_ART = {"eel_mongers_shack": "citizen_eel_seller"}
+# Which citizen a keeper is: while the player knows her out there, the counter
+# has a bell instead (CounterBell).
+KEEPER_CITIZEN = {"eel_mongers_shack": "citadel_citizen_03"}
 SHOP_KEEPERS = [
     ("leaky_ledger", "Landlord"),
     ("eel_mongers_shack", "Eel-Monger"),
@@ -1373,7 +1375,8 @@ for _i, (_iid, _speaker) in enumerate(SHOP_KEEPERS):
             ("speaker_name", '"%s"' % _speaker),
             ("start_title", '"%s"' % KEEPER_TITLES.get(_iid, _iid)),
             ("body_color", keeper_color(_i)),
-        ] + ([("art_id", '&"%s"' % KEEPER_ART[_iid])] if _iid in KEEPER_ART else [])),
+        ] + ([("art_id", '&"%s"' % KEEPER_ART[_iid])] if _iid in KEEPER_ART else [])
+          + ([("citizen_id", '&"%s"' % KEEPER_CITIZEN[_iid])] if _iid in KEEPER_CITIZEN else [])),
     ]
 # Slice 4 chunk 17: one cache in each of six gag shops (plan section 4.10).
 for _iid, _cid, _note in SHOP_CACHES:

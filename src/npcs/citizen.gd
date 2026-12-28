@@ -130,6 +130,7 @@ func setup() -> void:
 	# region begins here, also when a hero has just left that house.
 	brain.start_at(global_position)
 	if catching != null:
+		catching.resume()
 		catching.tell(brain)
 	modulate.a = 0.0 if is_indoors() else 1.0
 	_update_solid()

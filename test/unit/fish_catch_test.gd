@@ -153,6 +153,15 @@ func test_the_pause_waits_for_the_work() -> void:
 	assert_int(b.target_index).is_equal(3)
 
 
+func test_it_waits_at_its_own_door_instead_of_going_round_again() -> void:
+	var b: CitizenBrain = _brain()
+	b.work_done = true
+	b.target_index = 0
+	for i: int in 300:
+		b.step(Vector2(0, 25), DT)
+	assert_int(b.target_index).is_equal(0)
+
+
 func test_it_waits_for_someone_in_the_way_and_gives_up_only_from_afar() -> void:
 	var b: CitizenBrain = _brain()
 	b.target_index = 2
