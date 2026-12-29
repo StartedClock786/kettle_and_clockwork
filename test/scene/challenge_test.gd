@@ -216,3 +216,18 @@ func _no_damage_on_cluster_1() -> AuditChallenge:
 	_region().add_child(ch)
 	ch.wire_players(_region().players())
 	return ch
+
+
+# --- the region's loot director ---
+
+## It is remembered (the posts ask every tick), but one that has gone is not.
+func test_the_region_remembers_its_loot_director_until_it_is_gone() -> void:
+	var region: Region = _field()
+	var first: LootDirector = region.loot_director()
+	assert_object(first).is_not_null()
+	assert_object(region.loot_director()).is_same(first)
+	first.free()
+	assert_object(region.loot_director()).is_null()
+	var second := LootDirector.new()
+	region.add_child(second)
+	assert_object(region.loot_director()).is_same(second)

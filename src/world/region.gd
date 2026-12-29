@@ -69,6 +69,8 @@ var _phase_local: StringName = DayPhase.DAY
 var night_look: NightLook = null
 ## Where a hero can walk here, made on the first press of the Guide.
 var _guide_grid: GuideGrid = null
+## The last one found ([method loot_director]).
+var _loot_director: LootDirector = null
 
 @onready var ground: TileMapLayer = $Ground
 
@@ -411,11 +413,16 @@ func map_model() -> MapModel:
 	return m
 
 
-## The region's LootDirector (combat regions), or null.
+## The region's LootDirector (combat regions), or null. Remembered: the audit
+## posts ask every tick, and searching the whole Citadel each time made the
+## game miss pictures.
 func loot_director() -> LootDirector:
+	if is_instance_valid(_loot_director) and is_ancestor_of(_loot_director):
+		return _loot_director
 	var out: Array[LootDirector] = []
 	_collect(self, out, LootDirector)
-	return out[0] if not out.is_empty() else null
+	_loot_director = out[0] if not out.is_empty() else null
+	return _loot_director
 
 
 ## Puts every Shard, Core, material and coin still on the ground into the
