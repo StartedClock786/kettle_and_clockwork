@@ -246,7 +246,12 @@
           "rows": [
             "walk_right",
             "walk_right"
-          ]
+          ],
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 384
         },
         {
           "file": "source/vampire_walk_left_6.png",
