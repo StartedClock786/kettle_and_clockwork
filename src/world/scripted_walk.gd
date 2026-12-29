@@ -18,6 +18,8 @@ const MAX_TIME: float = 6.0
 
 var player: Player
 var target: Vector2
+## Points to pass on the way to [member target] (round a river).
+var way := PackedVector2Array()
 var speed: float = 120.0
 var elapsed: float = 0.0
 var done: bool = false
@@ -43,9 +45,11 @@ func advance(delta: float) -> void:
 	if done or not is_instance_valid(player):
 		return
 	elapsed += delta
-	var to: Vector2 = target - player.global_position
 	var stride: float = speed * delta
-	if to.length() <= stride or elapsed >= MAX_TIME:
+	while not way.is_empty() and player.global_position.distance_to(way[0]) <= stride:
+		way.remove_at(0)
+	var to: Vector2 = (target if way.is_empty() else way[0]) - player.global_position
+	if (way.is_empty() and to.length() <= stride) or elapsed >= MAX_TIME:
 		player.global_position = target
 		_finish()
 		return

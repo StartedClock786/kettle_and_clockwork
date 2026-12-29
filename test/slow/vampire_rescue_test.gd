@@ -555,6 +555,12 @@ func test_the_keepers_fall_and_the_quay_ends_the_quest() -> void:
 	assert_bool(_falls().is_running()).is_true()
 	assert_bool(_falls().is_passable()).is_true()
 	await _frames(2)
+	# Not for the Vampire: running water. For the partner it is.
+	assert_str(String(_p().active_hero_id())).is_equal("vampire")
+	assert_bool(_door().monitoring).is_false()
+	assert_bool(_p().request_swap()).is_true()
+	_falls().step(0.0)
+	await _frames(2)
 	assert_bool(_door().monitoring).is_true()
 	# Behind the falls is empty now.
 	assert_bool(_voice().is_present()).is_false()

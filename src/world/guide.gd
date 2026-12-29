@@ -69,6 +69,8 @@ static func _find(out: Lead, lines: PackedStringArray, player: Player, region: R
 		rules: QuestRules) -> void:
 	var from: Vector2 = player.global_position
 	var here: District = region.district_at(from)
+	# The Vampire is led round the rivers.
+	var dry: bool = RunningWater.stops(player.active_hero_id())
 	var answer: GuideRules.Answer = GuideRules.answer(rules, player.party_ids(),
 			region.region_id, here.district_id if here != null else &"")
 	if answer.text != "":
@@ -76,18 +78,18 @@ static func _find(out: Lead, lines: PackedStringArray, player: Player, region: R
 	var spot: Spot = null
 	match answer.kind:
 		GuideRules.Kind.GOAL:
-			spot = _nearest(region, from, _goals(region, answer.targets))
+			spot = _nearest(region, from, _goals(region, answer.targets), dry)
 		GuideRules.Kind.DOOR:
 			# A kettle before the camp gate; the gate only where no kettle can
 			# be reached.
-			spot = _nearest(region, from, _doors(region, answer.doors, true))
+			spot = _nearest(region, from, _doors(region, answer.doors, true), dry)
 			if spot == null:
-				spot = _nearest(region, from, _doors(region, answer.doors, false))
+				spot = _nearest(region, from, _doors(region, answer.doors, false), dry)
 		GuideRules.Kind.BONFIRE:
 			var fires: Array[Spot] = []
 			for fire: Campfire in region.campfires():
 				fires.append(Spot.new(fire.global_position))
-			spot = _nearest(region, from, fires)
+			spot = _nearest(region, from, fires, dry)
 	if spot == null:
 		return
 	out.length = spot.length
@@ -98,7 +100,7 @@ static func _find(out: Lead, lines: PackedStringArray, player: Player, region: R
 				and spot.stage.guide_mode == QuestStageDef.GuideMode.PLACE:
 			lines.append(GuideRules.arrival_text(spot.stage))
 	else:
-		out.ribbon = region.guide_grid().straighten(
+		out.ribbon = region.guide_grid(dry).straighten(
 				GuideGrid.cut(spot.way, Tuning.guide.trail_length))
 	if not answer.doors.has(WorldMap.CAMP) and spot.length > Tuning.guide.carriage_hint_distance:
 		var stop: CarriageStop = _stop_near(region, spot.at)
@@ -205,10 +207,11 @@ static func _doors(region: Region, scenes: Array[StringName], kettles: bool) -> 
 
 ## The one of [param spots] with the shortest way there, or null. A way is
 ## never shorter than the straight line, so most are never looked for.
-static func _nearest(region: Region, from: Vector2, spots: Array[Spot]) -> Spot:
+static func _nearest(region: Region, from: Vector2, spots: Array[Spot],
+		dry: bool = false) -> Spot:
 	if spots.is_empty():
 		return null
-	var grid: GuideGrid = region.guide_grid()
+	var grid: GuideGrid = region.guide_grid(dry)
 	spots.sort_custom(func(a: Spot, b: Spot) -> bool:
 		return _straight(from, a) < _straight(from, b))
 	var best: Spot = null

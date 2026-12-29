@@ -19,6 +19,10 @@ extends StaticBody2D
 ##   stays open beside the water, so the empty gaol and the cache behind the
 ##   falls stay reachable.
 ##
+## The Vampire is held back for as long as water falls, ledge or not
+## ([RunningWater], which stops that hero at the alcove), and the door takes nobody while a player has the Vampire out, because a door takes
+## the whole party along.
+##
 ## A scene loaded with the flags already set shows the end state at once,
 ## with no animation. The pictures are a [FallsArt]; without them the shapes in
 ## [method _draw] show.
@@ -58,6 +62,7 @@ var flow: float = 1.0
 ## [method set_local_flags].
 var _local: Dictionary = {}
 var _loading: bool = true
+var _told: bool = false
 
 
 func _enter_tree() -> void:
@@ -102,6 +107,11 @@ func is_running() -> bool:
 	return flow >= 1.0
 
 
+## The alcove behind the water, in the world.
+func alcove() -> Rect2:
+	return Rect2(global_position - size / 2.0, size)
+
+
 ## The gaol can be reached: the falls stand dry, or the ledge is open.
 func is_passable() -> bool:
 	return ledge_open() or (stopped() and is_dry())
@@ -124,6 +134,7 @@ func step(delta: float) -> void:
 		flow = move_toward(flow, target, rate)
 		if absf(flow - target) <= TIME_EPSILON / CHANGE_TIME:
 			flow = target
+	_tell_door()
 	_apply_passable()
 	if flow != before:
 		queue_redraw()
@@ -132,6 +143,20 @@ func step(delta: float) -> void:
 				dried.emit()
 			elif flow >= 1.0 and before < 1.0:
 				refilled.emit()
+
+
+## A door takes the whole party along: the Vampire says why it does not.
+func _tell_door() -> void:
+	var asked: bool = not is_dry() and ledge_open() and _someone_at_door()
+	if asked and not _told:
+		for p: Player in RunningWater.vampires(Region.of(self)):
+			p.say(RunningWater.STOPPED_LINE, RunningWater.LINE_TIME)
+	_told = asked
+
+
+## A player stands in the gaol's door (the other one, in 2P).
+func _someone_at_door() -> bool:
+	return door != null and is_instance_valid(door) and RunningWater.someone_at(door)
 
 
 ## Without a game: sets the flags these falls read.
@@ -183,8 +208,9 @@ func _apply_passable() -> void:
 		else:
 			shape.set_deferred(&"disabled", open)
 		queue_redraw()
-	if door != null and is_instance_valid(door) and door.monitoring != open:
-		door.set_deferred(&"monitoring", open)
+	var takes: bool = open and (is_dry() or RunningWater.vampires(Region.of(self)).is_empty())
+	if door != null and is_instance_valid(door) and door.monitoring != takes:
+		door.set_deferred(&"monitoring", takes)
 	_show_door_name()
 
 
