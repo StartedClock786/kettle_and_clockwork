@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The street cats of the Wharf (Missing Art doc, "Street animals"), the cork
-float one of them plays with, and the hidden cache's box with the cat on it.
+"""The street cats of the Wharf (Missing Art doc, "Street animals"), the
+ball of wool one of them plays with, and the hidden cache's box with the cat on it.
 
 Only the grey tabby is painted. The other cats are the same strips in other
 colours ([COATS]): the fur is nearly grey, so its brightness alone says which
@@ -56,9 +56,9 @@ COATS = {
 # more than the second number is an eye, a nose or an ear.
 FUR, NOT_FUR = 30, 46
 
-# A cork float of the flying net, on `eel_seller_net.png`: its box.
-FLOAT = (1119, 986, 1134, 1007)
-FLOAT_FRAME = 16 * DETAIL
+# The ball of wool: its width in picture px, and its frame.
+BALL = 30
+BALL_FRAME = 16 * DETAIL
 # The cache's box: width in picture px, and its frame in art px, with the
 # ground line 4 above its foot.
 BOX = 120
@@ -149,18 +149,14 @@ def coats(animals):
 
 
 # ---------------------------------------------------------------- things
-def cork_float():
-    """One float, cut off its net, its foot on the ground line."""
-    x0, y0, x1, y1 = FLOAT
-    cut = np.asarray(Image.open(SOURCE / "eel_seller_net.png").convert("RGBA").crop(FLOAT)).copy()
-    h, w = cut.shape[:2]
-    ys, xs = np.mgrid[0:h, 0:w] + 0.5
-    # A rounded block: what is left of the net at its corners goes.
-    far = (np.abs(xs - w / 2) / (w / 2)) ** 4 + (np.abs(ys - h / 2) / (h / 2)) ** 4
-    cut[..., 3] = (cut[..., 3] * np.clip((1.1 - far) * 5, 0, 1)).astype(np.uint8)
-    lying = Image.fromarray(cut).transpose(Image.ROTATE_90)
-    frame = Image.new("RGBA", (FLOAT_FRAME, FLOAT_FRAME))
-    frame.paste(lying, ((FLOAT_FRAME - lying.width) // 2, FLOAT_FRAME - 2 * DETAIL - lying.height))
+def wool_ball():
+    """The ball, its middle in the middle of the frame, because it turns."""
+    sheet = np.asarray(Image.open(SOURCE / "wool_ball.png").convert("RGBA"))
+    ys, xs = np.where(sheet[..., 3] > 127)
+    x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    small = Image.fromarray(sprite_cleanup.shrink_soft(sheet[y0:y1, x0:x1], (x1 - x0) / BALL))
+    frame = Image.new("RGBA", (BALL_FRAME, BALL_FRAME))
+    frame.paste(small, ((BALL_FRAME - small.width) // 2, (BALL_FRAME - small.height) // 2))
     return frame
 
 
@@ -191,11 +187,11 @@ def cache_box(animals):
 
 def props(animals):
     """name -> {state: picture} for assets/props."""
-    return {"cork_float": {"idle": cork_float()}, "cache": cache_box(animals)}
+    return {"wool_ball": {"idle": wool_ball()}, "cache": cache_box(animals)}
 
 
 def sources():
-    return ["source/%s.png" % n for n in ("cache", "eel_seller_net")]
+    return ["source/%s.png" % n for n in ("cache", "wool_ball")]
 
 
 def main():

@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## A cat of the Floodgate Wharf (user, 29 Dec 2026; Missing Art doc, "Street
 ## animals"). For looks only: it cannot be hurt, targeted or talked to, blocks
 ## nobody, and gives nothing. All it does is in [CatBrain]; this node moves it,
-## draws it with its fish, its mouse and its cork float, and takes the fish out
+## draws it with its fish, its mouse and its ball of wool, and takes the fish out
 ## of the eel lady's basket. Without art there is no cat.
 ##
 ## Its round is its [CatStop] children. Beyond [member GlobalTuning.sim_radius]
@@ -35,7 +35,7 @@ var sleeping: bool = false
 var body_sprite: ActorSprite
 ## Not its children: they sort by their own depth.
 var mouse_sprite: ActorSprite = null
-var toy_sprite: ActorSprite = null
+var ball: WoolBall = null
 
 ## How big the fish in its mouth is for its kind ([member RiverFish.Fish.size]).
 var fish_size: float = 1.0
@@ -79,9 +79,14 @@ func setup() -> void:
 		stops.append(CatBrain.Stop.new(at, stop.does, stop.look, at + stop.hole))
 		if stop.does == &"hunt" and mouse_sprite == null:
 			mouse_sprite = _thing("Mouse", &"mouse")
-		if stop.does == &"play" and toy_sprite == null:
-			toy_sprite = _thing("CorkFloat", &"cork_float")
 	brain = CatBrain.new(stops)
+	for s: CatBrain.Stop in stops:
+		if s.does == &"play" and ball == null:
+			ball = WoolBall.new()
+			ball.name = "%sWoolBall" % name
+			ball.home = brain.toy
+			ball.look = s.look
+			get_parent().add_child.call_deferred(ball)
 	brain.can_stand = is_dry
 
 
@@ -123,7 +128,7 @@ func process_tick(delta: float) -> void:
 	if brain.at_basket:
 		fish_size = her.rob() if her != null else 0.0
 		brain.take_fish(CitizenCatch.FOR_A_CAT if fish_size > 0.0 else &"")
-	_show(heroes, delta)
+	_show(heroes)
 
 
 ## A player attack landed at [param at] (every [Enemy] calls this).
@@ -147,7 +152,7 @@ func _basket_to_rob() -> CitizenCatch:
 
 # --- drawing ---
 
-func _show(heroes: Array[Vector2], delta: float) -> void:
+func _show(heroes: Array[Vector2]) -> void:
 	var pose: StringName = brain.pose()
 	if pose == &"":
 		body_sprite.update_pose(velocity)
@@ -166,9 +171,8 @@ func _show(heroes: Array[Vector2], delta: float) -> void:
 		# It slips out of its hole, and into it.
 		var shown: float = clampf(m.at.distance_to(m.home) / (CatBrain.MOUSE_SPEED * FADE_TIME), 0.0, 1.0)
 		mouse_sprite.modulate.a = shown if m.out else 0.0
-	if toy_sprite != null:
-		toy_sprite.global_position = brain.toy
-		toy_sprite.modulate.a = move_toward(toy_sprite.modulate.a, 1.0, delta / FADE_TIME)
+	if ball != null and ball.is_node_ready():
+		ball.roll_to(brain.toy)
 
 
 ## While it just sits, a hero who comes close is worth a look.

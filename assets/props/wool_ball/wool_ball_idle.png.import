@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpvayuv7vv4xf"
-path="res://.godot/imported/cork_float_idle.png-f251ade52402c5b77095fb605c171135.ctex"
+uid="uid://bd3xjn5mt5me7"
+path="res://.godot/imported/wool_ball_idle.png-44325defce020c26f493b225267d3fdb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/cork_float/cork_float_idle.png"
-dest_files=["res://.godot/imported/cork_float_idle.png-f251ade52402c5b77095fb605c171135.ctex"]
+source_file="res://assets/props/wool_ball/wool_ball_idle.png"
+dest_files=["res://.godot/imported/wool_ball_idle.png-44325defce020c26f493b225267d3fdb.ctex"]
 
 [params]
 

@@ -2,7 +2,7 @@ class_name CatStop
 extends Marker2D
 ## One stop on a [StreetCat]'s round.
 
-## What it does here: &"rest", &"sleep", &"play" (with its cork float), &"hunt"
+## What it does here: &"rest", &"sleep", &"play" (with its ball of wool), &"hunt"
 ## (a mouse), &"fish" (waits to steal one), &"eat" (what it stole; without a
 ## fish it rests). Empty: it only walks past.
 @export var does: StringName = &""

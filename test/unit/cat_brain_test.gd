@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## The street cats' rules ([CatBrain]): their rounds, the mouse that always gets
-## away, the cork float, the stolen fish, and running from a fight.
+## away, the ball of wool, the stolen fish, and running from a fight.
 
 const DT: float = 1.0 / 60.0
 
@@ -65,12 +65,12 @@ func test_a_hero_scares_the_mouse_and_the_cat_rests_instead() -> void:
 	assert_str(b.pose()).is_equal("sit")
 
 
-func test_the_float_comes_back_to_its_place_even_after_a_fright() -> void:
+func test_the_ball_comes_back_to_its_place_even_after_a_fright() -> void:
 	var b: CatBrain = _brain(&"play")
 	var home: Vector2 = b.toy
 	_until(b, func() -> bool: return b.pose() == &"roll")
 	assert_vector(b.toy).is_equal_approx(home, Vector2(2, 2))
-	# Frightened while the float lies on the far side, it goes on from there.
+	# Frightened while the ball lies on the far side, it goes on from there.
 	b = _brain(&"play")
 	_until(b, func() -> bool: return b.pose() == &"leap")
 	_tick(b, [_pos + Vector2(-10, 0)])

@@ -4,7 +4,7 @@ extends RefCounted
 ## time are passed in, a motion and a pose come out. For looks only.
 ##
 ## It walks its round from stop to stop, and does there what that stop is for
-## ([member CatStop.does]): it rests, sleeps, plays with a cork float, stalks a
+## ([member CatStop.does]): it rests, sleeps, plays with a ball of wool, stalks a
 ## mouse that always gets away, or waits for a fish it can steal. What it does
 ## is a list of [Act]s, played one after the other. An awake enemy or a landed
 ## blow sends it running, like a citizen; when all is calm it goes on with its
@@ -25,7 +25,7 @@ const RUN: float = 165.0
 const REACH: float = 1.0
 ## Seconds without getting nearer before it goes on to the next stop.
 const STUCK_TIME: float = 1.0
-## The float lies this far in front of it, is knocked so far, and it jumps over
+## The ball lies this far in front of it, is knocked so far, and it jumps over
 ## it to knock it back.
 const TOY_AHEAD: float = 26.0
 const TOY_ROLL: float = 56.0
@@ -119,7 +119,7 @@ var look: float = 1.0
 ## The fish in its mouth, or empty.
 var carrying: StringName = &""
 var mouse := Mouse.new()
-## The cork float it plays with, if a stop is for that; [constant Vector2.INF] for none.
+## The ball of wool it plays with, if a stop is for that; [constant Vector2.INF] for none.
 var toy: Vector2 = Vector2.INF
 ## Told before each step: whether there is a fish it could take, and the basket
 ## it is in.
@@ -224,7 +224,7 @@ func step(pos: Vector2, delta: float, threats: Array[Vector2] = [], heroes: Arra
 
 # --- walking ---
 
-## Where it goes now. To play it goes to where its float lies.
+## Where it goes now. To play it goes to where its ball lies.
 func goal() -> Vector2:
 	var s: Stop = stops[target]
 	if s.does == &"play" and carrying == &"":
@@ -349,7 +349,7 @@ func _rest() -> Array[Act]:
 	return out
 
 
-## Knocks the float away, jumps over it, turns and knocks it back; then a roll.
+## Knocks the ball away, jumps over it, turns and knocks it back; then a roll.
 func _play() -> Array[Act]:
 	var out: Array[Act] = [Act.new(&"sit", 1.0)]
 	for i: int in 2 * dice.randi_range(1, 2):
@@ -374,7 +374,7 @@ func _hunt() -> Array[Act]:
 	return out
 
 
-## The way it plays: so that the float rolls back to where it belongs.
+## The way it plays: so that the ball rolls back to where it belongs.
 func _play_look(s: Stop) -> float:
 	return -s.look if (toy.x - s.at.x) * s.look > TOY_AHEAD + TOY_ROLL / 2.0 else s.look
 
@@ -430,7 +430,7 @@ func _snatch(pos: Vector2, delta: float) -> Vector2:
 	return _toward(pos, to, TROT, delta)
 
 
-# --- the float and the mouse ---
+# --- the ball and the mouse ---
 
 func _step_toy(delta: float) -> void:
 	if _toy_time >= TOY_TIME:

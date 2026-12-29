@@ -413,8 +413,9 @@ const TABLE: Dictionary = {
 		"base": &"idle",
 		"anims": {&"idle": [1, 24, 1.0, true], &"walk": [2, 24, 14.0, true]},
 	},
-	&"cork_float": {
-		"path": "res://assets/props/cork_float/cork_float_", "view": SIDE, "head": 4, "height": 16, "feet": 14,
+	# It rolls ([WoolBall]), so its "feet" are its middle.
+	&"wool_ball": {
+		"path": "res://assets/props/wool_ball/wool_ball_", "view": SIDE, "head": 4, "height": 16, "feet": 8,
 		"base": &"idle",
 		"anims": {&"idle": [1, 16, 1.0, true]},
 	},

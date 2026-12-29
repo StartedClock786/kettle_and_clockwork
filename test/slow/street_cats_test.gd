@@ -158,3 +158,24 @@ func test_a_blow_nearby_sends_a_cat_running() -> void:
 		cat.process_tick(DT)
 	assert_bool(cat.brain.is_fleeing()).is_true()
 	assert_float(cat.global_position.x).is_less(from.x - 80.0)
+
+
+func test_inkys_ball_rolls_and_its_thread_stays_where_it_belongs() -> void:
+	var cat: StreetCat = _cat("Inky")
+	var ball: WoolBall = cat.ball
+	_hero_near(cat.global_position + Vector2(0, 300))
+	cat.process_tick(DT)
+	assert_bool(ball.picture.is_shown()).is_true()
+	assert_vector(ball.global_position).is_equal(cat.brain.toy)
+	var loose_end: Vector2 = ball.global_position + ball.thread()[0]
+	var farthest: float = 0.0
+	for i: int in roundi(60.0 / DT):
+		cat.process_tick(DT)
+		var rolled: float = ball.global_position.x - ball.home.x
+		farthest = maxf(farthest, rolled)
+		assert_float(ball.picture.rotation).is_equal_approx(rolled / WoolBall.RADIUS, 0.001)
+		assert_float((ball.global_position + ball.thread()[0]).distance_to(loose_end)).is_less(3.0)
+		if cat.brain.pose() == &"roll":
+			break
+	assert_float(farthest).is_equal_approx(CatBrain.TOY_ROLL, 1.0)
+	assert_float(ball.picture.rotation).is_equal_approx(0.0, 0.01)
