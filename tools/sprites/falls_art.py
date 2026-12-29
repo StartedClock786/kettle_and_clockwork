@@ -5,15 +5,8 @@ sheets great_falls_rock.png and great_falls_water.png.
 
   python3 tools/sprites/falls_art.py out/     looks at them all
 
-Rock (ArtCatalog, frame 256 x 114 art px, its top at world y 6232, its middle on
-the gaol's door at x 3200):
-- great_falls_rock: all of it, cut along its own painted cracks: as wide as it is
-  where it grows out of the wall, narrow at the basin. What reaches past the water
-  is solid ([FallsCurtain] FLANKS). Open at the bottom where the channel
-  (river.gdshader) runs out of the basin.
-- great_falls_bars, great_falls_bars_left: only what stands in front of someone
-  in the alcove, with holes between the bars. The left bars stand further back,
-  on the ledge, so they are a picture of their own.
+The cave behind the water and the mill wheel come from building blocks: cave_art.py.
+Of great_falls_rock.png only single loose stones are used still.
 
 Water (assets/tiles, 2 picture px to a world px, drawn by falls.gdshader):
 - falls_sheet: falling water that repeats from top to bottom.
@@ -24,6 +17,7 @@ Water (assets/tiles, 2 picture px to a world px, drawn by falls.gdshader):
 - falls_ground, falls_small_ground: what lies around them on the ground: shadow,
   wet planks, puddles, loose stones, and the bed of the stream above.
 - falls_pond: the water of that stream.
+- falls_pour: what the mill wheel throws over the boulder in it.
 
 The river parts above the cell and falls on both sides of it, always; only the
 middle, over the cell, is the mill's water and stops with the wheel. The pool below
@@ -36,22 +30,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
+import cave_art
+
 SOURCE = Path(__file__).resolve().parent / "source"
 ROCK, WATER = "great_falls_rock.png", "great_falls_water.png"
 
-# --- the rock: sheet px to picture px, and the part of the sheet in the frame ---
-ROCK_SCALE = 0.85
-FRAME = (256 * 4, 114 * 4)
-MIDDLE, TOP = 672, 114                  # the door's middle, the frame's upper edge
-# The rock's outline where it is cut, along the painted cracks, in sheet px; and
-# the way out of the basin.
-SILHOUETTE = [(112, 100), (1226, 100), (1226, 262), (1222, 292), (1214, 330), (1206, 372),
-              (1210, 418), (1192, 452), (1160, 487), (1150, 512), (1131, 543), (1112, 556), (1085, 566),
-              (1040, 570), (300, 570), (258, 566), (240, 552), (222, 556), (212, 532), (198, 505), (190, 476),
-              (176, 462), (182, 432), (172, 405), (184, 372), (176, 345), (160, 322), (150, 300),
-              (122, 288), (112, 270)]
-# From here down the basin's floor lies under the pool's water, deeper and deeper.
-SHORE = (532, 566)
+FRAME = cave_art.FRAME
 # The pool as in RiverCourse, in world px: its middle and its half axes.
 POOL, POOL_HALF = (3200, 6470), (185, 66)
 # Where the wooden quay ends on both sides of the falls (make_citadel.py
@@ -59,8 +43,6 @@ POOL, POOL_HALF = (3200, 6470), (185, 66)
 # its sheet, and from where to where it runs (world y).
 QUAY, QUAY_ENDS = "wharf_edges.png", (2912, 3488)
 BEAM, BEAM_RUN = (40, 633, 640, 683), (6402, 6581)
-# Down to this row of the sheet there is cliff on both sides of it (world y 6400).
-CLIFF_FOOT = 500
 # Single stones on the sheet, each by its outline.
 STONES = [
     [(253, 424), (262, 409), (275, 407), (292, 414), (300, 427), (292, 432), (262, 432)],
@@ -70,23 +52,6 @@ STONES = [
     [(916, 497), (924, 480), (944, 468), (953, 470), (951, 494), (944, 505), (922, 503)],
     [(204, 366), (206, 354), (222, 351), (240, 359), (262, 371), (268, 392), (277, 418), (246, 427), (190, 424), (190, 398)],
 ]
-BARS_FOOT, LEFT_BARS_FOOT, LEFT_BARS_END = 498, 412, 504    # sheet px
-
-# The bars, measured on the sheet: x middle, half width, y from, y to.
-_POSTS = [(610.5, 7, 215, 499), (733.5, 7, 200, 499),
-          (622, 5, 291, 497), (722, 5, 291, 497)]
-_LEFT = [(418, 5, 230, 412), (442, 5, 230, 412), (466, 5, 230, 412), (490, 5, 220, 412)]
-_LONG = [(x, 5, 200, 497) for x in (514, 537.5, 561.5, 585.5, 758.5, 782.5, 806.5, 830, 854, 878, 901, 925)]
-_SHORT = [(x, 5, 200, 282) for x in (635.5, 660, 683.5, 708)] \
-    + [(x, 5, 291, 497) for x in (641, 661.5, 682.5, 703.5)]
-# Rails and the lock: x from, x to, y from, y to.
-_RAILS = [(408, 930, 278, 291), (491, 942, 448, 461), (617, 727, 291, 300), (617, 727, 328, 339),
-          (617, 727, 388, 399), (617, 727, 448, 461), (617, 727, 483, 497),
-          (698, 742, 380, 408), (606, 627, 320, 346), (606, 627, 440, 468)]
-# The opening of the alcove, inside which only the bars are in front.
-_ARCH = [(408, 412), (408, 268), (440, 246), (490, 226), (540, 216), (605, 211), (710, 201),
-         (765, 206), (820, 222), (870, 233), (905, 249), (934, 286), (936, 497), (504, 497), (504, 412)]
-
 
 def _clean(img, least):
     """Hard specks from the generator go; soft edges and drops stay."""
@@ -108,24 +73,11 @@ def _shrink(img, size):
     return Image.fromarray(out.round().astype(np.uint8))
 
 
-def _frame(img):
-    """The part of the rock sheet that is in the frame, in picture px."""
-    w, h = FRAME[0] / ROCK_SCALE, FRAME[1] / ROCK_SCALE
-    x = round(MIDDLE - w / 2)
-    return _shrink(img.crop((x, TOP, x + round(w), TOP + round(h))), FRAME)
-
-
 def _hole(size, points, scale=4):
     """A mask with [points] filled, its edge soft."""
     big = Image.new("L", (size[0] * scale, size[1] * scale))
     ImageDraw.Draw(big).polygon([(x * scale, y * scale) for x, y in points], fill=255)
     return np.array(big.resize(size, Image.BOX)).astype(np.float32) / 255
-
-
-def _keep_mask(size):
-    """What stays of the sheet: the rock along its own cracks, wide where it grows
-    out of the wall and narrow at the basin."""
-    return _hole(size, SILHOUETTE)
 
 
 def _turned_away(rgba, keep, deep=13, melts=-99):
@@ -144,38 +96,6 @@ def _turned_away(rgba, keep, deep=13, melts=-99):
     rgba[..., :3] = (rgba[..., :3] * (0.34 + 0.66 * t)[..., None]).astype(np.uint8)
     rgba[..., 3] = np.minimum(rgba[..., 3], (keep * 255).astype(np.uint8))
     return rgba
-
-
-def rock_pictures(sheet):
-    keep = _keep_mask(sheet.size)
-    cut = _turned_away(np.array(sheet), keep, melts=CLIFF_FOOT)
-    h, w = keep.shape
-    row = np.arange(h)[:, None] + 16 * _noise((w, h), 9, 71)
-    cut[..., 3] = (cut[..., 3] * np.clip((SHORE[1] - row) / (SHORE[1] - SHORE[0]), 0, 1)).astype(np.uint8)
-    rock = np.array(_frame(Image.fromarray(cut)))
-
-    # In front: the bars, and the rock beside and over the opening.
-    front = Image.new("L", sheet.size, 255)
-    d = ImageDraw.Draw(front)
-    d.polygon(_ARCH, fill=0)
-    bars = Image.new("L", sheet.size, 0)
-    b = ImageDraw.Draw(bars)
-    for x, half, y0, y1 in _POSTS + _LEFT + _LONG + _SHORT:
-        b.rectangle((x - half, y0, x + half, y1), fill=255)
-    for x0, x1, y0, y1 in _RAILS:
-        b.rectangle((x0, y0, x1, y1), fill=255)
-    mask = np.maximum(np.array(front), np.array(bars))
-    out = {"great_falls_rock": Image.fromarray(rock)}
-    for name, x0, x1, foot in (("great_falls_bars_left", 0, LEFT_BARS_END, LEFT_BARS_FOOT),
-                               ("great_falls_bars", LEFT_BARS_END, sheet.width, BARS_FOOT)):
-        part = np.zeros_like(mask)
-        part[:foot, x0:x1] = mask[:foot, x0:x1]
-        flat = Image.merge("RGBA", [Image.fromarray(part)] * 4)
-        shown = np.array(_frame(flat))[..., 3]
-        piece = rock.copy()
-        piece[..., 3] = np.minimum(piece[..., 3], shown)
-        out[name] = Image.fromarray(piece)
-    return out
 
 
 # --- the water ---
@@ -203,6 +123,14 @@ def small_fall(sheet, high):
     return _scaled(one, high / one.height)
 
 
+def pour(sheet, high):
+    """What the mill wheel throws over the boulder: the little waterfall's middle and
+    its foot with the splash."""
+    one = np.array(_scaled(_clean(sheet.crop((1118, 38, 1275, 506)), 14), 0.8)).astype(np.float32)[-high:]
+    one[..., 3] *= np.clip(np.arange(high) / 20.0, 0, 1)[:, None]
+    return Image.fromarray(one.round().astype(np.uint8))
+
+
 def water_pictures(sheet):
     sheet = sheet.convert("RGBA")
     trickles = Image.new("RGBA", (192, 408))
@@ -216,6 +144,7 @@ def water_pictures(sheet):
         "falls_foam": _scaled(_clean(sheet.crop((70, 562, 718, 721)), 14), WATER_SCALE),
         "falls_trickles": trickles,
         "falls_small": small_fall(sheet, 396),
+        "falls_pour": pour(sheet, 130),
     }
 
 
@@ -334,7 +263,7 @@ def ground_picture(rock, sheet):
     px, py = (xx - w / 2) / 2, yy / 2 + GROUND_TOP - POOL[1]
     near = np.where(py < 0, py * 0.5, py) / POOL_HALF[1]
     in_pool = np.clip((1.04 - np.hypot(px / POOL_HALF[0], near)) * 14, 0, 1)
-    in_pool = np.maximum(in_pool, (np.abs(px) < 60) & (py > 0)) * (yy > (6408 - GROUND_TOP) * 2)
+    in_pool = np.maximum(in_pool, (np.abs(px) < 60) & (py > 0)) * np.clip((yy - (6404 - GROUND_TOP) * 2 + 18 * _noise(GROUND, 10, 92)) / 22, 0, 1)
     canvas[..., 3:] *= 1 - in_pool[..., None]
     _lay(canvas, DARK, 0.6 * in_pool * np.clip(1 - (py + 34) / 22, 0, 1))
 
@@ -392,16 +321,17 @@ def small_ground(sheet):
 
 
 def sources():
-    return ["source/" + ROCK, "source/" + WATER]
+    return ["source/" + ROCK, "source/" + WATER] + cave_art.sources()
 
 
 def build(deep):
     """(rock pictures for assets/props, water and ground pictures for
     assets/tiles). [deep] is the rivers' deep water (ground_tiles.rivers)."""
     sheet = _clean(Image.open(SOURCE / ROCK), 4000)
-    rock = rock_pictures(sheet)
+    rock = cave_art.cave_pictures()
     water = water_pictures(Image.open(SOURCE / WATER))
     water["falls_ground"] = ground_picture(rock["great_falls_rock"], sheet)
+    water.update(cave_art.small_pictures())
     water["falls_pond"] = pond_picture(deep)
     water["falls_small_ground"] = small_ground(sheet)
     return rock, water

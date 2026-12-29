@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cci7cdj7t7jc1"
-path="res://.godot/imported/great_falls_bars_left_idle.png-609823f2afcca91d0ca5ce040418055d.ctex"
+uid="uid://cvjg8b3u7djco"
+path="res://.godot/imported/mill_wheel.png-6b1ef2964dc1b24618cd124c74d48052.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/great_falls_bars_left/great_falls_bars_left_idle.png"
-dest_files=["res://.godot/imported/great_falls_bars_left_idle.png-609823f2afcca91d0ca5ce040418055d.ctex"]
+source_file="res://assets/tiles/mill_wheel.png"
+dest_files=["res://.godot/imported/mill_wheel.png-6b1ef2964dc1b24618cd124c74d48052.ctex"]
 
 [params]
 

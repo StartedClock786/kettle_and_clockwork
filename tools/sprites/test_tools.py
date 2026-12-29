@@ -59,12 +59,12 @@ class Falls(unittest.TestCase):
         size = {name: picture.size for name, picture in rock.items()}
         self.assertEqual(set(size.values()), {falls_art.FRAME})
         bars = np.array(rock["great_falls_bars"])[..., 3]
-        row = bars[230, 370:740]                        # across the bars
-        self.assertGreater((row > 200).sum(), 60)
-        self.assertGreater((row == 0).sum(), 100)
-        self.assertEqual(bars[340:].max(), 0)           # nothing before their foot
+        row = bars[250, 440:590]                        # across the door
+        self.assertGreater((row > 200).sum(), 40)
+        self.assertGreater((row == 0).sum(), 60)
+        self.assertEqual(bars[348:].max(), 0)           # nothing before their foot
         face = np.array(rock["great_falls_rock"])[..., 3]
-        self.assertEqual(face[440, 512], 0)             # the channel
+        self.assertEqual(face[400, 512], 0)             # the pool
         self.assertEqual(face[230, 512], 255)
         self.assertEqual(water["falls_trickles"].width % 3, 0)
 

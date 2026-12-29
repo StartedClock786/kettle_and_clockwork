@@ -12,7 +12,6 @@ extends Node2D
 
 const ROCK: StringName = &"great_falls_rock"
 const BARS: StringName = &"great_falls_bars"
-const BARS_LEFT: StringName = &"great_falls_bars_left"
 const TILES: String = "res://assets/tiles/falls_%s.png"
 const WATER_SHADER: Shader = preload("res://src/world/falls.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/world/falls_rock.gdshader")
@@ -20,7 +19,6 @@ const TRICKLE_SHADER: Shader = preload("res://src/world/trickle.gdshader")
 
 ## The ground lines the layers sort by, down from the top of the alcove.
 const BARS_LINE: float = 92.0
-const BARS_LEFT_LINE: float = 54.0
 ## Whoever sits in the cell: just behind the bars.
 const FIGURE_LINE: float = 88.0
 ## The ground around it lies under everyone: its upper edge over the top of the
@@ -36,7 +34,7 @@ const WATER_SHORT: float = 14.0
 ## How far over that edge the foam ends: it stays inside the basin.
 const FOAM_SHORT: float = 5.0
 ## Where the trickles fall, from the middle, beside the door.
-const TRICKLES: Array[float] = [-56.0, 56.0, 76.0]
+const TRICKLES: Array[float] = [-62.0, 82.0, 96.0]
 ## The boulder on the brink over the cell (user, 29 Dec 2026). It always parts the
 ## river. The mill's water stands high around it and covers its foot; without that
 ## water all of it shows. Its foot is behind the stones over the cell, where the
@@ -46,6 +44,7 @@ const BOULDER_LINE: float = -129.0
 const BOULDER_SIZE: float = 1.45
 ## How much of its height is under water while the wheel turns.
 const BOULDER_UNDER: float = 0.46
+const POUR_FOOT: float = -170.0
 const BOULDER_SHADER: Shader = preload("res://src/world/boulder.gdshader")
 ## The river parts above the cell: two arms fall beside it and always run, so the
 ## pool and the river have water while the middle is dry. How far they reach from
@@ -74,6 +73,8 @@ var foam: Sprite2D
 var trickles: Array[Sprite2D] = []
 ## Holds the boulder's picture.
 var boulder: Node2D
+## What the mill wheel throws over the boulder: the middle water, which stops.
+var pour: Sprite2D
 var arms: Array[Sprite2D] = []
 var arm_foams: Array[Sprite2D] = []
 ## For the one behind the bars ([FallsVoice]).
@@ -102,7 +103,7 @@ func _ready() -> void:
 	ground.position.y = top - GROUND_UP
 	pond.position.y = top - POND_UP
 	rock = _picture(ROCK, top)
-	bars = [_picture(BARS_LEFT, top + BARS_LEFT_LINE), _picture(BARS, top + BARS_LINE)]
+	bars = [_picture(BARS, top + BARS_LINE)]
 	boulder = Node2D.new()
 	boulder.name = "Boulder"
 	boulder.position.y = BOULDER_LINE
@@ -115,6 +116,7 @@ func _ready() -> void:
 	stone.material = wet
 	boulder.add_child(stone)
 	add_child(boulder)
+	pour = _sheet("pour", Vector2.ZERO, Vector2(4, POUR_FOOT), BOULDER_LINE + 1.0, TRICKLE_SHADER)
 	figure = Node2D.new()
 	figure.name = "Figure"
 	figure.position.y = top + FIGURE_LINE
@@ -235,6 +237,8 @@ func _fade() -> void:
 	var each: float = 1.0 - sqrt(1.0 - alpha) if falls.flow > 0.0 else alpha
 	((boulder.get_child(0) as ActorSprite).material as ShaderMaterial).set_shader_parameter(
 		&"under", BOULDER_UNDER * falls.flow)
+	pour.visible = falls.flow > 0.0
+	pour.modulate.a = falls.flow * (alpha if boulder_hides_a_hero() else 1.0)
 	boulder.modulate.a = alpha if boulder_hides_a_hero() else 1.0
 	_above(rock, each if behind else 1.0)
 	_above(water, each if behind else 1.0)

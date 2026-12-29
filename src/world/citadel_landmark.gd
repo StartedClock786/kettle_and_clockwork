@@ -10,24 +10,40 @@ enum Look { FALLS, WATERWHEEL, SCAFFOLD, FOUNTAIN, DOME, GATEHOUSE }
 @export var look: Look = Look.FALLS
 
 
+var wheel: MillWheel
 var _seen: int = 0
 
 
 func _process(_delta: float) -> void:
 	if _seen != ArtCatalog.revision:
 		_seen = ArtCatalog.revision
+		_show_wheel()
 		queue_redraw()
 
 
 ## True while someone else paints it: then only its name is drawn here.
 func is_painted() -> bool:
-	return look == Look.FALLS and FallsArt.available()
+	return (look == Look.FALLS and FallsArt.available()) \
+		or (look == Look.WATERWHEEL and MillWheel.available())
+
+
+## The painted mill wheel comes and goes with the art.
+func _show_wheel() -> void:
+	if look != Look.WATERWHEEL:
+		return
+	if is_painted() and wheel == null:
+		wheel = MillWheel.new()
+		wheel.name = "Wheel"
+		wheel.show_behind_parent = true
+		add_child(wheel)
+	elif wheel != null:
+		wheel.visible = is_painted()
 
 
 func _draw() -> void:
 	if not is_painted():
 		_draw_shape()
-	draw_string(ThemeDB.fallback_font, Vector2(-120, -200 if look == Look.GATEHOUSE else -140), label,
+	draw_string(ThemeDB.fallback_font, Vector2(-120, -200 if look == Look.GATEHOUSE else -140 - (18 if wheel != null and wheel.visible else 0)), label,
 		HORIZONTAL_ALIGNMENT_CENTER, 240, 14, Color(0.98, 0.9, 0.65))
 
 

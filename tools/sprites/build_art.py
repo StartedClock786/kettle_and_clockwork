@@ -7,7 +7,7 @@ it where ArtCatalog looks for it.
 
 Figures: sprites.json (sprite_cleanup.py). Ground: wharf_ground.json
 (ground_tiles.py). Houses: houses.json (house_kit.py). Camps: camp_art.py. The eel lady's
-fish and basket: eel_lady_art.py. The Great Falls: falls_art.py. The cliff and
+fish and basket: eel_lady_art.py. The Great Falls: falls_art.py, with cave_art.py. The cliff and
 its gates: cliff_art.py. Previews and the report
 stay in the work folder (default: tools/sprites/out). Import the project in
 Godot afterwards (opening the editor does it).

@@ -16,8 +16,8 @@ extends Talkable
 ##   the daylight: "...Is it Tuesday?"
 ##
 ## He can be talked to until the cell is opened (stage 7); then he is gone
-## from behind the falls. A silhouette with a raised teacup shows through the
-## water while it runs; the gentleman at his tiny table once it is dry.
+## from behind the falls. The painted water hides him completely; once it
+## is dry he stands at his tiny table (the plain shapes still show a silhouette).
 
 const NPC_ID: StringName = &"vampire_falls"
 const QUEST: StringName = &"quest_vampire_rescue"
@@ -50,6 +50,8 @@ var hummed: bool = false
 var _near_time: float = 0.0
 ## He, painted, behind the bars; the shapes below where there is no art.
 var body: ActorSprite
+## His things' pictures: a drawing does not keep its texture alive by itself.
+var _things: Dictionary[String, Texture2D] = {}
 
 
 func is_person() -> bool:
@@ -196,24 +198,38 @@ func _show_body() -> void:
 	falls.art.set_occupant(body if is_present() else null)
 
 
-## His tiny round table, on the figure's node: beside him, once it is dry.
+## His tiny round table, his chair and the candle, on the figure's node: around
+## him, once it is dry. The table itself waits for kit_details.
 func _draw_tea() -> void:
 	if not is_painted() or not falls.is_dry():
 		return
 	var to: Node2D = falls.art.figure
 	var edge := Color(0.13, 0.09, 0.07)
 	var wood := Color(0.42, 0.27, 0.17)
+	_put(to, "chair", Vector2(-40, 0))
 	to.draw_line(Vector2(38, -30), Vector2(38, -2), edge, 7.0)
 	to.draw_line(Vector2(38, -30), Vector2(38, -3), wood.darkened(0.3), 4.0)
 	to.draw_set_transform(Vector2(38, -31), 0.0, Vector2(1.0, 0.42))
 	to.draw_circle(Vector2(0, 4), 17.0, edge)
 	to.draw_circle(Vector2.ZERO, 17.0, edge)
 	to.draw_circle(Vector2.ZERO, 15.0, wood)
-	to.draw_circle(Vector2(1, -3), 7.5, edge)
-	to.draw_circle(Vector2(1, -3), 6.0, Color(0.86, 0.84, 0.8))
 	to.draw_set_transform(Vector2.ZERO)
-	to.draw_rect(Rect2(35, -40, 8, 7), edge)
-	to.draw_rect(Rect2(36, -39, 6, 5), Color(0.95, 0.94, 0.9))
+	var glow: float = 0.9 + 0.1 * sin(Time.get_ticks_msec() / 130.0)
+	for i: int in 5:
+		to.draw_circle(Vector2(44, -55), (8.0 + 9.0 * i) * glow, Color(1.0, 0.68, 0.3, 0.055))
+	_put(to, "candle", Vector2(44, -31))
+	_put(to, "cup", Vector2(31, -28))
+
+
+func _put(to: Node2D, part: String, foot: Vector2) -> void:
+	if not _things.has(part):
+		var path: String = FallsArt.TILES % part
+		_things[part] = load(path) as Texture2D if ResourceLoader.exists(path, "Texture2D") else null
+	var tex: Texture2D = _things[part]
+	if tex == null:
+		return
+	var size: Vector2 = tex.get_size() / FallsArt.DETAIL
+	to.draw_texture_rect(tex, Rect2(foot - Vector2(size.x / 2.0, size.y), size), false)
 
 
 func _draw() -> void:

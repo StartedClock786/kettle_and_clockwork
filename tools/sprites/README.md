@@ -58,9 +58,12 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `eel_lady_art.py`: the river fish, the eel lady's basket on the ground, and the
   front of the basket on her head, which hides half of the fish in it. Run it by
   itself after a new `fish_eel_painted.png`.
-- `falls_art.py`: the Great Falls and the little fall on the wall. Cuts the rock to
-  the water's width, cuts the bars out so that figures can stand behind them, and
-  makes the falling water repeat. `src/world/falls_art.gd` puts them together,
+- `cave_art.py`: the forgotten cave behind the Great Falls and the mill wheel over it,
+  put together from building blocks (`kit_cave`, `kit_overgrown`, `kit_gaol`,
+  `kit_mill`). `falls_art.py` calls it.
+- `falls_art.py`: the Great Falls and the little fall on the wall. Paints the
+  ground round the pool and the ends of the quay, and makes the falling water
+  repeat. `src/world/falls_art.gd` puts them together,
   `falls.gdshader` and `trickle.gdshader` move them.
 - `cliff_art.py`: the cliff between the Wharf and Baker's Row, the open gates in it
   with their stairs, and the rocks on its brink. `src/world/cliff_face.gd` lays the

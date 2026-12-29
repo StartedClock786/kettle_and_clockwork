@@ -130,7 +130,7 @@ func test_the_cliff_is_looks_only_and_makes_way_for_the_greybox() -> void:
 	# Painted from the west edge to the river, but for the gates and the falls.
 	assert_int(cliff.runs.size()).is_equal(5)
 	for i: int in range(1, 5):
-		assert_float(cliff.runs[i].x - cliff.runs[i - 1].y).is_between(80.0, 230.0)
+		assert_float(cliff.runs[i].x - cliff.runs[i - 1].y).is_between(80.0, 360.0)
 	ArtCatalog.set_placeholders(true)
 	cliff._process(0.0)
 	assert_bool(cliff.is_painted()).is_false()

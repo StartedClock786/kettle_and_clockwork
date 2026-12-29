@@ -161,7 +161,7 @@ func test_he_stands_behind_the_bars_until_the_cell_is_opened() -> void:
 	falls.art.refresh()
 	assert_bool(voice.is_painted()).is_true()
 	assert_bool(falls.art.figure.visible).is_true()
-	assert_float(falls.art.figure.position.y).is_less(falls.art.bars[1].position.y)
+	assert_float(falls.art.figure.position.y).is_less(falls.art.bars[0].position.y)
 	assert_bool(voice.body.self_modulate == Color.WHITE).is_true()
 	_gs.data.quests[QUEST] = {"stage": 7, "done": false}
 	voice.tick(0.0)
@@ -224,6 +224,37 @@ func test_the_boulder_always_stands_there_and_dries_to_its_foot() -> void:
 	_hero_at(Vector2(3180, 6200))
 	falls.art.refresh()
 	assert_float(falls.art.boulder.modulate.a).is_equal_approx(Tuning.art.behind_alpha, 0.001)
+
+
+## The mill's wheel turns while it throws the middle water over the boulder, and
+## stands still with the brake on it once the Miller has stopped it.
+func test_the_painted_wheel_turns_only_while_the_middle_runs() -> void:
+	var falls: FallsCurtain = _load(false, false)
+	var landmark: CitadelLandmark = _router.current_region().find_child("MillWheel", true, false) as CitadelLandmark
+	landmark._process(0.0)
+	var wheel: MillWheel = landmark.wheel
+	assert_bool(wheel.visible).is_true()
+	assert_array(wheel.find_children("*", "CollisionObject2D", true, false)).is_empty()
+	falls.art.refresh()
+	assert_bool(falls.art.pour.visible).is_true()
+	var before: float = wheel.wheel.rotation
+	wheel.step(0.5)
+	assert_float(wheel.wheel.rotation).is_not_equal(before)
+	var off: Vector2 = wheel.brake.position
+	_gs.data.set_flag(FallsCurtain.STOPPED_FLAG, true)
+	falls.step(FallsCurtain.CHANGE_TIME)
+	falls.art.refresh()
+	before = wheel.wheel.rotation
+	wheel.step(0.5)
+	assert_float(wheel.wheel.rotation).is_equal_approx(before, 0.0001)
+	assert_bool(falls.art.pour.visible).is_false()
+	assert_float(wheel.brake.position.x).is_less(off.x)
+	_hero_at(Vector2(3200, 6120))
+	wheel.step(0.0)
+	assert_float(wheel.modulate.a).is_equal_approx(Tuning.art.behind_alpha, 0.001)
+	ArtCatalog.set_placeholders(true)
+	landmark._process(0.0)
+	assert_bool(wheel.visible).is_false()
 
 
 ## The wooden quay ends on both sides of the falls, on the same line on the ground
