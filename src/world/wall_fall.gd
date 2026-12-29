@@ -1,6 +1,6 @@
 class_name WallFall
 extends Node2D
-## A canal's little waterfall where it drops over a retaining wall (Slice 5 plan
+## A canal's little waterfall where it drops over the cliff (Slice 5 plan
 ## 4.6). This node is at its foot. Looks only: no collision. Without its picture,
 ## or with the F1 Placeholders switch on, it is the greybox strip of water.
 
@@ -9,7 +9,7 @@ const GROUND: String = "res://assets/tiles/falls_small_ground.png"
 const SHADER: Shader = preload("res://src/world/trickle.gdshader")
 const WATER := Color(0.45, 0.65, 0.9, 0.8)
 ## The placeholder, in world px.
-const STRIP := Rect2(-11, -90, 22, 90)
+const STRIP := Rect2(-11, -196, 22, 196)
 const DETAIL: float = 2.0
 
 var _picture: Texture2D

@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 
 import build_art
+import cliff_art
 import eel_lady_art
 import falls_art
 import ground_tiles
@@ -66,6 +67,22 @@ class Falls(unittest.TestCase):
         self.assertEqual(face[440, 512], 0)             # the channel
         self.assertEqual(face[230, 512], 255)
         self.assertEqual(water["falls_trickles"].width % 3, 0)
+
+
+class Cliff(unittest.TestCase):
+    def test_stretches_are_rock_from_edge_to_edge_and_gates_are_open(self):
+        props, tiles = cliff_art.build()
+        for name in ("cliff_plain", "cliff_tall", "cliff_ledge", "cliff_wet", "cliff_timber"):
+            a = np.array(tiles[name])[..., 3]
+            self.assertEqual(a.shape, (cliff_art.HIGH, cliff_art.BLOCK))
+            self.assertGreater(a[60:340, cliff_art.SOFT:].min(), 200, name)
+        for name, spec in cliff_art.SPECS.items():
+            a = np.array(props["gate_" + name])[..., 3]
+            line = spec["rise"] * 2 + cliff_art.HIGH
+            middle = a.shape[1] // 2
+            self.assertLess(a[line - 120, middle], 10, name)            # through the arch
+            self.assertGreater(a[line - 120, middle - 150], 200, name)  # the stone beside it
+            self.assertGreaterEqual(tiles["steps_" + name].width, 180)
 
 
 class HighRes(unittest.TestCase):

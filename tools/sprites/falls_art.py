@@ -41,14 +41,16 @@ FRAME = (256 * 4, 114 * 4)
 MIDDLE, TOP = 672, 114                  # the door's middle, the frame's upper edge
 # The rock's outline where it is cut, along the painted cracks, in sheet px; and
 # the way out of the basin.
-SILHOUETTE = [(60, 100), (1280, 100), (1280, 258), (1246, 263), (1222, 292), (1214, 330), (1206, 372),
+SILHOUETTE = [(112, 100), (1226, 100), (1226, 262), (1222, 292), (1214, 330), (1206, 372),
               (1210, 418), (1192, 452), (1160, 487), (1150, 512), (1131, 543), (1112, 556), (1098, 578),
               (1113, 592), (1121, 610), (1119, 660), (326, 660), (325, 612), (341, 589), (318, 583),
               (300, 566), (258, 566), (240, 552), (222, 556), (212, 532), (198, 505), (190, 476),
               (176, 462), (182, 432), (172, 405), (184, 372), (176, 345), (160, 322), (150, 300),
-              (122, 288), (98, 262), (60, 258)]
+              (122, 288), (112, 270)]
 OUTLET = [(616, 670), (617, 628), (612, 604), (622, 591), (650, 586), (690, 587), (720, 590), (732, 603),
           (727, 626), (729, 670)]
+# Down to this row of the sheet there is cliff on both sides of it (world y 6400).
+CLIFF_FOOT = 500
 # Single stones on the sheet, each by its outline.
 STONES = [
     [(253, 424), (262, 409), (275, 407), (292, 414), (300, 427), (292, 432), (262, 432)],
@@ -116,7 +118,7 @@ def _keep_mask(size):
     return np.clip(_hole(size, SILHOUETTE) - _hole(size, OUTLET), 0, 1)
 
 
-def _turned_away(rgba, keep, deep=13):
+def _turned_away(rgba, keep, deep=13, melts=-99):
     """Where the rock is cut it gets darker toward the edge, as the painted stones
     do, instead of ending in a line."""
     far = nd.distance_transform_edt(keep > 0.5)
@@ -124,6 +126,11 @@ def _turned_away(rgba, keep, deep=13):
     # Uneven, so that it looks painted.
     grain = nd.gaussian_filter(np.random.default_rng(7).normal(0, 1, keep.shape), 5)
     t = np.clip(t + grain / np.abs(grain).max() * 0.35 * (t < 1), 0, 1)
+    # Over [melts] there is cliff behind it: there it melts into that, raggedly.
+    low = np.clip((np.arange(len(keep)) - melts) / 24.0, 0, 1)[:, None]
+    into = np.clip((far - 3 + 9 * grain / np.abs(grain).max()) / 11, 0, 1)
+    t = t * low + (1 - low)
+    keep = keep * (low + (1 - low) * into)
     rgba[..., :3] = (rgba[..., :3] * (0.34 + 0.66 * t)[..., None]).astype(np.uint8)
     rgba[..., 3] = np.minimum(rgba[..., 3], (keep * 255).astype(np.uint8))
     return rgba
@@ -131,7 +138,7 @@ def _turned_away(rgba, keep, deep=13):
 
 def rock_pictures(sheet):
     keep = _keep_mask(sheet.size)
-    rock = np.array(_frame(Image.fromarray(_turned_away(np.array(sheet), keep))))
+    rock = np.array(_frame(Image.fromarray(_turned_away(np.array(sheet), keep, melts=CLIFF_FOOT))))
 
     # In front: the bars, and the rock beside and over the opening.
     front = Image.new("L", sheet.size, 255)
@@ -177,16 +184,9 @@ def repeating(img, over):
 
 
 def small_fall(sheet, high):
-    """The little waterfall, [high] picture px tall: its upper and its lower part
-    joined, so that it does not get thin."""
-    whole = _scaled(_clean(sheet.crop((1118, 30, 1275, 506)), 14), 0.57)
-    a = np.array(whole).astype(np.float32)
-    top, over = high // 2, 24
-    upper, lower = a[:top + over], a[len(a) - (high - top):]
-    t = (np.arange(over) / over)[:, None, None]
-    out = np.concatenate([upper[:top], lower])
-    out[top:top + over] = upper[top:] * (1 - t) + lower[:over] * t
-    return Image.fromarray(out.round().astype(np.uint8))
+    """The little waterfall, [high] picture px tall, as high as the cliff."""
+    one = _clean(sheet.crop((1118, 30, 1275, 506)), 14)
+    return _scaled(one, high / one.height)
 
 
 def water_pictures(sheet):
@@ -201,7 +201,7 @@ def water_pictures(sheet):
         "falls_lip": lip,
         "falls_foam": _scaled(_clean(sheet.crop((70, 562, 718, 721)), 14), WATER_SCALE),
         "falls_trickles": trickles,
-        "falls_small": small_fall(sheet, 192),
+        "falls_small": small_fall(sheet, 396),
     }
 
 
@@ -297,9 +297,9 @@ def ground_picture(rock, sheet):
     grain = (1 + 0.28 * _noise(GROUND, 2, 44) + 0.3 * _noise(GROUND, 11, 45))[..., None]
     _lay(canvas, np.array((58, 47, 37), np.float32) * grain, earth * 0.92)
     _lay(canvas, np.array((31, 27, 24), np.float32) * grain, np.clip((side + 12) / 12, 0, 1) * upper * 0.9)
-    # Along the rest of the rock's upper edge.
-    ring = np.clip(1 - (out + 14 * _noise(GROUND, 9, 46)) / 26, 0, 1) * (y < foot - 60)
-    _lay(canvas, np.array((44, 37, 31), np.float32) * grain, ring * 0.75)
+    # Nothing of all this on the cliff beside it.
+    beside = (y > (6203 - GROUND_TOP) * 2) & (y < (6402 - GROUND_TOP) * 2) & (np.abs(np.arange(w) - w / 2) > 236)[None, :]
+    canvas[..., 3:] *= 1 - beside[..., None]
 
     kinds = stones(sheet)
     _put_stones(canvas, kinds, [
@@ -309,9 +309,9 @@ def ground_picture(rock, sheet):
         (2, 780, 104, 50, 1), (0, 806, 128, 28, 1), (3, 806, 168, 76, 1), (1, 846, 182, 36, 0), (0, 826, 212, 44, 0),
         (2, 862, 238, 66, 1), (1, 832, 254, 40, 0), (0, 902, 250, 28, 0),
         # the foot of the rock
-        (1, 236, 440, 56, 0), (3, 206, 462, 40, 1), (2, 254, 556, 60, 0), (0, 226, 584, 34, 0), (3, 300, 668, 66, 0),
+        (2, 240, 622, 52, 0), (3, 300, 668, 66, 0),
         (0, 268, 690, 36, 1), (1, 356, 728, 46, 1), (2, 392, 742, 28, 0),
-        (2, 1096, 446, 58, 1), (0, 1130, 470, 36, 0), (3, 1072, 586, 64, 1), (1, 1106, 606, 40, 0), (0, 1024, 690, 60, 0),
+        (3, 1078, 618, 58, 1), (1, 1112, 622, 36, 0), (0, 1024, 690, 60, 0),
         (2, 1058, 706, 34, 1), (3, 950, 732, 44, 0), (1, 914, 744, 26, 0),
     ])
     a = canvas.copy()
