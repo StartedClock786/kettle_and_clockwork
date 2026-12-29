@@ -67,10 +67,10 @@ func came_home() -> void:
 
 
 ## Behind the counter now, with [param fish] in the basket.
-func arrive(art: StringName, fish: Array[StringName]) -> void:
+func arrive(art: StringName, fish: Array[StringName], sizes: Array[float]) -> void:
 	art_id = art
 	body_sprite.set_art(art)
-	CounterBell.add_load(body_sprite, fish)
+	CounterBell.add_load(body_sprite, fish, sizes)
 	add_to_group(&"interactables")
 	_place_marks()
 

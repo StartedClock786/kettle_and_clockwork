@@ -24,8 +24,9 @@ import sprite_cleanup
 
 SOURCE = Path(__file__).parent / "source"
 DETAIL = 4
-# How long each fish is, in picture px (Missing Art doc).
-FISH = {"fish_eel": 104, "fish_trout": 72, "fish_roach": 44}
+# How long each fish is, in picture px. The game makes each one a little smaller
+# or bigger (RiverFish.SIZES); the lengths are also in citizen_catch.gd.
+FISH = {"fish_eel": 104, "fish_trout": 96, "fish_roach": 44}
 WAYS = ("right", "left", "up", "down")
 FISH_FRAME = 32 * DETAIL
 EEL_GAMMA = 0.62      # under 1 is lighter; the dark back gains the most

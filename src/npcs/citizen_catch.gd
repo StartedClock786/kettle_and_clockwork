@@ -48,10 +48,10 @@ const LANDS := Vector2(56, -2)
 const HANDS: Dictionary[StringName, Vector2] = {
 	&"hold": Vector2(40, -106), &"wriggle": Vector2(38, -119), &"show": Vector2(36, -140),
 }
-## How long each fish is, and how far down its body she grips it, held and
+## How long each fish is as painted, and how far down its body she grips it, held and
 ## shown (shares of its length).
 const FISH: Dictionary[StringName, Array] = {
-	FishCatch.EEL: [104.0, 0.35, 0.14], FishCatch.TROUT: [72.0, 0.3, 0.12],
+	FishCatch.EEL: [104.0, 0.35, 0.14], FishCatch.TROUT: [96.0, 0.3, 0.12],
 	FishCatch.ROACH: [44.0, 0.3, 0.1],
 }
 ## The share of STOW in which she still holds the fish, before it drops.
@@ -85,10 +85,11 @@ const DEEP_ON_HEAD: float = 2.0
 ## After the last place they begin again, a little higher.
 const PLACES: Array[Vector4] = [Vector4(-14, -3, 4, 1), Vector4(16, 0, -6, 0),
 	Vector4(-4, 4, -3, 1), Vector4(18, 5, 8, 1), Vector4(-18, 6, -10, 0)]
-## An eel is nearly as long as the basket is wide: it lies nearer its middle,
-## and bent, so it looks shorter.
-const EEL_SPREAD: float = 0.35
-const EEL_SHARE: float = 0.8
+## A long fish is nearly as long as the basket is wide: it lies nearer its middle,
+## and bent, so none looks longer than this. Up to SHORT it lies anywhere.
+const LONG_SPREAD: float = 0.35
+const LONGEST: float = 83.0
+const SHORT: float = 72.0
 
 var citizen: Citizen
 ## The stop where the fish are.
@@ -374,20 +375,21 @@ static func _draw_fish(on: Node2D, kind: StringName, way: StringName, index: int
 
 ## The fish in the basket whose opening is at [param middle]. [param deep] is
 ## how much further apart they lie from front to back.
-static func _draw_fish_in(on: Node2D, fish: Array[StringName], middle: Vector2, deep: float) -> void:
+static func _draw_fish_in(on: Node2D, fish: Array[StringName], sizes: Array[float], middle: Vector2,
+		deep: float) -> void:
 	for i: int in fish.size():
-		_draw_fish(on, fish[i], &"swim_right", 1 + i % 2, middle + _place(i, fish[i], deep),
-			deg_to_rad(PLACES[i % PLACES.size()].z), _lying(i, fish[i]))
+		_draw_fish(on, fish[i], &"swim_right", 1 + i % 2, middle + _place(i, fish[i], sizes[i], deep),
+			deg_to_rad(PLACES[i % PLACES.size()].z), _lying(i, fish[i], sizes[i]))
 
 
-static func _place(i: int, kind: StringName, deep: float) -> Vector2:
+static func _place(i: int, kind: StringName, size: float, deep: float) -> Vector2:
 	var p: Vector4 = PLACES[i % PLACES.size()]
-	return Vector2(p.x * (EEL_SPREAD if kind == FishCatch.EEL else 1.0),
-		p.y * deep - 3.0 * float(i / PLACES.size()))
+	var long: float = clampf(inverse_lerp(SHORT, LONGEST, FISH[kind][0] * size), 0.0, 1.0)
+	return Vector2(p.x * lerpf(1.0, LONG_SPREAD, long), p.y * deep - 3.0 * float(i / PLACES.size()))
 
 
-static func _lying(i: int, kind: StringName) -> Vector2:
-	var share: float = EEL_SHARE if kind == FishCatch.EEL else 1.0
+static func _lying(i: int, kind: StringName, size: float) -> Vector2:
+	var share: float = minf(size, LONGEST / FISH[kind][0])
 	return Vector2(-share if PLACES[i % PLACES.size()].w > 0.0 else share, share)
 
 
@@ -399,7 +401,7 @@ func _draw_hands() -> void:
 	if not HANDS.has(pose):
 		return
 	var side: float = -1.0 if sprite.facing == &"left" else 1.0
-	var length: float = FISH[rules.in_hand][0]
+	var length: float = FISH[rules.in_hand][0] * rules.hand_size
 	var grip: float = FISH[rules.in_hand][2 if pose == &"show" else 1]
 	var turn: float = deg_to_rad(8.0)
 	var index: int = 0
@@ -413,7 +415,7 @@ func _draw_hands() -> void:
 	# It swings about her grip.
 	var middle: Vector2 = hands + Vector2(0.0, (0.5 - grip) * length).rotated(turn)
 	_draw_fish(_hands, rules.in_hand, &"swim_up", index, Vector2(middle.x * side, middle.y),
-		turn * side, Vector2(side, 1.0))
+		turn * side, Vector2(side, 1.0) * rules.hand_size)
 
 
 ## The net in the air: it opens as it flies in a bow, then lies on the water and
@@ -442,12 +444,13 @@ func _is_dropping() -> bool:
 
 
 func _draw_load() -> void:
-	draw_load(_load, citizen.body_sprite, rules.basket)
+	draw_load(_load, citizen.body_sprite, rules.basket, rules.basket_sizes)
 
 
 ## Draws [param fish] on [param on], a child of [param sprite], into the empty
 ## basket on its head: half of them behind the basket's front.
-static func draw_load(on: Node2D, sprite: ActorSprite, fish: Array[StringName]) -> void:
+static func draw_load(on: Node2D, sprite: ActorSprite, fish: Array[StringName],
+		sizes: Array[float]) -> void:
 	if fish.is_empty() or sprite.art_id != EMPTY or not sprite.is_shown():
 		return
 	var rim: Texture2D = _picture(RIM, sprite.animation, sprite.frame)
@@ -456,7 +459,7 @@ static func draw_load(on: Node2D, sprite: ActorSprite, fish: Array[StringName]) 
 	var opening: Vector2 = HEAD_OPENING[sprite.facing]
 	if opening.x != 0.0 and sprite.frame % 2 == 1:
 		opening.y += SIDE_STEP_DOWN
-	_draw_fish_in(on, fish, opening + Vector2(0, DEEP_ON_HEAD), 1.0)
+	_draw_fish_in(on, fish, sizes, opening + Vector2(0, DEEP_ON_HEAD), 1.0)
 	on.draw_texture(rim, Vector2(-rim.get_width() / 2.0,
 		-ArtCatalog.FEET * ArtCatalog.DETAIL))
 
@@ -480,9 +483,9 @@ func _draw_ground() -> void:
 	var at := Vector2(-whole.get_width() / 2.0, -whole.get_height())
 	_back.draw_texture(whole, at)
 	var inside: Vector2 = GROUND_OPENING + Vector2(0, DEEP_ON_GROUND)
-	_draw_fish_in(_back, rules.basket, inside, 1.5)
+	_draw_fish_in(_back, rules.basket, rules.basket_sizes, inside, 1.5)
 	if rules.in_hand != &"" and _is_dropping():
-		_draw_dropping(rules.basket.size(), rules.in_hand, HANDS[&"hold"], inside,
+		_draw_dropping(rules.basket.size(), rules.in_hand, rules.hand_size, HANDS[&"hold"], inside,
 			inverse_lerp(STOW_HOLD, 1.0, rules.progress()))
 	elif rules.phase == FishCatch.Phase.STOW and rules.progress() > NET_HOLD:
 		# Out of the net one after the other.
@@ -491,16 +494,17 @@ func _draw_ground() -> void:
 		for i: int in rules.in_net.size():
 			var share: float = (gone - apart * i) / NET_DROP
 			if share > 0.0:
-				_draw_dropping(rules.basket.size() + i, rules.in_net[i], NET_BAG, inside,
-					minf(share, 1.0))
+				_draw_dropping(rules.basket.size() + i, rules.in_net[i], rules.net_sizes[i], NET_BAG,
+					inside, minf(share, 1.0))
 	_back.draw_texture(_picture(BASKET, &"front", 0), at)
 
 
 ## The fish that will lie [param i]-th in the basket, [param share] of its way
 ## from [param held] (from her feet, as if she faced right) into it.
-func _draw_dropping(i: int, kind: StringName, held: Vector2, inside: Vector2, share: float) -> void:
+func _draw_dropping(i: int, kind: StringName, size: float, held: Vector2, inside: Vector2,
+		share: float) -> void:
 	var from: Vector2 = Vector2(-held.x, held.y) - BASKET_AT / ArtCatalog.draw_scale(BASKET)
 	_draw_fish(_back, kind, &"swim_right", 1 + i % 2,
-		from.lerp(inside + _place(i, kind, 1.5), share) - Vector2(0, 8.0 * sin(share * PI)),
+		from.lerp(inside + _place(i, kind, size, 1.5), share) - Vector2(0, 8.0 * sin(share * PI)),
 		lerp_angle(deg_to_rad(70.0), deg_to_rad(PLACES[i % PLACES.size()].z), share),
-		_lying(i, kind))
+		_lying(i, kind, size))
