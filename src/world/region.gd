@@ -69,6 +69,8 @@ var _phase_local: StringName = DayPhase.DAY
 var night_look: NightLook = null
 ## Where a hero can walk here, made on the first press of the Guide.
 var _guide_grid: GuideGrid = null
+## The same for the Vampire, who keeps out of running water.
+var _dry_grid: GuideGrid = null
 ## The last one found ([method loot_director]).
 var _loot_director: LootDirector = null
 
@@ -327,7 +329,13 @@ func district_at(at: Vector2) -> District:
 
 
 ## Where a hero can walk here now (Slice 5.5 plan section 3 rule 6).
-func guide_grid() -> GuideGrid:
+## [param dry]: for the Vampire, round the rivers ([RunningWater]).
+func guide_grid(dry: bool = false) -> GuideGrid:
+	if dry:
+		if _dry_grid == null:
+			_dry_grid = GuideGrid.new(self, true)
+		_dry_grid.refresh()
+		return _dry_grid
 	if _guide_grid == null:
 		_guide_grid = GuideGrid.new(self)
 	_guide_grid.refresh()
@@ -660,6 +668,7 @@ func restore_session() -> void:
 		var snapshot: Dictionary = game_state.party_snapshot(p.player_index)
 		if not snapshot.is_empty():
 			p.apply_party_snapshot(snapshot)
+		RunningWater.settle(p)
 
 
 ## Called by the router just before this scene is removed: sweeps the

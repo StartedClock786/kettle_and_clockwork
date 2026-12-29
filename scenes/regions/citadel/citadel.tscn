@@ -4548,7 +4548,7 @@ walk_path = PackedVector2Array(3360, 6110, 2592, 6110, 2592, 6420, 3060, 6520)
 falls_voice_path = NodePath("../FallsVoice")
 
 [node name="VampireRescue" type="Node2D" parent="."]
-position = Vector2(3500, 6800)
+position = Vector2(3500, 6840)
 script = ExtResource("27")
 
 [node name="SoupPot" type="Area2D" parent="."]
