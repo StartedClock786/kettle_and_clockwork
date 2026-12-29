@@ -76,7 +76,8 @@ func hides_a_hero() -> bool:
 	var area: Rect2 = picture_rect()
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
 		var p: Node2D = node as Node2D
-		if p == null or p.global_position.y >= global_position.y:
+		# A hero inside the funicular's car is not drawn.
+		if p == null or not p.visible or p.global_position.y >= global_position.y:
 			continue
 		var hero := Rect2(p.global_position + Vector2(-HERO_HALF_WIDTH, -HERO_HEIGHT),
 			Vector2(HERO_HALF_WIDTH * 2.0, HERO_HEIGHT))

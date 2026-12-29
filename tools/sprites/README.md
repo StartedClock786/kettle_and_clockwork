@@ -92,6 +92,9 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `cliff_art.py`: the cliff between the Wharf and Baker's Row, the open gates in it
   with their stairs, and the rocks on its brink. `src/world/cliff_face.gd` lays the
   stretches; `make_citadel.py` (`raise_cliff`, `CLIFF_GATES`) decides what is solid.
+- `funicular_art.py`: the Grand Funicular's car, trestle (shortened to one storey),
+  station, track and the barrier of its closed lower station.
+  `src/world/funicular_art.gd` lays the track along the shortcut's path.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
 Chunk 3's enemies are in with what is painted so far. When a missing sheet
@@ -105,7 +108,8 @@ check sizes, open `scenes/debug/sprite_preview.tscn` and press F6.
 `wharf_props.png` is for later chunks of Slice 5.
 
 Also here and not in the game yet (28 Dec 2026): `dossie.png`,
-`miller_painted.png` and `wharf_travel.png`. What to watch for with each is at its
+`miller_painted.png`, the hoists of `wharf_travel.png` and most of
+`kit_posts.png`. What to watch for with each is at its
 prompt in `source/PROMPTS.md`.
 
 ## Tests

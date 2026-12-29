@@ -40,6 +40,9 @@ const RAIL_COLOR: Color = Color(0.45, 0.35, 0.22)
 ## postern and the hedge maze path, a hero spot's reward sets
 ## [member flag_id]): until then both ends read the sign.
 @export var opens_from_top: bool = true
+## The funicular's trestles: the ground line (world y) of each, from the top
+## down. Looks only.
+@export var trestles: PackedFloat32Array = PackedFloat32Array()
 
 ## The path in world space, top (distance 0) to bottom.
 var path: PatrolPath = PatrolPath.new()
@@ -47,6 +50,8 @@ var top_end: ShortcutEnd
 var bottom_end: ShortcutEnd
 ## The rides running now (one per rig).
 var rides: Array[ShortcutRide] = []
+## The funicular's pictures; null for a lift.
+var art: FunicularArt
 
 var _local_points: PackedVector2Array = PackedVector2Array()
 var _unlocked_local: bool = false
@@ -66,6 +71,11 @@ func _ready() -> void:
 	path = PatrolPath.new(world, false)
 	top_end = _make_end(true, world[0])
 	bottom_end = _make_end(false, world[world.size() - 1])
+	if kind == Kind.FUNICULAR:
+		art = FunicularArt.new()
+		art.name = "Art"
+		art.shortcut = self
+		add_child(art)
 	queue_redraw()
 
 
@@ -122,6 +132,11 @@ func use(end: ShortcutEnd, player: Player) -> ShortcutRide:
 	return start_ride(player, end.is_top)
 
 
+## True while the painted funicular replaces the drawn placeholder.
+func is_painted() -> bool:
+	return art != null and art.is_painted()
+
+
 ## Starts a ride for [param player] from the top (down) or the bottom (up).
 func start_ride(player: Player, from_top: bool) -> ShortcutRide:
 	var ride := ShortcutRide.new()
@@ -166,7 +181,7 @@ func _game_state() -> Node:
 
 func _draw() -> void:
 	# Placeholder: two cables along the path.
-	if _local_points.size() < 2:
+	if _local_points.size() < 2 or is_painted():
 		return
 	draw_polyline(_local_points, RAIL_COLOR, 3.0)
 	var offset := PackedVector2Array()

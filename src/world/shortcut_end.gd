@@ -52,6 +52,9 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	# Placeholder: a platform; at a locked bottom, gate bars and the sign.
 	var font: Font = ThemeDB.fallback_font
+	if shortcut != null and shortcut.is_painted():
+		shortcut.art.draw_end(self, font)
+		return
 	draw_rect(Rect2(-22, -10, 44, 20), Color(0.35, 0.3, 0.25))
 	draw_rect(Rect2(-22, -10, 44, 20), Color(0.75, 0.6, 0.35), false, 2.0)
 	var name_text: String = shortcut.label if shortcut != null else "Lift"

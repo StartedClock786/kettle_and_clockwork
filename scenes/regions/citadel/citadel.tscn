@@ -491,9 +491,10 @@ flag_id = &"shortcut_funicular"
 kind = 0
 sign_text = "Operated from above."
 label = "Grand Funicular"
+trestles = PackedFloat32Array(2080, 2420, 2760, 3100, 3440, 3780, 4120, 4440, 4780, 5120, 5340, 5600, 6060)
 
 [node name="Path" type="Line2D" parent="Shortcuts/GrandFunicular"]
-points = PackedVector2Array(4800, 1650, 4720, 2700, 4660, 4100, 4620, 5600, 4600, 6500)
+points = PackedVector2Array(4800, 1650, 4600, 6500)
 
 [node name="LiftA" type="Node2D" parent="Shortcuts"]
 y_sort_enabled = true
@@ -516,6 +517,23 @@ label = "Staff Only"
 
 [node name="Path" type="Line2D" parent="Shortcuts/LiftB"]
 points = PackedVector2Array(8700, 3100, 9100, 3350)
+
+[node name="Stations" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="FunicularStationTop" type="Node2D" parent="Stations"]
+position = Vector2(4620, 1640)
+script = ExtResource("33")
+art_id = &"funicular_station"
+footprint = Rect2(-96, -78, 188, 70)
+fades = true
+
+[node name="FunicularStationWharf" type="Node2D" parent="Stations"]
+position = Vector2(4420, 6490)
+script = ExtResource("33")
+art_id = &"funicular_station"
+footprint = Rect2(-96, -78, 188, 70)
+fades = true
 
 [node name="WharfProps" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -2052,16 +2070,16 @@ script = ExtResource("66")
 look = -1.0
 
 [node name="Stop3" type="Marker2D" parent="Cats/Cream"]
-position = Vector2(-760, 140)
+position = Vector2(-940, 140)
 script = ExtResource("66")
 look = -1.0
 
 [node name="Stop4" type="Marker2D" parent="Cats/Cream"]
-position = Vector2(-840, 0)
+position = Vector2(-940, 0)
 script = ExtResource("66")
 does = &"hunt"
 look = -1.0
-hole = Vector2(-280, -72)
+hole = Vector2(-180, -72)
 
 [node name="Stop5" type="Marker2D" parent="Cats/Cream"]
 position = Vector2(-1160, -10)

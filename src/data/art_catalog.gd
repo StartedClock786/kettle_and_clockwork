@@ -648,6 +648,27 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 62, "base": &"idle", "height": 72, "feet": 66,
 		"anims": {&"idle": [1, 168, 1.0, true]},
 	},
+	# The Grand Funicular ([FunicularArt]), from tools/sprites/funicular_art.py.
+	&"funicular_car": {
+		"path": "res://assets/props/funicular_car/funicular_car_",
+		"view": SIDE, "head": 86, "base": &"idle", "height": 92, "feet": 90,
+		"anims": {&"idle": [1, 64, 1.0, true]},
+	},
+	&"funicular_trestle": {
+		"path": "res://assets/props/funicular_trestle/funicular_trestle_",
+		"view": SIDE, "head": 77, "base": &"idle", "height": 82, "feet": 80,
+		"anims": {&"idle": [1, 104, 1.0, true]},
+	},
+	&"funicular_station": {
+		"path": "res://assets/props/funicular_station/funicular_station_",
+		"view": SIDE, "head": 112, "base": &"idle", "height": 118, "feet": 115,
+		"anims": {&"idle": [1, 116, 1.0, true]},
+	},
+	&"funicular_barrier": {
+		"path": "res://assets/props/funicular_barrier/funicular_barrier_",
+		"view": SIDE, "head": 42, "base": &"idle", "height": 48, "feet": 46,
+		"anims": {&"idle": [1, 84, 1.0, true]},
+	},
 	# The Great Falls' rock with the water gaol ([FallsArt]), from
 	# tools/sprites/falls_art.py: the face, and what is in front of someone in the
 	# alcove. All three are the same frame; each stands on its own ground line.

@@ -22,7 +22,7 @@ var done: bool = false
 func begin() -> void:
 	player.open_modal(self)
 	player.velocity = Vector2.ZERO
-	player.global_position = shortcut.point_at(_t())
+	_place()
 
 
 func is_open() -> bool:
@@ -45,7 +45,7 @@ func advance(delta: float) -> void:
 	if done:
 		return
 	elapsed += delta
-	player.global_position = shortcut.point_at(_t())
+	_place()
 	player.velocity = Vector2.ZERO
 	if progress() >= 1.0:
 		_finish()
@@ -61,12 +61,19 @@ func close() -> void:
 	if done:
 		return
 	elapsed = duration
-	player.global_position = shortcut.point_at(_t())
+	_place()
 	_finish()
 
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
+
+
+## Where the rig is now, and the funicular's car with it.
+func _place() -> void:
+	player.global_position = shortcut.point_at(_t())
+	if shortcut.art != null:
+		shortcut.art.show_ride(self)
 
 
 func _t() -> float:
@@ -78,5 +85,7 @@ func _finish() -> void:
 	if is_instance_valid(player):
 		player.close_modal(self)
 	if shortcut != null:
+		if shortcut.art != null:
+			shortcut.art.end_ride(self)
 		shortcut.ride_done(self)
 	queue_free()
