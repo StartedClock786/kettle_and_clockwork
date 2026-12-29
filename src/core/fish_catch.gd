@@ -54,6 +54,11 @@ var basket: Array[StringName] = []
 var in_hand: StringName = &""
 ## The fish in her net, until she empties it.
 var in_net: Array[StringName] = []
+## How big each of them is for its kind ([member RiverFish.Fish.size]), in the
+## same order. For the pictures only.
+var basket_sizes: Array[float] = []
+var hand_size: float = 1.0
+var net_sizes: Array[float] = []
 ## She fishes with the net. Changed only at home ([method sell]).
 var net: bool = false
 var on_ground: bool = false
@@ -116,6 +121,7 @@ func startle(t: CitizenTuning) -> void:
 	_let_go()
 	in_hand = &""
 	in_net.clear()
+	net_sizes.clear()
 	on_ground = false
 	phase = Phase.NONE
 	done = basket.size() >= t.catch_count
@@ -127,8 +133,10 @@ func sell(with_net: bool = false) -> void:
 	_let_go()
 	net = with_net
 	basket.clear()
+	basket_sizes.clear()
 	in_hand = &""
 	in_net.clear()
+	net_sizes.clear()
 	on_ground = false
 	phase = Phase.NONE
 	done = false
@@ -194,11 +202,14 @@ func _all_there() -> bool:
 	return true
 
 
-## Out of the river, into her hands or her net: exactly the fish that came.
+## Out of the river, into her hands or her net: exactly the fish that came, and
+## as big as they are.
 func _land() -> Array[StringName]:
 	var out: Array[StringName] = []
+	net_sizes.clear()
 	for f: RiverFish.Fish in called:
 		out.append(f.kind)
+		net_sizes.append(f.size)
 		river.take(f, heroes)
 	called.clear()
 	wanted.clear()
@@ -239,13 +250,18 @@ func _next(t: CitizenTuning) -> void:
 				in_net = fish
 			else:
 				in_hand = fish[0]
+				hand_size = net_sizes[0]
+				net_sizes.clear()
 			_enter(Phase.HOLD, t)
 		Phase.STOW:
 			if net:
 				basket.append_array(in_net)
+				basket_sizes.append_array(net_sizes)
 				in_net.clear()
+				net_sizes.clear()
 			else:
 				basket.append(in_hand)
+				basket_sizes.append(hand_size)
 				in_hand = &""
 			_enter(Phase.PICK_UP if basket.size() >= t.catch_count else Phase.READY, t)
 		Phase.PICK_UP:

@@ -17,6 +17,9 @@ const TAIL: Array[int] = [0, 1, 0, 2]
 ## The four rows of the sheet, by quarter turns from the right.
 const WAYS: Array[StringName] = [&"swim_right", &"swim_down", &"swim_left", &"swim_up"]
 
+## How near the diagonal the next painted row begins to show.
+const FADE: float = 0.3
+
 var fish: RiverFish
 
 var _heroes: Array[Vector2] = []
@@ -41,14 +44,28 @@ func _draw() -> void:
 		if shown <= 0.0 or not RiverFish._near(f.at, _heroes, SEEN) \
 				or not ArtCatalog.shown(f.kind):
 			continue
-		# The painted row nearest to its way, turned by the rest.
 		var quarter: int = posmod(roundi(f.angle / (PI / 2.0)), 4)
-		var turn: float = angle_difference(quarter * PI / 2.0, f.angle)
-		var tex: Texture2D = ArtCatalog.frames_for(f.kind).get_frame_texture(WAYS[quarter],
-			TAIL[int(f.beat) % TAIL.size()])
-		var size: Vector2 = Vector2.ONE * ArtCatalog.draw_scale(f.kind)
-		draw_set_transform(f.at + SHADOW_AT, turn, size)
-		draw_texture(tex, -tex.get_size() / 2.0, Color(SHADOW, SHADOW.a * shown))
-		draw_set_transform(f.at, turn, size)
-		draw_texture(tex, -tex.get_size() / 2.0, Color(UNDER_WATER, UNDER_WATER.a * shown))
+		_draw_row(f, quarter, f.at + SHADOW_AT * f.size, Color(SHADOW, SHADOW.a * shown))
+		# Between two painted rows one fades into the other, so a fish that
+		# turns round does not flicker.
+		var side: int = quarter if quarter % 2 == 0 else _next_row(f.angle, quarter)
+		var tall: int = quarter if quarter % 2 == 1 else _next_row(f.angle, quarter)
+		var blend: float = smoothstep(-FADE, FADE, absf(sin(f.angle)) - absf(cos(f.angle)))
+		for row: Vector2 in [Vector2(side, 2.0 - 2.0 * blend), Vector2(tall, 2.0 * blend)]:
+			if row.y > 0.0:
+				_draw_row(f, int(row.x), f.at, Color(UNDER_WATER, UNDER_WATER.a * shown * minf(row.y, 1.0)))
 	draw_set_transform(Vector2.ZERO)
+
+
+## The painted row on the other side of [param angle] than [param quarter].
+static func _next_row(angle: float, quarter: int) -> int:
+	return posmod(quarter + (1 if angle_difference(quarter * PI / 2.0, angle) >= 0.0 else -1), 4)
+
+
+## The fish from one painted row, turned by the rest.
+func _draw_row(f: RiverFish.Fish, row: int, at: Vector2, color: Color) -> void:
+	var tex: Texture2D = ArtCatalog.frames_for(f.kind).get_frame_texture(WAYS[row],
+		TAIL[int(f.beat) % TAIL.size()])
+	draw_set_transform(at, angle_difference(row * PI / 2.0, f.angle),
+		Vector2.ONE * ArtCatalog.draw_scale(f.kind) * f.size)
+	draw_texture(tex, -tex.get_size() / 2.0, color)

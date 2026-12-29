@@ -92,7 +92,7 @@ func _come_in() -> void:
 	_sprite = ActorSprite.new()
 	walker.add_child(_sprite)
 	_sprite.set_art(art())
-	_load = add_load(_sprite, trip.rules.basket)
+	_load = add_load(_sprite, trip.rules.basket, trip.rules.basket_sizes)
 	walker.draw.connect(_draw_shadow.bind(walker))
 	keeper.get_parent().add_child(walker)
 	var bubble := SpeechBubble.new()
@@ -123,7 +123,7 @@ func _walk(delta: float) -> void:
 		state = State.HERE
 		walker.queue_free()
 		walker = null
-		keeper.arrive(art(), trip.rules.basket)
+		keeper.arrive(art(), trip.rules.basket, trip.rules.basket_sizes)
 
 
 ## Her sheet with the empty basket, for the real catch to lie in; without it
@@ -133,11 +133,11 @@ func art() -> StringName:
 
 
 ## Draws [param fish] in the basket on the head of [param sprite], from now on.
-static func add_load(sprite: ActorSprite, fish: Array[StringName]) -> Node2D:
+static func add_load(sprite: ActorSprite, fish: Array[StringName], sizes: Array[float]) -> Node2D:
 	var node := Node2D.new()
 	node.name = "Load"
 	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	node.draw.connect(func() -> void: CitizenCatch.draw_load(node, sprite, fish))
+	node.draw.connect(func() -> void: CitizenCatch.draw_load(node, sprite, fish, sizes))
 	sprite.frame_changed.connect(node.queue_redraw)
 	sprite.animation_changed.connect(node.queue_redraw)
 	sprite.add_child(node)
