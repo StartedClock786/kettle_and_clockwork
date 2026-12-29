@@ -107,11 +107,18 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	var heroes: Array[Vector2] = _heroes()
 	fish.step(delta, heroes, _frightening(heroes))
-	if not visible or _sheet == null:
+	if not visible:
+		return
+	for f: RiverFish.Fish in fish.fish:
+		if f.is_alive() and not f.called and ArtCatalog.shown(f.kind) \
+				and RiverFish._near(f.at, heroes, WAKE_REACH) \
+				and _is_struck(f.at, f.angle, _fish_half(f)):
+			strike_fish(f)
+	if _sheet == null:
 		return
 	for w: RiverDrift.Wood in drift.woods:
 		if w.is_whole() and heroes.any(func(h: Vector2) -> bool: return h.distance_to(w.at) < WAKE_REACH) \
-				and _is_struck(w):
+				and _is_struck(w.at, w.angle, Vector2(RiverDrift.HALF_LENGTH, RiverDrift.HALF_WIDTH)):
 			break_wood(w)
 
 
@@ -124,36 +131,51 @@ func break_wood(w: RiverDrift.Wood) -> void:
 		wakes.add_ring(at, 1.0)
 
 
-## A flare burst breaks the wood it reaches.
+## A blow kills [param f], with a splash.
+func strike_fish(f: RiverFish.Fish) -> void:
+	if fish.strike(f):
+		wakes.add_ring(f.at, 0.8)
+
+
+## Half the length and half the width of [param f], for blows, in world px.
+static func _fish_half(f: RiverFish.Fish) -> Vector2:
+	var half: float = CitizenCatch.LENGTH[f.kind] * ArtCatalog.draw_scale(f.kind) * f.size / 2.0
+	return Vector2(half, maxf(half * 0.3, 6.0))
+
+
+## A flare burst breaks the wood it reaches, and kills the fish.
 func blast(center: Vector2, radius: float) -> void:
 	if not visible:
 		return
 	for w: RiverDrift.Wood in drift.woods:
 		if w.is_whole() and is_wet(w.at) and FlareRules.in_burst(center, w.at, radius):
 			break_wood(w)
+	for f: RiverFish.Fish in fish.fish:
+		if ArtCatalog.shown(f.kind) and is_wet(f.at) and FlareRules.in_burst(center, f.at, radius):
+			strike_fish(f)
 
 
-## True when a hero's attack reaches [param w] now. The wood asks, so the
-## attack itself never knows: no hit, no heal, no stopped bullet.
-func _is_struck(w: RiverDrift.Wood) -> bool:
-	if not is_wet(w.at):
+## True when a hero's attack reaches what floats or swims at [param at] now,
+## turned by [param angle] and [param half] as long and wide. The thing asks, so
+## the attack itself never knows: no hit, no heal, no stopped bullet.
+func _is_struck(at: Vector2, angle: float, half: Vector2) -> bool:
+	if not is_wet(at):
 		return false
 	if _blow == null:
-		var box := RectangleShape2D.new()
-		box.size = 2.0 * Vector2(RiverDrift.HALF_LENGTH, RiverDrift.HALF_WIDTH)
 		_blow = PhysicsShapeQueryParameters2D.new()
-		_blow.shape = box
+		_blow.shape = RectangleShape2D.new()
 		_blow.collision_mask = CollisionLayers.PLAYER_ATTACKS
 		_blow.collide_with_areas = true
 		_blow.collide_with_bodies = false
-	_blow.transform = Transform2D(w.angle, w.at)
-	var along: Vector2 = Vector2.from_angle(w.angle) * RiverDrift.HALF_LENGTH
+	(_blow.shape as RectangleShape2D).size = 2.0 * half
+	_blow.transform = Transform2D(angle, at)
+	var along: Vector2 = Vector2.from_angle(angle) * half.x
 	for found: Dictionary in get_world_2d().direct_space_state.intersect_shape(_blow, 16):
 		var hitbox: Hitbox = found["collider"] as Hitbox
 		if hitbox == null or not hitbox.is_active():
 			continue
 		for share: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-			if ArcUtil.contains(hitbox.global_position, hitbox.arc_dir, w.at + along * share,
+			if ArcUtil.contains(hitbox.global_position, hitbox.arc_dir, at + along * share,
 					hitbox.arc_deg, hitbox.arc_radius):
 				return true
 	return false
