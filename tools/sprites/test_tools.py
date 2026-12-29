@@ -22,6 +22,7 @@ import people_steps
 import sprite_cleanup
 import vampire_steps
 import walker_f_steps
+import brute_steps
 import whipple_wave
 
 HERE = Path(__file__).resolve().parent
@@ -235,6 +236,13 @@ class VampireSteps(unittest.TestCase):
                 self.assertLess(apart(2, 6, arm), 5, direction)
                 self.assertLess(apart(3, 5, arm), 5, direction)
                 self.assertGreater(apart(1, 4, arm), 4, direction)
+
+
+class BruteSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, picture in brute_steps.made().items():
+            with Image.open(brute_steps.SOURCE / name) as there:
+                np.testing.assert_array_equal(np.asarray(picture), np.asarray(there), name)
 
 
 class Strips(unittest.TestCase):

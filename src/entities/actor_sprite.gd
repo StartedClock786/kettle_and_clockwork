@@ -228,5 +228,5 @@ func _start_walk(anim: StringName) -> void:
 		step = frame
 		progress = frame_progress
 	play(anim)
-	if ArtCatalog.has_stride(art_id):
+	if ArtCatalog.has_stride(art_id, anim):
 		set_frame_and_progress(step, progress)
