@@ -292,5 +292,5 @@ func test_the_empty_catalog_loads_the_wharf() -> void:
 	assert_bool(region.player(1).hero_sprite.visible).is_false()
 	assert_int((region.get_node(^"WharfArt") as GroundArt).get_used_cells().size()).is_equal(0)
 	assert_int((region.get_node(^"WharfEdges") as GroundArt).get_used_cells().size()).is_equal(0)
-	assert_int((region.get_node(^"WharfWall") as GroundArt).get_used_cells().size()).is_equal(0)
+	assert_bool((region.get_node(^"Cliff") as CliffFace).is_painted()).is_false()
 	assert_bool((region.get_node(^"Rivers") as RiverArt).visible).is_false()

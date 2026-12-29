@@ -62,6 +62,9 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   the water's width, cuts the bars out so that figures can stand behind them, and
   makes the falling water repeat. `src/world/falls_art.gd` puts them together,
   `falls.gdshader` and `trickle.gdshader` move them.
+- `cliff_art.py`: the cliff between the Wharf and Baker's Row, the open gates in it
+  with their stairs, and the rocks on its brink. `src/world/cliff_face.gd` lays the
+  stretches; `make_citadel.py` (`raise_cliff`, `CLIFF_GATES`) decides what is solid.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
 Chunk 3's enemies are in with what is painted so far. When a missing sheet
