@@ -1323,7 +1323,7 @@ MILLER = (3360, 6110)
 MILLER_WALK = [MILLER, (2592, 6110), (2592, 6420), (3060, 6520)]
 # The quay spot the Vampire walks out to after the Keepers (doc 4.9): on the
 # river bank east of the falls, looking up the Grand Stair.
-QUAY_SPOT = (3500, 6800)
+QUAY_SPOT = (3500, 6840)
 # The Garlic Keepers stay out of the scene until they arrive (doc section 6).
 KEEPERS_GATE_FLAG = "garlic_keepers_arrived"
 # Chunk 19: the keeper of every gag shop (doc section 7.2), speaking the
@@ -1378,6 +1378,7 @@ INTERIOR_EXTRAS = {
     "water_gaol": [
         ("GaolCellDecor", "res://src/world/gaol_cell_decor.gd", (256, 60), []),
         ("CellVampire", "res://src/npcs/cell_vampire.gd", (300, 140), []),
+        ("GaolExit", "res://src/world/gaol_exit.gd", (256, 272), []),
     ],
     "customs_house": [
         ("CustomsClerk", "res://src/npcs/customs_clerk.gd", (256, 140), []),

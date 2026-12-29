@@ -28,10 +28,14 @@ var solids: Array[Rect2] = []
 ## How often the grid was filled (tests).
 var fills: int = 0
 
+## Tiles in running water are closed too (the Vampire's grid).
+var dry: bool = false
+
 var _region: Region
 
 
-func _init(region: Region) -> void:
+func _init(region: Region, p_dry: bool = false) -> void:
+	dry = p_dry
 	_region = region
 	astar.region = Rect2i(0, 0, region.cols, region.rows)
 	astar.cell_size = Vector2(TILE, TILE)
@@ -62,7 +66,20 @@ func refresh() -> bool:
 	for r: Rect2 in solids:
 		var from := Vector2i((r.position / TILE).floor())
 		_fill(Rect2i(from, Vector2i((r.end / TILE).ceil()) - from), inner, true)
+	if dry:
+		_close_water()
 	return true
+
+
+func _close_water() -> void:
+	for area: Rect2 in RunningWater.areas(_region):
+		var from := Vector2i((area.position / TILE).floor())
+		var to := Vector2i((area.end / TILE).ceil())
+		for y: int in range(from.y, to.y):
+			for x: int in range(from.x, to.x):
+				var cell := Vector2i(x, y)
+				if is_open(cell) and RunningWater.depth(_region, astar.get_point_position(cell)) > -CLEARANCE:
+					astar.set_point_solid(cell, true)
 
 
 func cell_of(at: Vector2) -> Vector2i:

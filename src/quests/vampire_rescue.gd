@@ -144,8 +144,15 @@ func keepers_arrive() -> void:
 ## Plays the quay scene with [param p]: the walk, then the dialogue.
 func play_quay(p: Player) -> void:
 	_keepers_cleared_now = false
-	quay_walk = ScriptedWalk.start(p, global_position, WALK_SPEED, self)
+	quay_walk = play_quay_walk(p)
 	quay_walk.arrived.connect(_on_quay_arrived)
+
+
+## The walk alone: round the river for the Vampire, straight for the others.
+func play_quay_walk(p: Player) -> ScriptedWalk:
+	var walk: ScriptedWalk = ScriptedWalk.start(p, global_position, WALK_SPEED, self)
+	walk.way = RunningWater.dry_way(p, global_position)
+	return walk
 
 
 func _physics_process(delta: float) -> void:
