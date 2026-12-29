@@ -39,6 +39,9 @@ const NET_POSES: Dictionary[FishCatch.Phase, StringName] = {
 const AT_BASKET: Array[FishCatch.Phase] = [FishCatch.Phase.PUT_DOWN, FishCatch.Phase.STOW,
 	FishCatch.Phase.PICK_UP]
 
+## The only fish small enough for a cat to carry.
+const FOR_A_CAT: StringName = FishCatch.ROACH
+
 ## Where her hands are in the water, from her feet.
 const DIPS := Vector2(20, -9)
 ## Where the net lands, from her feet: at the end of her rope.
@@ -224,6 +227,23 @@ func startle() -> void:
 	rules.startle(Tuning.citizens)
 
 
+## A cat could take a fish now: the basket stands on the bank with a small one
+## in it, and she is busy with the river.
+func can_be_robbed() -> bool:
+	return rules.on_ground and rules.is_working() and not AT_BASKET.has(rules.phase) \
+		and rules.basket.has(FOR_A_CAT)
+
+
+## Where the basket stands while it is on the ground.
+func basket_spot() -> Vector2:
+	return citizen.brain.waypoints[stop_index] + BASKET_AT
+
+
+## Takes that fish out of her basket. Returns how big it is for its kind, or 0.
+func rob() -> float:
+	return rules.lose(FOR_A_CAT) if can_be_robbed() else 0.0
+
+
 func is_working() -> bool:
 	return rules.is_working()
 
@@ -324,7 +344,7 @@ func update_view() -> void:
 	citizen.body_sprite.set_art(citizen.art())
 	ground.visible = rules.on_ground and (ArtCatalog.shown(CATCH) or not citizen.body_sprite.is_shown())
 	if ground.visible:
-		ground.global_position = citizen.brain.waypoints[stop_index] + BASKET_AT
+		ground.global_position = basket_spot()
 		_back.position.y = -LIFT * _lifted()
 		_back.queue_redraw()
 	_hands.queue_redraw()

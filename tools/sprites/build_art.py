@@ -7,7 +7,7 @@ it where ArtCatalog looks for it.
 
 Figures: sprites.json (sprite_cleanup.py). Ground: wharf_ground.json
 (ground_tiles.py). Houses: houses.json (house_kit.py). Camps: camp_art.py. The eel lady's
-fish and basket: eel_lady_art.py. The Great Falls: falls_art.py, with cave_art.py. The cliff and
+fish and basket: eel_lady_art.py. The street cats and the caches: cat_art.py. The Great Falls: falls_art.py, with cave_art.py. The cliff and
 its gates: cliff_art.py. Previews and the report
 stay in the work folder (default: tools/sprites/out). Import the project in
 Godot afterwards (opening the editor does it).
@@ -20,6 +20,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance
 
 import camp_art
+import cat_art
 import eel_lady_art
 import cliff_art
 import falls_art
@@ -79,7 +80,7 @@ def build(here, assets, out):
     if houses.exists():
         needed += [here / f for f in house_kit.sources(houses)]
     needed += [here / "source" / n for n in ("wharf_stairs.png",)]
-    needed += [here / f for f in eel_lady_art.sources() + falls_art.sources() + cliff_art.sources()]
+    needed += [here / f for f in eel_lady_art.sources() + cat_art.sources() + falls_art.sources() + cliff_art.sources()]
     missing = [p.name for p in needed if not p.exists()]
     if missing:
         sys.exit("Missing in %s: %s" % (here / "source", ", ".join(missing)))
@@ -100,6 +101,8 @@ def build(here, assets, out):
 
     states = eel_lady_art.build(out / "people")
     states.update(house_kit.states(here / "houses.json"))
+    states.update(cat_art.props(out / "animals"))
+    painted_over = cat_art.coats(out / "animals")
 
     for char in characters:
         name, folder = char["name"], char.get("folder", "")
@@ -117,11 +120,12 @@ def build(here, assets, out):
         folder = assets / "props" / name
         folder.mkdir(parents=True, exist_ok=True)
         picture.save(folder / (name + "_idle.png"))
-    for name, strips in states.items():
-        folder = assets / "props" / name
-        folder.mkdir(parents=True, exist_ok=True)
-        for state, picture in strips.items():
-            picture.save(folder / f"{name}_{state}.png")
+    for kind, made in (("props", states), ("animals", painted_over)):
+        for name, strips in made.items():
+            folder = assets / kind / name
+            folder.mkdir(parents=True, exist_ok=True)
+            for state, picture in strips.items():
+                picture.save(folder / f"{name}_{state}.png")
     print("Copied to", assets)
 
 

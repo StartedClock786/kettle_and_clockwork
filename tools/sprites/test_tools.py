@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 
 import build_art
+import cat_art
 import cliff_art
 import eel_lady_art
 import falls_art
@@ -417,6 +418,33 @@ class EelLadyArt(unittest.TestCase):
                 rows = np.where(seen[:, i * 256:(i + 1) * 256].any(1))[0]
                 self.assertGreater(rows[0], top + 5)
                 self.assertLess(rows[-1], top + eel_lady_art.BASKET_DOWN)
+
+
+class CatArt(unittest.TestCase):
+    def test_the_walk_in_source_is_what_the_script_makes(self):
+        painted = np.array(Image.open(HERE / "source" / "cat_walk_painted.png").convert("RGBA"))
+        np.testing.assert_array_equal(cat_art.repair(painted), np.asarray(Image.open(HERE / "source" / "cat_walk.png")))
+
+    def test_the_two_strides_differ_only_in_which_legs_are_in_the_shade(self):
+        sheet = np.asarray(Image.open(HERE / "source" / "cat_walk.png")).astype(int)
+        one, other = (sheet[576:864, i * 288:(i + 1) * 288] for i in (1, 2))
+        np.testing.assert_array_equal(one[..., 3], other[..., 3])
+        np.testing.assert_array_equal(one[:cat_art.LEGS_FROM], other[:cat_art.LEGS_FROM])
+        apart = np.abs(one - other)[cat_art.LEGS_FROM + 20:].max(2) > 20
+        self.assertGreater(apart.sum(), 2000)
+
+    def test_a_coat_changes_the_fur_and_keeps_shape_and_eyes(self):
+        animals = HERE.parents[1] / "assets" / "animals"
+        grey = np.asarray(Image.open(animals / "cat_grey" / "cat_grey_walk_down.png")).astype(int)
+        colour = grey[..., :3].max(2) - grey[..., :3].min(2)
+        eyes = (grey[..., 3] > 200) & (colour > cat_art.NOT_FUR)
+        fur = (grey[..., 3] > 200) & (colour < cat_art.FUR) & (grey[..., :3].max(2) > 90)
+        self.assertGreater(eyes.sum(), 20)
+        for name in cat_art.COATS:
+            cat = np.asarray(Image.open(animals / name / f"{name}_walk_down.png")).astype(int)
+            np.testing.assert_array_equal(cat[..., 3], grey[..., 3])
+            np.testing.assert_array_equal(cat[eyes], grey[eyes])
+            self.assertGreater(np.abs(cat - grey)[fur].max(1).mean(), 25, name)
 
 
 class BuildArt(unittest.TestCase):

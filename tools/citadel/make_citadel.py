@@ -860,6 +860,33 @@ CITIZEN_VISITS = {
          (7144, 6520, 0, ""), (VISIT_UP, 6520, 0, ""), (VISIT_UP, 5500, 0, "")]),
 }
 
+# The street cats of the Wharf (user, 29 Dec 2026): node name -> art, only by
+# night, and the round: (x, y, what it does there (CatStop.does), 1 looks right
+# or -1 left, and for a hunt the hole of the mouse). They walk straight from stop
+# to stop, on dry ground, and are for looks only.
+CATS = {
+    # The ginger one sits by the river until the eel lady looks away.
+    "Bob": ("cat_ginger", False, [
+        (7440, 6470, "rest", -1), (7300, 6640, "", -1), (6850, 6640, "fish", 1), (6640, 6480, "eat", 1),
+        (6200, 6470, "rest", 1), (6300, 6620, "sleep", 1), (6850, 6640, "fish", 1), (6640, 6480, "eat", 1),
+        (7700, 6560, "", 1), (8620, 6480, "rest", -1), (8620, 6600, "", 1), (7900, 6610, "sleep", -1)]),
+    # The net-mender's, with a cork float from one of her nets.
+    "Inky": ("cat_black", False, [
+        (10020, 6510, "play", 1), (10430, 6500, "rest", -1), (10400, 6630, "", -1), (9990, 6640, "rest", 1),
+        (9780, 6480, "sleep", 1)]),
+    "Cream": ("cat_cream", False, [
+        (5180, 6480, "rest", 1), (5000, 6620, "", -1), (4420, 6620, "", -1), (4340, 6480, "hunt", -1, (4060, 6408)),
+        (4020, 6470, "sleep", 1), (3960, 6620, "rest", 1), (5400, 6620, "", 1), (6050, 6560, "rest", -1), (6050, 6470, "", -1)]),
+    "Tabby": ("cat_brown", False, [
+        (5560, 7760, "rest", 1), (4860, 7780, "", -1), (4700, 7400, "rest", -1),
+        (4420, 7030, "hunt", -1, (4100, 6962)), (4540, 7180, "sleep", 1), (5560, 7240, "rest", -1)]),
+    # By day it sleeps on the night cache (CacheSpot draws it there).
+    "BoxCat": ("cat_grey", True, [
+        (680, 7600, "rest", 1), (900, 7760, "", 1), (1300, 7700, "rest", -1), (1500, 7480, "rest", -1),
+        (1000, 7440, "", -1), (760, 7520, "sleep", 1)]),
+}
+MOUSE_AT = 122                          # CatBrain.MOUSE_AT
+
 CITIZEN_COLORS = [(0.85, 0.72, 0.55), (0.6, 0.75, 0.85), (0.8, 0.6, 0.75),
                   (0.7, 0.8, 0.55), (0.9, 0.85, 0.7), (0.75, 0.65, 0.5)]
 
@@ -1917,6 +1944,36 @@ def visit_legs(cid, did, lay):
     return stops
 
 
+def write_cats(sc, E, lay):
+    """The street cats, under Cats, their ways checked like a citizen's."""
+    sc.node("Cats", "Node2D", ".", YSORT)
+    houses = solid_houses(lay)
+    ends = [p for s in SHORTCUTS for p in (s[4][0], s[4][-1])] + [p for _, p, _ in SIGNPOSTS]
+    for name, (art, night, stops) in CATS.items():
+        x0, y0 = stops[0][:2]
+        way = []
+        for x, y, does, look, *hole in stops:
+            way.append((x, y))
+            if hole:
+                way.append((x + look * MOUSE_AT, y))
+        for a, b in zip(way, way[1:] + way[:1]):
+            n = max(1, int(math.dist(a, b) // 8))
+            for k in range(n + 1):
+                p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
+                assert way_ok(p, houses), "%s: blocked at %r" % (name, p)
+                assert all(math.dist(p, q) >= 50 for q in ends), "%s: in something's way at %r" % (name, p)
+        sc.node(name, "CharacterBody2D", "Cats", [("position", vec((x0, y0))),
+                ("script", E(sc.res("Script", "res://src/npcs/street_cat.gd"))), ("art_id", '&"%s"' % art)])
+        for k, (x, y, does, look, *hole) in enumerate(stops):
+            sc.node("Stop%d" % (k + 1), "Marker2D", "Cats/" + name, [("position", vec((x - x0, y - y0))),
+                    ("script", E(sc.res("Script", "res://src/npcs/cat_stop.gd")))]
+                    + ([("does", '&"%s"' % does)] if does else []) + [("look", "%.1f" % look)]
+                    + [("hole", vec((h[0] - x, h[1] - y))) for h in hole])
+        if night:
+            sc.node("PhaseOnly", "Node", "Cats/" + name,
+                    [("script", E(sc.res("Script", "res://src/world/phase_only.gd"))), ("when", "1")])
+
+
 def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour, visit=()):
     """One citizen with its round, under Citizens."""
     name, own = CITIZEN_PEOPLE[cid]
@@ -2454,6 +2511,7 @@ def write_citadel(lay):
         sc.node(pascal(cid), "Node2D", "Caches", [("position", vec(p)), ("script", E(cache)),
                 ("cache_id", '&"%s"' % cid), ("note", gd_str(note))])
 
+    write_cats(sc, E, lay)
     sc.node("Citizens", "Node2D", ".", [("y_sort_enabled", "true")])
     for cid, did, wps, lines, seed, c, ab in lay.citizens:
         n = pascal(cid)
