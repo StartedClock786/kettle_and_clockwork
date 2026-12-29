@@ -315,10 +315,16 @@ ALL_CAMP_DOORS = CAMP_DOORS + MORE_CAMP_DOORS
 CAMP_BOX = (-110, -130, 110, 110)  # the clear ground around a kettle pad
 DOOR_STEP = 56                     # its spawn, just below the pad
 
+# The funicular's trestles (ground lines), clear of the walls, the canals, the
+# bakery's door and Edmund; and its two stations, beside the track's ends, with
+# their solid ground around that point.
+FUNICULAR_TRESTLES = [2080, 2420, 2760, 3100, 3440, 3780, 4120, 4440, 4780, 5120, 5340, 5600, 6060]
+FUNICULAR_STATIONS = [("FunicularStationTop", (4620, 1640)), ("FunicularStationWharf", (4420, 6490))]
+STATION_SOLID = (-96, -78, 188, 70)
 # --- shortcuts (doc 2.1): node, flag, kind (0 funicular, 1 lift), label, path top -> bottom ---
 SHORTCUTS = [
     ("GrandFunicular", "shortcut_funicular", 0, "Grand Funicular",
-     [(4800, 1650), (4720, 2700), (4660, 4100), (4620, 5600), (4600, 6500)]),
+     [(4800, 1650), (4600, 6500)]),
     ("LiftA", "shortcut_lift_a", 1, "Goods Hoist", [(1500, 5300), (300, 6450)]),
     ("LiftB", "shortcut_lift_b", 1, "Staff Only", [(8700, 3100), (9100, 3350)]),
 ]
@@ -875,7 +881,7 @@ CATS = {
         (10020, 6510, "play", 1), (10430, 6500, "rest", -1), (10400, 6630, "", -1), (9990, 6640, "rest", 1),
         (9780, 6480, "sleep", 1)]),
     "Cream": ("cat_cream", False, [
-        (5180, 6480, "rest", 1), (5000, 6620, "", -1), (4420, 6620, "", -1), (4340, 6480, "hunt", -1, (4060, 6408)),
+        (5180, 6480, "rest", 1), (5000, 6620, "", -1), (4240, 6620, "", -1), (4240, 6480, "hunt", -1, (4060, 6408)),
         (4020, 6470, "sleep", 1), (3960, 6620, "rest", 1), (5400, 6620, "", 1), (6050, 6560, "rest", -1), (6050, 6470, "", -1)]),
     "Tabby": ("cat_brown", False, [
         (5560, 7760, "rest", 1), (4860, 7780, "", -1), (4700, 7400, "rest", -1),
@@ -1844,10 +1850,12 @@ def citizen_ok(p):
 
 
 def solid_houses(lay):
-    """The solid ground of every house on the Wharf, and the rock at the falls."""
+    """The solid ground of every house on the Wharf, the rock at the falls and the
+    funicular's stations."""
     toll = next(d[3] for d in lay.doors if d[0] == "toll_house")
     return [front_rect(d[0], d[3]) for d in lay.doors if d[0] in FRONTS] \
-        + [(toll[0] - 140, toll[1] - 170, 280, 150)] + FALLS_FLANKS  # TollHouseSite.FRONT
+        + [(toll[0] - 140, toll[1] - 170, 280, 150)] + FALLS_FLANKS \
+        + [(p[0] + STATION_SOLID[0], p[1] + STATION_SOLID[1]) + STATION_SOLID[2:] for _, p in FUNICULAR_STATIONS]  # TollHouseSite.FRONT
 
 
 # People and things a hero stands before: no citizen stops next to them.
@@ -2294,9 +2302,16 @@ def write_citadel(lay):
     for node, flag, kind, label, path in SHORTCUTS:
         sc.node(node, "Node2D", "Shortcuts", YSORT + [("script", E(shortcut)), ("flag_id", '&"%s"' % flag),
                 ("kind", str(kind)), ("sign_text", '"Operated from above."'),
-                ("label", gd_str(label))])
+                ("label", gd_str(label))]
+                + ([("trestles", "PackedFloat32Array(%s)" % ", ".join(str(y) for y in FUNICULAR_TRESTLES))]
+                   if kind == 0 else []))
         pts = ", ".join("%s, %s" % (f(x), f(y)) for x, y in path)
         sc.node("Path", "Line2D", "Shortcuts/" + node, [("points", "PackedVector2Array(%s)" % pts)])
+    sc.node("Stations", "Node2D", ".", YSORT)
+    for node, p in FUNICULAR_STATIONS:
+        sc.node(node, "Node2D", "Stations", [("position", vec(p)),
+                ("script", E(R("Script", "res://src/world/art_prop.gd"))), ("art_id", '&"funicular_station"'),
+                ("footprint", "Rect2(%d, %d, %d, %d)" % STATION_SOLID), ("fades", "true")])
 
     sc.node("WharfProps", "Node2D", ".", YSORT)
     for i, p in enumerate(BRIDGE_POSTS):

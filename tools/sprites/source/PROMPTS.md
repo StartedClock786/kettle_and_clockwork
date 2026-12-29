@@ -434,7 +434,23 @@ Reference: `wharf_props.png`, `wharf_kit.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Parts of a clockwork funicular railway and a goods lift for a game, seen from the front and slightly above. Sheet of 2 rows of 3 pictures. Row 1: a small funicular station, a timber platform with a brass-trimmed canopy and a big gear wheel; an ornate dark red and brass funicular car with windows; one straight upright section of double rail track on timber sleepers, repeating seamlessly from top to bottom. Row 2: one tall timber trestle that holds the track up; a rough timber goods hoist with ropes and pulleys, its iron gate shut; the same hoist, unchanged, with its gate open and the platform empty. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-Not in the game yet. Pictures: station, car, track; trestle, hoist shut, hoist open. The track is seen from straight above and fits the game's view. The other five are drawn at an angle, not from the front. The station and the hoists stand alone, so judge them in the game; the car and the trestle's rails run diagonally and will not line up with the upright track.
+Pictures: station, car, track; trestle, hoist shut, hoist open. In the game: the station and the track (`funicular_art.py`). The car and the trestle run diagonally and are replaced by `wharf_travel_2.png`. The two hoists are not in the game yet.
+
+## wharf_travel_2.png
+
+Reference: `leaky_ledger_front_idle.png` (its straight view), `wharf_travel.png` (colours and design only)
+
+> Same art style, outline, shading and level of detail as the reference images. Two separate pictures for a game, side by side, both seen exactly from the front, straight on, like the house front in the first reference, only slightly from above. No perspective and not turned: the left and right sides of both objects are never visible, all posts are exactly vertical, all beams, floors and roof edges are exactly horizontal, and both objects are symmetrical. Do not copy the slanted angle of the second reference, only its colours and design. Picture 1: the narrow front end of an ornate funicular railway car, dark red with brass trim: a gently curved dark red roof with a brass edge, of which a narrow strip of the top is visible, three front windows with dark glass, one round brass lamp in the middle below them, a small open front platform with a low brass railing, and a dark iron bumper beam with two round buffers at the bottom. Below it only the lower edges of two wheels, one on the left and one on the right, as far apart as the rails of a track running straight toward the viewer. The car is a little taller than wide. Picture 2: one tall timber trestle that will carry a railway track: two thick upright posts, joined by three horizontal beams with crossed braces between them, iron plates and bolts at the joints, each post standing on a grey stone block, and one wide, flat, heavy beam lying across the top. No rails, no sleepers and no track on it. The trestle is about one and a half times as tall as wide, and the gaps between its timbers are completely empty and transparent. Both objects are equally wide and stand on the same line. Light from the upper left. Transparent background, wide empty gaps around both pictures, not touching each other or running off the image. No people, no readable text, no ground, no ground shadow.
+
+In the game (`funicular_art.py`). The trestle's lower storey is taken out, or the track would hang half a screen high.
+
+## kit_posts.png
+
+Reference: `kit_signs.png`, `kit_parts.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single pieces to fix onto wooden posts, seen exactly straight on, flat, no perspective. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them. Row 1: one blank wooden direction board, its right end cut to a point; one framed city map, only faint shapes without letters; one blank sheet of official paper with a red wax seal, held by two nails; one tiny gabled shingle roof that sits on top of a post. Row 2: one blank rectangular wooden board hanging from two short iron chains; one long low horizontal wooden barrier bar; one iron bracket that joins a post to a beam; one straight upright length of heavy brass clockwork chain, repeating seamlessly from top to bottom. One single object in every cell. Light from the upper left. Transparent background. No posts, no people, no ground, no shadow outside the pieces, no readable text.
+
+In the game: the hanging board and the barrier bar, at the funicular's closed lower station.
 
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 

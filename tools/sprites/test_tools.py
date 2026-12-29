@@ -16,6 +16,7 @@ import cat_art
 import cliff_art
 import eel_lady_art
 import falls_art
+import funicular_art
 import ground_tiles
 import house_kit
 import hero_poses
@@ -445,6 +446,29 @@ class CatArt(unittest.TestCase):
             np.testing.assert_array_equal(cat[..., 3], grey[..., 3])
             np.testing.assert_array_equal(cat[eyes], grey[eyes])
             self.assertGreater(np.abs(cat - grey)[fur].max(1).mean(), 25, name)
+
+
+class Funicular(unittest.TestCase):
+    def test_the_track_repeats_and_the_wheels_stand_on_its_rails(self):
+        track = np.asarray(funicular_art.track()).astype(int)
+        # It begins in a gap between two sleepers, where only the rails are solid,
+        # and ends with a whole sleeper.
+        solid = np.where(track[0, :, 3] > 127)[0]
+        rails = [r.mean() - track.shape[1] / 2 for r in np.split(solid, np.where(np.diff(solid) > 3)[0] + 1)]
+        self.assertEqual(len(rails), 3)
+        self.assertGreater((track[-1, :, 3] > 127).mean(), 0.9)
+        car = np.asarray(funicular_art.props()["funicular_car"])
+        foot = np.where(car[funicular_art.CAR_FRAME[2] * 4 - 6, :, 3] > 127)[0] - car.shape[1] / 2
+        self.assertLess(abs(foot[foot < 0].mean() - rails[0]), 8)
+        self.assertLess(abs(foot[foot > 0].mean() - rails[-1]), 8)
+
+    def test_the_trestle_has_one_storey_and_is_open_between_its_timbers(self):
+        w, h, feet = (n * 4 for n in funicular_art.TRESTLE_FRAME)
+        trestle = np.asarray(funicular_art.props()["funicular_trestle"])
+        self.assertEqual(trestle.shape[:2], (h, w))
+        top = np.where((trestle[..., 3] > 127).any(1))[0][0]
+        self.assertEqual((feet - top) // 2, 155)  # FunicularArt.HEIGHT
+        self.assertEqual(trestle[top + 80, w // 2, 3], 0)
 
 
 class BuildArt(unittest.TestCase):
