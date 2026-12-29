@@ -90,7 +90,7 @@ func step(delta: float, figures: Dictionary[int, Vector2], jumped_in: bool = tru
 			waders[id] = w
 			if jumped_in:
 				add_ring(at, 1.0)
-				_splash(w, Vector2.ZERO, 6)
+				_splash(w, Vector2.ZERO, 6, w.at)
 		_wade(w, at, delta)
 
 
@@ -123,7 +123,7 @@ func _wade(w: Wader, to: Vector2, delta: float) -> void:
 	var side: float = FOOT_SIDE if w.steps % 2 == 0 else -FOOT_SIDE
 	var rush: bool = w.speed > RUSH
 	add_ring(to + dir.orthogonal() * side, 1.0 if rush else 0.75)
-	_splash(w, dir, 7 if rush else 3)
+	_splash(w, dir, 7 if rush else 3, w.at)
 
 
 ## A new ring at [param at]; a full one has strength 1.
@@ -133,13 +133,20 @@ func add_ring(at: Vector2, strength: float) -> void:
 	rings.append(Ring.new(at, strength))
 
 
+## Drops fly up at [param at], from what the figure [param id] does there.
+func splash_at(id: int, at: Vector2, count: int) -> void:
+	var w: Wader = waders.get(id)
+	if w != null:
+		_splash(w, Vector2.ZERO, count, at)
+
+
 ## Drops fly up and out, more of them the way the figure goes.
-func _splash(w: Wader, dir: Vector2, count: int) -> void:
+func _splash(w: Wader, dir: Vector2, count: int, at: Vector2) -> void:
 	for i: int in count:
 		var out: Vector2 = Vector2.from_angle(TAU * _spread(0.618034))
 		out.y *= 0.6
 		var push: float = 18.0 + 26.0 * _spread(0.754878)
-		w.drops.append(Drop.new(w.at + out * 7.0, out * push + dir * 30.0,
+		w.drops.append(Drop.new(at + out * 7.0, out * push + dir * 30.0,
 			55.0 + 45.0 * _spread(0.569840), 1.0 + 1.1 * _spread(0.324718)))
 		_count += 1
 

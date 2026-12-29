@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The parts of the eel lady's catch that are not figures (Eel Lady Plan,
-part 1): the river fish, her basket on the ground, and the front of the basket
+part 1): the river fish, the same fish hanging in her hands, her basket on the ground, and the front of the basket
 on her head, which hides the lower half of the fish that lie in it; and (part 2)
 her net in the air.
 
@@ -29,6 +29,11 @@ DETAIL = 4
 FISH = {"fish_eel": 104, "fish_trout": 96, "fish_roach": 44}
 WAYS = ("right", "left", "up", "down")
 FISH_FRAME = 32 * DETAIL
+# The fish out of the water (fish_held.png), a row each: where she grips them,
+# as a share of their length, and where that is in the frame.
+HELD = ("fish_eel", "fish_trout", "fish_roach")
+GRIP = 0.2
+GRIP_AT = (64, 40)
 EEL_GAMMA = 0.62      # under 1 is lighter; the dark back gains the most
 
 # The basket on her head, in picture px of the game's strips.
@@ -123,6 +128,23 @@ def fish(name):
     return out
 
 
+def held(name):
+    """3 pictures: hanging, and struggling to either side. The place where she
+    grips the fish is the same in all of them."""
+    sheet = np.asarray(Image.open(SOURCE / "fish_held.png").convert("RGBA"))
+    row = sprite_cleanup.slice_sheet(sheet)[HELD.index(name)]
+    long = row[0][3] - row[0][1]
+    out = Image.new("RGBA", (3 * FISH_FRAME, FISH_FRAME))
+    for i, (x0, y0, x1, y1) in enumerate(row):
+        small = sprite_cleanup.shrink_soft(sheet[y0:y1, x0:x1], long / FISH[name])
+        down = round(GRIP * FISH[name])
+        xs = np.where(small[down - 1:down + 2, :, 3].max(0) > 127)[0]
+        at = (i * FISH_FRAME + GRIP_AT[0] - round((xs[0] + xs[-1] + 1) / 2), GRIP_AT[1] - down)
+        assert at[0] >= i * FISH_FRAME and at[0] + small.shape[1] <= (i + 1) * FISH_FRAME, name
+        out.paste(Image.fromarray(small), at)
+    return out
+
+
 def ground_basket():
     """The whole basket, and only what is in front of the fish in it."""
     x0, y0, x1, y1 = GROUND
@@ -170,6 +192,7 @@ def build(people):
     out = {}
     for name in FISH:
         out[name] = {"swim_" + way: strip for way, strip in fish(name).items()}
+        out[name]["held"] = held(name)
     out["eel_basket"] = ground_basket()
     out["eel_net"] = {"idle": flying_net()}
     walks = people / "eel_seller_empty"
@@ -179,7 +202,7 @@ def build(people):
 
 
 def sources():
-    return ["source/%s.png" % n for n in list(FISH) + ["eel_seller_catch", "eel_seller_net"]]
+    return ["source/%s.png" % n for n in list(FISH) + ["eel_seller_catch", "eel_seller_net", "fish_held"]]
 
 
 def main():

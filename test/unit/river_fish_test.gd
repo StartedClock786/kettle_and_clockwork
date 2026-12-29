@@ -153,5 +153,5 @@ func test_they_have_different_sizes_and_a_trout_is_longer_than_a_roach() -> void
 			sizes.get_or_add(f.kind, []).append(f.size)
 	for kind: StringName in sizes:
 		assert_float(sizes[kind].max() - sizes[kind].min()).is_greater(0.3)
-	assert_float(CitizenCatch.FISH[FishCatch.TROUT][0] * sizes[FishCatch.TROUT].min()) \
-		.is_greater(CitizenCatch.FISH[FishCatch.ROACH][0] * sizes[FishCatch.ROACH].max())
+	assert_float(CitizenCatch.LENGTH[FishCatch.TROUT] * sizes[FishCatch.TROUT].min()) \
+		.is_greater(CitizenCatch.LENGTH[FishCatch.ROACH] * sizes[FishCatch.ROACH].max())

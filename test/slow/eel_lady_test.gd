@@ -136,6 +136,10 @@ func test_the_place_is_right() -> void:
 	var at: Vector2 = _her.brain.waypoints[c.stop_index]
 	assert_float(RiverCourse.inside(at)).is_greater(RiverArt.WET)
 	assert_float(RiverCourse.inside(at + CitizenCatch.BASKET_AT)).is_less(0.0)
+	# Her hands go into open water, not into the foam at the bank.
+	for pose: StringName in CitizenCatch.UNDER:
+		for hand: Vector2 in CitizenCatch.UNDER[pose]:
+			assert_float(RiverCourse.inside(at + hand / ArtCatalog.DETAIL)).is_greater(20.0)
 	assert_float(at.distance_to(_her.brain.waypoints[0])).is_less(400.0)
 	for cluster: EncounterCluster in _router.current_region().clusters():
 		if cluster.is_patrol():
