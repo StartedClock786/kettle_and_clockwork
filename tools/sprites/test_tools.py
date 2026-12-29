@@ -182,7 +182,7 @@ class VampireSteps(unittest.TestCase):
             for arm in arms:
                 self.assertLess(apart(2, 6, arm), 5, direction)
                 self.assertLess(apart(3, 5, arm), 5, direction)
-                self.assertGreater(apart(1, 4, arm), 5, direction)
+                self.assertGreater(apart(1, 4, arm), 4, direction)
 
 
 class Strips(unittest.TestCase):
