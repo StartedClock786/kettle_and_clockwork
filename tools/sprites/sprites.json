@@ -500,14 +500,15 @@
         16
       ],
       "anchor_y": 60,
-      "mirror": true,
       "attack_anims": [
         "shoot_right",
         "shoot_down",
         "shoot_up",
         "dash_down",
         "dash_up",
-        "dash_right"
+        "dash_right",
+        "shoot_left",
+        "dash_left"
       ],
       "sheets": [
         {
@@ -519,7 +520,66 @@
           "rows": [
             "walk_down",
             "walk_up",
+            "x_old_walk_right"
+          ],
+          "remove_shadow": false
+        },
+        {
+          "file": "source/gunslinger_walk.png",
+          "ref": [
+            2,
+            0
+          ],
+          "ref_pose_factor": 0.975,
+          "rows": [
+            "x_down",
+            "x_up",
+            [
+              "idle_right",
+              "x_step",
+              "x_step"
+            ]
+          ],
+          "remove_shadow": false
+        },
+        {
+          "file": "source/gunslinger_walk_right_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "rows": [
+            "walk_right",
             "walk_right"
+          ],
+          "align": true,
+          "remove_shadow": false
+        },
+        {
+          "file": "source/gunslinger_walk_left_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "rows": [
+            "walk_left",
+            "walk_left"
+          ],
+          "align": true,
+          "remove_shadow": false
+        },
+        {
+          "file": "source/gunslinger_left_poses.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            [
+              "idle_left",
+              "shoot_left",
+              "dash_left"
+            ]
           ],
           "remove_shadow": false
         },

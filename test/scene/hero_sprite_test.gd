@@ -174,6 +174,35 @@ func test_a_pose_without_art_falls_back_to_walking() -> void:
 	assert_str(s.animation).is_equal("walk_right")
 
 
+## The revolver is in his right hand from both sides, so nothing is flipped, and
+## the six steps of a side walk are six pictures.
+func test_the_gunslingers_sides_are_drawn_and_his_feet_keep_pace() -> void:
+	var s: HeroSprite = _sprite(&"gunslinger")
+	for way: String in ["right", "left"]:
+		var dir: Vector2 = Vector2.RIGHT if way == "right" else Vector2.LEFT
+		for speed: float in [95.0, 190.0]:
+			s.update_pose(dir * speed)
+			assert_str(s.animation).is_equal("walk_" + way)
+			assert_int(s.sprite_frames.get_frame_count(s.animation)).is_equal(6)
+			var rounds: float = s.speed_scale * ArtCatalog.WALK_FPS / 6.0
+			assert_float(speed / rounds).is_equal_approx(ArtCatalog.GUNSLINGER_STRIDE, 0.01)
+		assert_bool(s.flip_h).is_false()
+		s.update_pose(Vector2.ZERO)
+		assert_str(s.animation).is_equal("idle_" + way)
+		assert_bool(s.flip_h).is_false()
+		var image: Image = ArtCatalog.strip(&"gunslinger", StringName("walk_" + way)).get_image()
+		var w: int = image.get_width() / 6
+		var pictures: Dictionary = {}
+		for i: int in 6:
+			pictures[image.get_region(Rect2i(i * w, 0, w, image.get_height())).get_data()] = true
+		assert_int(pictures.size()).is_equal(6)
+	# His front walk has no stride and plays as before, from its first picture.
+	s.update_pose(Vector2(0, 190))
+	assert_str(s.animation).is_equal("walk_down")
+	assert_float(s.speed_scale).is_equal(1.0)
+	assert_int(s.frame).is_equal(0)
+
+
 # --- on the player ---
 
 func test_player_shows_the_brute_sprite_and_hides_it_for_a_gunslinger_without_art() -> void:
