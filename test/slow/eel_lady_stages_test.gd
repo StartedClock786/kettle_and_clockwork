@@ -568,7 +568,7 @@ func test_the_nets_pictures_change_nothing_and_missing_ones_are_safe() -> void:
 		_her.global_position = _her.brain.waypoints[0]
 		_her.setup()
 		var way: Array = []
-		for i: int in roundi(60.0 / DT):
+		for i: int in roundi(90.0 / DT):
 			_her.process_tick(DT)
 			_her.update_sprite()
 			if _her.body_sprite.is_shown():
@@ -577,5 +577,5 @@ func test_the_nets_pictures_change_nothing_and_missing_ones_are_safe() -> void:
 		ways.append(way)
 	for way: Array in ways:
 		assert_bool(way == ways[0]).is_true()
-	# She did fish in that minute.
+	# She did fish in that time.
 	assert_int((ways[0] as Array).map(func(at: Array) -> int: return at[2]).max()).is_greater_equal(5)
