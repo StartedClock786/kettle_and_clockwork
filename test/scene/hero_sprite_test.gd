@@ -144,6 +144,17 @@ func test_the_vampire_sets_off_turns_and_keeps_pace() -> void:
 	assert_str(s.animation).is_equal("idle_down")
 
 
+## To the side both her steps have the same outline, so at full speed the legs
+## must stay slow enough to follow (user, 29 Dec 2026: too fast, a moonwalk).
+func test_the_vampires_side_steps_are_slow_enough_to_follow() -> void:
+	var s: HeroSprite = _sprite(&"vampire")
+	var speed: float = Tuning.hero(&"vampire").move_speed
+	for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+		s.update_pose(dir * speed)
+		var steps: float = s.speed_scale * ArtCatalog.WALK_FPS / 3.0
+		assert_float(steps).is_between(2.5, 3.6)
+
+
 func test_the_brute_keeps_pace_sideways_and_stands_in_his_own_picture() -> void:
 	var s: HeroSprite = _sprite(&"brute")
 	for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:

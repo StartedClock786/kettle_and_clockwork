@@ -47,6 +47,10 @@ const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
 const PEOPLE_STRIDE: float = 64.0
 ## Twice the distance between the Vampire's feet when both are on the ground.
 const VAMPIRE_STRIDE: float = 68.0
+## Her walks to the side go further in a round than her feet do. At her speed 68
+## is 5 steps a second, and from the side both steps have the same outline: with
+## the camera on her that flickered and looked like walking backwards.
+const VAMPIRE_SIDE_STRIDE: float = 102.0
 
 ## Wired in, but not painted yet: they show their placeholder until the sheet is
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
@@ -73,7 +77,11 @@ const TABLE: Dictionary = {
 	},
 	&"vampire": {
 		"path": "res://assets/heroes/vampire/vampire_", "view": FOUR, "head": 50,
-		"base": &"walk_down", "stride": VAMPIRE_STRIDE,
+		"base": &"walk_down",
+		"stride": {
+			&"walk_down": VAMPIRE_STRIDE, &"walk_up": VAMPIRE_STRIDE,
+			&"walk_right": VAMPIRE_SIDE_STRIDE, &"walk_left": VAMPIRE_SIDE_STRIDE,
+		},
 		"anims": {
 			&"walk_down": [6, 64, WALK_FPS, true],
 			&"walk_up": [6, 64, WALK_FPS, true],
