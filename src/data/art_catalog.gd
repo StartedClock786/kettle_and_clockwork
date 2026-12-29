@@ -20,7 +20,8 @@ extends RefCounted
 ## - optional "shadow": the ground shadow's radii in world px.
 ## - optional "stride": world px walked in one round of the walk. The walk then
 ##   keeps pace with the figure's speed; without it, it always plays at its fps.
-##   Such a walk is drawn stand, step, stand, other step.
+##   Such a walk is drawn stand, step, stand, other step; a figure with idle
+##   pictures of its own has only steps in it.
 ## - optional "textures": animation name -> Texture2D, in place of files
 ##   (tests).
 
@@ -40,6 +41,8 @@ const FEET: int = 60
 const SHADOW: Vector2 = Vector2(24.0, 7.0)
 const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
 const PEOPLE_STRIDE: float = 64.0
+## Twice the distance between the Vampire's feet when both are on the ground.
+const VAMPIRE_STRIDE: float = 68.0
 
 ## Wired in, but not painted yet: they show their placeholder until the sheet is
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
@@ -63,12 +66,16 @@ const TABLE: Dictionary = {
 	},
 	&"vampire": {
 		"path": "res://assets/heroes/vampire/vampire_", "view": FOUR, "head": 50,
-		"base": &"walk_down",
+		"base": &"walk_down", "stride": VAMPIRE_STRIDE,
 		"anims": {
-			&"walk_down": [3, 64, WALK_FPS, true],
-			&"walk_up": [3, 64, WALK_FPS, true],
-			&"walk_right": [3, 64, WALK_FPS, true],
-			&"walk_left": [3, 64, WALK_FPS, true],
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [6, 64, WALK_FPS, true],
+			&"walk_left": [6, 64, WALK_FPS, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
 			&"dash_down": [1, 96, 1.0, false],
 			&"dash_up": [1, 96, 1.0, false],
 			&"dash_right": [1, 96, 1.0, false],
@@ -701,10 +708,16 @@ static func walk_pace(id: StringName, anim: StringName, speed: float) -> float:
 	return speed / stride * float(spec[0]) / float(spec[2])
 
 
-## True when the first picture of the walk of [param id] is the standing one
-## (the walks with a stride), so setting off must skip it.
-static func walk_starts_standing(id: StringName) -> bool:
+## True when the walk of [param id] keeps pace with its speed.
+static func has_stride(id: StringName) -> bool:
 	return entry(id).get("stride", 0.0) > 0.0
+
+
+## True when the first picture of the walk of [param id] is the standing one
+## (the walks with a stride, unless standing is drawn by itself), so setting off
+## must skip it.
+static func walk_starts_standing(id: StringName) -> bool:
+	return has_stride(id) and not (entry(id)["anims"] as Dictionary).has(&"idle_down")
 
 
 static func shadow(id: StringName) -> Vector2:

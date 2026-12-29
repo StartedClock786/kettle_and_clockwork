@@ -222,11 +222,11 @@ func _play_walk(moving: bool) -> void:
 ## it sets off with the step after it, so the feet do not drag, and a turn
 ## while walking goes on where the last direction was.
 func _start_walk(anim: StringName) -> void:
-	var step: int = 1
+	var step: int = 1 if ArtCatalog.walk_starts_standing(art_id) else 0
 	var progress: float = 0.0
 	if is_playing() and String(animation).begins_with("walk"):
 		step = frame
 		progress = frame_progress
 	play(anim)
-	if ArtCatalog.walk_starts_standing(art_id):
+	if ArtCatalog.has_stride(art_id):
 		set_frame_and_progress(step, progress)

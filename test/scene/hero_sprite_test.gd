@@ -85,7 +85,7 @@ func test_standing_holds_the_first_frame_of_the_last_facing() -> void:
 	var s: HeroSprite = _sprite(&"vampire")
 	s.update_pose(Vector2(150, 0))
 	s.update_pose(Vector2.ZERO)
-	assert_str(s.animation).is_equal("walk_right")
+	assert_str(s.animation).is_equal("idle_right")
 	assert_bool(s.is_playing()).is_false()
 	assert_int(s.frame).is_equal(0)
 
@@ -109,7 +109,37 @@ func test_after_a_pose_the_hero_keeps_facing_that_way() -> void:
 	s.update_pose(Vector2.ZERO, &"claw", Vector2.UP)
 	assert_str(s.animation).is_equal("claw_up")
 	s.update_pose(Vector2.ZERO)
-	assert_str(s.animation).is_equal("walk_up")
+	assert_str(s.animation).is_equal("idle_up")
+
+
+## Her six pictures are two steps: the second is never a copy of the first.
+func test_the_vampires_walk_has_six_different_pictures() -> void:
+	for way: String in ["down", "up", "right", "left"]:
+		var image: Image = ArtCatalog.strip(&"vampire", StringName("walk_" + way)).get_image()
+		var w: int = image.get_width() / 6
+		var seen: Array[PackedByteArray] = []
+		for i: int in 6:
+			var data: PackedByteArray = image.get_region(Rect2i(i * w, 0, w, image.get_height())).get_data()
+			assert_bool(seen.has(data)).override_failure_message("%s %d" % [way, i]).is_false()
+			seen.append(data)
+
+
+## Standing is drawn by itself, so the walk begins with its first step, keeps
+## its step round a corner, and its feet keep pace with the ground.
+func test_the_vampire_sets_off_turns_and_keeps_pace() -> void:
+	var s: HeroSprite = _sprite(&"vampire")
+	s.update_pose(Vector2(175, 0))
+	assert_int(s.frame).is_equal(0)
+	s.set_frame_and_progress(4, 0.5)
+	s.update_pose(Vector2(0, 175))
+	assert_str(s.animation).is_equal("walk_down")
+	assert_int(s.frame).is_equal(4)
+	for speed: float in [60.0, 175.0]:
+		s.update_pose(Vector2(0, speed))
+		var rounds: float = s.speed_scale * ArtCatalog.WALK_FPS / 6.0
+		assert_float(speed / rounds).is_equal_approx(ArtCatalog.VAMPIRE_STRIDE, 0.01)
+	s.update_pose(Vector2.ZERO)
+	assert_str(s.animation).is_equal("idle_down")
 
 
 func test_a_pose_without_art_falls_back_to_walking() -> void:
