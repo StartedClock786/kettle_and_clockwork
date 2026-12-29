@@ -21,7 +21,8 @@ extends RefCounted
 ## - optional "stride": world px walked in one round of the walk. The walk then
 ##   keeps pace with the figure's speed; without it, it always plays at its fps.
 ##   Such a walk is drawn stand, step, stand, other step; a figure with idle
-##   pictures of its own has only steps in it.
+##   pictures of its own has only steps in it. Or walk name -> px, when only some
+##   walks keep pace: the others play at their fps.
 ## - optional "textures": animation name -> Texture2D, in place of files
 ##   (tests).
 
@@ -43,6 +44,9 @@ const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
 const PEOPLE_STRIDE: float = 64.0
 ## Twice the distance between the Vampire's feet when both are on the ground.
 const VAMPIRE_STRIDE: float = 68.0
+## The Gunslinger's side walks. Longer than his feet are apart (60), so that he
+## takes as many steps a second as the Vampire although he is faster.
+const GUNSLINGER_STRIDE: float = 74.0
 
 ## Wired in, but not painted yet: they show their placeholder until the sheet is
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
@@ -86,15 +90,19 @@ const TABLE: Dictionary = {
 			&"claw_left": [1, 96, 1.0, false],
 		},
 	},
+	# His sides are drawn one by one: the revolver stays in his right hand.
 	&"gunslinger": {
 		"path": "res://assets/heroes/gunslinger/gunslinger_", "view": FOUR, "head": 48,
 		"base": &"walk_down",
+		"stride": {&"walk_right": GUNSLINGER_STRIDE, &"walk_left": GUNSLINGER_STRIDE},
 		"anims": {
 			&"walk_down": [3, 64, WALK_FPS, true],
 			&"walk_up": [3, 64, WALK_FPS, true],
-			&"walk_right": [3, 64, WALK_FPS, true],
-			&"walk_left": [3, 64, WALK_FPS, true],
+			&"walk_right": [6, 64, WALK_FPS, true],
+			&"walk_left": [6, 64, WALK_FPS, true],
 			&"idle_down": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
 			&"shoot_down": [1, 96, 1.0, false],
 			&"shoot_up": [1, 96, 1.0, false],
 			&"shoot_right": [1, 96, 1.0, false],
@@ -636,23 +644,29 @@ static func feet(id: StringName) -> int:
 ## How fast the walk [param anim] of [param id] plays at [param speed] (world
 ## px/s), as a share of its fps.
 static func walk_pace(id: StringName, anim: StringName, speed: float) -> float:
-	var stride: float = entry(id).get("stride", 0.0)
+	var stride: float = stride_of(id, anim)
 	if stride <= 0.0:
 		return 1.0
 	var spec: Array = (entry(id)["anims"] as Dictionary).get(anim, [1, 0, 1.0, true])
 	return speed / stride * float(spec[0]) / float(spec[2])
 
 
-## True when the walk of [param id] keeps pace with its speed.
-static func has_stride(id: StringName) -> bool:
-	return entry(id).get("stride", 0.0) > 0.0
+## World px walked in one round of the walk [param anim], or 0 when it has none.
+static func stride_of(id: StringName, anim: StringName) -> float:
+	var stride: Variant = entry(id).get("stride", 0.0)
+	return (stride as Dictionary).get(anim, 0.0) if stride is Dictionary else stride
+
+
+## True when the walk [param anim] of [param id] keeps pace with its speed.
+static func has_stride(id: StringName, anim: StringName) -> bool:
+	return stride_of(id, anim) > 0.0
 
 
 ## True when the first picture of the walk of [param id] is the standing one
 ## (the walks with a stride, unless standing is drawn by itself), so setting off
 ## must skip it.
 static func walk_starts_standing(id: StringName) -> bool:
-	return has_stride(id) and not (entry(id)["anims"] as Dictionary).has(&"idle_down")
+	return entry(id).has("stride") and not (entry(id)["anims"] as Dictionary).has(&"idle_down")
 
 
 static func shadow(id: StringName) -> Vector2:

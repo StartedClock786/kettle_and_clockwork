@@ -32,6 +32,11 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   **before** `build_art.py`, and only after changing it. To use a painted sheet
   instead, save it under the same name with the same layout and take its line out
   of `SHEETS` in the script.
+- `gunslinger_walk.py`: repairs the Gunslinger's side walks, where the generator
+  repeated half of the steps: the wrong pictures get the other sheet's legs,
+  flipped, and the far leg is darker. Reads
+  `source/gunslinger_walk_<side>_6_painted.png`. Run it **before** `build_art.py`,
+  and only after changing it.
 - `walk_legs.py`: gives three pictures of the Walker's front and back walks the
   right foot, by mirroring the legs of another picture. Reads the painted sheets
   `source/walker_walk_down_painted.png` and `..._up_painted.png`. Run it **before**
