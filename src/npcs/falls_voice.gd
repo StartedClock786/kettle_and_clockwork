@@ -193,7 +193,7 @@ func _show_body() -> void:
 	# A dark shape through the water, himself once it is dry.
 	body.self_modulate = Color.WHITE if falls.is_dry() else SHADE
 	falls.art.figure.queue_redraw()
-	falls.art.show_shape(body if is_present() else null)
+	falls.art.set_occupant(body if is_present() else null)
 
 
 ## His tiny round table, on the figure's node: beside him, once it is dry.

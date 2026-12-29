@@ -204,19 +204,20 @@ func test_the_arms_and_the_pool_keep_their_water_when_the_middle_stops() -> void
 			assert_bool(river.is_wet(at)).override_failure_message(str(at)).is_false()
 
 
-## The boulder shows only when the mill's water no longer covers it, and makes way
-## for a hero behind it.
-func test_the_boulder_that_parts_the_river_shows_when_the_wheel_stops() -> void:
+## The boulder always parts the river; its foot shows when the mill's water no
+## longer covers it. It makes way for a hero behind it.
+func test_the_boulder_always_stands_there_and_dries_to_its_foot() -> void:
 	var falls: FallsCurtain = _load(false, false)
+	var stone: ActorSprite = falls.art.boulder.get_child(0) as ActorSprite
 	falls.art.refresh()
-	assert_bool(falls.art.boulder.visible).is_false()
+	assert_bool(stone.is_visible_in_tree()).is_true()
+	assert_float((stone.material as ShaderMaterial).get_shader_parameter(&"under")) \
+		.is_equal_approx(FallsArt.BOULDER_UNDER, 0.001)
 	_gs.data.set_flag(FallsCurtain.STOPPED_FLAG, true)
-	falls.step(FallsCurtain.CHANGE_TIME / 2.0)
-	falls.art.refresh()
-	assert_float(falls.art.boulder.modulate.a).is_between(0.1, 0.9)
 	falls.step(FallsCurtain.CHANGE_TIME)
 	_hero_at(Vector2(3060, 6600))
 	falls.art.refresh()
+	assert_float((stone.material as ShaderMaterial).get_shader_parameter(&"under")).is_equal(0.0)
 	assert_float(falls.art.boulder.modulate.a).is_equal(1.0)
 	# It stands on floor that is solid anyway.
 	assert_bool(_router.current_region().is_floor(Vector2i(falls.art.boulder.global_position / 32.0))).is_false()

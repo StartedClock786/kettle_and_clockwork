@@ -18,11 +18,6 @@ uniform float push = 25.0;      // how far the rock over the cell pushes an arm 
 uniform float share = 1.0;      // how much of the foam's picture it shows
 uniform float above = 1.0;      // how much shows of the part over [brim]
 uniform float brim = 0.0;
-// Someone behind the water, seen as a dark shape: his picture, and where it is.
-uniform sampler2D someone : filter_linear;
-uniform vec4 someone_at = vec4(0.0, 0.0, 1.0, 1.0);
-uniform float someone_dark = 0.0;
-
 varying vec4 tint;
 
 void vertex() {
@@ -95,10 +90,6 @@ void fragment() {
 		float over = smoothstep(lip_height * 0.62, lip_height * 0.98, p.y);
 		float light = dot(rgb, vec3(0.3, 0.6, 0.1));
 		c = mix(edge, vec4(rgb, mix(0.84, 0.98, smoothstep(0.15, 0.45, light))), over);
-		vec2 s = (p + 3.0 * (vec2(noise(p / 9.0 - vec2(0.0, t * 5.0)), 0.0) - 0.5) - someone_at.xy) / someone_at.zw;
-		if (someone_dark > 0.0 && s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0) {
-			c.rgb *= 1.0 - someone_dark * texture(someone, s).a;
-		}
 		c.a *= smoothstep(-0.5, 1.5, side - 5.5 * noise(vec2(p.y / 13.0 - t * 5.0, step(size.x * 0.5, p.x) * 20.0)));
 	}
 	c.a *= strands(p.x) * mix(above, 1.0, smoothstep(brim - 8.0, brim + 4.0, p.y));

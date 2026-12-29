@@ -37,14 +37,16 @@ const WATER_SHORT: float = 14.0
 const FOAM_SHORT: float = 5.0
 ## Where the trickles fall, from the middle, beside the door.
 const TRICKLES: Array[float] = [-56.0, 56.0, 76.0]
-## The boulder on the brink over the cell (user, 29 Dec 2026). The mill's water runs
-## over it; without that water it stands out and parts the river. Its foot is behind
-## the stones over the cell, where the floor of the next tier is solid already.
+## The boulder on the brink over the cell (user, 29 Dec 2026). It always parts the
+## river. The mill's water stands high around it and covers its foot; without that
+## water all of it shows. Its foot is behind the stones over the cell, where the
+## floor of the next tier is solid already.
 const BOULDER: StringName = &"cliff_peak_3"
 const BOULDER_LINE: float = -129.0
 const BOULDER_SIZE: float = 1.45
-## It begins to show, and stands dry, with this little water running.
-const BOULDER_FLOW := Vector2(0.75, 0.15)
+## How much of its height is under water while the wheel turns.
+const BOULDER_UNDER: float = 0.46
+const BOULDER_SHADER: Shader = preload("res://src/world/boulder.gdshader")
 ## The river parts above the cell: two arms fall beside it and always run, so the
 ## pool and the river have water while the middle is dry. How far they reach from
 ## the middle, how wide they are, and the ground they sort by (they fall over
@@ -60,8 +62,6 @@ const ARM_FOAM: float = 0.38
 ## The trickles come once this little water is left.
 const TRICKLE_FLOW: float = 0.35
 const DETAIL: float = 2.0
-## How much darker the water is over someone behind it.
-const SHAPE_DARK: float = 0.5
 const HERO := Vector2(40.0, 90.0)
 
 var falls: FallsCurtain
@@ -83,7 +83,6 @@ var occupied: bool = false
 
 var _seen: int = -1
 var _painted: bool = false
-var _shape_of: ActorSprite
 
 
 func _init(p_falls: FallsCurtain) -> void:
@@ -111,6 +110,9 @@ func _ready() -> void:
 	var stone := ActorSprite.new()
 	stone.set_art(BOULDER)
 	stone.flip_h = true
+	var wet := ShaderMaterial.new()
+	wet.shader = BOULDER_SHADER
+	stone.material = wet
 	boulder.add_child(stone)
 	add_child(boulder)
 	figure = Node2D.new()
@@ -197,26 +199,10 @@ func refresh() -> void:
 	_fade()
 
 
-## Lets [param who]'s picture show as a dark shape through the water, or no one
-## with null. He stands where [member figure] is.
-func show_shape(who: ActorSprite) -> void:
+## Someone sits behind the bars, or no one with null. The running water hides him
+## completely: nobody has seen him for 200 years (user, 29 Dec 2026).
+func set_occupant(who: ActorSprite) -> void:
 	occupied = who != null
-	var mat: ShaderMaterial = water.material as ShaderMaterial
-	if mat == null:
-		return
-	if who == null or not who.is_shown():
-		mat.set_shader_parameter(&"someone_dark", 0.0)
-		return
-	if _shape_of != who:
-		_shape_of = who
-		var image: Image = who.sprite_frames.get_frame_texture(who.animation, 0).get_image()
-		var size: Vector2 = Vector2(image.get_size()) * who.scale
-		var middle: Vector2 = figure.position + who.offset * who.scale
-		var corner: Vector2 = water.position + (water.offset - water.texture.get_size() / 2.0) * water.scale
-		var at: Vector2 = middle - size / 2.0 - corner
-		mat.set_shader_parameter(&"someone", ImageTexture.create_from_image(image))
-		mat.set_shader_parameter(&"someone_at", Vector4(at.x, at.y, size.x, size.y))
-	mat.set_shader_parameter(&"someone_dark", SHAPE_DARK)
 
 
 ## True while a hero of any player stands behind the whole of it, up on the
@@ -247,9 +233,9 @@ func _fade() -> void:
 	# Rock and water lie over each other: together they let through as much as
 	# one house does. The stone over the bars is on the rock's picture too.
 	var each: float = 1.0 - sqrt(1.0 - alpha) if falls.flow > 0.0 else alpha
-	var bare: float = smoothstep(BOULDER_FLOW.x, BOULDER_FLOW.y, falls.flow)
-	boulder.visible = bare > 0.0
-	boulder.modulate.a = bare * (alpha if boulder_hides_a_hero() else 1.0)
+	((boulder.get_child(0) as ActorSprite).material as ShaderMaterial).set_shader_parameter(
+		&"under", BOULDER_UNDER * falls.flow)
+	boulder.modulate.a = alpha if boulder_hides_a_hero() else 1.0
 	_above(rock, each if behind else 1.0)
 	_above(water, each if behind else 1.0)
 	for arm: Sprite2D in arms:
