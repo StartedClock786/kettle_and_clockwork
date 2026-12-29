@@ -143,6 +143,13 @@ func _tick() -> void:
 		fail("%d baskets in phase %d" % [c.baskets_shown(), c.rules.phase])
 
 
+## The same fish in the same places, every time.
+func _same_river() -> void:
+	var river: RiverArt = _router.current_region().get_node(^"Rivers") as RiverArt
+	river.fish.dice.seed = 11
+	river.fish.restock()
+
+
 func _until(what: Callable, longest: float = 150.0) -> void:
 	for i: int in roundi(longest / DT):
 		if what.call():
@@ -455,6 +462,7 @@ func test_the_nets_pictures_change_nothing_and_missing_ones_are_safe() -> void:
 		ArtCatalog.use(table)
 		_her.catching.rules.sell(true)
 		_her.catching.rules.dice.seed = 7
+		_same_river()
 		_her.global_position = _her.brain.waypoints[0]
 		_her.setup()
 		var way: Array = []

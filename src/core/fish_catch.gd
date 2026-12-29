@@ -17,10 +17,18 @@ extends RefCounted
 ## she empties it into the basket. Its fish are in [member in_net] from the
 ## moment it lands, and are lost only in a fright before they are in the basket.
 ##
+## No fish comes from nothing (user, 29 Dec 2026): each is one of the [member
+## river]'s. READY calls as many as she is after, they swim to [member bait], and
+## she grabs, or swings the net, only when they are there. What she then has is
+## what was there, and it is gone from the river.
+##
 ## Its dice are its own: they never touch the game's random numbers.
 
 enum Phase { NONE, PUT_DOWN, READY, REACH, GRAB, HOLD, WRIGGLE, SHOW, STOW, PICK_UP }
 
+## Where several fish gather over the spot where the net lands, one per fish.
+const GATHER: Array[Vector2] = [Vector2(-13, -5), Vector2(11, 1), Vector2(-3, 9),
+	Vector2(17, -10), Vector2(-20, 5)]
 const EEL: StringName = &"fish_eel"
 const ROACH: StringName = &"fish_roach"
 const TROUT: StringName = &"fish_trout"
@@ -51,6 +59,15 @@ var net: bool = false
 var on_ground: bool = false
 ## This trip's catching is over: the way leads home.
 var done: bool = false
+## The fish she catches from, and where her hands or her net go in. Both are told
+## by [CitizenCatch]; without a river she waits.
+var river: RiverFish = null
+var bait: Vector2
+## Where the players are: a new fish never appears before their eyes.
+var heroes: Array[Vector2] = []
+## The kinds she is after now, and the fish on their way to her.
+var wanted: Array[StringName] = []
+var called: Array[RiverFish.Fish] = []
 var dice := RandomNumberGenerator.new()
 
 
@@ -81,7 +98,11 @@ func begin(t: CitizenTuning) -> void:
 func step(delta: float, t: CitizenTuning) -> void:
 	if not is_working():
 		return
+	_lure(delta, t)
 	left -= delta
+	if left <= 0.0 and phase == _gate() and not _all_there():
+		left = 0.0  # still looking into the water
+		return
 	while left <= 0.0 and is_working():
 		var over: float = left
 		_next(t)
@@ -92,6 +113,7 @@ func step(delta: float, t: CitizenTuning) -> void:
 func startle(t: CitizenTuning) -> void:
 	if not is_working():
 		return
+	_let_go()
 	in_hand = &""
 	in_net.clear()
 	on_ground = false
@@ -102,6 +124,7 @@ func startle(t: CitizenTuning) -> void:
 ## At home: the basket is empty again, and the next trip can begin, by hand or
 ## [param with_net].
 func sell(with_net: bool = false) -> void:
+	_let_go()
 	net = with_net
 	basket.clear()
 	in_hand = &""
@@ -109,6 +132,75 @@ func sell(with_net: bool = false) -> void:
 	on_ground = false
 	phase = Phase.NONE
 	done = false
+
+
+## The party leaves the region, and the river with it: she keeps in mind what
+## she was after, and calls it again in the river she comes back to.
+func leave_river() -> void:
+	called.clear()
+	river = null
+
+
+## The last phase in which she waits for the fish.
+func _gate() -> Phase:
+	return Phase.READY if net else Phase.REACH
+
+
+func _want(t: CitizenTuning) -> void:
+	wanted.clear()
+	var count: int = dice.randi_range(t.net_min, maxi(t.net_min, t.net_max)) if net else 1
+	for i: int in count:
+		wanted.append(kind_for(dice.randf(), t))
+
+
+## The called fish come nearer. Her net's flight is part of the way.
+func _lure(delta: float, t: CitizenTuning) -> void:
+	if river == null or wanted.is_empty():
+		return
+	while called.size() < wanted.size():
+		var f: RiverFish.Fish = river.call_fish(wanted[called.size()], bait)
+		if f == null:
+			break
+		called.append(f)
+		if phase > _gate():
+			f.at = _place(called.size() - 1)  # back in the region, it was there already
+	var time: float = left
+	if not net and phase == Phase.READY:
+		time += t.catch_wait * (1.0 - WAIT_SPREAD)
+	for i: int in called.size():
+		river.lure(called[i], _place(i), time, delta)
+
+
+func _place(i: int) -> Vector2:
+	return bait + GATHER[i % GATHER.size()] if net else bait
+
+
+func _all_there() -> bool:
+	if called.is_empty() or called.size() < wanted.size():
+		return false
+	for i: int in called.size():
+		if called[i].at.distance_to(_place(i)) > RiverFish.THERE:
+			return false
+	return true
+
+
+## Out of the river, into her hands or her net: exactly the fish that came.
+func _land() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for f: RiverFish.Fish in called:
+		out.append(f.kind)
+		river.take(f, heroes)
+	called.clear()
+	wanted.clear()
+	return out
+
+
+func _let_go() -> void:
+	if river != null:
+		for f: RiverFish.Fish in called:
+			river.release(f, bait)
+	called.clear()
+	wanted.clear()
 
 
 ## The kind of fish for [param roll] (0 to 1), by the shares in [param t].
@@ -129,11 +221,14 @@ func _next(t: CitizenTuning) -> void:
 		Phase.PUT_DOWN:
 			_enter(Phase.READY, t)
 		Phase.GRAB:
+			var fish: Array[StringName] = _land()
+			if fish.is_empty():
+				_enter(Phase.READY, t)
+				return
 			if net:
-				for i: int in dice.randi_range(t.net_min, maxi(t.net_min, t.net_max)):
-					in_net.append(kind_for(dice.randf(), t))
+				in_net = fish
 			else:
-				in_hand = kind_for(dice.randf(), t)
+				in_hand = fish[0]
 			_enter(Phase.HOLD, t)
 		Phase.STOW:
 			if net:
@@ -153,6 +248,8 @@ func _next(t: CitizenTuning) -> void:
 
 func _enter(to: Phase, t: CitizenTuning) -> void:
 	phase = to
+	if to == Phase.READY:
+		_want(t)
 	if to == (Phase.HOLD if net else Phase.REACH):
 		length = t.catch_wait * dice.randf_range(1.0 - WAIT_SPREAD, 1.0 + WAIT_SPREAD)
 	else:
