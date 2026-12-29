@@ -42,8 +42,9 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   `source/citizen_*_painted.png`. Run it **before** `build_art.py`, and only after
   changing it. Who a citizen is: `CITIZEN_ART` in `tools/citadel/make_citadel.py`.
 - `vampire_steps.py`: repairs the Vampire's six-picture walks: from the side the
-  second step gets the other leg as the far one, her bow and arm are the same in
-  every picture. Reads `source/vampire_walk_*_6_painted.png`. Run it **before**
+  second step gets the other leg as the far one, her arms keep still and her hair
+  blows alike to both sides. Her bow is on the left: never seen from the right in
+  any picture. Reads `source/vampire_walk_*_6_painted.png`. Run it **before**
   `build_art.py`, and only after changing it.
 - `whipple_wave.py`: makes two more waving pictures for Coachman Whipple by swinging
   his forearm. Reads `source/whipple_painted.png`. Run it **before** `build_art.py`,

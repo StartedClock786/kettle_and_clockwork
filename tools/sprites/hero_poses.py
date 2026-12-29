@@ -11,7 +11,7 @@ It writes four sheets into source/, which sprites.json reads like any other:
                           dash down, up, right
   vampire_moves.png       standing (for size only), dash down, up / dash right,
                           left / claw down, up / claw right, left
-  vampire_walk_fixed.png  the walks, with her hair bow in every frame
+  vampire_walk_fixed.png  the walks, with her hair bow except from the right
   brute_walk_fixed.png    the walks, without steam and leftover shadow, turned
                           the same way in all frames of a direction; standing
 
@@ -247,6 +247,22 @@ def bow(here):
                                       (18, 21), (15, 26), (6, 24), (4, 14)]))
 
 
+def no_bow(im):
+    """Hair in place of the bow painted into her dash to the right: each row runs
+    from the hair behind the bow to the hair in front of it."""
+    a = np.asarray(im).astype(np.float32).copy()
+    spot = polygon(im.size, [(169, 28), (173, 22), (180, 23), (183, 28), (195, 28), (194, 34),
+                             (190, 42), (186, 46), (181, 45), (178, 42), (170, 42)])
+    for y in np.where(spot.any(1))[0]:
+        xs = np.where(spot[y])[0]
+        l, r = xs[0] - 1, xs[-1] + 1
+        behind, before = (a[y, x, :3] for x in (l - 1, r + 1))
+        for x in xs:
+            share = (x - l) / (r - l)
+            a[y, x, :3] = behind * (1 - share) + before * share
+    return Image.fromarray(a.astype(np.uint8))
+
+
 def off_the_ground(im, loose=False):
     """Takes her ground shadow away and leaves the boots, which are nearly as
     dark: the shadow is what can be reached from its rim without crossing the
@@ -272,20 +288,14 @@ def off_the_ground(im, loose=False):
 
 def vampire(here):
     knot = bow(here)
-    flip = knot.transpose(Image.FLIP_LEFT_RIGHT)
     boxes = [[(90, 10, 250, 256), (435, 10, 590, 256), (780, 10, 930, 256)],
              [(90, 266, 250, 510), (435, 266, 590, 510), (780, 266, 930, 510)],
              [(90, 522, 250, 768), (430, 522, 590, 768), (770, 522, 930, 768)],
              [(90, 778, 250, 1022), (440, 778, 600, 1022), (780, 778, 940, 1022)]]
-    # Tip of the ear in the three frames to the right; the bow sits over it.
-    ears = [(156, 562), (497, 563), (839, 563)]
     walks = []
-    for r, row in enumerate(boxes):
-        for c, box in enumerate(row):
-            im = off_the_ground(load(here, "vampire_walk.png", box))
-            if r == 2:
-                im.alpha_composite(flip, (ears[c][0] - box[0] - 4, ears[c][1] - box[1] - 23))
-            walks.append(im)
+    for row in boxes:
+        for box in row:
+            walks.append(off_the_ground(load(here, "vampire_walk.png", box)))
 
     turn = "vampire_directions.png"
     reds = [(150, 22, 30), (112, 16, 26), (70, 14, 24), (52, 30, 40)]
@@ -295,7 +305,8 @@ def vampire(here):
         (507, 540, 741, 768), (517, 795, 730, 1024))]
     claws = [off_the_ground(load(here, turn, box), True) for box in (
         (745, 10, 980, 256), (745, 266, 980, 510), (742, 540, 980, 768), (734, 795, 980, 1024))]
-    claws[2].alpha_composite(flip, (838 - 742, 552 - 540))
+    # Her bow is on the left of her head: not seen from the right (user, 29 Dec 2026).
+    dashes[0] = no_bow(dashes[0])
     claws[3].alpha_composite(knot, (838 - 734, 805 - 795))
     return walks, [[stand, dash_down(down, reds, 11), dash_up(up, reds, 12)],
                    dashes, claws[:2], claws[2:]]
