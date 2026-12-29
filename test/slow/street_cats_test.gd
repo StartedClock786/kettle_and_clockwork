@@ -120,16 +120,21 @@ func test_bob_takes_a_real_fish_and_she_catches_another() -> void:
 	bob.brain.target = 2
 	var rules: FishCatch = her.catching.rules
 	var had: int = 0
+	var sizes: Array[float] = []
 	for i: int in roundi(120.0 / DT):
 		her.process_tick(DT)
 		if not rules.is_working():
 			continue  # he comes when she is at the river
 		had = rules.basket.size()
+		sizes = rules.basket_sizes.duplicate()
 		bob.process_tick(DT)
 		if bob.brain.carrying != &"":
 			break
 	assert_str(bob.brain.carrying).is_equal("fish_roach")
 	assert_int(rules.basket.size()).is_equal(had - 1)
+	# It is the same fish, as big as it was, and the others keep their sizes.
+	assert_float(bob.fish_size).is_equal(sizes.pop_back())
+	assert_array(rules.basket_sizes).is_equal(sizes)
 	assert_float(bob.global_position.distance_to(her.catching.basket_spot())).is_less(40.0)
 	# She does not go home before the basket is full again.
 	while rules.is_working():

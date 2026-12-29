@@ -143,13 +143,14 @@ func sell(with_net: bool = false) -> void:
 
 
 ## A cat helps itself: the last [param kind] in the basket on the ground is gone,
-## and she catches another. Returns whether there was one.
-func lose(kind: StringName) -> bool:
+## and she catches another. Returns how big it was for its kind, or 0 when there
+## was none.
+func lose(kind: StringName) -> float:
 	var at: int = basket.rfind(kind)
 	if not on_ground or at < 0:
-		return false
+		return 0.0
 	basket.remove_at(at)
-	return true
+	return basket_sizes.pop_at(at)
 
 
 ## The party leaves the region, and the river with it: she keeps in mind what

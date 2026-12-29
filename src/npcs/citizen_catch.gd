@@ -239,9 +239,9 @@ func basket_spot() -> Vector2:
 	return citizen.brain.waypoints[stop_index] + BASKET_AT
 
 
-## Takes that fish out of her basket. Returns its kind, or empty.
-func rob() -> StringName:
-	return FOR_A_CAT if can_be_robbed() and rules.lose(FOR_A_CAT) else &""
+## Takes that fish out of her basket. Returns how big it is for its kind, or 0.
+func rob() -> float:
+	return rules.lose(FOR_A_CAT) if can_be_robbed() else 0.0
 
 
 func is_working() -> bool:

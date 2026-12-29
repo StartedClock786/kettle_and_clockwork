@@ -37,6 +37,9 @@ var body_sprite: ActorSprite
 var mouse_sprite: ActorSprite = null
 var toy_sprite: ActorSprite = null
 
+## How big the fish in its mouth is for its kind ([member RiverFish.Fish.size]).
+var fish_size: float = 1.0
+
 var _fish: Node2D
 
 
@@ -118,7 +121,8 @@ func process_tick(delta: float) -> void:
 		Tuning.citizens.scatter_radius, Tuning.citizens.calm_time))
 	velocity = (global_position - from) / delta if delta > 0.0 else Vector2.ZERO
 	if brain.at_basket:
-		brain.take_fish(her.rob() if her != null else &"")
+		fish_size = her.rob() if her != null else 0.0
+		brain.take_fish(CitizenCatch.FOR_A_CAT if fish_size > 0.0 else &"")
 	_show(heroes, delta)
 
 
@@ -201,7 +205,7 @@ func _draw_fish() -> void:
 		# It lies before the cat, head first; from there it gets less.
 		var gone: float = FISH_MIDDLE.y - FISH_LONG / 2.0 + FISH_LONG * brain.eaten()
 		var rest := Rect2(0.0, gone, whole.size.x, whole.size.y - gone)
-		_fish.draw_set_transform(Vector2(MEAL.x * side, MEAL.y), -PI / 2.0 * side, Vector2(side, 1.0))
+		_fish.draw_set_transform(Vector2(MEAL.x * side, MEAL.y), -PI / 2.0 * side, Vector2(side, 1.0) * fish_size)
 		_fish.draw_texture_rect_region(tex, Rect2(rest.position - FISH_MIDDLE - Vector2(0.0, FISH_LONG * brain.eaten()),
 			rest.size), rest)
 	else:
@@ -210,6 +214,6 @@ func _draw_fish() -> void:
 		if body_sprite.facing == &"down" or body_sprite.facing == &"up":
 			at = MOUTH_DOWN if body_sprite.facing == &"down" else MOUTH_UP
 			turn = -PI / 2.0
-		_fish.draw_set_transform(Vector2(at.x * side, at.y), turn * side, Vector2(side, 1.0))
+		_fish.draw_set_transform(Vector2(at.x * side, at.y), turn * side, Vector2(side, 1.0) * fish_size)
 		_fish.draw_texture(tex, -FISH_MIDDLE)
 	_fish.draw_set_transform(Vector2.ZERO)
