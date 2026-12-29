@@ -22,7 +22,8 @@
         "punch_down",
         "punch_up",
         "punch_right",
-        "punch_left"
+        "punch_left",
+        "x_punch_left"
       ],
       "sheets": [
         {
@@ -34,9 +35,115 @@
           "rows": [
             "walk_down",
             "walk_up",
+            "x_side_right",
+            "x_side_left",
+            "idle_down"
+          ],
+          "remove_shadow": false
+        },
+        {
+          "file": "source/brute_sides.png",
+          "ref": [
+            0,
+            1
+          ],
+          "rows": [
+            "walk_right",
             "walk_right",
             "walk_left",
-            "idle_down"
+            "walk_left"
+          ],
+          "remove_shadow": false,
+          "anchor": [
+            [
+              [
+                210.6
+              ],
+              [
+                626.6
+              ],
+              [
+                1042.6
+              ]
+            ],
+            [
+              [
+                210.6
+              ],
+              [
+                626.6
+              ],
+              [
+                1042.6
+              ]
+            ],
+            [
+              [
+                203.1
+              ],
+              [
+                619.1
+              ],
+              [
+                1035.1
+              ]
+            ],
+            [
+              [
+                203.1
+              ],
+              [
+                619.1
+              ],
+              [
+                1035.1
+              ]
+            ]
+          ],
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 386
+        },
+        {
+          "file": "source/brute_stand.png",
+          "ref": [
+            0,
+            0
+          ],
+          "rows": [
+            [
+              "idle_right",
+              "idle_left"
+            ]
+          ],
+          "anchor": [
+            [
+              [
+                210.6
+              ],
+              [
+                619.1
+              ]
+            ]
+          ],
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 386
+        },
+        {
+          "file": "source/brute_punch_left_new.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 0.92,
+          "rows": [
+            "punch_left"
           ],
           "remove_shadow": false
         },
@@ -79,7 +186,7 @@
             ],
             [
               "x_idle_left",
-              "punch_left",
+              "x_punch_left",
               "x_step_left"
             ]
           ],

@@ -22,6 +22,7 @@ import people_steps
 import sprite_cleanup
 import vampire_steps
 import walker_f_steps
+import brute_steps
 import whipple_wave
 
 HERE = Path(__file__).resolve().parent
@@ -224,6 +225,13 @@ class VampireSteps(unittest.TestCase):
                                            "far arm": (145, 115, 172, 158)}.items():
                 d = np.abs(pic[y0:y1, x0:x1] - pics[1][y0:y1, x0:x1]).mean()
                 self.assertLess(d, 4, f"{part}, picture {i + 1}")
+
+
+class BruteSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, picture in brute_steps.made().items():
+            with Image.open(brute_steps.SOURCE / name) as there:
+                np.testing.assert_array_equal(np.asarray(picture), np.asarray(there), name)
 
 
 class Strips(unittest.TestCase):
