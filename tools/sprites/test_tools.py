@@ -385,6 +385,26 @@ class EelLadyArt(unittest.TestCase):
             self.assertLess(np.abs(old[70:].astype(int) - new[70:].astype(int)).mean(), 8.0, way)
         self.assertAlmostEqual(height(frame("eel_seller_catch/eel_seller_catch_idle.png")), 176, delta=2)
 
+    def test_with_her_hands_in_the_water_she_is_the_same_woman(self):
+        folder = HERE.parents[1] / "assets" / "people" / "eel_seller_catch"
+
+        def scarf(name):
+            a = np.asarray(Image.open(folder / f"eel_seller_catch_{name}.png")).astype(int)
+            rows = np.where(((a[..., 3] > 200) & (a[..., 2] > a[..., 0] * 1.25) & (a[..., 2] > 70)).any(1))[0]
+            return rows[-1] - rows[0]
+        for name in ("dip", "snatch", "rise"):
+            self.assertAlmostEqual(scarf(name), scarf("idle"), delta=4)
+
+    def test_a_held_fish_is_as_long_as_the_swimming_one_and_hangs_from_one_place(self):
+        for name, long in eel_lady_art.FISH.items():
+            strip = np.asarray(eel_lady_art.held(name))[..., 3] > 127
+            rows = np.where(strip[:, :128].any(1))[0]
+            self.assertAlmostEqual(rows[-1] + 1 - rows[0], long, delta=2)
+            x, y = eel_lady_art.GRIP_AT
+            for i in range(3):
+                cols = np.where(strip[y, i * 128:(i + 1) * 128])[0]
+                self.assertAlmostEqual((cols[0] + cols[-1] + 1) / 2, x, delta=2)
+
     def test_the_rim_is_the_front_of_the_basket_on_her_head(self):
         props = HERE.parents[1] / "assets"
         for way in eel_lady_art.WAYS:

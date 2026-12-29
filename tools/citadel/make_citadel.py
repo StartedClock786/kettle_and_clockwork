@@ -778,7 +778,7 @@ def at_door(iid, secs):
 # Where the eel-monger stands in the shallow river to catch fish (Eel Lady
 # Plan, part 1): her feet in the water, straight down from her door, with
 # dry ground behind her for the basket (CitizenCatch.BASKET_AT).
-CATCH_SPOT = (7024, 6734)
+CATCH_SPOT = (7024, 6742)
 # Their daily rounds (user, 28 Dec 2026: "less random"): citizen id -> stops
 # (x, y, seconds, where they look), walked in order and from the last back to
 # the first. Between two stops they walk along the street and then across it,

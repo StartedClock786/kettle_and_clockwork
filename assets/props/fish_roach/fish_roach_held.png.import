@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2ntwv3m1dhqv"
-path="res://.godot/imported/eel_seller_catch_grab.png-606934662f2db28d9cf710664f10d6e4.ctex"
+uid="uid://duvs1x6un02fm"
+path="res://.godot/imported/fish_roach_held.png-a557b002a7506be0f9b998c00c293315.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/people/eel_seller_catch/eel_seller_catch_grab.png"
-dest_files=["res://.godot/imported/eel_seller_catch_grab.png-606934662f2db28d9cf710664f10d6e4.ctex"]
+source_file="res://assets/props/fish_roach/fish_roach_held.png"
+dest_files=["res://.godot/imported/fish_roach_held.png-a557b002a7506be0f9b998c00c293315.ctex"]
 
 [params]
 
