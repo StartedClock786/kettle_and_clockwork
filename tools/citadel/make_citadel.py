@@ -776,9 +776,19 @@ def at_door(iid, secs):
 
 
 # Where the eel-monger stands in the shallow river to catch fish (Eel Lady
-# Plan, part 1): her feet in the water, straight down from her door, with
-# dry ground behind her for the basket (CitizenCatch.BASKET_AT).
-CATCH_SPOT = (7024, 6742)
+# Plan, part 1): her feet in the water where the bank comes close behind
+# her, so that the basket stands dry (CitizenCatch.BASKET_AT).
+CATCH_SPOT = (6920, 6732)
+# Where she stands at her rack (Eel Lady Plan, section 13), and the ways there:
+# stops of her round only while she has a net, put in behind her step and behind
+# her breather on the quay. RACK_INSTEAD are the corners they replace.
+RACK_SPOT = (6825, 6436)
+RACK_CITIZEN = "citadel_citizen_03"
+RACK_WAYS = {
+    (7024, 6470): [(6825, 6470, 0, ""), RACK_SPOT + (0.3, "right"), (6825, 6470, 0, ""), (7024, 6470, 0, "")],
+    (6920, 6530): [(6825, 6530, 0, ""), RACK_SPOT + (0.3, "right"), (6825, 6470, 0, ""), (7024, 6470, 0, "")],
+}
+RACK_INSTEAD = [(7024, 6530)]
 # Their daily rounds (user, 28 Dec 2026: "less random"): citizen id -> stops
 # (x, y, seconds, where they look), walked in order and from the last back to
 # the first. Between two stops they walk along the street and then across it,
@@ -793,7 +803,7 @@ CITIZEN_ROUNDS = {
     "citadel_citizen_02": [at_door("customs_house", 8), (3900, 7060, 3, "down"), (3640, 7060, 5, "left"), (3640, 7240, 4, "down"), (4200, 7240, 5, "right")],
     # The eel-monger: her shop, her step, the river, where she catches fish by
     # hand (CITIZEN_CATCH), a breather on the quay, home to sell.
-    "citadel_citizen_03": [at_door("eel_mongers_shack", 14), (7024, 6470, 3, "down"), CATCH_SPOT + (1, "right"), (6900, 6530, 3, "down")],
+    "citadel_citizen_03": [at_door("eel_mongers_shack", 14), (7024, 6470, 3, "down"), CATCH_SPOT + (1, "right"), (6920, 6530, 3, "down")],
     # The bargee sleeps at the Flophouse and looks at the river.
     "citadel_citizen_04": [at_door("bargees_flophouse", 8), (8304, 6470, 4, "down"), (8620, 6680, 8, "down"), (8000, 6680, 5, "right"), (8000, 6470, 4, "down")],
     # The net-mender fetches twine at Knot Exactly and mends on the quay.
@@ -1251,9 +1261,12 @@ DOORWAY = (64, DOOR_SIZE[1])
 # Things on the ground before a front: art id -> (x, ground line y, width and
 # depth of its solid ground), which reaches back to the front's foot.
 FRONT_THINGS = {"eel_barrel": (6960, 6414, 32, 14),
-                "net_rack": (6808, 6418, 124, 14)}  # against the cliff, west of the shack: her customers wait east
+                # Against the cliff, west of the shack: her customers wait east. The barrel is where the
+                # basket in her hands comes to stand (CitizenCatch.BASKET_AT, from RACK_SPOT).
+                "net_rack": (6799, 6418, 88, 14), "goods_barrel": (6862, 6444, 24, 40)}
 # In place of ArtProp's own script: a front by its interior id, a thing by its art id.
-FRONT_SCRIPTS = {"eel_mongers_shack": "res://src/world/eel_shack.gd", "net_rack": "res://src/world/net_rack.gd"}
+FRONT_SCRIPTS = {"eel_mongers_shack": "res://src/world/eel_shack.gd", "net_rack": "res://src/world/net_rack.gd",
+                 "goods_barrel": "res://src/world/net_rack.gd"}
 # These stand free, with people walking all round them: solid for so many world
 # px above the door's trigger.
 FREE_FRONTS = {"customs_house": 64}
@@ -1893,6 +1906,22 @@ def citizen_round(cid, did, lay):
     return out
 
 
+def rack_round(stops, did, lay):
+    """Her round with the ways to her rack put in: (stop, only), checked like any
+    other: straight along and across, and past everything solid."""
+    houses = solid_houses(lay) + solid_things()
+    out = []
+    for stop in stops:
+        out.append((stop, "no_net" if stop[:2] in RACK_INSTEAD else ""))
+        if stop[2] > 0:  # not the corner of the same name
+            out += [(s + (False,), "net") for s in RACK_WAYS.get(stop[:2], [])]
+    assert [o for _, o in out].count("no_net") == len(RACK_INSTEAD)
+    way = [s[:2] for s, only in out if only != "no_net"]
+    for a, b in zip(way, way[1:] + way[:1]):
+        assert (a[0] == b[0] or a[1] == b[1]) and leg_ok(a, b, did, houses), "her rack: %r to %r" % (a, b)
+    return out
+
+
 def visit_legs(cid, did, lay):
     """The visit of [cid], (x, y, seconds, look), checked: from the first stop of
     its own round and on to the second, straight along and across; from its own district to
@@ -1924,7 +1953,7 @@ def visit_legs(cid, did, lay):
     return stops
 
 
-def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour, visit=()):
+def write_citizen(sc, E, lay, cid, did, stops, lines, after, seed, colour, visit=()):
     """One citizen with its round, under Citizens."""
     name, own = CITIZEN_PEOPLE[cid]
     n = pascal(cid)
@@ -1939,7 +1968,8 @@ def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour, visit=()):
         ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in [own] + lines)),
         ("after_boss_lines", "PackedStringArray(%s)" % gd_str(after)),
         ("spread_seed", str(seed)), ("body_color", colour)])
-    for k, (x, y, secs, look, indoors) in enumerate(stops):
+    marked = rack_round(stops, did, lay) if cid == RACK_CITIZEN else [(s, "") for s in stops]
+    for k, ((x, y, secs, look, indoors), only) in enumerate(marked):
         if k == 1:
             write_visit(sc, E, n, visit, (x0, y0))
         sc.node("Stop%d" % (k + 1), "Marker2D", "Citizens/" + n,
@@ -1947,7 +1977,9 @@ def write_citizen(sc, E, cid, did, stops, lines, after, seed, colour, visit=()):
                  ("pause", "%.1f" % secs)]
                 + ([("look", '&"%s"' % look)] if look else [])
                 + ([("indoors", "true")] if indoors else [])
-                + ([("catches", "true")] if (x, y) == CATCH_SPOT else []))
+                + ([("catches", "true")] if (x, y) == CATCH_SPOT else [])
+                + ([("only", '&"%s"' % only)] if only else [])
+                + ([("rack", "true")] if (x, y) == RACK_SPOT else []))
 
 
 def write_visit(sc, E, n, visit, start):
@@ -2465,7 +2497,7 @@ def write_citadel(lay):
     sc.node("Citizens", "Node2D", ".", [("y_sort_enabled", "true")])
     for cid, did, wps, lines, seed, c, ab in lay.citizens:
         n = pascal(cid)
-        write_citizen(sc, E, cid, did, citizen_round(cid, did, lay), lines, ab[0], seed, col(c + (1,)),
+        write_citizen(sc, E, lay, cid, did, citizen_round(cid, did, lay), lines, ab[0], seed, col(c + (1,)),
                       visit_legs(cid, did, lay) if cid in CITIZEN_VISITS else ())
         # Slice 4 chunk 17: a swapped citizen keeps the day only.
         if cid in [d for d, _, _, _ in NIGHT_SWAPS]:
@@ -2477,7 +2509,7 @@ def write_citadel(lay):
         n = pascal(nid)
         # By night every door is shut: they stop outside it.
         stops = [stop[:4] + (False,) for stop in citizen_round(day_id, did, lay)]
-        write_citizen(sc, E, nid, did, stops, lines, ab, seed, col((0.35, 0.38, 0.55, 1)))
+        write_citizen(sc, E, lay, nid, did, stops, lines, ab, seed, col((0.35, 0.38, 0.55, 1)))
         sc.node("PhaseOnly", "Node", "Citizens/" + n, [("script", E(phase_only)), ("when", "1")])
 
     write_combat(sc, E)

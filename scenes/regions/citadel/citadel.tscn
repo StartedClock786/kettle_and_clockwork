@@ -1221,10 +1221,16 @@ art_id = &"eel_barrel"
 footprint = Rect2(-16, -14, 32, 14)
 
 [node name="NetRack" type="Node2D" parent="FrontThings"]
-position = Vector2(6808, 6418)
+position = Vector2(6799, 6418)
 script = ExtResource("64")
 art_id = &"net_rack"
-footprint = Rect2(-62, -14, 124, 14)
+footprint = Rect2(-44, -14, 88, 14)
+
+[node name="GoodsBarrel" type="Node2D" parent="FrontThings"]
+position = Vector2(6862, 6444)
+script = ExtResource("64")
+art_id = &"goods_barrel"
+footprint = Rect2(-12, -40, 24, 40)
 
 [node name="Doors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -2041,27 +2047,80 @@ pause = 3.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(0, 350)
+position = Vector2(-199, 78)
+script = ExtResource("66")
+pause = 0.0
+only = &"net"
+
+[node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-199, 44)
+script = ExtResource("66")
+pause = 0.3
+look = &"right"
+only = &"net"
+rack = true
+
+[node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-199, 78)
+script = ExtResource("66")
+pause = 0.0
+only = &"net"
+
+[node name="Stop6" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(0, 78)
+script = ExtResource("66")
+pause = 0.0
+only = &"net"
+
+[node name="Stop7" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-104, 78)
+script = ExtResource("66")
+pause = 0.0
+
+[node name="Stop8" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-104, 340)
 script = ExtResource("66")
 pause = 1.0
 look = &"right"
 catches = true
 
-[node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(-124, 350)
-script = ExtResource("66")
-pause = 0.0
-
-[node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(-124, 138)
+[node name="Stop9" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-104, 138)
 script = ExtResource("66")
 pause = 3.0
 look = &"down"
 
-[node name="Stop6" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+[node name="Stop10" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-199, 138)
+script = ExtResource("66")
+pause = 0.0
+only = &"net"
+
+[node name="Stop11" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-199, 44)
+script = ExtResource("66")
+pause = 0.3
+look = &"right"
+only = &"net"
+rack = true
+
+[node name="Stop12" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(-199, 78)
+script = ExtResource("66")
+pause = 0.0
+only = &"net"
+
+[node name="Stop13" type="Marker2D" parent="Citizens/CitadelCitizen03"]
+position = Vector2(0, 78)
+script = ExtResource("66")
+pause = 0.0
+only = &"net"
+
+[node name="Stop14" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(0, 138)
 script = ExtResource("66")
 pause = 0.0
+only = &"no_net"
 
 [node name="CitadelCitizen04" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(8304, 6392)

@@ -74,8 +74,8 @@ func test_one_fish_at_a_time_from_the_hands_into_the_basket() -> void:
 func test_a_fright_in_any_phase_keeps_the_basket_and_the_catch() -> void:
 	var t: CitizenTuning = _tuning()
 	for phase: FishCatch.Phase in FishCatch.Phase.values():
-		if phase == FishCatch.Phase.NONE:
-			continue
+		if phase in [FishCatch.Phase.NONE, FishCatch.Phase.TAKE_NET, FishCatch.Phase.PUT_NET]:
+			continue  # those two: with the net, in eel_lady_rules_test
 		var c := _at_the_river()
 		c.begin(t)
 		var fish: int = {FishCatch.Phase.PUT_DOWN: 0, FishCatch.Phase.PICK_UP: 3}.get(phase, 1)
@@ -125,6 +125,8 @@ func test_every_fish_comes_out_of_the_river() -> void:
 		var c: FishCatch = _at_the_river()
 		c.heroes = [Vector2(7100, 6640)]
 		c.sell(net)
+		if net:
+			c.net_at = FishCatch.Net.BASKET
 		c.begin(t)
 		var landed: int = 0
 		for i: int in 60 * 120:

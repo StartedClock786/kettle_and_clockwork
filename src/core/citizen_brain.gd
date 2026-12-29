@@ -77,6 +77,10 @@ var line_cooldown: float = 0.0
 var work_stop: int = -1
 var work_done: bool = false
 var busy: bool = false
+## The stop it must not miss on this side of its work, or -1: there is still
+## something to do there (the eel lady's net, on its rack or to be hung up). A
+## fright sends it back to the stops up to that one.
+var errand: int = -1
 ## The stop its round leads across for, or -1. Until it was there
 ## ([member visited]) a fright sends it back on the way there, afterwards on the
 ## way home.
@@ -256,7 +260,7 @@ func _walk(pos: Vector2, delta: float) -> Vector2:
 		_stuck = 0.0
 	else:
 		_stuck += delta
-		var must: bool = work_stop >= 0 and (target_index == work_stop or target_index == 0)
+		var must: bool = work_stop >= 0 and (target_index in [work_stop, errand, 0])
 		if _stuck >= STUCK_TIME and target_index == visit_stop and to.length() <= WORK_WAIT:
 			_arrive()  # somebody stands on its spot: it waits beside them
 			return Vector2.ZERO
@@ -334,6 +338,8 @@ func _rejoin_index(pos: Vector2) -> int:
 	var best_d: float = INF
 	for i: int in waypoints.size():
 		if work_stop >= 0 and work_done == (i >= 1 and i <= work_stop):
+			continue
+		if errand >= 0 and (i == 0 or i > errand):
 			continue
 		if visit_stop >= 0 and visited == (i >= 1 and i <= visit_stop):
 			continue

@@ -310,6 +310,52 @@ const TABLE: Dictionary = {
 			&"full": [1, 64, 1.0, true],
 		},
 	},
+	# She sets the basket down, picture by picture; backwards she picks it up. The
+	# last one is without the basket.
+	&"eel_seller_basket": {
+		"path": "res://assets/people/eel_seller_basket/eel_seller_basket_", "view": SIDE, "head": 44,
+		"base": &"set_1", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"set_1": [1, 96, 1.0, true],
+			&"set_2": [1, 96, 1.0, true],
+			&"set_3": [1, 96, 1.0, true],
+			&"set_4": [1, 96, 1.0, true],
+			&"set_5": [1, 96, 1.0, true],
+			&"set_6": [1, 96, 1.0, true],
+		},
+	},
+	# The front of the basket in her hands, over what lies in it.
+	&"eel_seller_set_rim": {
+		"path": "res://assets/props/eel_seller_set_rim/eel_seller_set_rim_", "view": SIDE, "head": 0, "height": 24, "feet": 24,
+		"base": &"set_1",
+		"anims": {
+			&"set_1": [1, 96, 1.0, true],
+			&"set_2": [1, 96, 1.0, true],
+			&"set_3": [1, 96, 1.0, true],
+			&"set_4": [1, 96, 1.0, true],
+			&"set_5": [1, 96, 1.0, true],
+		},
+	},
+	# Without the basket: standing, bent over the basket with closed hands, and
+	# lifting her net.
+	&"eel_seller_bare": {
+		"path": "res://assets/people/eel_seller_bare/eel_seller_bare_", "view": FOUR, "head": 44,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"grip_right": [1, 64, 1.0, true],
+			&"lift_right": [1, 64, 1.0, true],
+		},
+	},
+	# Her net alone: folded, as it lies in the basket, and hanging from its knot.
+	&"eel_net_parts": {
+		"path": "res://assets/props/eel_net_parts/eel_net_parts_", "view": SIDE, "head": 0, "height": 32, "feet": 32,
+		"base": &"folded",
+		"anims": {&"folded": [1, 32, 1.0, true], &"hanging": [1, 32, 1.0, true]},
+	},
 	&"eel_net": {
 		"path": "res://assets/props/eel_net/eel_net_", "view": SIDE, "head": 0, "height": 32, "feet": 17,
 		"base": &"idle",
@@ -483,12 +529,18 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 22, "base": &"idle", "height": 28, "feet": 24,
 		"anims": {&"idle": [1, 24, 1.0, true]},
 	},
-	# The eel lady's net ([NetRack]), 104 world px high: posts, beam and net from
-	# the building blocks ("things" in houses.json).
+	# The rack for the eel lady's net ([NetRack]), 88 world px high: posts and a
+	# beam from the building blocks ("things" in houses.json), and the barrel she
+	# sets her basket on, there and in her shop.
 	&"net_rack": {
 		"path": "res://assets/props/net_rack/net_rack_",
-		"view": SIDE, "head": 52, "base": &"idle", "height": 56, "feet": 52,
-		"anims": {&"idle": [1, 64, 1.0, true]},
+		"view": SIDE, "head": 44, "base": &"idle", "height": 48, "feet": 44,
+		"anims": {&"idle": [1, 48, 1.0, true]},
+	},
+	&"goods_barrel": {
+		"path": "res://assets/props/goods_barrel/goods_barrel_",
+		"view": SIDE, "head": 18, "base": &"idle", "height": 24, "feet": 22,
+		"anims": {&"idle": [1, 16, 1.0, true]},
 	},
 	# Free-standing: two storeys and a roof, so it hides more behind it.
 	&"customs_house_front": {

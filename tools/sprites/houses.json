@@ -43,9 +43,10 @@
   ],
   "things": {
     "eel_barrel": {"piece": "eel_barrel", "width": 65, "frame": [96, 112], "foot": 96},
-    "net_rack": {"frame": [256, 224], "foot": 208, "on": [
-      ["post", 26, 0, 34], ["post", 26, 74, 34], ["post", 230, 0, 34, "flip"], ["post", 230, 74, 34, "flip"],
-      ["net", 128, 22, 196], ["beam", 70, 178, 118], ["beam", 186, 178, 118]]}
+    "net_rack": {"frame": [192, 192], "foot": 176, "on": [
+      ["post", 16, 0, 30], ["post", 16, 64, 30], ["post", 176, 0, 30, "flip"], ["post", 176, 64, 30, "flip"],
+      ["beam", 54, 150, 96], ["beam", 138, 150, 96]]},
+    "goods_barrel": {"piece": "barrel", "width": 50, "frame": [64, 96], "foot": 88}
   },
   "houses": {
     "leaky_ledger": {

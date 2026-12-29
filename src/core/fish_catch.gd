@@ -17,6 +17,14 @@ extends RefCounted
 ## she empties it into the basket. Its fish are in [member in_net] from the
 ## moment it lands, and are lost only in a fright before they are in the basket.
 ##
+## The net is a thing of its own (part 5, plan section 13). [member net_at] alone
+## says where it is, so there is never none and never two: on its rack beside her
+## house, folded in her basket, or in her hands. On her way out she stops at the
+## rack ([method begin_at_rack]): basket down on the barrel, TAKE_NET from the
+## rack, PUT_NET into the basket, basket up. At the river she takes it out once,
+## after PUT_DOWN, and puts it back once, before PICK_UP. Home again, the same at
+## the rack the other way round.
+##
 ## No fish comes from nothing (user, 29 Dec 2026): each is one of the [member
 ## river]'s. READY calls as many as she is after, they swim to [member bait], and
 ## she grabs, or swings the net, only when they are there. What she then has is
@@ -24,7 +32,9 @@ extends RefCounted
 ##
 ## Its dice are its own: they never touch the game's random numbers.
 
-enum Phase { NONE, PUT_DOWN, READY, REACH, GRAB, HOLD, WRIGGLE, SHOW, STOW, PICK_UP }
+enum Phase { NONE, PUT_DOWN, TAKE_NET, READY, REACH, GRAB, HOLD, WRIGGLE, SHOW, STOW, PUT_NET, PICK_UP }
+## NOWHERE: she has none yet.
+enum Net { NOWHERE, RACK, BASKET, HANDS }
 
 ## Where several fish gather over the spot where the net lands, one per fish.
 const GATHER: Array[Vector2] = [Vector2(-13, -5), Vector2(11, 1), Vector2(-3, 9),
@@ -35,10 +45,15 @@ const TROUT: StringName = &"fish_trout"
 ## Seconds per phase; REACH takes [member CitizenTuning.catch_wait], more or
 ## less [constant WAIT_SPREAD].
 const TIMES: Dictionary[Phase, float] = {
-	Phase.PUT_DOWN: 0.8, Phase.READY: 0.7, Phase.GRAB: 0.35, Phase.HOLD: 0.5,
-	Phase.WRIGGLE: 1.4, Phase.SHOW: 1.0, Phase.STOW: 0.8, Phase.PICK_UP: 0.8,
+	Phase.PUT_DOWN: 1.0, Phase.TAKE_NET: 1.1, Phase.READY: 0.7, Phase.GRAB: 0.35, Phase.HOLD: 0.5,
+	Phase.WRIGGLE: 1.4, Phase.SHOW: 1.0, Phase.STOW: 0.8,
+	Phase.PUT_NET: 1.1, Phase.PICK_UP: 1.0,
 }
 const WAIT_SPREAD: float = 0.4
+## The share of TAKE_NET after which the net is in her hands, and of PUT_NET
+## after which it is out of them.
+const GRIPPED: float = 0.35
+const LET_GO: float = 0.65
 ## The same with the net, where it takes another time; here HOLD is the wait.
 const NET_TIMES: Dictionary[Phase, float] = {
 	Phase.REACH: 0.7, Phase.GRAB: 0.6, Phase.WRIGGLE: 1.3, Phase.SHOW: 1.2, Phase.STOW: 1.4,
@@ -59,8 +74,13 @@ var in_net: Array[StringName] = []
 var basket_sizes: Array[float] = []
 var hand_size: float = 1.0
 var net_sizes: Array[float] = []
-## She fishes with the net. Changed only at home ([method sell]).
-var net: bool = false
+var net_at: Net = Net.NOWHERE
+## The net is with her, so she fishes with it.
+var net: bool:
+	get:
+		return net_at in [Net.BASKET, Net.HANDS]
+## She works at the rack, not at the river.
+var at_rack: bool = false
 var on_ground: bool = false
 ## This trip's catching is over: the way leads home.
 var done: bool = false
@@ -96,8 +116,29 @@ func begin(t: CitizenTuning) -> void:
 	if basket.size() >= t.catch_count:
 		done = true
 		return
+	at_rack = false
 	on_ground = true
 	_enter(Phase.PUT_DOWN, t)
+
+
+## There is something to do at the rack: the net to be taken along, or, on the
+## way home, to be hung up.
+func wants_rack() -> bool:
+	return net_at == (Net.BASKET if done else Net.RACK)
+
+
+## At the rack, basket on her head: puts it down and sees to the net.
+func begin_at_rack(t: CitizenTuning) -> void:
+	if is_working() or not wants_rack():
+		return
+	at_rack = true
+	on_ground = true
+	_enter(Phase.PUT_DOWN, t)
+
+
+## The net goes from the rack or onto it, not from or into the basket.
+func is_net_on_rack_side() -> bool:
+	return at_rack and phase == (Phase.PUT_NET if done else Phase.TAKE_NET)
 
 
 func step(delta: float, t: CitizenTuning) -> void:
@@ -105,6 +146,7 @@ func step(delta: float, t: CitizenTuning) -> void:
 		return
 	_lure(delta, t)
 	left -= delta
+	_move_net()
 	if left <= 0.0 and phase == _gate() and not _all_there():
 		left = 0.0  # still looking into the water
 		return
@@ -122,16 +164,24 @@ func startle(t: CitizenTuning) -> void:
 	in_hand = &""
 	in_net.clear()
 	net_sizes.clear()
+	if net_at == Net.HANDS:
+		net_at = Net.BASKET
 	on_ground = false
+	at_rack = false
 	phase = Phase.NONE
-	done = basket.size() >= t.catch_count
+	done = done or basket.size() >= t.catch_count
 
 
-## At home: the basket is empty again, and the next trip can begin, by hand or
-## [param with_net].
-func sell(with_net: bool = false) -> void:
+## At home: the basket is empty again, and the next trip can begin. [param
+## has_net]: she has one, and it is on its rack, unless she could not get there
+## and has it with her still.
+func sell(has_net: bool = false) -> void:
 	_let_go()
-	net = with_net
+	if not has_net:
+		net_at = Net.NOWHERE
+	elif net_at != Net.BASKET:
+		net_at = Net.RACK
+	at_rack = false
 	basket.clear()
 	basket_sizes.clear()
 	in_hand = &""
@@ -227,10 +277,21 @@ static func kind_for(roll: float, t: CitizenTuning) -> StringName:
 	return EEL
 
 
+## The net changes places in the middle of a step.
+func _move_net() -> void:
+	if phase == Phase.TAKE_NET and progress() >= GRIPPED:
+		net_at = Net.HANDS
+	elif phase == Phase.PUT_NET and progress() >= LET_GO:
+		net_at = Net.RACK if is_net_on_rack_side() else Net.BASKET
+
+
 func _next(t: CitizenTuning) -> void:
 	match phase:
 		Phase.PUT_DOWN:
-			_enter(Phase.READY, t)
+			_enter(Phase.TAKE_NET if at_rack or net else Phase.READY, t)
+		Phase.TAKE_NET:
+			net_at = Net.HANDS
+			_enter(Phase.PUT_NET if at_rack else Phase.READY, t)
 		Phase.GRAB:
 			var fish: Array[StringName] = _land()
 			if fish.is_empty():
@@ -253,10 +314,17 @@ func _next(t: CitizenTuning) -> void:
 				basket.append(in_hand)
 				basket_sizes.append(hand_size)
 				in_hand = &""
-			_enter(Phase.PICK_UP if basket.size() >= t.catch_count else Phase.READY, t)
+			if basket.size() < t.catch_count:
+				_enter(Phase.READY, t)
+			else:
+				_enter(Phase.PUT_NET if net else Phase.PICK_UP, t)
+		Phase.PUT_NET:
+			net_at = Net.RACK if is_net_on_rack_side() else Net.BASKET
+			_enter(Phase.PICK_UP, t)
 		Phase.PICK_UP:
 			on_ground = false
-			done = true
+			done = done or not at_rack
+			at_rack = false
 			phase = Phase.NONE
 		_:
 			_enter((phase + 1) as Phase, t)
