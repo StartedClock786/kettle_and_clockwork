@@ -187,6 +187,14 @@ func test_player_shows_the_brute_sprite_and_hides_it_for_a_gunslinger_without_ar
 	assert_bool(p.hero_sprite.visible).is_false()
 
 
+## The body moves in the physics tick. A camera that follows in every drawn frame
+## makes the hero shake on a screen faster than 60 Hz (user, 29 Dec 2026).
+func test_the_camera_moves_in_step_with_the_hero() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(RIG)
+	var camera: Camera2D = runner.scene().get_node("Camera2D") as Camera2D
+	assert_int(camera.process_callback).is_equal(Camera2D.CAMERA2D_PROCESS_PHYSICS)
+
+
 func test_player_walk_drives_the_sprite() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(RIG)
 	var p: Player = runner.scene() as Player

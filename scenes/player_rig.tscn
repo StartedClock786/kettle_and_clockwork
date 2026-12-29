@@ -37,6 +37,7 @@ collision_mask = 192
 shape = SubResource("CircleShape2D_sensor")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+process_callback = 0
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
