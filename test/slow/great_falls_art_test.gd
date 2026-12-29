@@ -249,6 +249,12 @@ func test_the_painted_wheel_turns_only_while_the_middle_runs() -> void:
 	assert_float(wheel.wheel.rotation).is_equal_approx(before, 0.0001)
 	assert_bool(falls.art.pour.visible).is_false()
 	assert_float(wheel.brake.position.x).is_less(off.x)
+	# Pulled down, to the hand of the Miller, who stands at the lever's end.
+	assert_float(wheel.lever.rotation).is_equal_approx(MillWheel.LEVER_DOWN, 0.001)
+	var miller: Node2D = _router.current_region().get_node("Miller") as Node2D
+	var end: Vector2 = wheel.lever.global_position + Vector2.from_angle(wheel.lever.rotation) * 44.0
+	assert_float(absf(miller.global_position.x - end.x)).is_less(24.0)
+	assert_float(miller.global_position.y - end.y).is_between(5.0, 60.0)
 	_hero_at(Vector2(3200, 6120))
 	wheel.step(0.0)
 	assert_float(wheel.modulate.a).is_equal_approx(Tuning.art.behind_alpha, 0.001)

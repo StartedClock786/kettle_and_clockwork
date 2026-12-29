@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drd23rd67yshj"
-path="res://.godot/imported/mill_brake.png-f6c52956764de436ff3ca885d4f8983b.ctex"
+uid="uid://bjq1b85f28mke"
+path="res://.godot/imported/mill_lever.png-2fa6dce858be32fbf73ca22f23dffca8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/mill_brake.png"
-dest_files=["res://.godot/imported/mill_brake.png-f6c52956764de436ff3ca885d4f8983b.ctex"]
+source_file="res://assets/tiles/mill_lever.png"
+dest_files=["res://.godot/imported/mill_lever.png-2fa6dce858be32fbf73ca22f23dffca8.ctex"]
 
 [params]
 

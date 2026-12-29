@@ -13,7 +13,9 @@ on the gaol's door at x 3200, its top at world y 6232, 2 px to a world px.
 - great_falls_rock: the cave with its back wall, floor and what hangs there.
 - great_falls_bars: what stands before someone in it: bars, door, moss and the arch.
 - falls_chair, falls_candle, falls_cup (assets/tiles): his things, while he is there.
-- mill_wheel (four quarters), mill_hub, mill_stand, mill_brake (assets/tiles).
+- mill_wheel (four quarters), mill_hub, mill_stand, mill_shoe and mill_lever (the
+  brake, turned so that the Miller reaches it; both have their pivot in the middle),
+  mill_post (assets/tiles).
 """
 import sys
 from pathlib import Path
@@ -42,6 +44,10 @@ TALLY, SEAL, CHAIN, SHELF = (44, 119, 294, 290), (396, 96, 613, 313), (820, 75, 
 CHAIR, CRAVAT, CANDLE, PAPER = (103, 438, 236, 674), (452, 435, 557, 677), (777, 435, 902, 676), (1093, 443, 1256, 679)
 CUP = (1059, 173, 1088, 193)
 QUARTER, HUB, STAND, BRAKE = (72, 20, 345, 288), (482, 61, 670, 248), (804, 315, 1116, 573), (50, 613, 336, 831)
+
+
+PIVOT, BRAKE_TURN = (123, 99), 30       # the brake's bolt, and what turns its bar level
+POST = (461, 417, 548, 717)             # kit_parts: the thick timber post
 
 
 def _open(name):
@@ -188,18 +194,39 @@ def wheel(mill):
     return cliff_art._resize(out, (328, 328))
 
 
+def brake(mill):
+    """The shoe that grips the wheel's right side, and the lever that pulls it."""
+    one = mill.crop(BRAKE)
+    side = 2 * max(one.size)
+    around = Image.new("RGBA", (side, side))
+    around.paste(one, (side // 2 - PIVOT[0], side // 2 - PIVOT[1]))
+    around = around.rotate(-BRAKE_TURN, resample=Image.BICUBIC)
+    a = np.array(around)
+    x = np.arange(side)[None, :] - side / 2
+    y = np.arange(side)[:, None] - side / 2
+    # The bar runs level to the right from the bolt; the bolt belongs to the shoe.
+    bar = (x > 14) & (np.abs(y) < 24)
+    out = {}
+    for name, mask in (("mill_shoe", ~bar), ("mill_lever", bar | ((x > 0) & (np.abs(y) < 9)))):
+        part = a.copy()
+        part[..., 3] = part[..., 3] * mask
+        out[name] = cliff_art._resize(Image.fromarray(part), (round(side * 0.52), round(side * 0.52)))
+    return out
+
+
 def small_pictures():
     gaol, mill = _open(GAOL), _open(MILL)
     return {
         "falls_chair": _piece(gaol, CHAIR, 0.50, light=0.85), "falls_candle": _piece(gaol, CANDLE, 0.20),
         "falls_cup": _piece(gaol, CUP, 0.8),
         "mill_wheel": wheel(mill), "mill_hub": _piece(mill, HUB, 0.36),
-        "mill_stand": _piece(mill, STAND, 0.72), "mill_brake": _piece(mill, BRAKE, 0.52),
+        "mill_stand": _piece(mill, STAND, 0.72), **brake(mill),
+        "mill_post": _piece(_open("kit_parts.png"), POST, 0.56),
     }
 
 
 def sources():
-    return ["source/" + n for n in (CAVE, OVER, GAOL, MILL)]
+    return ["source/" + n for n in (CAVE, OVER, GAOL, MILL, "kit_parts.png")]
 
 
 if __name__ == "__main__":

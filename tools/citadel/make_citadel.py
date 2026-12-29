@@ -1274,10 +1274,10 @@ FALLS_FLANKS = [(2998, 6304, 90, 136), (3312, 6304, 102, 136)]
 FALLS_VOICE = (3200, 6450)
 # The foot of the little waterfall over the cliff.
 WALL_FALL = (1200, 6408)
-# The Miller stands beside his wheel (the doc's (3200, 6100) is the wheel's
-# hub, 100 px east), and walks down the Mill-race Steps to the foot of the
-# falls and back.
-MILLER = (3300, 6110)
+# The Miller stands at the end of his brake's lever (MillWheel; the doc's (3200,
+# 6100) is the wheel's hub, 160 px west), and walks down the Mill-race Steps to the
+# foot of the falls and back.
+MILLER = (3360, 6110)
 MILLER_WALK = [MILLER, (2592, 6110), (2592, 6420), (3060, 6520)]
 # The quay spot the Vampire walks out to after the Keepers (doc 4.9): on the
 # river bank east of the falls, looking up the Grand Stair.

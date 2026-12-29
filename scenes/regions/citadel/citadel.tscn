@@ -4271,9 +4271,9 @@ script = ExtResource("25")
 falls_path = NodePath("../FallsCurtain")
 
 [node name="Miller" type="Area2D" parent="."]
-position = Vector2(3300, 6110)
+position = Vector2(3360, 6110)
 script = ExtResource("26")
-walk_path = PackedVector2Array(3300, 6110, 2592, 6110, 2592, 6420, 3060, 6520)
+walk_path = PackedVector2Array(3360, 6110, 2592, 6110, 2592, 6420, 3060, 6520)
 falls_voice_path = NodePath("../FallsVoice")
 
 [node name="VampireRescue" type="Node2D" parent="."]
