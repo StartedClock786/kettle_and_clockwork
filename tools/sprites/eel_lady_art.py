@@ -12,7 +12,10 @@ reads `source/fish_eel_painted.png` and writes `source/fish_eel.png`: its left
 row is the right row flipped (both painted strides bent the same way), and it
 is lighter, because the painted one was as dark as the river. It also reads
 `source/eel_seller_net_painted.png` and writes `source/eel_seller_net.png`: the
-flying net, painted close to her fingers, gets a row of its own below.
+flying net, painted close to her fingers, gets a row of its own below. And
+`source/eel_seller_basket_painted.png` -> `source/eel_seller_basket.png`: the
+basket she sets down was painted too small, so the one that stands on the ground
+takes its place, behind her hands.
 """
 from pathlib import Path
 
@@ -50,6 +53,33 @@ GROUND_FRAME = (32 * DETAIL, 16 * DETAIL)
 THROW = (740, 30, 1248, 420)
 NET_HER = 349
 NET_STANDS = 176
+
+# The sheet on which she sets the basket down: 6 pictures, the last without it.
+# Per picture: the left end and the top of the basket that replaces the painted
+# one, how high it is (from above one looks deeper into it the lower it is), and
+# loose boxes round the near hand and round the fingers on the back rim.
+SET_HER = 340         # how high she is painted, standing
+SET_BASKET = round(HEAD_BASKET * SET_HER / 176)
+SET = [
+    ((59, 6), 78, [(84, 26, 120, 84)], []),
+    ((593, 90), 80, [(596, 114, 658, 160)], []),
+    ((1019, 171), 84, [(1000, 192, 1070, 234)], [(1052, 168, 1124, 189)]),
+    ((183, 626), 88, [(166, 640, 226, 684)], [(214, 622, 288, 647)]),
+    ((613, 641), 92, [(596, 658, 657, 700)], [(642, 636, 717, 662)]),
+]
+# Where she stands on it, per picture (x, y), in the painted px of the sheet.
+SET_FEET = [(146, 410), (562, 410), (978, 410), (146, 826), (562, 826), (978, 826)]
+SET_FRAME = (96 * DETAIL, 64 * DETAIL)
+# The lowest point of the basket in each picture, picture px over her feet; the
+# strips with its front end there (SET_LOW in citizen_catch.gd).
+SET_LOW = [168, 124, 80, 57, 48]
+SET_RIM_HIGH = 24 * DETAIL
+FEET = 60 * DETAIL
+# The net alone (eel_net_parts.png): folded, as it lies in the basket, and
+# hanging from its knot, as on the rack and in her hands. Widths and lengths in
+# picture px.
+FOLDED = 66
+HANGING = 104
 
 
 def repair_eel(sheet):
@@ -89,6 +119,89 @@ def part_net(sheet):
     out[y0:y1, x0:x1] = woman
     out[sheet.shape[0]:, x0:x1] = net
     out[out[..., 3] == 0] = 0
+    return out
+
+
+def skin(img):
+    """Her hands: lighter and pinker than wicker, with their outline."""
+    r, g, b = (img[..., i].astype(np.float32) for i in range(3))
+    lit = (img[..., 3] > 127) & (r > 95) & (r - g > 26) & (b > g * 0.7)
+    lab, n = nd.label(nd.binary_opening(nd.binary_closing(lit, iterations=1), iterations=1))
+    sizes = nd.sum(lit, lab, range(1, n + 1))
+    return nd.binary_dilation(np.isin(lab, 1 + np.where(sizes > 60)[0]), iterations=2)
+
+
+def set_down(painted):
+    """(the sheet with the bigger basket, and per picture only what is in front
+    of the fish in it), all as big as [painted]."""
+    x0, y0, x1, y1 = GROUND
+    basket = np.asarray(Image.open(SOURCE / "eel_seller_catch.png").convert("RGBA"))[y0:y1, x0:x1]
+    whole, fronts = Image.fromarray(painted), []
+    for (left, top), high, near, far in SET:
+        front = Image.new("RGBA", whole.size)
+        fronts.append(front)
+        size = (SET_BASKET, high)
+        # Premultiplied, so no dark or light seam at its edge.
+        new = sprite_cleanup.shrink_soft(basket, (x1 - x0) / SET_BASKET)
+        new = np.asarray(Image.fromarray(new).resize(size, Image.LANCZOS))
+        hands = np.zeros(painted.shape[:2], bool)
+        behind = hands.copy()
+        for boxes, mask in ((near, hands), (far, behind)):
+            for a, b, c, d in boxes:
+                mask[b:d, a:c] = skin(painted[b:d, a:c])
+        layer = Image.new("RGBA", whole.size)
+        layer.paste(Image.fromarray(new), (left, top))
+        whole.alpha_composite(layer)
+        cx, cy, a, b = GROUND_OPENING
+        wide, tall = size[0] / (x1 - x0), high / (y1 - y0)
+        part = new.copy()
+        part[~in_front(new.shape, (cx - x0) * wide, (cy - y0) * tall, a * wide, b * tall)] = 0
+        layer = Image.new("RGBA", whole.size)
+        layer.paste(Image.fromarray(part), (left, top))
+        front.alpha_composite(layer)
+        for mask, on in ((behind, [whole]), (hands, [whole, front])):
+            hand = painted.copy()
+            hand[~mask] = 0
+            for picture in on:
+                picture.alpha_composite(Image.fromarray(hand))
+    return np.array(whole), fronts
+
+
+def set_strips():
+    """state -> the front of the basket in each of the first 5 pictures, as wide
+    as her own picture's frame, its lower edge SET_LOW over her feet."""
+    painted = np.array(Image.open(SOURCE / "eel_seller_basket_painted.png").convert("RGBA"))
+    _, fronts = set_down(painted)
+    by = SET_HER / 176
+    out = {}
+    for i in range(len(SET)):
+        x, y = SET_FEET[i]
+        # A box of whole picture px round her, so nothing moves by a part of one.
+        a, b = round(x - SET_FRAME[0] / 2 * by), round(y - FEET * by)
+        box = fronts[i].crop((a, b, a + round(SET_FRAME[0] * by), b + round(SET_FRAME[1] * by)))
+        small = sprite_cleanup.shrink_soft(np.asarray(box), by)
+        frame = Image.new("RGBA", SET_FRAME)
+        frame.paste(Image.fromarray(small), (0, 0))
+        foot = FEET - SET_LOW[i]
+        out[f"set_{i + 1}"] = frame.crop((0, foot - SET_RIM_HIGH, SET_FRAME[0], foot))
+    return out
+
+
+def net_parts():
+    """Her net folded, and hanging with its knot in the middle, HANGING over the frame's foot."""
+    sheet = np.asarray(Image.open(SOURCE / "eel_net_parts.png").convert("RGBA"))
+    (folded, hanging), = sprite_cleanup.slice_sheet(sheet)
+    out = {}
+    for state, (x0, y0, x1, y1), by in (("folded", folded, (folded[2] - folded[0]) / FOLDED),
+                                        ("hanging", hanging, (hanging[3] - hanging[1]) / HANGING)):
+        small = sprite_cleanup.shrink_soft(sheet[y0:y1, x0:x1], by)
+        frame = Image.new("RGBA", (FISH_FRAME, FISH_FRAME))
+        middle = small.shape[1] // 2
+        if state == "hanging":
+            xs = np.where(small[:5, :, 3].max(0) > 127)[0]
+            middle = int(xs[0] + xs[-1] + 1) // 2
+        frame.paste(Image.fromarray(small), (FISH_FRAME // 2 - middle, FISH_FRAME - small.shape[0]))
+        out[state] = frame
     return out
 
 
@@ -195,6 +308,8 @@ def build(people):
         out[name]["held"] = held(name)
     out["eel_basket"] = ground_basket()
     out["eel_net"] = {"idle": flying_net()}
+    out["eel_net_parts"] = net_parts()
+    out["eel_seller_set_rim"] = set_strips()
     walks = people / "eel_seller_empty"
     out["eel_seller_rim"] = {"walk_" + way: head_rim(Image.open(walks / f"eel_seller_empty_walk_{way}.png"))
                              for way in WAYS}
@@ -202,7 +317,8 @@ def build(people):
 
 
 def sources():
-    return ["source/%s.png" % n for n in list(FISH) + ["eel_seller_catch", "eel_seller_net", "fish_held"]]
+    return ["source/%s.png" % n for n in list(FISH) + ["eel_seller_catch", "eel_seller_net", "fish_held",
+                                                      "eel_seller_basket_painted", "eel_net_parts"]]
 
 
 def main():
@@ -210,6 +326,8 @@ def main():
     Image.fromarray(repair_eel(painted)).save(SOURCE / "fish_eel.png")
     painted = np.array(Image.open(SOURCE / "eel_seller_net_painted.png").convert("RGBA"))
     Image.fromarray(part_net(painted)).save(SOURCE / "eel_seller_net.png")
+    painted = np.array(Image.open(SOURCE / "eel_seller_basket_painted.png").convert("RGBA"))
+    Image.fromarray(set_down(painted)[0]).save(SOURCE / "eel_seller_basket.png")
 
 
 if __name__ == "__main__":

@@ -216,6 +216,7 @@ func _with_net() -> FishCatch:
 	c.river = RiverFish.new()
 	c.bait = Vector2(7080, 6732)
 	c.sell(true)
+	c.net_at = FishCatch.Net.BASKET  # taken from the rack on the way
 	return c
 
 
@@ -278,7 +279,7 @@ func test_a_fright_at_every_step_of_the_throw_loses_only_what_is_in_the_net() ->
 			continue
 		var c: FishCatch = _with_net()
 		c.begin(t)
-		if phase not in [P.PUT_DOWN, P.PICK_UP]:
+		if phase not in [P.PUT_DOWN, P.TAKE_NET, P.PUT_NET, P.PICK_UP]:
 			_run_until(c, t, P.STOW)
 			_run_until(c, t, P.READY)
 		_run_until(c, t, phase)
@@ -295,8 +296,8 @@ func test_a_fright_at_every_step_of_the_throw_loses_only_what_is_in_the_net() ->
 		assert_int(c.basket.size()).is_greater_equal(5)
 
 
-## She takes the net along only from home.
-func test_the_net_changes_only_at_home() -> void:
+## She gets the net only at home, and there it hangs on its rack.
+func test_the_net_comes_only_at_home_and_onto_the_rack() -> void:
 	var t: CitizenTuning = _tuning(1)
 	var c := FishCatch.new()
 	c.river = RiverFish.new()
@@ -307,5 +308,87 @@ func test_the_net_changes_only_at_home() -> void:
 	assert_int(c.basket.size()).is_equal(1)
 	assert_bool(c.net).is_false()
 	c.sell(true)
-	assert_bool(c.net).is_true()
+	assert_int(c.net_at).is_equal(FishCatch.Net.RACK)
+	assert_bool(c.net).is_false()
 	assert_array(c.basket).is_empty()
+
+
+## Out: from the rack into the basket. At the river: out of it once and into it
+## once, whatever number of throws. Home: from the basket onto the rack.
+func test_the_net_is_in_one_place_all_day() -> void:
+	const N := FishCatch.Net
+	var t: CitizenTuning = _tuning(9)
+	var c := FishCatch.new()
+	c.river = RiverFish.new()
+	c.bait = Vector2(7080, 6732)
+	for day: int in 2:
+		c.sell(true)
+		var places: Array[int] = [c.net_at]
+		var phases: Array[int] = []
+		assert_bool(c.wants_rack()).is_true()
+		for where: String in ["rack", "river", "rack"]:
+			if where == "rack":
+				c.begin_at_rack(t)
+			else:
+				c.begin(t)
+			assert_bool(c.is_working()).is_true()
+			while c.is_working():
+				if phases.is_empty() or phases[-1] != c.phase:
+					phases.append(c.phase)
+				c.step(DT, t)
+				if places[-1] != c.net_at:
+					places.append(c.net_at)
+			assert_bool(c.wants_rack()).is_equal(where == "river")
+			assert_bool(c.on_ground).is_false()
+		assert_array(places).is_equal([N.RACK, N.HANDS, N.BASKET, N.HANDS, N.BASKET, N.HANDS, N.RACK])
+		assert_int(phases.count(P.TAKE_NET)).is_equal(3)
+		assert_int(phases.count(P.PUT_NET)).is_equal(3)
+		assert_int(phases.count(P.GRAB)).is_greater(2)
+		assert_int(c.basket.size()).is_greater_equal(9)
+
+
+## Frightened at the rack: the net is still on it, or she has it with her.
+func test_a_fright_at_the_rack_leaves_the_net_on_it_or_with_her() -> void:
+	const N := FishCatch.Net
+	var t: CitizenTuning = _tuning(2)
+	for home: bool in [false, true]:
+		for phase: P in [P.PUT_DOWN, P.TAKE_NET, P.PUT_NET, P.PICK_UP]:
+			for share: float in [0.1, 0.9]:
+				var c: FishCatch = _with_net()
+				if home:
+					c.begin(t)
+					_run_until(c, t, P.NONE)
+				else:
+					c.net_at = N.RACK
+				var had: Array[StringName] = c.basket.duplicate()
+				c.begin_at_rack(t)
+				_run_until(c, t, phase)
+				while c.progress() < share:
+					c.step(DT, t)
+				var was: FishCatch.Net = c.net_at
+				c.startle(t)
+				assert_int(c.net_at).is_equal(N.BASKET if was == N.HANDS else was)
+				assert_bool(c.done).is_equal(home)
+				assert_array(c.basket).is_equal(had)
+				# Back at the rack she does only what is still to be done.
+				c.begin_at_rack(t)
+				if c.is_working():
+					_run_until(c, t, P.NONE)
+				assert_int(c.net_at).is_equal(N.RACK if home else N.BASKET)
+
+
+## Without a net there is nothing to do at the rack, and no step is about one.
+func test_by_hand_there_is_no_net_anywhere() -> void:
+	var t: CitizenTuning = _tuning(2)
+	var c := FishCatch.new()
+	c.river = RiverFish.new()
+	c.bait = Vector2(7080, 6732)
+	c.sell(false)
+	c.begin_at_rack(t)
+	assert_bool(c.is_working()).is_false()
+	c.begin(t)
+	while c.is_working():
+		assert_bool(c.phase in [P.TAKE_NET, P.PUT_NET]).is_false()
+		assert_int(c.net_at).is_equal(FishCatch.Net.NOWHERE)
+		c.step(DT, t)
+	assert_bool(c.wants_rack()).is_false()

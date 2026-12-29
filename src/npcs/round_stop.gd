@@ -16,6 +16,12 @@ extends Marker2D
 ## It catches fish here ([CitizenCatch]) and stays until that is done; then it
 ## stays for [member pause]. One stop of a round at most.
 @export var catches: bool = false
+## Belongs to the round only while the eel lady has a net on her rack
+## (&"net": the way to the rack and back), or only while she has none
+## (&"no_net"); empty for always. Read when the region is loaded.
+@export var only: StringName = &""
+## She sees to her net on the rack here ([CitizenCatch]).
+@export var rack: bool = false
 ## Part of a visit to the eel lady's shack: it belongs to the round only by day
 ## and once she is known ([method EelLady.is_known]), and may lie on the Grand
 ## Stair and in the citizen's [member Citizen.visit_district].

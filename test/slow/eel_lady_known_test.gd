@@ -294,7 +294,69 @@ func test_nothing_changes_while_the_party_is_in_the_citadel_or_in_her_shop() -> 
 	assert_str(_shack().state).is_equal("mended")
 
 
+# --- the net on its rack ---
+
+func _rack() -> ArtProp:
+	return _router.current_region().get_node(^"FrontThings/NetRack") as ArtProp
+
+
+## From stage 2 on, and before that nothing at all: no picture, nothing solid.
+func test_the_net_hangs_on_its_rack_from_stage_2_on() -> void:
+	for stage: int in [1, 2, 3]:
+		_start(stage)
+		await _to_the_citadel()
+		assert_bool(_rack().is_visible_in_tree()).is_equal(stage >= 2)
+		assert_bool(_rack().body != null).is_equal(stage >= 2)
+		assert_bool(_rack().picture.is_shown()).is_true()
+
+
+## Raised before the party's eyes, it waits until the region is loaded again.
+func test_the_rack_never_appears_in_front_of_anybody() -> void:
+	_start(1)
+	await _to_the_citadel()
+	_gs.raise_eel_lady()
+	for i: int in 5:
+		await get_tree().process_frame
+	assert_int(_lady().stage).is_equal(2)
+	assert_bool(_rack().visible).is_false()
+	assert_object(_rack().body).is_null()
+	await _to_the_citadel()
+	assert_bool(_rack().visible).is_true()
+
+
+## Clear of the shack, its door, the barrel, her way and her customers' ways,
+## and with no gap to the cliff behind it for anybody to get stuck in.
+func test_the_rack_stands_in_nobodys_way() -> void:
+	_start(3)
+	await _to_the_citadel()
+	var things: Node = _router.current_region().get_node(^"FrontThings")
+	var solid: Array[Rect2] = []
+	for thing: String in ["NetRack", "GoodsBarrel", "EelBarrel"]:
+		var prop: ArtProp = things.get_node(thing) as ArtProp
+		solid.append(Rect2(prop.global_position + prop.footprint.position, prop.footprint.size))
+	assert_bool(solid[1].grow(2.0 * Citizen.BODY_RADIUS).intersects(solid[2])).is_false()
+	assert_float(_rack().picture_rect().end.x).is_less_equal(_shack().picture_rect().position.x)
+	for i: int in 2:
+		assert_float(solid[i].end.x).is_less_equal(_shack().picture_rect().position.x)
+		assert_float(solid[i].position.y - 6400.0).is_less(Citizen.BODY_RADIUS)
+	for id: StringName in [&"citadel_citizen_03", CUSTOMERS[0], CUSTOMERS[1]]:
+		var ways: Array[Vector2] = _citizen(id).brain.waypoints
+		for i: int in ways.size():
+			var to: Vector2 = ways[(i + 1) % ways.size()]
+			for k: int in 101:
+				for r: Rect2 in solid:
+					assert_bool(r.grow(Citizen.BODY_RADIUS + 1.0).has_point(ways[i].lerp(to, k / 100.0))) \
+						.override_failure_message("%s, stop %d" % [id, i]).is_false()
+
+
 # --- the customers ---
+
+func test_both_customers_are_painted() -> void:
+	_start(3)
+	await _to_the_citadel()
+	for id: StringName in CUSTOMERS:
+		var c: Citizen = _citizen(id)
+		assert_bool(ArtCatalog.has_art(c.art_id)).override_failure_message(id).is_true()
 
 func test_at_stage_3_they_walk_all_the_way_down_and_home_again() -> void:
 	_start(3)

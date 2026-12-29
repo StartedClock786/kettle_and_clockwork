@@ -641,3 +641,39 @@ Reference: `cat_walk.png`
 > Same art style, outline, shading and level of detail as the reference image. Two small animals for a game, bold, simple shapes, easy to recognise at a very small size. Sprite sheet, exactly 2 rows of separate pictures, every picture an exact side view facing right. Row 1, 3 pictures of one small brown mouse with big round ears and a long thin tail, each at least 150 pixels long: 1 sitting up on its hind legs, looking around; 2 running, the legs stretched apart; 3 running, the legs gathered under the body. Row 2, 4 pictures of one plump white and grey seagull with a yellow beak and a cheeky look, all at the same scale, each at least 180 pixels tall when standing: 1 standing with folded wings; 2 standing, beak wide open, screeching; 3 flying, wings raised high; 4 flying, wings pushed down. Pictures 2 and 3 of the mouse and pictures 3 and 4 of the gull are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No other objects, no text, no ground shadow, no effects.
 
 The mouse is in the game, the gull not yet.
+
+## citizen_queuer_painted.png, citizen_queuer.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A thin, patient man in his fifties who loves to queue: neatly parted grey hair, small round spectacles, hopeful eyebrows, a buttoned sage green overcoat that ends at the knees and is a little too short in the sleeves, a brown knitted scarf, dark trousers, well-polished old shoes. He holds a small blank paper ticket with both hands in front of his chest, the same way in every frame; from behind only his elbows show. Sprite sheet of this one man, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No readable text, no ground shadow, no effects.
+
+From the side both strides had the same leg in front; `people_steps.py` makes the far leg darker. 168 picture px tall.
+
+## citizen_market_shopper_painted.png, citizen_market_shopper.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A round, flustered woman in her forties on her way to the market: rosy cheeks, wide worried eyes, a cream linen bonnet, a mustard yellow shawl crossed over her chest, a plain terracotta dress that ends above her ankles, brown laced boots. She holds a large, empty wicker shopping basket in front of her belly with both hands, the same way in every frame; from behind only its two edges show. Sprite sheet of this one woman, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Repaired like the Queuer. 168 picture px tall.
+
+## kit_goods.png
+
+Reference: `kit_parts.png`, `kit_signs.png`, `wharf_props.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single small pieces that will be stacked and combined, seen exactly from the front, only slightly from above, no perspective, never turned to the side. A grid of 12 separate pieces, 4 columns and 3 rows, wide empty gaps between them. Row 1: one closed square wooden crate; one open wooden crate filled with wet straw; one upright wooden barrel; one full, tied sack. Row 2: one long weathered loose plank lying exactly horizontal; one long freshly sawn light timber beam lying exactly horizontal; one short thick mooring post; one length of slack rope hanging in a gentle curve, both its ends at the same height. Row 3: one wide rectangular piece of brown fishing net hanging straight down, its holes see-through; one small folded bundle of net with cork floats; one straight panel of rough wooden hurdle fence, its left and right edges made so that panels fit side by side; one spoked wooden cart wheel seen exactly from the side. One single object in every cell, never a pile or a group. Light from the upper left. Transparent background. No people, no fish, no ground, no ground shadow, no text.
+
+Used as painted. In the game so far: the barrel (`goods_barrel` in `houses.json`), beside the eel lady's rack and in her shop.
+
+## eel_seller_basket_painted.png, eel_seller_basket.png
+
+The prompt is in the project doc "Slice 5 Missing Art and Prompts". The picture came with a white background, which was made see-through by script. The basket was painted too small: `eel_lady_art.py` puts the one from `eel_seller_catch.png` in its place, behind her hands.
+
+## eel_seller_bare.png
+
+The prompt is in the same doc. White background made see-through by script; otherwise used as painted.
+
+## eel_net_parts.png
+
+The prompt is in the same doc. White background made see-through by script; `eel_lady_art.py` cuts it into the folded and the hanging net.

@@ -1631,6 +1631,146 @@
       "detail": 4
     },
     {
+      "name": "eel_seller_basket",
+      "folder": "people",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [
+        "set_1",
+        "set_2",
+        "set_3",
+        "set_4",
+        "set_5",
+        "set_6"
+      ],
+      "sheets": [
+        {
+          "file": "source/eel_seller_basket.png",
+          "ref": [
+            1,
+            2
+          ],
+          "ref_pose_factor": 0.9470588235294117,
+          "remove_shadow": false,
+          "rows": [
+            [
+              "set_1",
+              "set_2",
+              "set_3"
+            ],
+            [
+              "set_4",
+              "set_5",
+              "set_6"
+            ]
+          ],
+          "anchor": [
+            [
+              [
+                146
+              ],
+              [
+                562
+              ],
+              [
+                978
+              ]
+            ],
+            [
+              [
+                146
+              ],
+              [
+                562
+              ],
+              [
+                978
+              ]
+            ]
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
+      "name": "eel_seller_bare",
+      "folder": "people",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/eel_seller_bare.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_down",
+              "idle_up",
+              "idle_right"
+            ],
+            [
+              "idle_left",
+              "grip_right",
+              "lift_right"
+            ]
+          ],
+          "anchor": [
+            [
+              [
+                208
+              ],
+              [
+                624
+              ],
+              [
+                1041
+              ]
+            ],
+            [
+              [
+                204
+              ],
+              [
+                602
+              ],
+              [
+                1017
+              ]
+            ]
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
       "name": "citizen_mudlark",
       "folder": "people",
       "target_height": 40,
@@ -2006,8 +2146,7 @@
           0,
           2
         ]
-      },
-      "waiting": true
+      }
     },
     {
       "name": "citizen_market_shopper",
@@ -2070,8 +2209,7 @@
           0,
           2
         ]
-      },
-      "waiting": true
+      }
     },
     {
       "name": "whipple",

@@ -3,14 +3,15 @@ extends Node2D
 ## The bell on the Eel-Monger's counter (user, 28 Dec 2026). When the player
 ## saw her out in the city ([CatchTrip]), nobody stands behind the counter:
 ## Interact rings, and about 3 seconds later she has come in by the door and
-## walked behind it, the basket with her real catch on her head. So the shop is
-## never closed, and she is never in two places.
+## walked behind it, the basket with her real catch on her head. She sets it down
+## on the barrel there, and then she can be talked to. So the shop is never
+## closed, and she is never in two places.
 ##
 ## Once she has come in she is home: her trip is over, and outside her day
 ## begins anew. If nobody rings, she goes on out there where she was.
 ## A child of her [ShopKeeper]. Time is fed through [method tick].
 
-enum State { OUT, CALLED, COMING, HERE }
+enum State { OUT, CALLED, COMING, SETTING, HERE }
 
 ## Seconds from the ring until she is in the door.
 const ANSWER_TIME: float = 0.9
@@ -80,6 +81,8 @@ func tick(delta: float) -> void:
 				_come_in()
 		State.COMING:
 			_walk(delta)
+		State.SETTING:
+			_set_down(delta)
 
 
 func _come_in() -> void:
@@ -119,11 +122,35 @@ func _walk(delta: float) -> void:
 		# Behind the counter she stands a little lower, as keepers do.
 		var gone: float = 1.0 - (keeper.position.x - walker.position.x) / -WAY[1].x
 		_sprite.position.y = ShopKeeper.BEHIND_COUNTER * clampf(gone, 0.0, 1.0)
-	if _leg >= WAY.size():
-		state = State.HERE
-		walker.queue_free()
-		walker = null
-		keeper.arrive(art(), trip.rules.basket, trip.rules.basket_sizes)
+	if _leg < WAY.size():
+		return
+	if keeper.basket == null:
+		_arrive(art())
+		return
+	state = State.SETTING
+	_wait = FishCatch.TIMES[FishCatch.Phase.PUT_DOWN]
+	_sprite.set_art(CitizenCatch.SET)
+	_set_down(0.0)
+
+
+## The same 6 pictures as at the river; after the fifth the basket stands on the
+## barrel.
+func _set_down(delta: float) -> void:
+	_wait -= delta
+	var gone: float = 1.0 - _wait / FishCatch.TIMES[FishCatch.Phase.PUT_DOWN]
+	var i: int = clampi(int(gone * CitizenCatch.SET_STEPS), 0, CitizenCatch.SET_STEPS - 1)
+	_sprite.update_pose(Vector2.ZERO, StringName("set_%d" % (i + 1)), Vector2.LEFT)
+	if i == CitizenCatch.SET_STEPS - 1 and not keeper.basket.visible:
+		keeper.show_basket(trip.rules.basket, trip.rules.basket_sizes)
+	if _wait <= 0.0:
+		_arrive(CitizenCatch.BARE)
+
+
+func _arrive(as_art: StringName) -> void:
+	state = State.HERE
+	walker.queue_free()
+	walker = null
+	keeper.arrive(as_art, trip.rules.basket, trip.rules.basket_sizes)
 
 
 ## Her sheet with the empty basket, for the real catch to lie in; without it

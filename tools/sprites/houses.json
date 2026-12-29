@@ -32,12 +32,21 @@
       ["sign", "board", "crest", "knot"],
       ["eels", "eel_barrel", "ropes", "washing"]
     ]},
+    {"file": "source/kit_goods.png", "kind": "pieces", "rows": [
+      ["crate", "crate_straw", "barrel", "sack"],
+      ["plank", "timber", "mooring", "rope"],
+      ["net", "net_folded", "hurdle", "wheel"]
+    ]},
     {"file": "source/wharf_kit.png", "kind": "cuts", "boxes": {
       "bucket_a": [1226, 274, 1266, 363], "bucket_b": [1289, 274, 1328, 362]
     }}
   ],
   "things": {
-    "eel_barrel": {"piece": "eel_barrel", "width": 65, "frame": [96, 112], "foot": 96}
+    "eel_barrel": {"piece": "eel_barrel", "width": 65, "frame": [96, 112], "foot": 96},
+    "net_rack": {"frame": [192, 192], "foot": 176, "on": [
+      ["post", 16, 0, 30], ["post", 16, 64, 30], ["post", 176, 0, 30, "flip"], ["post", 176, 64, 30, "flip"],
+      ["beam", 54, 150, 96], ["beam", 138, 150, 96]]},
+    "goods_barrel": {"piece": "barrel", "width": 50, "frame": [64, 96], "foot": 88}
   },
   "houses": {
     "leaky_ledger": {

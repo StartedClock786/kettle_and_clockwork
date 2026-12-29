@@ -70,6 +70,8 @@ var catching: CitizenCatch = null
 ## The eel lady was known when the region was loaded: read once, so that nothing
 ## changes while somebody is watching.
 var _known: bool = false
+## She had a net then: it hangs on her rack ([NetRack]), and her round leads there.
+var _has_net: bool = false
 ## Where its visit leads to; [constant Vector2.INF] while it makes none.
 var _visit_spot: Vector2 = Vector2.INF
 ## Where it looks at each stop of its round.
@@ -104,6 +106,7 @@ func _ready() -> void:
 	body_sprite.set_art(art())
 	_place_marks()
 	_watch_the_day()
+	_has_net = _read_net()
 	setup()
 
 
@@ -118,6 +121,7 @@ func setup() -> void:
 	var shelters: Array[bool] = []
 	_looks = []
 	var catch_stop: int = -1
+	var rack_stops: Array[int] = []
 	var visits: bool = makes_visits()
 	var visit_stop: int = -1
 	_visit_spot = Vector2.INF
@@ -129,6 +133,8 @@ func setup() -> void:
 		marker.top_level = true
 		marker.global_position = at
 		var stop: RoundStop = marker as RoundStop
+		if stop != null and stop.only != &"" and (stop.only == &"net") != _has_net:
+			continue
 		if stop != null and stop.visit:
 			if not visits:
 				continue
@@ -143,8 +149,10 @@ func setup() -> void:
 		_looks.append(stop.look if stop != null else &"")
 		if stop != null and stop.catches:
 			catch_stop = points.size() - 1
+		if stop != null and stop.rack:
+			rack_stops.append(points.size() - 1)
 	if catch_stop >= 0 and catching == null:
-		catching = CitizenCatch.create(self, catch_stop)
+		catching = CitizenCatch.create(self, catch_stop, rack_stops)
 		add_child(catching)
 	var beyond: District = District.find(get_tree(), visit_district) if visits else null
 	brain = CitizenBrain.new(area, points, spread_seed,
@@ -177,6 +185,12 @@ func makes_visits() -> bool:
 func is_visiting() -> bool:
 	return _visit_spot.is_finite() and not is_scattering() \
 		and global_position.distance_to(_visit_spot) <= VISIT_REACH
+
+
+func _read_net() -> bool:
+	var region: Region = Region.of(self)
+	return region != null and region.game_state != null \
+		and (region.game_state.get(&"data") as SaveData).eel_lady.has_net()
 
 
 func _watch_the_day() -> void:
