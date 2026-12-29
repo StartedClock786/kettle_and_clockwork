@@ -72,7 +72,7 @@ func _tick() -> void:
 
 func _one_basket() -> void:
 	var c: CitizenCatch = _her.catching
-	if c.baskets_shown() != 1 or c.ground.visible != c.rules.on_ground:
+	if c.baskets_shown() != 1 or c.ground.visible != (c.rules.on_ground and not c.is_basket_in_hands()):
 		fail("%d baskets in phase %d" % [c.baskets_shown(), c.rules.phase])
 
 
@@ -111,8 +111,12 @@ func test_her_whole_day_twice() -> void:
 		while rules.is_working():
 			var in_hand: StringName = rules.in_hand
 			var had: int = rules.basket.size()
-			assert_str(_her.body_sprite.art_id).is_equal("eel_seller_catch")
-			assert_str(_her.body_sprite.animation).is_equal(CitizenCatch.POSES[rules.phase])
+			if rules.phase in [P.PUT_DOWN, P.PICK_UP]:
+				assert_str(_her.body_sprite.art_id).is_equal("eel_seller_basket")
+				assert_str(_her.body_sprite.animation).is_equal("set_%d" % (_her.catching.set_step() + 1))
+			else:
+				assert_str(_her.body_sprite.art_id).is_equal("eel_seller_catch")
+				assert_str(_her.body_sprite.animation).is_equal(CitizenCatch.POSES[rules.phase])
 			assert_bool(_her.body_sprite.flip_h).is_equal(CitizenCatch.AT_BASKET.has(rules.phase))
 			_tick()
 			time += DT
@@ -163,7 +167,7 @@ func test_a_fright_anywhere_leaves_one_basket_and_she_carries_on() -> void:
 			and _her.brain.target_index > _her.catching.stop_index and _outdoors(),
 	}
 	for phase: String in P.keys():
-		if phase != "NONE":
+		if phase not in ["NONE", "TAKE_NET", "PUT_NET"]:
 			steps["catching: " + phase] = func() -> bool: return rules.phase == P[phase]
 	for step: String in steps:
 		_until(func() -> bool: return _her.is_indoors())
@@ -195,11 +199,11 @@ func test_both_players_can_talk_to_her_anywhere_outdoors() -> void:
 	Tuning.citizens.catch_count = 1
 	var steps: Array[Callable] = [
 		func() -> bool: return _her.global_position.y > 6480.0 and _her.velocity.y > 1.0,
-		func() -> bool: return rules.done and _her.velocity.x < -1.0,
+		func() -> bool: return rules.done and _her.velocity.x > 1.0,
 		func() -> bool: return rules.done and _her.velocity.y < -1.0,
 	]
 	for phase: FishCatch.Phase in P.values():
-		if phase != P.NONE:
+		if phase not in [P.NONE, P.TAKE_NET, P.PUT_NET]:
 			steps.append(func() -> bool: return rules.phase == phase)
 	for i: int in steps.size():
 		_until(func() -> bool: return _her.is_indoors())
@@ -219,7 +223,9 @@ func test_both_players_can_talk_to_her_anywhere_outdoors() -> void:
 				assert_vector(_her.global_position).is_equal(at)
 				assert_int(rules.phase).is_equal(phase)
 				assert_float(rules.left).is_equal(left)
-				assert_str(_her.body_sprite.facing).is_equal("right" if side > 0.0 else "left")
+				# With the basket in her hands she keeps still.
+				assert_str(_her.body_sprite.facing).is_equal("left" if _her.catching.is_basket_in_hands()
+					else "right" if side > 0.0 else "left")
 				box.close()
 				hero.global_position = home
 				await get_tree().process_frame
@@ -241,7 +247,8 @@ func test_a_hero_on_her_spot_makes_her_wait() -> void:
 ## The same steps, tick for tick, with the pictures and without.
 func test_her_pictures_change_nothing_and_missing_ones_are_safe() -> void:
 	var ways: Array = []
-	for table: Dictionary in [ArtCatalog.TABLE, {}, _without(&"eel_seller_catch"), _without(&"eel_seller_empty")]:
+	for table: Dictionary in [ArtCatalog.TABLE, {}, _without(&"eel_seller_catch"), _without(&"eel_seller_empty"),
+			_without(&"eel_seller_basket"), _without(&"eel_seller_bare")]:
 		ArtCatalog.use(table)
 		_her.catching.rules.sell()
 		_her.catching.rules.dice.seed = 7
@@ -308,12 +315,12 @@ func _back_out() -> void:
 func test_while_she_is_out_the_counter_is_empty_and_she_goes_on_where_she_was() -> void:
 	var steps: Array[Callable] = [
 		func() -> bool: return _her.global_position.y > 6550.0,
-		func() -> bool: return _her.catching.rules.done and _her.velocity.x < -1.0,
+		func() -> bool: return _her.catching.rules.done and _her.velocity.x > 1.0,
 		func() -> bool: return _her.catching.rules.done and _her.brain.is_pausing() \
 			and _her.brain.target_index > _her.catching.stop_index,
 	]
 	for phase: FishCatch.Phase in P.values():
-		if phase != P.NONE:
+		if phase not in [P.NONE, P.TAKE_NET, P.PUT_NET]:
 			steps.append(func() -> bool: return _her.catching.rules.phase == phase)
 	Tuning.citizens.catch_count = 2
 	for i: int in steps.size():
@@ -344,8 +351,9 @@ func test_while_she_is_out_the_counter_is_empty_and_she_goes_on_where_she_was() 
 		_one_basket()
 
 
-## Either player rings; about 3 seconds later she stands there with her real
-## catch and can be talked to. Afterwards she is at home.
+## Either player rings; about 3 seconds later she stands there, another second
+## later her basket is on the barrel with her real catch in it, and she can be
+## talked to. Afterwards she is at home.
 func test_the_bell_brings_her_in() -> void:
 	for index: int in 2:
 		_until(_outdoors)
@@ -373,10 +381,14 @@ func test_the_bell_brings_her_in() -> void:
 			if keeper.bell.walker != null:
 				seen_coming = true
 				assert_bool(keeper.body_sprite.is_shown()).is_false()
-		assert_float(time).is_between(2.5, 3.5)
+				# One basket: with her, or on the barrel once she has let go of it.
+				var sprite: ActorSprite = keeper.bell.walker.get_child(0) as ActorSprite
+				assert_bool(keeper.basket.visible).is_equal(sprite.animation == &"set_6")
+		assert_float(time).is_between(3.5, 4.5)
 		assert_bool(seen_coming).is_true()
 		assert_object(keeper.bell.walker).is_null()
-		assert_str(keeper.body_sprite.art_id).is_equal("eel_seller_empty")
+		assert_str(keeper.body_sprite.art_id).is_equal("eel_seller_bare")
+		assert_bool(keeper.basket.visible).is_true()
 		assert_array(keeper.bell.trip.rules.basket).is_equal(fish)
 		assert_bool(keeper.is_solid()).is_true()
 		assert_str(keeper.prompt_text()).is_equal("Talk")
@@ -394,7 +406,9 @@ func test_at_home_she_stands_behind_the_counter_as_ever() -> void:
 	assert_bool(_her.is_indoors()).is_true()
 	var keeper: ShopKeeper = _enter_shop()
 	assert_bool(keeper.is_out()).is_false()
-	assert_str(keeper.body_sprite.art_id).is_equal("citizen_eel_seller")
+	assert_str(keeper.body_sprite.art_id).is_equal("eel_seller_bare")
+	assert_bool(keeper.basket.visible).is_true()
+	assert_bool(keeper.barrel.is_shown()).is_true()
 	assert_str(keeper.prompt_text()).is_equal("Talk")
 	assert_object(keeper.interact(_router.current_region().player(1))).is_not_null()
 
@@ -424,7 +438,7 @@ func test_the_bell_works_without_art() -> void:
 	_until(func() -> bool: return _her.catching.rules.basket.size() == 1)
 	var keeper: ShopKeeper = _enter_shop()
 	keeper.interact(_router.current_region().player(1))
-	for i: int in roundi(4.0 / DT):
+	for i: int in roundi(5.0 / DT):
 		keeper.bell.tick(DT)
 	assert_bool(keeper.is_out()).is_false()
 	assert_object(keeper.interact(_router.current_region().player(1))).is_not_null()

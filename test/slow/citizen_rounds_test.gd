@@ -92,7 +92,7 @@ func test_the_eel_monger_lives_at_her_shop() -> void:
 	# Go in, and she is the one behind the counter.
 	_router.go_to(&"eel_mongers_shack", &"door")
 	var keeper: ShopKeeper = _router.current_region().get_node(^"ShopKeeper") as ShopKeeper
-	assert_str(keeper.art_id).is_equal("citizen_eel_seller")
+	assert_str(keeper.art_id).is_equal("eel_seller_bare")
 	assert_bool(keeper.body_sprite.is_shown()).is_true()
 	assert_str(keeper.speaker_name).is_equal(seller.speaker_name)
 

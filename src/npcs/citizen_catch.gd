@@ -5,8 +5,14 @@ extends Node2D
 ## and draws what belongs to it: the basket on the ground, the fish in her
 ## hands or her flying net, and the fish in the basket on her head. Looks only:
 ## nothing here is solid, gives anything or is saved. Whether she has a net is
-## [EelLady]'s business; she takes it along when she next leaves home, so
-## nothing about her changes while someone watches.
+## [EelLady]'s business, read when the region is loaded ([NetRack]), so nothing
+## about her changes while someone watches.
+##
+## She sets the basket down and picks it up in 6 pictures (plan section 13): the
+## one in her hands is part of them, and the one on the ground, or on the barrel
+## beside her rack, stands where the last of them leaves it. So there is always
+## exactly one basket, and it never slides. Her net is a picture of its own while
+## she takes it out or puts it back.
 
 const EMPTY: StringName = &"eel_seller_empty"
 const CATCH: StringName = &"eel_seller_catch"
@@ -15,15 +21,24 @@ const NET: StringName = &"eel_seller_net"
 const FLYING: StringName = &"eel_net"
 const BASKET: StringName = &"eel_basket"
 const RIM: StringName = &"eel_seller_rim"
-## Where the basket stands, from her feet: on the dry bank behind her. She
-## fishes to the right and turns left to it.
-const BASKET_AT := Vector2(-44, -43)
-## World px the basket is lifted when it comes from her head or goes there.
-const LIFT: float = 88.0
-const LIFT_TIME: float = 0.4
+## Setting the basket down, the front of the basket in her hands, and she
+## without it.
+const SET: StringName = &"eel_seller_basket"
+const SET_RIM: StringName = &"eel_seller_set_rim"
+const BARE: StringName = &"eel_seller_bare"
+## Her net alone, folded and hanging.
+const PARTS: StringName = &"eel_net_parts"
+## Where the basket stands, from her feet, as the last picture leaves it: at the
+## river on the dry bank behind her. She fishes to the right and turns left to it.
+const BASKET_AT := Vector2(-37, -24)
+## The barrel at the rack stands this much nearer than she does, so the basket on
+## it is in front of it.
+const BARREL_NEARER: float = 8.0
+const SET_STEPS: int = 6
 
 const POSES: Dictionary[FishCatch.Phase, StringName] = {
-	FishCatch.Phase.PUT_DOWN: &"reach", FishCatch.Phase.READY: &"idle",
+	FishCatch.Phase.PUT_DOWN: &"reach", FishCatch.Phase.TAKE_NET: &"reach",
+	FishCatch.Phase.PUT_NET: &"reach", FishCatch.Phase.READY: &"idle",
 	FishCatch.Phase.REACH: &"dip", FishCatch.Phase.GRAB: &"snatch",
 	FishCatch.Phase.HOLD: &"rise", FishCatch.Phase.WRIGGLE: &"wriggle",
 	FishCatch.Phase.SHOW: &"show", FishCatch.Phase.STOW: &"hold",
@@ -36,8 +51,9 @@ const NET_POSES: Dictionary[FishCatch.Phase, StringName] = {
 	FishCatch.Phase.WRIGGLE: &"haul", FishCatch.Phase.SHOW: &"full",
 	FishCatch.Phase.STOW: &"full",
 }
-const AT_BASKET: Array[FishCatch.Phase] = [FishCatch.Phase.PUT_DOWN, FishCatch.Phase.STOW,
-	FishCatch.Phase.PICK_UP]
+## At the river, turned to the basket.
+const AT_BASKET: Array[FishCatch.Phase] = [FishCatch.Phase.PUT_DOWN, FishCatch.Phase.TAKE_NET,
+	FishCatch.Phase.STOW, FishCatch.Phase.PUT_NET, FishCatch.Phase.PICK_UP]
 
 ## The only fish small enough for a cat to carry.
 const FOR_A_CAT: StringName = FishCatch.ROACH
@@ -58,6 +74,14 @@ const LENGTH: Dictionary[StringName, float] = {
 }
 ## Held up, a small fish hangs lower, or her arm would hide it.
 const SHOWN_LOWER: Dictionary[StringName, float] = {FishCatch.TROUT: 8.0, FishCatch.ROACH: 20.0}
+## Where the net's knot is in her hands as she holds it up, and where she grips
+## it in the basket, how small it still is there.
+const NET_UP := Vector2(52, -131)
+const NET_GRIPPED := Vector2(62, -92)
+const NET_PACKED: float = 0.4
+## At the rack the basket stands before her: the net comes no further out of it
+## than this share, or it would hang down behind the barrel.
+const NET_HALF_OUT: float = 0.5
 ## Where her two hands go under, the near one first, and how much water closes
 ## over each.
 const UNDER: Dictionary[StringName, Array] = {
@@ -93,11 +117,24 @@ const HEAD_OPENING: Dictionary[StringName, Vector2] = {
 	&"right": Vector2(-3.5, -207), &"left": Vector2(3.5, -207),
 }
 const SIDE_STEP_DOWN: float = 2.0
+## The same while she sets it down, facing right (SET in eel_lady_art.py).
+const SET_OPENING: Dictionary[StringName, Vector2] = {
+	&"set_1": Vector2(3.4, -194.5), &"set_2": Vector2(64.4, -150.7), &"set_3": Vector2(69.6, -108.0),
+	&"set_4": Vector2(67.5, -87.1), &"set_5": Vector2(74.8, -78.7),
+}
+## The basket's lowest point in them (SET_LOW in eel_lady_art.py).
+const SET_LOW: Dictionary[StringName, float] = {
+	&"set_1": -168.0, &"set_2": -124.0, &"set_3": -80.0, &"set_4": -57.0, &"set_5": -48.0,
+}
+## How long the hanging net is (HANGING in eel_lady_art.py).
+const NET_LONG: float = 104.0
 const GROUND_OPENING := Vector2(0, -36)
 ## How far down in the basket the fish lie, so its rim hides half of them: on
 ## the ground, where one looks deeper into it, and on her head.
 const DEEP_ON_GROUND: float = 10.0
 const DEEP_ON_HEAD: float = 2.0
+## How far below the middle of the opening the folded net ends.
+const NET_DEEP: float = 6.0
 ## How the fish lie, first to last: x, y, turned by so many degrees, flipped.
 ## After the last place they begin again, a little higher.
 const PLACES: Array[Vector4] = [Vector4(-14, -3, 4, 1), Vector4(16, 0, -6, 0),
@@ -111,6 +148,8 @@ const SHORT: float = 72.0
 var citizen: Citizen
 ## The stop where the fish are.
 var stop_index: int = -1
+## The stops at her rack, on the way out and on the way home; none without a net.
+var rack_stops: Array[int] = []
 var rules := FishCatch.new()
 ## The basket on the ground. Not her child: it sorts by its own depth.
 var ground: Node2D
@@ -124,12 +163,19 @@ var _load: Node2D
 var _back: Node2D
 
 
-static func create(p_citizen: Citizen, p_stop: int) -> CitizenCatch:
+static func create(p_citizen: Citizen, p_stop: int, p_racks: Array[int] = []) -> CitizenCatch:
 	var out := CitizenCatch.new()
 	out.name = "Catch"
 	out.citizen = p_citizen
 	out.stop_index = p_stop
+	out.rack_stops = p_racks
+	out.rules.sell(out.has_rack())
 	return out
+
+
+## She has a net, and it has its place.
+func has_rack() -> bool:
+	return rack_stops.size() == 2
 
 
 func _ready() -> void:
@@ -172,7 +218,8 @@ func _layer(p_name: String, draws: Callable) -> Node2D:
 func tell(brain: CitizenBrain) -> void:
 	brain.work_stop = stop_index
 	brain.work_done = rules.done
-	brain.busy = _at_work_stop() and not rules.done
+	brain.busy = _at_work_stop() and not rules.done or _is_busy_at_rack()
+	brain.errand = rack_stops[int(rules.done)] if has_rack() and rules.wants_rack() else -1
 
 
 ## After the brain's step: works, runs or sells.
@@ -182,7 +229,12 @@ func process_tick(delta: float) -> void:
 	if brain.is_scattering():
 		rules.startle(Tuning.citizens)
 	elif brain.is_sheltered():
-		rules.sell(_has_net())
+		rules.sell(has_rack())
+	elif _is_busy_at_rack():
+		if not rules.is_working():
+			rules.begin_at_rack(Tuning.citizens)
+		else:
+			rules.step(delta, Tuning.citizens)
 	elif _at_work_stop() and not rules.done:
 		if not rules.is_working():
 			rules.begin(Tuning.citizens)
@@ -215,11 +267,10 @@ func _river() -> RiverArt:
 	return null
 
 
-## What the save says about her (no net without a game).
-func _has_net() -> bool:
-	var region: Region = Region.of(citizen)
-	return region != null and region.game_state != null \
-		and (region.game_state.get(&"data") as SaveData).eel_lady.has_net()
+## At her rack, with something to do there.
+func _is_busy_at_rack() -> bool:
+	return citizen.brain.is_pausing() and rack_stops.has(citizen.brain.target_index) \
+		and (rules.is_working() or rules.wants_rack())
 
 
 ## She was frightened between two ticks.
@@ -234,8 +285,11 @@ func can_be_robbed() -> bool:
 		and rules.basket.has(FOR_A_CAT)
 
 
-## Where the basket stands while it is on the ground.
+## Where the basket stands while it is not with her: on the bank, or on the barrel
+## beside her rack.
 func basket_spot() -> Vector2:
+	if rules.at_rack:
+		return citizen.brain.waypoints[citizen.brain.target_index] + BASKET_AT * Vector2(-1.0, 1.0)
 	return citizen.brain.waypoints[stop_index] + BASKET_AT
 
 
@@ -281,7 +335,10 @@ func resume() -> void:
 	if trip == null:
 		return
 	trips.erase(citizen.citizen_id)
+	if has_rack() == (trip.rules.net_at == FishCatch.Net.NOWHERE):
+		return  # she has moved up meanwhile: her round is another one now
 	rules = trip.rules
+	_tell_rack()
 	citizen.global_position = trip.at
 	citizen.brain.resume(trip.target, trip.pausing, trip.pause_left)
 	citizen.body_sprite.look_along(ActorSprite.DIRECTIONS[trip.facing])
@@ -291,6 +348,12 @@ func resume() -> void:
 ## basket of eels, as before.
 func art(plain: StringName) -> StringName:
 	if rules.on_ground and ArtCatalog.shown(CATCH):
+		if _turns_freely():
+			return BARE
+		if rules.phase in [FishCatch.Phase.PUT_DOWN, FishCatch.Phase.PICK_UP]:
+			return SET if ArtCatalog.shown(SET) else CATCH
+		if rules.phase in [FishCatch.Phase.TAKE_NET, FishCatch.Phase.PUT_NET]:
+			return BARE if ArtCatalog.shown(BARE) else CATCH
 		return NET if _nets() else CATCH
 	return EMPTY if ArtCatalog.shown(EMPTY) else plain
 
@@ -303,22 +366,71 @@ func _nets() -> bool:
 
 ## True when she is drawn without a basket on her head.
 func is_bareheaded() -> bool:
-	return citizen.body_sprite.art_id in [CATCH, NET]
+	return citizen.body_sprite.art_id in [CATCH, NET, SET, BARE]
 
 
-## How many baskets can be seen: on her head and on the ground. Always one.
+## Which of the 6 pictures of setting the basket down she shows, 0 to 5;
+## backwards when she picks it up. -1 at any other time.
+func set_step() -> int:
+	var i: int = mini(int(rules.progress() * SET_STEPS), SET_STEPS - 1)
+	match rules.phase:
+		FishCatch.Phase.PUT_DOWN:
+			return i
+		FishCatch.Phase.PICK_UP:
+			return SET_STEPS - 1 - i
+	return -1
+
+
+## The basket is in her hands: neither on her head nor on the ground. Without
+## the pictures for it, it is on the ground already.
+func is_basket_in_hands() -> bool:
+	var i: int = set_step()
+	return i >= 0 and i < SET_STEPS - 1 and ArtCatalog.shown(CATCH) and ArtCatalog.shown(SET)
+
+
+## In a talk she can turn all four ways while her hands are empty and the basket
+## stands.
+func _turns_freely() -> bool:
+	return citizen.is_talking() and ArtCatalog.shown(BARE) and not is_basket_in_hands() \
+		and rules.in_hand == &"" and rules.net_at != FishCatch.Net.HANDS
+
+
+## How many baskets can be seen: on her head, in her hands and on the ground.
+## Always one.
 ## A placeholder has none drawn on its head: it counts while it is carried.
 func baskets_shown() -> int:
 	var on_head: bool = not is_bareheaded() \
 		and (citizen.body_sprite.is_shown() or not rules.on_ground)
-	return int(on_head) + int(ground.visible)
+	var in_hands: bool = citizen.body_sprite.is_shown() and is_basket_in_hands()
+	return int(on_head) + int(in_hands) + int(ground.visible)
 
 
-## Her pose while she works. In a talk she turns to [param partner]; there is
-## no picture of her front or back without the basket, so to the nearer side.
+## How many nets can be seen or are in the basket: on the rack, folded, and in
+## her hands. One, once she has it.
+func nets_shown() -> int:
+	var rack: NetRack = _rack()
+	return int(rack != null and rack.net_hangs) + int(rules.net_at == FishCatch.Net.BASKET) \
+		+ int(rules.net_at == FishCatch.Net.HANDS)
+
+
+## Where she looks at her work. At the river the basket is on her left, at the
+## rack on her right, and the rack behind her on the left.
+func _work_side() -> Vector2:
+	if rules.at_rack:
+		return Vector2.LEFT if rules.is_net_on_rack_side() else Vector2.RIGHT
+	return Vector2.LEFT if AT_BASKET.has(rules.phase) else Vector2.RIGHT
+
+
+## Her pose while she works. In a talk she turns to [param partner]: all four
+## ways with empty hands, to the nearer side with something in them, and not at
+## all with the basket.
 func update_pose(partner: Node2D) -> void:
-	var look := Vector2.LEFT if AT_BASKET.has(rules.phase) else Vector2.RIGHT
-	if partner != null:
+	if partner != null and citizen.body_sprite.art_id == BARE and _turns_freely():
+		_landed = false
+		citizen.body_sprite.look_along(partner.global_position - citizen.global_position)
+		return
+	var look: Vector2 = _work_side()
+	if partner != null and not is_basket_in_hands():
 		var dx: float = partner.global_position.x - citizen.global_position.x
 		if absf(dx) > 1.0:
 			look = Vector2(signf(dx), 0.0)
@@ -330,6 +442,11 @@ func update_pose(partner: Node2D) -> void:
 
 
 func pose() -> StringName:
+	match citizen.body_sprite.art_id:
+		SET:
+			return StringName("set_%d" % (set_step() + 1))
+		BARE:
+			return &"lift" if rules.is_net_on_rack_side() or rules.net_at == FishCatch.Net.HANDS else &"grip"
 	if not _nets():
 		return POSES[rules.phase]
 	if _landed:
@@ -342,26 +459,38 @@ func pose() -> StringName:
 ## The basket on the ground, and everything drawn again.
 func update_view() -> void:
 	citizen.body_sprite.set_art(citizen.art())
-	ground.visible = rules.on_ground and (ArtCatalog.shown(CATCH) or not citizen.body_sprite.is_shown())
+	ground.visible = rules.on_ground and (ArtCatalog.shown(CATCH) or not citizen.body_sprite.is_shown()) \
+		and not is_basket_in_hands()
 	if ground.visible:
 		ground.global_position = basket_spot()
-		_back.position.y = -LIFT * _lifted()
+		_back.position.y = 0.0
+		if rules.at_rack:
+			# On the barrel: sorted just before it, as high as it is.
+			ground.position.y += BARREL_NEARER + 1.0 - BASKET_AT.y
+			_back.position.y = BASKET_AT.y - BARREL_NEARER - 1.0
+		ground.queue_redraw()
 		_back.queue_redraw()
+	_tell_rack()
 	_hands.queue_redraw()
 	_water.queue_redraw()
 	_net.queue_redraw()
 	_load.queue_redraw()
 
 
-## 1 at her head, 0 on the ground.
-func _lifted() -> float:
-	var gone: float = rules.progress() * rules.length
-	match rules.phase:
-		FishCatch.Phase.PUT_DOWN:
-			return 1.0 - smoothstep(0.0, LIFT_TIME, gone)
-		FishCatch.Phase.PICK_UP:
-			return smoothstep(rules.length - LIFT_TIME, rules.length, gone)
-	return 0.0
+func _tell_rack() -> void:
+	var rack: NetRack = _rack()
+	if rack != null:
+		rack.net_hangs = rules.net_at == FishCatch.Net.RACK
+
+
+func _rack() -> NetRack:
+	if not has_rack() or not is_inside_tree():
+		return null
+	var region: Region = Region.of(citizen)
+	for node: Node in get_tree().get_nodes_in_group(NetRack.GROUP):
+		if region != null and region.is_ancestor_of(node):
+			return node as NetRack
+	return null
 
 
 func _at_work_stop() -> bool:
@@ -443,7 +572,45 @@ static func _lying(i: int, kind: StringName, size: float) -> Vector2:
 	return Vector2(-share if PLACES[i % PLACES.size()].w > 0.0 else share, share)
 
 
+## The net folded, in the basket whose opening is at [param middle].
+static func _draw_folded(on: Node2D, middle: Vector2) -> void:
+	var tex: Texture2D = _picture(PARTS, &"folded", 0)
+	if tex != null:
+		on.draw_texture(tex, middle + Vector2(-tex.get_width() / 2.0, NET_DEEP - tex.get_height()))
+
+
+## The net hanging from its knot at [param at]; [param open] is how much of its
+## length it has, below 1 while it comes out of the basket.
+static func draw_hanging(on: Node2D, at: Vector2, side: float, open: float) -> void:
+	var tex: Texture2D = _picture(PARTS, &"hanging", 0)
+	if tex == null:
+		return
+	on.draw_set_transform(at, 0.0, Vector2(side, open))
+	on.draw_texture(tex, Vector2(-tex.get_width() / 2.0, NET_LONG - tex.get_height()))
+	on.draw_set_transform(Vector2.ZERO)
+
+
+## In her hands, on its way between them and the rack or the basket.
+func _draw_net_in_hands() -> void:
+	var sprite: ActorSprite = citizen.body_sprite
+	if sprite.art_id != BARE or rules.net_at != FishCatch.Net.HANDS:
+		return
+	var up: float = smoothstep(FishCatch.GRIPPED, FishCatch.LET_GO, rules.progress())
+	if rules.phase == FishCatch.Phase.PUT_NET:
+		up = 1.0 - up
+	var side: float = -1.0 if sprite.facing == &"left" else 1.0
+	var from: Vector2 = NET_GRIPPED
+	var rack: NetRack = _rack()
+	if rules.is_net_on_rack_side() and rack != null:
+		from = (rack.global_position + NetRack.HOOK - citizen.global_position) \
+			/ ArtCatalog.draw_scale(PARTS) * Vector2(side, 1.0)
+	var at: Vector2 = from.lerp(NET_UP, up)
+	draw_hanging(_hands, Vector2(at.x * side, at.y), side,
+		1.0 if rules.is_net_on_rack_side() else lerpf(NET_PACKED, NET_HALF_OUT if rules.at_rack else 1.0, up))
+
+
 func _draw_hands() -> void:
+	_draw_net_in_hands()
 	var sprite: ActorSprite = citizen.body_sprite
 	if rules.in_hand == &"" or sprite.art_id != CATCH or _is_dropping():
 		return
@@ -557,28 +724,47 @@ func _is_dropping() -> bool:
 
 
 func _draw_load() -> void:
-	draw_load(_load, citizen.body_sprite, rules.basket, rules.basket_sizes)
+	draw_load(_load, citizen.body_sprite, rules.basket, rules.basket_sizes,
+		rules.net_at == FishCatch.Net.BASKET)
 
 
 ## Draws [param fish] on [param on], a child of [param sprite], into the empty
-## basket on its head: half of them behind the basket's front.
+## basket on its head or in its hands: half of them behind the basket's front,
+## and behind them the net, folded, if it is in there ([param net_too]).
 static func draw_load(on: Node2D, sprite: ActorSprite, fish: Array[StringName],
-		sizes: Array[float]) -> void:
-	if fish.is_empty() or sprite.art_id != EMPTY or not sprite.is_shown():
+		sizes: Array[float], net_too: bool = false) -> void:
+	if fish.is_empty() and not net_too or not sprite.is_shown():
 		return
-	var rim: Texture2D = _picture(RIM, sprite.animation, sprite.frame)
+	var rim: Texture2D
+	var opening: Vector2
+	var side: float = 1.0
+	var foot: float = 0.0  # where the strip with the front ends
+	var low: float = 0.0  # 0 on her head, 1 on the ground
+	if sprite.art_id == EMPTY:
+		rim = _picture(RIM, sprite.animation, sprite.frame)
+		foot = ArtCatalog.DETAIL * (ArtCatalog.FRAME_HEIGHT - ArtCatalog.FEET)
+		opening = HEAD_OPENING[sprite.facing]
+		if opening.x != 0.0 and sprite.frame % 2 == 1:
+			opening.y += SIDE_STEP_DOWN
+	elif sprite.art_id == SET and SET_OPENING.has(sprite.animation):
+		rim = _picture(SET_RIM, sprite.animation, 0)
+		side = -1.0 if sprite.flip_h else 1.0
+		opening = SET_OPENING[sprite.animation] * Vector2(side, 1.0)
+		foot = SET_LOW[sprite.animation]
+		low = SET_OPENING.keys().find(sprite.animation) / float(SET_STEPS - 1)
 	if rim == null:
 		return
-	var opening: Vector2 = HEAD_OPENING[sprite.facing]
-	if opening.x != 0.0 and sprite.frame % 2 == 1:
-		opening.y += SIDE_STEP_DOWN
-	_draw_fish_in(on, fish, sizes, opening + Vector2(0, DEEP_ON_HEAD), 1.0)
-	on.draw_texture(rim, Vector2(-rim.get_width() / 2.0,
-		-ArtCatalog.FEET * ArtCatalog.DETAIL))
+	opening.y += lerpf(DEEP_ON_HEAD, DEEP_ON_GROUND, low)
+	if net_too:
+		_draw_folded(on, opening)
+	_draw_fish_in(on, fish, sizes, opening, lerpf(1.0, 1.5, low))
+	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2(side, 1.0))
+	on.draw_texture(rim, Vector2(-rim.get_width() / 2.0, foot - rim.get_height()))
+	on.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_shadow() -> void:
-	if not ArtCatalog.shown(BASKET):
+	if not ArtCatalog.shown(BASKET) or rules.at_rack:
 		return
 	ground.draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.28))
 	ground.draw_circle(Vector2.ZERO, 22.0, Color(0, 0, 0, 0.3))
@@ -596,6 +782,8 @@ func _draw_ground() -> void:
 	var at := Vector2(-whole.get_width() / 2.0, -whole.get_height())
 	_back.draw_texture(whole, at)
 	var inside: Vector2 = GROUND_OPENING + Vector2(0, DEEP_ON_GROUND)
+	if rules.net_at == FishCatch.Net.BASKET:
+		_draw_folded(_back, inside)
 	_draw_fish_in(_back, rules.basket, rules.basket_sizes, inside, 1.5)
 	if rules.in_hand != &"" and _is_dropping():
 		_draw_dropping(rules.basket.size(), rules.in_hand, rules.hand_size, HANDS[&"hold"], inside,
@@ -610,6 +798,18 @@ func _draw_ground() -> void:
 				_draw_dropping(rules.basket.size() + i, rules.in_net[i], rules.net_sizes[i], NET_BAG,
 					inside, minf(share, 1.0))
 	_back.draw_texture(_picture(BASKET, &"front", 0), at)
+
+
+## The basket with [param fish] in it, standing at the origin of [param on]
+## (picture px), as in her shop.
+static func draw_basket(on: Node2D, fish: Array[StringName], sizes: Array[float]) -> void:
+	var whole: Texture2D = _picture(BASKET, &"idle", 0)
+	if whole == null:
+		return
+	var at := Vector2(-whole.get_width() / 2.0, -whole.get_height())
+	on.draw_texture(whole, at)
+	_draw_fish_in(on, fish, sizes, GROUND_OPENING + Vector2(0, DEEP_ON_GROUND), 1.5)
+	on.draw_texture(_picture(BASKET, &"front", 0), at)
 
 
 ## The fish that will lie [param i]-th in the basket, [param share] of its way

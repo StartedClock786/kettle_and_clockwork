@@ -28,9 +28,13 @@ houses.json holds:
       "game"   false: a picture only, not in the game yet
       "of"     [house, state]: how that house looks in another state (ArtProp.state);
                it must be the same size, with its door in the same place
-  "things"  single pieces that stand on the ground before a house, each a picture
+  "things"  small things that stand on the ground before a house, each a picture
             of its own, so a hero can pass before them: "width" of the piece,
             "frame" [width, height], "foot" its lower edge from the frame's top.
+            Instead of "piece" and "width", "on" puts it together from several, laid
+            on each other in this order: [piece, x, y, width], x and y the middle of
+            its bottom edge, from the frame's left side and the foot, in picture px;
+            "flip" mirrors it.
 
     python3 tools/sprites/house_kit.py out/      # every house as a picture
 """
@@ -173,10 +177,13 @@ class Kit:
     def thing(self, name):
         """A single piece in the middle of its frame, standing on its foot."""
         cfg = self.cfg["things"][name]
-        art, width = self.pieces[cfg["piece"]], cfg["width"]
-        img = scaled(art, width, round(art.shape[0] * width / art.shape[1]))
         out = Image.new("RGBA", tuple(cfg["frame"]))
-        self._lay(out, img, (out.width - img.width) // 2, cfg["foot"] - img.height)
+        for piece, x, y, width, *how in cfg.get("on") or [[cfg["piece"], out.width / 2, 0, cfg["width"]]]:
+            art = self.pieces[piece]
+            img = scaled(art, width, round(art.shape[0] * width / art.shape[1]))
+            if "flip" in how:
+                img = img.transpose(Image.FLIP_LEFT_RIGHT)
+            self._lay(out, img, int(x - img.width / 2), cfg["foot"] - y - img.height)
         return out
 
     def _roof(self, name):

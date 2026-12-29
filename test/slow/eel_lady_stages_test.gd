@@ -139,8 +139,29 @@ func _tick() -> void:
 	_her.process_tick(DT)
 	_her.update_sprite()
 	var c: CitizenCatch = _her.catching
-	if c.baskets_shown() != 1 or c.ground.visible != c.rules.on_ground:
+	if c.baskets_shown() != 1 or c.ground.visible != (c.rules.on_ground and not c.is_basket_in_hands()):
 		fail("%d baskets in phase %d" % [c.baskets_shown(), c.rules.phase])
+	if c.nets_shown() != int(c.has_rack()):
+		fail("%d nets in phase %d" % [c.nets_shown(), c.rules.phase])
+
+
+## Every step of her day with the net: at the rack on the way out, at the river,
+## and at the rack on the way home.
+func _moments() -> Array:
+	var out: Array = []
+	for phase: P in P.values():
+		if phase != P.NONE:
+			out.append(["river", phase])
+		if phase in [P.PUT_DOWN, P.TAKE_NET, P.PUT_NET, P.PICK_UP]:
+			out.append(["rack out", phase])
+			out.append(["rack home", phase])
+	return out
+
+
+func _is_at(moment: Array) -> bool:
+	var r: FishCatch = _her.catching.rules
+	var place: String = "river" if not r.at_rack else "rack home" if r.done else "rack out"
+	return r.phase == moment[1] and place == moment[0]
 
 
 ## The same fish in the same places, every time.
@@ -293,7 +314,7 @@ func test_told_outside_she_does_not_tell_it_again_inside() -> void:
 	_router.go_to(SHOP, &"door")
 	var keeper: ShopKeeper = _keeper()
 	keeper.interact(_p())
-	for i: int in roundi(4.0 / DT):
+	for i: int in roundi(5.0 / DT):
 		keeper.bell.tick(DT)
 	assert_array(await _talk(keeper)).not_contains([ALONE_LINE])
 
@@ -307,17 +328,21 @@ func test_out_throwing_home_inside_and_out_again_with_exactly_her_fish() -> void
 	var rules: FishCatch = _her.catching.rules
 	for day: int in 2:
 		_out_again()
-		while not rules.is_working():
+		while not rules.is_working() or rules.at_rack:
 			assert_array(rules.basket).is_empty()
-			assert_str(_her.body_sprite.art_id).is_equal("eel_seller_empty")
+			if not rules.is_working():
+				assert_str(_her.body_sprite.art_id).is_equal("eel_seller_empty")
 			_tick()
+		assert_int(rules.net_at).is_equal(FishCatch.Net.BASKET)
 		var caught: Array[StringName] = []
 		var poses: Dictionary = {}
 		while rules.is_working():
 			var held: Array[StringName] = rules.in_net.duplicate()
 			var had: int = rules.basket.size()
 			if rules.phase in [P.PUT_DOWN, P.PICK_UP]:
-				assert_str(_her.body_sprite.art_id).is_equal("eel_seller_catch")
+				assert_str(_her.body_sprite.art_id).is_equal("eel_seller_basket")
+			elif rules.phase in [P.TAKE_NET, P.PUT_NET]:
+				assert_str(_her.body_sprite.art_id).is_equal("eel_seller_bare")
 			else:
 				assert_str(_her.body_sprite.art_id).is_equal("eel_seller_net")
 				poses[_her.body_sprite.animation] = true
@@ -331,9 +356,11 @@ func test_out_throwing_home_inside_and_out_again_with_exactly_her_fish() -> void
 		assert_int(caught.size()).is_between(5, 7)
 		while not _her.is_indoors():
 			assert_array(rules.basket).is_equal(caught)
-			assert_str(_her.body_sprite.art_id).is_equal("eel_seller_empty")
+			if not rules.is_working():
+				assert_str(_her.body_sprite.art_id).is_equal("eel_seller_empty")
 			_tick()
 		_tick()
+		assert_int(rules.net_at).is_equal(FishCatch.Net.RACK)
 		assert_array(rules.basket).is_empty()
 
 
@@ -345,19 +372,94 @@ func test_the_net_lands_in_the_river() -> void:
 	assert_float(RiverCourse.inside(at)).is_greater(RiverArt.WET)
 
 
-## She moves up while she is out: she still catches by hand, and takes the net
-## along on her next trip.
+## She moves up while the party is there: she goes on catching by hand, and rack
+## and net are there when the region is loaded again.
 func test_nothing_changes_while_she_is_out() -> void:
 	_start()
 	await _to_the_wharf()
 	_until(func() -> bool: return _her.catching.rules.phase == P.REACH)
 	_lady().raise_stage()
 	while _her.catching.is_working():
-		assert_str(_her.body_sprite.art_id).is_equal("eel_seller_catch")
+		assert_str(_her.body_sprite.art_id).is_not_equal("eel_seller_net")
 		assert_array(_her.catching.rules.in_net).is_empty()
 		_tick()
 	_out_again()
-	assert_bool(_her.catching.rules.net).is_true()
+	assert_int(_her.catching.rules.net_at).is_equal(FishCatch.Net.NOWHERE)
+	# In between she is out by hand: that trip is over, her new day begins at home.
+	_router.go_to(SHOP, &"door")
+	await _to_the_wharf()
+	assert_bool(_her.is_indoors()).is_true()
+	assert_int(_her.catching.rules.net_at).is_equal(FishCatch.Net.RACK)
+	assert_int(_her.catching.nets_shown()).is_equal(1)
+
+
+## On the rack while she is at home, gone from it while she is out.
+func test_the_rack_is_empty_while_she_is_out() -> void:
+	_start()
+	_lady().raise_stage()
+	await _to_the_wharf()
+	var rack: NetRack = _router.current_region().get_node(^"FrontThings/NetRack") as NetRack
+	assert_bool(rack.net_hangs).is_true()
+	_out_again()
+	_until(func() -> bool: return _is_at(["river", P.HOLD]))
+	assert_bool(rack.net_hangs).is_false()
+	# Also when the party comes back out of the shop.
+	_router.go_to(SHOP, &"door")
+	await _to_the_wharf()
+	rack = _router.current_region().get_node(^"FrontThings/NetRack") as NetRack
+	assert_bool(rack.net_hangs).is_false()
+	_until(func() -> bool: return _her.is_indoors())
+	assert_bool(rack.net_hangs).is_true()
+	# Rung in: she is home, and so is the net.
+	_until(func() -> bool: return _is_at(["river", P.HOLD]))
+	_router.go_to(SHOP, &"door")
+	_keeper().bell.ring()
+	for i: int in roundi(5.0 / DT):
+		_keeper().bell.tick(DT)
+	await _to_the_wharf()
+	rack = _router.current_region().get_node(^"FrontThings/NetRack") as NetRack
+	assert_bool(rack.net_hangs).is_true()
+
+
+## The basket goes to the ground or the barrel exactly where the last picture
+## has it, and never moves a bit while it stands.
+func test_the_basket_never_jumps() -> void:
+	_start()
+	_lady().raise_stage()
+	await _to_the_wharf()
+	_out_again()
+	var c: CitizenCatch = _her.catching
+	var stood: Array[Vector2] = []
+	while not _her.is_indoors():
+		_tick()
+		if not c.ground.visible:
+			continue
+		var at: Vector2 = c.ground.global_position + (c.ground.get_child(0) as Node2D).position - _her.global_position
+		var side: float = 1.0 if c.rules.at_rack else -1.0
+		assert_vector(at).is_equal_approx(Vector2(-CitizenCatch.BASKET_AT.x * side, CitizenCatch.BASKET_AT.y), Vector2(0.6, 0.6))
+		if stood.is_empty() or stood[-1] != c.ground.global_position:
+			stood.append(c.ground.global_position)
+	assert_int(stood.size()).is_equal(3)
+	assert_vector(stood[0]).is_equal(stood[2])
+	var barrel: ArtProp = _router.current_region().get_node(^"FrontThings/GoodsBarrel") as ArtProp
+	assert_float(stood[0].x).is_equal(barrel.global_position.x)
+	assert_float(stood[0].y).is_greater(barrel.global_position.y)
+
+
+func test_a_hero_at_the_rack_makes_her_wait() -> void:
+	_start()
+	_lady().raise_stage()
+	await _to_the_wharf()
+	_out_again()
+	_p().global_position = _her.brain.waypoints[_her.catching.rack_stops[0]]
+	await get_tree().physics_frame
+	for i: int in roundi(15.0 / DT):
+		_tick()
+	assert_bool(_her.catching.is_working()).is_false()
+	assert_int(_her.catching.rules.net_at).is_equal(FishCatch.Net.RACK)
+	_p().global_position = Vector2(7360, 6520)
+	await get_tree().physics_frame
+	_until(func() -> bool: return _her.catching.rules.at_rack, 5.0)
 
 
 func test_a_rest_that_moves_her_up_begins_her_day_anew() -> void:
@@ -380,11 +482,9 @@ func test_a_fright_at_every_step_of_the_throw() -> void:
 	Tuning.citizens.net_max = 2
 	Tuning.citizens.calm_time = 0.5
 	var rules: FishCatch = _her.catching.rules
-	for phase: P in P.values():
-		if phase == P.NONE:
-			continue
+	for moment: Array in _moments():
 		_out_again()
-		_until(func() -> bool: return rules.phase == phase)
+		_until(func() -> bool: return _is_at(moment))
 		var had: Array[StringName] = rules.basket.duplicate()
 		_her.notice_hit(_her.global_position + Vector2(60, 30))
 		assert_bool(_her.is_scattering()).is_true()
@@ -396,7 +496,8 @@ func test_a_fright_at_every_step_of_the_throw() -> void:
 		while not _her.is_indoors():
 			last = rules.basket.duplicate()
 			_tick()
-		assert_int(last.size()).override_failure_message("phase %d" % phase).is_equal(4)
+		assert_int(last.size()).override_failure_message(str(moment)).is_equal(4)
+		assert_int(rules.net_at).override_failure_message(str(moment)).is_equal(FishCatch.Net.RACK)
 		assert_array(last.slice(0, had.size())).is_equal(had)
 
 
@@ -409,12 +510,10 @@ func test_the_bell_and_a_talk_at_every_step_of_the_throw() -> void:
 	Tuning.citizens.catch_count = 3
 	Tuning.citizens.net_max = 2
 	for ring: bool in [false, true]:
-		for phase: P in P.values():
-			if phase == P.NONE:
-				continue
-			var what: String = "ring %s phase %d" % [ring, phase]
+		for moment: Array in _moments():
+			var what: String = "ring %s at %s" % [ring, moment]
 			_out_again()
-			_until(func() -> bool: return _her.catching.rules.phase == phase)
+			_until(func() -> bool: return _is_at(moment))
 			_tick()
 			var hero: Player = _p()
 			for side: float in [-1.0, 1.0]:
@@ -425,18 +524,19 @@ func test_the_bell_and_a_talk_at_every_step_of_the_throw() -> void:
 				for i: int in 10:
 					_tick()
 				assert_float(_her.catching.rules.left).is_equal(left)
-				assert_str(_her.body_sprite.facing).is_equal("right" if side > 0.0 else "left")
+				if not _her.catching.is_basket_in_hands():
+					assert_str(_her.body_sprite.facing).is_equal("right" if side > 0.0 else "left")
 				box.close()
 				await get_tree().process_frame
 			var rules: FishCatch = _her.catching.rules
 			var want: Array = [_her.global_position, rules.phase, rules.left, rules.in_net.duplicate(),
-				rules.basket.duplicate(), rules.net]
+				rules.basket.duplicate(), rules.net_at, rules.at_rack]
 			_router.go_to(SHOP, &"door")
 			var keeper: ShopKeeper = _keeper()
 			assert_bool(keeper.is_out()).override_failure_message(what).is_true()
 			if ring:
 				keeper.interact(_p())
-				for i: int in roundi(4.0 / DT):
+				for i: int in roundi(5.0 / DT):
 					keeper.bell.tick(DT)
 				assert_bool(keeper.is_out()).override_failure_message(what).is_false()
 				assert_array(keeper.bell.trip.rules.basket).is_equal(want[4])
@@ -445,7 +545,7 @@ func test_the_bell_and_a_talk_at_every_step_of_the_throw() -> void:
 			else:
 				await _to_the_wharf()
 				var now: FishCatch = _her.catching.rules
-				assert_array([_her.global_position, now.phase, now.left, now.in_net, now.basket, now.net]) \
+				assert_array([_her.global_position, now.phase, now.left, now.in_net, now.basket, now.net_at, now.at_rack]) \
 					.override_failure_message(what).is_equal(want)
 
 
@@ -455,18 +555,20 @@ func test_the_nets_pictures_change_nothing_and_missing_ones_are_safe() -> void:
 	_lady().raise_stage()
 	await _to_the_wharf()
 	var ways: Array = []
-	for gone: Array in [[], [&"eel_seller_net"], [&"eel_net"], [&"eel_seller_catch"], ArtCatalog.TABLE.keys()]:
+	for gone: Array in [[], [&"eel_seller_net"], [&"eel_net"], [&"eel_seller_catch"],
+			[&"eel_seller_basket"], [&"eel_seller_bare"], [&"eel_net_parts"], [&"net_rack"], ArtCatalog.TABLE.keys()]:
 		var table: Dictionary = ArtCatalog.TABLE.duplicate(true)
 		for id: StringName in gone:
 			table.erase(id)
 		ArtCatalog.use(table)
+		_her.catching.rules.net_at = FishCatch.Net.RACK
 		_her.catching.rules.sell(true)
 		_her.catching.rules.dice.seed = 7
 		_same_river()
 		_her.global_position = _her.brain.waypoints[0]
 		_her.setup()
 		var way: Array = []
-		for i: int in roundi(60.0 / DT):
+		for i: int in roundi(90.0 / DT):
 			_her.process_tick(DT)
 			_her.update_sprite()
 			if _her.body_sprite.is_shown():
@@ -475,5 +577,5 @@ func test_the_nets_pictures_change_nothing_and_missing_ones_are_safe() -> void:
 		ways.append(way)
 	for way: Array in ways:
 		assert_bool(way == ways[0]).is_true()
-	# She did fish in that minute.
+	# She did fish in that time.
 	assert_int((ways[0] as Array).map(func(at: Array) -> int: return at[2]).max()).is_greater_equal(5)

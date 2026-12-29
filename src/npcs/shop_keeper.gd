@@ -12,7 +12,9 @@ extends Talkable
 ## end, not after a quest's lines (the Chandler's in *Light Tax*).
 ##
 ## A keeper who also walks the city ([member citizen_id]: the Eel-Monger) is not
-## here while the player saw them out there: there is a bell ([CounterBell]).
+## here while the player saw them out there: there is a bell ([CounterBell]). She
+## serves without the basket on her head: it stands on a barrel beside the
+## counter, with her catch in it, or a few eels when she was at home all along.
 
 const DIALOGUE: String = "res://dialogue/citadel_interiors.dialogue"
 ## The counter in front of the keeper (placeholder), px.
@@ -20,6 +22,15 @@ const COUNTER := Rect2(-34, 4, 68, 14)
 ## How far a painted keeper stands down behind the counter, px.
 const BEHIND_COUNTER: float = 8.0
 const RING_PROMPT: String = "Ring"
+const BARREL: StringName = &"goods_barrel"
+## The basket on the barrel, from the keeper's spot: where the last picture of
+## setting it down leaves it ([constant CitizenCatch.BASKET_AT]); and the
+## barrel's foot, behind the counter's end.
+const BASKET_AT := CitizenCatch.BASKET_AT + Vector2(0, BEHIND_COUNTER)
+const BARREL_AT := Vector2(CitizenCatch.BASKET_AT.x, BEHIND_COUNTER + CitizenCatch.BARREL_NEARER)
+## What lies in it when she was not out.
+const AT_HOME: Array[StringName] = [FishCatch.EEL, FishCatch.EEL, FishCatch.EEL]
+const AT_HOME_SIZES: Array[float] = [1.0, 0.85, 1.1]
 
 ## The [Citizen] this keeper is when out in the city; empty for none.
 @export var citizen_id: StringName = &""
@@ -28,6 +39,9 @@ const RING_PROMPT: String = "Ring"
 var bell: CounterBell = null
 ## [member art_id] as placed; that one is empty while nobody is here.
 var painted_as: StringName = &""
+## The barrel and the basket on it; null for a keeper without them.
+var barrel: ActorSprite = null
+var basket: Node2D = null
 
 
 func _ready() -> void:
@@ -38,7 +52,13 @@ func _ready() -> void:
 	var trip: CatchTrip = _trip()
 	if trip != null:
 		art_id = &""
+	elif serves_bare():
+		art_id = CitizenCatch.BARE
 	super._ready()
+	if serves_bare():
+		_place_barrel()
+		if trip == null:
+			show_basket(AT_HOME, AT_HOME_SIZES)
 	if citizen_id != &"":
 		bell = CounterBell.create(self, trip)
 		add_child(bell)
@@ -46,6 +66,37 @@ func _ready() -> void:
 	body_sprite.position.y = BEHIND_COUNTER
 	add_to_group(&"shop_keepers")
 	queue_redraw()
+
+
+## Her pictures without the basket on her head are here: only the Eel-Monger has
+## any.
+func serves_bare() -> bool:
+	return citizen_id != &"" and painted_as != &"" and ArtCatalog.shown(CitizenCatch.BARE) \
+		and ArtCatalog.shown(CitizenCatch.SET)
+
+
+func _place_barrel() -> void:
+	barrel = ActorSprite.new()
+	barrel.name = "Barrel"
+	barrel.position = BARREL_AT
+	barrel.show_behind_parent = true  # the counter's end is in front of it
+	add_child(barrel)
+	barrel.set_art(BARREL)
+	basket = Node2D.new()
+	basket.name = "Basket"
+	basket.position = BASKET_AT
+	basket.show_behind_parent = true
+	basket.scale = Vector2.ONE * ArtCatalog.draw_scale(CitizenCatch.BASKET)
+	basket.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	basket.visible = false
+	add_child(basket)
+
+
+## The basket stands on the barrel now, with [param fish] in it.
+func show_basket(fish: Array[StringName], sizes: Array[float]) -> void:
+	basket.draw.connect(func() -> void: CitizenCatch.draw_basket(basket, fish, sizes))
+	basket.visible = true
+	basket.queue_redraw()
 
 
 ## Out in the city, or on the way in.
@@ -66,11 +117,15 @@ func came_home() -> void:
 	(_game_state().get(&"trips") as Dictionary).erase(citizen_id)
 
 
-## Behind the counter now, with [param fish] in the basket.
+## Behind the counter now, with [param fish] in the basket: on the barrel, or,
+## without the pictures for that, on her head.
 func arrive(art: StringName, fish: Array[StringName], sizes: Array[float]) -> void:
 	art_id = art
 	body_sprite.set_art(art)
-	CounterBell.add_load(body_sprite, fish, sizes)
+	if basket == null:
+		CounterBell.add_load(body_sprite, fish, sizes)
+	elif not basket.visible:
+		show_basket(fish, sizes)
 	add_to_group(&"interactables")
 	_place_marks()
 
