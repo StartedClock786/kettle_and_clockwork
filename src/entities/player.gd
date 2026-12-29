@@ -99,6 +99,8 @@ var carry_mult: float = 1.0
 ## Slice 4.5 (plan section 4.6): this player's gap between two tonics. The
 ## tonics themselves are one save-wide stack in the GameState.
 var tonic_belt := TonicBelt.new()
+## The Vampire has said why not, here at the falls ([RunningWater]).
+var falls_told: bool = false
 
 var _drawn_aim: Vector2 = Vector2.ZERO
 var _drawn_invulnerable: bool = false
@@ -704,7 +706,7 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 		skill_held = false
 	aim_state.update(move_input, aim_input)
 	if swap_pressed:
-		party.request_swap()
+		request_swap()
 	if tonic_pressed:
 		drink_tonic()
 	if skill_held and not _skill_was_held:
@@ -734,7 +736,7 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 		motion = slot.dash.advance(delta)
 		if not was_dashing:
 			motion = MoveUtil.velocity(move_input, slot.stats.move_speed * speed_mult) * delta
-	BodyMotion.move(self, motion)
+	RunningWater.move(self, motion)
 	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
 
 	party.tick(delta)
@@ -757,6 +759,16 @@ func step(delta: float, move_input: Vector2, aim_input: Vector2,
 	if aim_state.aim != _drawn_aim or is_invulnerable() != _drawn_invulnerable \
 			or party.active != _drawn_active:
 		queue_redraw()
+
+
+## Quick-Swap, unless it would bring the Vampire in standing in running water
+## ([RunningWater]): then the active hero says so and nothing is used up.
+func request_swap() -> bool:
+	if party.can_swap() and RunningWater.stops(party.stowed_slot().hero_id()) \
+			and RunningWater.is_in(self):
+		say(RunningWater.swap_line(self), RunningWater.LINE_TIME)
+		return false
+	return party.request_swap()
 
 
 ## Re-reads which garlic rings and clouds this rig stands in now, and
