@@ -16,6 +16,11 @@ got the poses right but not all of the rest:
 - back: picture 1 hardly stepped; its legs are picture 4's, mirrored. Picture 6
   had a second ear next to the bow.
 
+Her hands were in another place in almost every picture and twitched when she
+walked. The odd ones got the upper body of picture 2 (left: of picture 1), its
+edges led over into their own skirt, and then both arms swing a little, evenly and
+against the legs ([SWING]).
+
 Reads `source/vampire_walk_<direction>_6_painted.png` and writes the same name
 without `_painted`. Positions are px in a picture's cell.
 
@@ -109,6 +114,74 @@ def with_bow(img, donor, box, dx=0, dy=0):
     return mixed(img, moved(donor, dx, dy), moved(nd.uniform_filter(m, 3), dx, dy))
 
 
+def edges(img, y, x):
+    """First and last column of what is solid round column [x] in the row [y]."""
+    lab, _ = nd.label(img[y, :, 3] > 127)
+    xs = np.where(lab == lab[x])[0]
+    return xs[0], xs[-1]
+
+
+def with_body(img, body, cut, ease=45, soft=4):
+    """[img] with the upper body of [body] over the line [cut]. The heads lie on
+    each other, and the skirt under the line meets the one over it: its edges are
+    moved there, less and less over [ease] px."""
+    def head(a):
+        return (a[30:130, :, :3].astype(int).sum(2) + 60) * (a[30:130, :, 3] > 127)
+    tries = [(np.abs(head(moved(body, dx, dy)) - head(img)).sum(), dx, dy)
+             for dx in range(-5, 6) for dy in range(-5, 6)]
+    _, dx, dy = min(tries)
+    body = moved(body, dx, dy)
+    middle = 208
+    l0, r0 = edges(img, cut, middle)
+    l1, r1 = edges(body, cut, middle)
+    skirt = img.copy()
+    columns = np.arange(CELL)
+    for y in range(cut - 4, min(CELL, cut + ease)):
+        share = 0.5 + 0.5 * np.cos(np.pi * np.clip((y - cut) / ease, 0, 1))
+        l, r = l0 + (l1 - l0) * share, r0 + (r1 - r0) * share
+        source = np.interp(columns, [0, l, r, CELL - 1], [l0 - l, l0, r0, CELL - 1 + r0 - r])
+        skirt[y] = img[y, np.clip(np.round(source).astype(int), 0, CELL - 1)]
+    out = mixed(body, skirt, below(cut - 2, soft))
+    # The colours fade into each other, the outline does not.
+    out[..., 3] = np.where(np.arange(CELL)[:, None] < cut, body[..., 3], skirt[..., 3])
+    out[out[..., 3] == 0] = 0
+    return out
+
+
+def swung(img, hands, turn):
+    """[img] with each hand of [hands] moved by its (dx, dy) times [turn]; the arm
+    follows, less and less up to the shoulder, and so does the cloth round it."""
+    y, x = np.mgrid[0:CELL, 0:CELL].astype(np.float32)
+    go_x, go_y = np.zeros_like(x), np.zeros_like(y)
+    for hx, hy, dx, dy in hands:
+        # Full strength on the hand, fading out all round it.
+        far = np.hypot(np.maximum(np.abs(x - hx) - 11, 0) / 15,
+                       np.where(y < hy, np.maximum(hy - y - 10, 0) / 38, np.maximum(y - hy - 12, 0) / 14))
+        pull = np.exp(-far ** 2)
+        go_x += dx * turn * pull
+        go_y += dy * turn * pull
+    at = [y - go_y, x - go_x]
+    a = img.astype(np.float32)
+    alpha = nd.map_coordinates(a[..., 3], at, order=1)
+    out = np.zeros_like(img)
+    for i in range(3):
+        c = nd.map_coordinates(a[..., i] * a[..., 3] / 255, at, order=1)
+        out[..., i] = np.clip(c / np.maximum(alpha / 255, 1e-3), 0, 255) * (alpha > 0)
+    out[..., 3] = np.clip(alpha, 0, 255)
+    return out
+
+
+# Where the hands are (x, y) and how far they go when the lead foot is down in
+# picture 1 (dx, dy): the arm on the side of the leading leg is back then. From the
+# front and back a hand swinging forward or back only looks lower or higher.
+SWING = {
+    "right": [(168, 236, -6, -1), (268, 220, 6, -1)],
+    "left": [(258, 240, 6, -1), (134, 226, -6, -1)],
+    "down": [(136, 246, 1, -3), (280, 246, 1, 3)],
+    "up": [(142, 242, 1, 3), (275, 242, 1, -3)],
+}
+
+
 def change_legs(pics, legs):
     """Pictures 1 to 3: the lead leg is near. 4 to 6: it is far."""
     out = []
@@ -132,7 +205,8 @@ def right(pics):
     for i in (2, 5):   # picture 2's upper body, 2 px lower
         pics[i] = mixed(moved(pics[1], 0, 2), pics[i], below(cut, 4))
     pics = [with_bow(p, donor, BOW["right"], 0, 0 if i % 3 == 2 else -2) for i, p in enumerate(pics)]
-    return change_legs(pics, LEGS["right"])
+    pics = change_legs(pics, LEGS["right"])
+    return [with_body(p, pics[1], 249, soft=16) if i in (0, 3) else p for i, p in enumerate(pics)]
 
 
 def left(pics):
@@ -144,7 +218,8 @@ def left(pics):
     third = shade(pics[2], other, FAR)
     whole = mask([(199, 321), (226, 321), (230, 388), (172, 388), (172, 368), (199, 354)], 0)
     pics[2] = mixed(third, boot, whole * (boot[..., 3] > 127))
-    return change_legs(pics, LEGS["left"])
+    pics = change_legs(pics, LEGS["left"])
+    return [with_body(p, pics[0], 256, soft=10) if i in (1, 4) else p for i, p in enumerate(pics)]
 
 
 BOOT = (14, 0)   # from the standing foot of picture 2 to that of picture 3
@@ -153,14 +228,14 @@ BOOT = (14, 0)   # from the standing foot of picture 2 to that of picture 3
 def down(pics):
     pics = list(pics)
     pics[4] = mixed(pics[4], mirrored(pics[1], 414), below(262, 12))
-    return pics
+    return [with_body(p, pics[1], 262) if i in (0, 3) else p for i, p in enumerate(pics)]
 
 
 def up(pics):
     pics = list(pics)
     pics[0] = mixed(pics[0], mirrored(pics[3], 415), below(296, 10))
     pics[5] = mixed(pics[2], pics[5], below(180))
-    return pics
+    return [with_body(p, pics[1], 260) if i in (0, 3) else p for i, p in enumerate(pics)]
 
 
 REPAIRS = {"right": right, "left": left, "down": down, "up": up}
@@ -171,6 +246,8 @@ def repaired(direction):
     assert sheet.shape[:2] == (2 * CELL, 3 * CELL), direction
     pics = [sheet[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL].copy() for r in (0, 1) for c in (0, 1, 2)]
     pics = REPAIRS[direction](pics)
+    # One even swing over the six pictures.
+    pics = [swung(p, SWING[direction], np.cos(2 * np.pi * i / 6)) for i, p in enumerate(pics)]
     return Image.fromarray(np.vstack([np.hstack(pics[:3]), np.hstack(pics[3:])]))
 
 
