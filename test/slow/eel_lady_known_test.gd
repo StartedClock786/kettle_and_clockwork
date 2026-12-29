@@ -329,20 +329,24 @@ func test_the_rack_never_appears_in_front_of_anybody() -> void:
 func test_the_rack_stands_in_nobodys_way() -> void:
 	_start(3)
 	await _to_the_citadel()
-	var solid := Rect2(_rack().global_position + _rack().footprint.position, _rack().footprint.size)
-	var room: Rect2 = solid.grow(2.0 * Citizen.BODY_RADIUS)
-	var barrel: ArtProp = _router.current_region().get_node(^"FrontThings/EelBarrel") as ArtProp
-	assert_bool(room.intersects(Rect2(barrel.global_position + barrel.footprint.position,
-		barrel.footprint.size))).is_false()
+	var things: Node = _router.current_region().get_node(^"FrontThings")
+	var solid: Array[Rect2] = []
+	for thing: String in ["NetRack", "GoodsBarrel", "EelBarrel"]:
+		var prop: ArtProp = things.get_node(thing) as ArtProp
+		solid.append(Rect2(prop.global_position + prop.footprint.position, prop.footprint.size))
+	assert_bool(solid[1].grow(2.0 * Citizen.BODY_RADIUS).intersects(solid[2])).is_false()
 	assert_float(_rack().picture_rect().end.x).is_less_equal(_shack().picture_rect().position.x)
-	assert_float(solid.position.y - 6400.0).is_less(Citizen.BODY_RADIUS)
+	for i: int in 2:
+		assert_float(solid[i].end.x).is_less_equal(_shack().picture_rect().position.x)
+		assert_float(solid[i].position.y - 6400.0).is_less(Citizen.BODY_RADIUS)
 	for id: StringName in [&"citadel_citizen_03", CUSTOMERS[0], CUSTOMERS[1]]:
 		var ways: Array[Vector2] = _citizen(id).brain.waypoints
 		for i: int in ways.size():
 			var to: Vector2 = ways[(i + 1) % ways.size()]
 			for k: int in 101:
-				assert_bool(room.has_point(ways[i].lerp(to, k / 100.0))) \
-					.override_failure_message("%s, stop %d" % [id, i]).is_false()
+				for r: Rect2 in solid:
+					assert_bool(r.grow(Citizen.BODY_RADIUS + 1.0).has_point(ways[i].lerp(to, k / 100.0))) \
+						.override_failure_message("%s, stop %d" % [id, i]).is_false()
 
 
 # --- the customers ---

@@ -76,10 +76,12 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   (`kit_*.png`). A new house is a new recipe there, no code; the file's head
   explains the recipe. `python3 tools/sprites/house_kit.py out/` shows them all.
   `"things"` there are small props before a house, of one piece or several (the
-  eel lady's net rack).
+  eel lady's net rack, without the net, and her barrel).
 - `eel_lady_art.py`: the river fish, the eel lady's basket on the ground, and the
   front of the basket on her head, which hides half of the fish in it. Run it by
-  itself after a new `fish_eel_painted.png`.
+  itself after a new `fish_eel_painted.png`, `eel_seller_net_painted.png` or
+  `eel_seller_basket_painted.png`. It also makes the front of the basket she sets
+  down, picture by picture, and her folded and hanging net.
 - `cave_art.py`: the forgotten cave behind the Great Falls and the mill wheel over it,
   put together from building blocks (`kit_cave`, `kit_overgrown`, `kit_gaol`,
   `kit_mill`). `falls_art.py` calls it.

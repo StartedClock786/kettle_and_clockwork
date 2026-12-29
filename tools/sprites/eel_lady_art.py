@@ -68,7 +68,7 @@ SET = [
     ((613, 641), 92, [(596, 658, 657, 700)], [(642, 636, 717, 662)]),
 ]
 # Where she stands on it, per picture (x, y), in the painted px of the sheet.
-SET_FEET = [(146, 409), (562, 409), (978, 409), (146, 825), (562, 825), (978, 825)]
+SET_FEET = [(146, 410), (562, 410), (978, 410), (146, 826), (562, 826), (978, 826)]
 SET_FRAME = (96 * DETAIL, 64 * DETAIL)
 # The lowest point of the basket in each picture, picture px over her feet; the
 # strips with its front end there (SET_LOW in citizen_catch.gd).

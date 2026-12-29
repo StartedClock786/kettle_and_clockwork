@@ -76,6 +76,9 @@ const SHOWN_LOWER: Dictionary[StringName, float] = {FishCatch.TROUT: 8.0, FishCa
 const NET_UP := Vector2(52, -131)
 const NET_GRIPPED := Vector2(62, -92)
 const NET_PACKED: float = 0.4
+## At the rack the basket stands before her: the net comes no further out of it
+## than this share, or it would hang down behind the barrel.
+const NET_HALF_OUT: float = 0.5
 ## Where her two hands go under, the near one first, and how much water closes
 ## over each.
 const UNDER: Dictionary[StringName, Array] = {
@@ -582,7 +585,7 @@ func _draw_net_in_hands() -> void:
 			/ ArtCatalog.draw_scale(PARTS) * Vector2(side, 1.0)
 	var at: Vector2 = from.lerp(NET_UP, up)
 	draw_hanging(_hands, Vector2(at.x * side, at.y), side,
-		1.0 if rules.is_net_on_rack_side() else lerpf(NET_PACKED, 1.0, up))
+		1.0 if rules.is_net_on_rack_side() else lerpf(NET_PACKED, NET_HALF_OUT if rules.at_rack else 1.0, up))
 
 
 func _draw_hands() -> void:

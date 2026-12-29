@@ -632,4 +632,16 @@ Reference: `kit_parts.png`, `kit_signs.png`, `wharf_props.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single small pieces that will be stacked and combined, seen exactly from the front, only slightly from above, no perspective, never turned to the side. A grid of 12 separate pieces, 4 columns and 3 rows, wide empty gaps between them. Row 1: one closed square wooden crate; one open wooden crate filled with wet straw; one upright wooden barrel; one full, tied sack. Row 2: one long weathered loose plank lying exactly horizontal; one long freshly sawn light timber beam lying exactly horizontal; one short thick mooring post; one length of slack rope hanging in a gentle curve, both its ends at the same height. Row 3: one wide rectangular piece of brown fishing net hanging straight down, its holes see-through; one small folded bundle of net with cork floats; one straight panel of rough wooden hurdle fence, its left and right edges made so that panels fit side by side; one spoked wooden cart wheel seen exactly from the side. One single object in every cell, never a pile or a group. Light from the upper left. Transparent background. No people, no fish, no ground, no ground shadow, no text.
 
-Used as painted. In the game so far: the hanging net, on the rack beside the eel lady's shack (`net_rack` in `houses.json`).
+Used as painted. In the game so far: the barrel (`goods_barrel` in `houses.json`), beside the eel lady's rack and in her shop.
+
+## eel_seller_basket_painted.png, eel_seller_basket.png
+
+The prompt is in the project doc "Slice 5 Missing Art and Prompts". The picture came with a white background, which was made see-through by script. The basket was painted too small: `eel_lady_art.py` puts the one from `eel_seller_catch.png` in its place, behind her hands.
+
+## eel_seller_bare.png
+
+The prompt is in the same doc. White background made see-through by script; otherwise used as painted.
+
+## eel_net_parts.png
+
+The prompt is in the same doc. White background made see-through by script; `eel_lady_art.py` cuts it into the folded and the hanging net.

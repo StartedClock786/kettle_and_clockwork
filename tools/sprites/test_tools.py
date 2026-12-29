@@ -315,15 +315,14 @@ class Houses(unittest.TestCase):
             self.assertEqual(door(house), door(plain))
             self.assertFalse(np.array_equal(np.asarray(kit.build(name)), np.asarray(kit.build(house["of"][0]))))
 
-    def test_the_net_rack_is_whole_and_one_can_look_through_the_net(self):
+    def test_the_net_rack_is_whole_and_empty(self):
         rack = np.asarray(house_kit.Kit().thing("net_rack"))[..., 3] > 128
-        self.assertTrue(rack[18, 16:240].all(), "a gap in the beam")
-        for post in (26, 230):
-            self.assertTrue(rack[30:205, post].all(), "a gap in a post")
-        self.assertFalse(rack[208:].any(), "below its foot")
-        self.assertFalse(rack[:, 0].any() or rack[:, -1].any() or rack[0].any(), "cut off")
-        net = rack[90:150, 60:196].mean()
-        self.assertTrue(0.15 < net < 0.7, net)
+        self.assertTrue(rack[14, 10:182].all(), "a gap in the beam")
+        for post in (16, 176):
+            self.assertTrue(rack[30:172, post].all(), "a gap in a post")
+        self.assertFalse(rack[176:].any(), "below its foot")
+        self.assertFalse(rack[:, 0].any() or rack[:, -1].any(), "cut off")
+        self.assertFalse(rack[40:172, 40:152].any(), "the net is a picture of its own")
 
     def test_the_doors_are_as_tall_as_the_brute(self):
         # He is 91 world px tall; one picture px is half a world px.
@@ -363,6 +362,26 @@ class EelLadyArt(unittest.TestCase):
         painted = np.array(Image.open(eel_lady_art.SOURCE / "eel_seller_net_painted.png").convert("RGBA"))
         np.testing.assert_array_equal(eel_lady_art.part_net(painted),
                                       np.array(Image.open(eel_lady_art.SOURCE / "eel_seller_net.png")))
+
+    def test_the_basket_she_sets_down_is_as_wide_as_the_one_on_her_head(self):
+        painted = np.array(Image.open(eel_lady_art.SOURCE / "eel_seller_basket_painted.png").convert("RGBA"))
+        sheet, fronts = eel_lady_art.set_down(painted)
+        np.testing.assert_array_equal(sheet, np.array(Image.open(eel_lady_art.SOURCE / "eel_seller_basket.png")))
+        self.assertEqual(len(fronts), 5)
+        # The last picture, without the basket, stays as painted.
+        np.testing.assert_array_equal(sheet[430:, 850:], painted[430:, 850:])
+        people = eel_lady_art.SOURCE.parents[2] / "assets" / "people" / "eel_seller_basket"
+        for i, strip in enumerate(eel_lady_art.set_strips().values()):
+            front = np.asarray(strip)[..., 3] > 127
+            wide = np.where(front[-60:].any(0))[0]
+            self.assertGreaterEqual(wide[-1] - wide[0] + 1, eel_lady_art.HEAD_BASKET - 3)
+            # It lies on her own picture, pixel for pixel.
+            whole = np.asarray(Image.open(people / f"eel_seller_basket_set_{i + 1}.png"))
+            foot = eel_lady_art.FEET - eel_lady_art.SET_LOW[i]
+            up = eel_lady_art.SET_RIM_HIGH
+            part = np.pad(whole, ((up, 0), (0, 0), (0, 0)))[foot:foot + up]
+            d = np.abs(part.astype(int) - np.asarray(strip).astype(int))[front]
+            self.assertLess(d.mean(), 16, i)  # to half a picture px
 
     def test_with_the_net_she_is_as_tall_as_without_it(self):
         people = eel_lady_art.SOURCE.parents[2] / "assets" / "people"
