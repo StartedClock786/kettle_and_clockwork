@@ -162,6 +162,17 @@ class VampireSteps(unittest.TestCase):
                 np.testing.assert_array_equal(
                     np.asarray(vampire_steps.repaired(direction)), np.asarray(there), direction)
 
+    def test_to_the_right_her_head_and_arms_keep_still(self):
+        """They twitched: 3 px down and up with every step (user, 29 Dec 2026)."""
+        with Image.open(HERE.parents[1] / "assets/heroes/vampire/vampire_walk_right.png") as im:
+            strip = np.asarray(im).astype(int)
+        pics = [strip[:, i * 256:(i + 1) * 256] for i in range(6)]
+        for i, pic in enumerate(pics):
+            for part, (x0, y0, x1, y1) in {"head": (122, 45, 160, 85), "near arm": (102, 125, 120, 160),
+                                           "far arm": (145, 115, 172, 158)}.items():
+                d = np.abs(pic[y0:y1, x0:x1] - pics[1][y0:y1, x0:x1]).mean()
+                self.assertLess(d, 4, f"{part}, picture {i + 1}")
+
 
 class Strips(unittest.TestCase):
     def test_a_strip_repeats_without_a_seam(self):

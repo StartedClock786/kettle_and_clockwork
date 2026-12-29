@@ -31,6 +31,9 @@ What it does, per sheet:
      hammer on the ground, a hole). "order": {"walk_right": [1, 2, 0]} on a character plays an
      animation's pictures in another order than the sheet's; one may come twice
      (step, stand, other step, stand).
+     "cell": [w, h] on a sheet painted in equal cells shrinks each picture with
+     its whole cell, so that a body that keeps still does not shimmer or move;
+     "ground" is the line in the cell that they all stand on.
 
 A character's "folder" (e.g. "enemies", "people", "props", "fx") puts it in
 out/<folder>/<name>/ instead of out/<name>/.
@@ -346,7 +349,14 @@ def main(cfg_path, out_dir):
                 if len(anims) != len(row):
                     sys.exit(f"{sheet['file']} row {r}: {len(row)} sprites, labels {anims}")
                 for i, ((x0, y0, x1, y1), anim) in enumerate(zip(row, anims)):
-                    crop = rgba[y0:y1, x0:x1].copy()
+                    if "cell" in sheet:
+                        # Shrunk with its whole cell, so what is the same in two
+                        # pictures is the same afterwards, to the pixel.
+                        cw, ch = sheet["cell"]
+                        x0, y0 = i * cw, r * ch
+                        crop = rgba[y0:y0 + ch, x0:x0 + cw].copy()
+                    else:
+                        crop = rgba[y0:y1, x0:x1].copy()
                     if detail == 1:
                         crop[..., 3] = np.where(crop[..., 3] >= ALPHA_CUT, 255, 0)
                     is_fx = anim.startswith("fx_")
@@ -360,6 +370,9 @@ def main(cfg_path, out_dir):
                     spot = sheet["anchor"][r][i] if "anchor" in sheet else []
                     at_x = (spot[0] - x0) / scale if spot else None
                     under = round((y1 - spot[1]) / scale) if len(spot) > 1 else 0
+                    if "cell" in sheet:
+                        bottom = np.where((spr[..., 3] > (0 if detail == 1 else 127)).any(1))[0][-1] + 1
+                        under = int(bottom) - round(sheet["ground"] / scale)
                     raw.append([anim, spr, fw, fh, "center" if is_fx else "feet", at_x, under])
                     if sheet.get("align"):
                         to_align.setdefault(anim, []).append(raw[-1])

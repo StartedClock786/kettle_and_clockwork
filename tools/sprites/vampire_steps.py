@@ -19,7 +19,8 @@ got the poses right but not all of the rest:
 
 Her hands were in another place in almost every picture and twitched when she
 walked. The odd ones got the upper body of picture 2 (left: of picture 1), its
-edges led over into their own skirt. Her arms keep still (user, 29 Dec 2026: no arm
+edges led over into their own skirt. To the right her body also went down and up with
+every step; it is in one place now, and only skirt and legs move. Her arms keep still (user, 29 Dec 2026: no arm
 swing).
 
 To the left her hair is painted blowing out further in pictures 3 and 6; the user
@@ -152,6 +153,19 @@ def with_body(img, body, cut, ease=45, soft=4):
     return out
 
 
+def standing(img, cut, ground):
+    """[img] with what is under the line [cut] made a little longer, so that the
+    lowest foot is on the line [ground] while the body stays where it is."""
+    low = np.where((img[..., 3] > 127).any(1))[0][-1] + 1
+    if low == ground:
+        return img
+    out = img.copy()
+    rows = np.arange(cut, CELL)
+    source = cut + (rows - cut) * (low - cut) / (ground - cut)
+    out[cut:] = img[np.clip(np.round(source).astype(int), 0, CELL - 1)]
+    return out
+
+
 def blown(img, out=22, up=9):
     """[img], facing right, with the hair behind her blowing further out: the tips
     move [out] px back and [up] px up, less and less toward the head. Her head,
@@ -193,7 +207,14 @@ def right(pics):
     for i in (2, 5):   # picture 2's upper body, 2 px lower
         pics[i] = mixed(moved(pics[1], 0, 2), pics[i], below(cut, 4))
     pics = change_legs(pics, LEGS["right"])
-    return [with_body(p, pics[1], 249, soft=16) if i in (0, 3) else blown(p) if i in (2, 5) else p for i, p in enumerate(pics)]
+    out = []
+    for i, p in enumerate(pics):
+        if i % 3 == 2:
+            p = moved(blown(p), 0, -2)   # back up to where her body is in picture 2
+        elif i != 1:
+            p = with_body(p, pics[1], 249, soft=16)
+        out.append(standing(p, 268, 384))
+    return out
 
 
 def left(pics):
