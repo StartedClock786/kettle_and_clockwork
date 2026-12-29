@@ -78,7 +78,7 @@ func test_the_walk_keeps_pace_with_the_speed() -> void:
 		var rounds: float = c.body_sprite.speed_scale * ArtCatalog.WALK_FPS / 4.0
 		assert_float(speed / rounds).is_equal_approx(ArtCatalog.PEOPLE_STRIDE, 0.01)
 	# A figure without a stride plays as before.
-	assert_float(ArtCatalog.walk_pace(&"brute", &"walk_down", 300.0)).is_equal(1.0)
+	assert_float(ArtCatalog.walk_pace(&"walker", &"walk_down", 300.0)).is_equal(1.0)
 
 
 ## The first picture is the standing one: setting off with it would drag the

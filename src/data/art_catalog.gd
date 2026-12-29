@@ -40,8 +40,7 @@ const FOUR: StringName = &"four"
 const FRAME_HEIGHT: int = 64
 const FEET: int = 60
 const SHADOW: Vector2 = Vector2(24.0, 7.0)
-## Twice the distance between the Brute's feet in his side walks. Smaller = quicker
-## feet.
+## Twice the distance between the Brute's feet. Smaller = quicker feet.
 const BRUTE_STRIDE: float = 66.0
 const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
 const PEOPLE_STRIDE: float = 64.0
@@ -60,13 +59,14 @@ const TABLE: Dictionary = {
 	&"brute": {
 		"path": "res://assets/heroes/brute/brute_", "view": FOUR, "head": 46,
 		"base": &"walk_down",
-		"stride": {&"walk_right": BRUTE_STRIDE, &"walk_left": BRUTE_STRIDE},
+		"stride": BRUTE_STRIDE,
 		"anims": {
-			&"walk_down": [3, 80, WALK_FPS, true],
-			&"walk_up": [3, 80, WALK_FPS, true],
+			&"walk_down": [6, 80, WALK_FPS, true],
+			&"walk_up": [6, 80, WALK_FPS, true],
 			&"walk_right": [6, 80, WALK_FPS, true],
 			&"walk_left": [6, 80, WALK_FPS, true],
 			&"idle_down": [1, 80, 1.0, true],
+			&"idle_up": [1, 80, 1.0, true],
 			&"idle_right": [1, 80, 1.0, true],
 			&"idle_left": [1, 80, 1.0, true],
 			&"punch_down": [1, 96, 1.0, false],

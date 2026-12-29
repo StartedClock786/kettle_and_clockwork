@@ -115,7 +115,8 @@ func test_after_a_pose_the_hero_keeps_facing_that_way() -> void:
 ## Six pictures are two steps: the second is never a copy of the first.
 func test_a_six_picture_walk_has_six_different_pictures() -> void:
 	for walk: Array in [[&"vampire", "down"], [&"vampire", "up"], [&"vampire", "right"],
-			[&"vampire", "left"], [&"brute", "right"], [&"brute", "left"]]:
+			[&"vampire", "left"], [&"brute", "right"], [&"brute", "left"],
+			[&"brute", "down"], [&"brute", "up"]]:
 		var way: String = walk[1]
 		var image: Image = ArtCatalog.strip(walk[0], StringName("walk_" + way)).get_image()
 		var w: int = image.get_width() / 6
@@ -155,9 +156,9 @@ func test_the_vampires_side_steps_are_slow_enough_to_follow() -> void:
 		assert_float(steps).is_between(2.5, 3.6)
 
 
-func test_the_brute_keeps_pace_sideways_and_stands_in_his_own_picture() -> void:
+func test_the_brute_keeps_pace_and_stands_in_his_own_picture() -> void:
 	var s: HeroSprite = _sprite(&"brute")
-	for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+	for dir: Vector2 in DIRS:
 		for speed: float in [75.0, 150.0]:
 			s.update_pose(dir * speed)
 			var rounds: float = s.speed_scale * ArtCatalog.WALK_FPS / 6.0

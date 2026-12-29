@@ -436,11 +436,11 @@ The user's own sheets: building and quay pieces, props, water. Prompts not
 recorded. The driftwood, lilies, flotsam and weed in the rivers are from `wharf_water.png`, and so is
 the bank on both sides of them (second row, first picture). The Leaky Ledger's front is put together from `wharf_kit.png`.
 
-## brute_walk_<direction>_6_painted.png, brute_sides.png, brute_stand.png, brute_punch_left_new.png
+## The Brute: brute_stand_*.png, brute_walk_<direction>_6_painted.png, brute_punch_*_new.png
 
-29 Dec 2026. The prompts are in the Project's "Hero Walk Prompts". `brute_steps.py`
-repairs the walks into `brute_sides.png` and `brute_stand.png` (its head says what was wrong). The punch
-is used as painted.
+29 Dec 2026, all twelve poses in one style. The prompts are in the Project's "Brute
+Redraw Prompts" (front, back, three punches) and "Brute Side Redraw Prompts" (sides,
+left punch). `brute_steps.py` repairs the walks; the rest is used as painted.
 
 ## vampire_walk_<direction>_6_painted.png, vampire_walk_<direction>_6.png
 
