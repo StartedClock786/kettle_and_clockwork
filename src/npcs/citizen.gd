@@ -280,7 +280,7 @@ func process_tick(delta: float) -> void:
 	var was_scattering: bool = brain.is_scattering()
 	if catching != null:
 		catching.tell(brain)
-	var motion: Vector2 = brain.step(global_position, delta, _awake_enemy_positions())
+	var motion: Vector2 = brain.step(global_position, delta, awake_enemies(get_tree()))
 	if catching != null:
 		catching.process_tick(delta)
 	_report(was_scattering)
@@ -409,9 +409,9 @@ func _players() -> Array[Node2D]:
 
 ## Enemies that are awake: alive, not dormant, not walking home after a
 ## leash and not asleep beyond the sim radius.
-func _awake_enemy_positions() -> Array[Vector2]:
+static func awake_enemies(tree: SceneTree) -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+	for node: Node in tree.get_nodes_in_group(&"enemies"):
 		var e: Enemy = node as Enemy
 		if e != null and e.alive and not e.dormant and not e.sleeping \
 				and not e.is_returning():

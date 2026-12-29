@@ -28,6 +28,9 @@ const STAMP_TIME: float = 1.6
 const STAMP_OFFSET := Vector2(0, -48)
 ## How close a player must be to open it (the hatch's radius).
 const HATCH_RADIUS: float = 24.0
+const ART: StringName = &"cache"
+## The foot of its picture, below the spot, so that the box stands on it.
+const PICTURE_FOOT: float = 14.0
 
 @export var cache_id: StringName = &""
 ## Where it is, for whoever fills it ("behind the great falls").
@@ -39,6 +42,8 @@ const HATCH_RADIUS: float = 24.0
 
 ## True while the cache is shut (out of its phase), after [method apply_phase].
 var shut: bool = false
+## Its picture; hidden while it has none, and the box is drawn by code.
+var picture: ActorSprite = null
 ## The Area2D a player's Interact finds (made in [method _ready]).
 var hatch: CacheHatch = null
 ## The last opening stamp (tests).
@@ -57,7 +62,20 @@ func _ready() -> void:
 	hatch.name = "Hatch"
 	hatch.spot = self
 	add_child(hatch)
+	picture = ActorSprite.new()
+	picture.name = "Picture"
+	picture.position.y = PICTURE_FOOT
+	picture.art_changed.connect(queue_redraw)
+	add_child(picture)
+	picture.set_art(ART)
 	_refresh_hatch()
+
+
+## The picture for its state now: a night cache has the cat on it by day.
+func picture_state() -> StringName:
+	if shut:
+		return &"cat" if cache_phase() == CacheDef.Phase.NIGHT else &"shut"
+	return &"open" if is_opened() else &"idle"
 
 
 ## The cache's catalog entry, or null (the Lab's own caches).
@@ -158,6 +176,9 @@ func _game_state() -> Node:
 
 
 func _draw() -> void:
+	if picture != null and picture.is_shown():
+		picture.show_pose(picture_state(), Vector2.ZERO)
+		return
 	if shut:
 		# Placeholder: a shuttered hatch; a night cache by day has a sleeping cat on it.
 		draw_rect(Rect2(-14, -10, 28, 20), Color(0.32, 0.24, 0.16))
