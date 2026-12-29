@@ -473,6 +473,52 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 62, "base": &"idle", "height": 72, "feet": 66,
 		"anims": {&"idle": [1, 168, 1.0, true]},
 	},
+	# The Great Falls' rock with the water gaol ([FallsArt]), from
+	# tools/sprites/falls_art.py: the face, and what is in front of someone in the
+	# alcove. All three are the same frame; each stands on its own ground line.
+	&"great_falls_rock": {
+		"path": "res://assets/props/great_falls_rock/great_falls_rock_",
+		"view": SIDE, "head": 36, "base": &"idle", "height": 114, "feet": 36,
+		"anims": {&"idle": [1, 256, 1.0, true]},
+	},
+	&"great_falls_bars": {
+		"path": "res://assets/props/great_falls_bars/great_falls_bars_",
+		"view": SIDE, "head": 82, "base": &"idle", "height": 114, "feet": 82,
+		"anims": {&"idle": [1, 256, 1.0, true]},
+	},
+	# The gates in the cliff between the Wharf and Baker's Row, and the rocks on its
+	# brink, from tools/sprites/cliff_art.py. A gate is the stonework before the
+	# stairs, with the arch cut out; the cliff itself is [CliffFace].
+	&"gate_great": {
+		"path": "res://assets/props/gate_great/gate_great_",
+		"view": SIDE, "head": 114, "base": &"idle", "height": 119, "feet": 114,
+		"anims": {&"idle": [1, 240, 1.0, true]},
+	},
+	&"gate_small": {
+		"path": "res://assets/props/gate_small/gate_small_",
+		"view": SIDE, "head": 102, "base": &"idle", "height": 107, "feet": 102,
+		"anims": {&"idle": [1, 144, 1.0, true]},
+	},
+	&"cliff_peak_1": {
+		"path": "res://assets/props/cliff_peak_1/cliff_peak_1_",
+		"view": SIDE, "head": 50, "base": &"idle", "height": 50, "feet": 50,
+		"anims": {&"idle": [1, 72, 1.0, true]},
+	},
+	&"cliff_peak_2": {
+		"path": "res://assets/props/cliff_peak_2/cliff_peak_2_",
+		"view": SIDE, "head": 42, "base": &"idle", "height": 42, "feet": 42,
+		"anims": {&"idle": [1, 74, 1.0, true]},
+	},
+	&"cliff_peak_3": {
+		"path": "res://assets/props/cliff_peak_3/cliff_peak_3_",
+		"view": SIDE, "head": 34, "base": &"idle", "height": 34, "feet": 34,
+		"anims": {&"idle": [1, 74, 1.0, true]},
+	},
+	&"cliff_peak_4": {
+		"path": "res://assets/props/cliff_peak_4/cliff_peak_4_",
+		"view": SIDE, "head": 48, "base": &"idle", "height": 48, "feet": 48,
+		"anims": {&"idle": [1, 74, 1.0, true]},
+	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {
 		"path": "res://assets/props/bridge_post/bridge_post_",

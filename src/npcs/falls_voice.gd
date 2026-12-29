@@ -16,8 +16,8 @@ extends Talkable
 ##   the daylight: "...Is it Tuesday?"
 ##
 ## He can be talked to until the cell is opened (stage 7); then he is gone
-## from behind the falls. A silhouette with a raised teacup shows through the
-## water while it runs; the gentleman at his tiny table once it is dry.
+## from behind the falls. The painted water hides him completely; once it
+## is dry he stands at his tiny table (the plain shapes still show a silhouette).
 
 const NPC_ID: StringName = &"vampire_falls"
 const QUEST: StringName = &"quest_vampire_rescue"
@@ -34,6 +34,7 @@ const CALL_LINE: String = "You there! Yes, you. Has my tailor sent you?"
 const HUM_LINE: String = "Hm-hm, hm-hmm... hm-hm-hmmm..."
 const TUESDAY_LINE: String = "...Is it Tuesday?"
 const LINE_TIME: float = 4.0
+const SHADE := Color(0.02, 0.02, 0.04, 0.85)
 ## How far in front of the water the Guide stops, in px.
 const GUIDE_GAP: float = 24.0
 
@@ -47,6 +48,10 @@ var called: bool = false
 ## True once he has hummed this session.
 var hummed: bool = false
 var _near_time: float = 0.0
+## He, painted, behind the bars; the shapes below where there is no art.
+var body: ActorSprite
+## His things' pictures: a drawing does not keep its texture alive by itself.
+var _things: Dictionary[String, Texture2D] = {}
 
 
 func is_person() -> bool:
@@ -71,6 +76,7 @@ func _ready() -> void:
 		falls = get_node_or_null(falls_path) as FallsCurtain
 	if falls != null:
 		falls.dried.connect(_on_dried)
+		_make_body.call_deferred()
 
 
 ## The quest's current stage index (-1 before it starts; the stage count once
@@ -115,6 +121,7 @@ func hum() -> void:
 
 ## One tick (every physics tick; tests call it).
 func tick(delta: float) -> void:
+	_show_body()
 	if not is_present():
 		return
 	var near: bool = _player_within(VOICE_RADIUS)
@@ -167,8 +174,66 @@ func _data() -> SaveData:
 	return gs.get(&"data") as SaveData if gs != null else null
 
 
+## True while his picture stands behind the painted bars.
+func is_painted() -> bool:
+	return body != null and falls.art.is_painted() and body.is_shown()
+
+
+func _make_body() -> void:
+	if falls == null or falls.art == null or falls.art.figure == null:
+		return
+	body = ActorSprite.new()
+	body.name = "Vampire"
+	falls.art.figure.add_child(body)
+	body.set_art(&"vampire")
+	falls.art.figure.draw.connect(_draw_tea)
+
+
+func _show_body() -> void:
+	if body == null:
+		return
+	# A dark shape through the water, himself once it is dry.
+	body.self_modulate = Color.WHITE if falls.is_dry() else SHADE
+	falls.art.figure.queue_redraw()
+	falls.art.set_occupant(body if is_present() else null)
+
+
+## His tiny round table, his chair and the candle, on the figure's node: around
+## him, once it is dry. The table itself waits for kit_details.
+func _draw_tea() -> void:
+	if not is_painted() or not falls.is_dry():
+		return
+	var to: Node2D = falls.art.figure
+	var edge := Color(0.13, 0.09, 0.07)
+	var wood := Color(0.42, 0.27, 0.17)
+	_put(to, "chair", Vector2(-40, 0))
+	to.draw_line(Vector2(38, -30), Vector2(38, -2), edge, 7.0)
+	to.draw_line(Vector2(38, -30), Vector2(38, -3), wood.darkened(0.3), 4.0)
+	to.draw_set_transform(Vector2(38, -31), 0.0, Vector2(1.0, 0.42))
+	to.draw_circle(Vector2(0, 4), 17.0, edge)
+	to.draw_circle(Vector2.ZERO, 17.0, edge)
+	to.draw_circle(Vector2.ZERO, 15.0, wood)
+	to.draw_set_transform(Vector2.ZERO)
+	var glow: float = 0.9 + 0.1 * sin(Time.get_ticks_msec() / 130.0)
+	for i: int in 5:
+		to.draw_circle(Vector2(44, -55), (8.0 + 9.0 * i) * glow, Color(1.0, 0.68, 0.3, 0.055))
+	_put(to, "candle", Vector2(44, -31))
+	_put(to, "cup", Vector2(31, -28))
+
+
+func _put(to: Node2D, part: String, foot: Vector2) -> void:
+	if not _things.has(part):
+		var path: String = FallsArt.TILES % part
+		_things[part] = load(path) as Texture2D if ResourceLoader.exists(path, "Texture2D") else null
+	var tex: Texture2D = _things[part]
+	if tex == null:
+		return
+	var size: Vector2 = tex.get_size() / FallsArt.DETAIL
+	to.draw_texture_rect(tex, Rect2(foot - Vector2(size.x / 2.0, size.y), size), false)
+
+
 func _draw() -> void:
-	if not is_present():
+	if not is_present() or is_painted():
 		return
 	var dry: bool = falls != null and falls.is_dry()
 	if not dry:

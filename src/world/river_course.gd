@@ -6,7 +6,11 @@ extends RefCounted
 
 const BEND := Vector2(3200, 6756)
 const EAST := Vector2(10816, 11520)
-const QUAY_END: float = 6560.0
+const QUAY_END: float = 6440.0
+## The pool under the great falls: its middle and its half axes.
+const POOL := Vector2(3200, 6470)
+const POOL_HALF := Vector2(185, 66)
+const POOL_TOP: float = 6388.0
 const HALF_WIDTH: float = 50.0
 ## The Stair Bridge, over the water.
 const BRIDGE := Rect2(5600, 6688, 320, 128)
@@ -21,11 +25,23 @@ static func inside(p: Vector2) -> float:
 	var channel: float = lerpf(32.0, HALF_WIDTH - 4.0, wild) \
 		- absf(p.x - channel_x(p.y))
 	channel = minf(channel, BEND.y - p.y) + rough * wild
+	channel = _join(channel, pool(p) + rough * 0.7, 40.0)
 	var river: float = lerpf(31.0, HALF_WIDTH, calm) + calm * 9.0 * sin(p.x / 231.0 + 2.0) \
 		- Vector2(minf(p.x - BEND.x, 0.0), p.y - river_y(p.x)).length()
 	river += rough * (0.35 + 0.65 * calm)
 	var sea: float = minf(p.x - EAST.x - 10.0, EAST.y - 12.0 - p.x) + rough * 0.8
 	return _join(_join(channel, river, 34.0), sea, 60.0)
+
+
+## How far [param p] is from the pool's edge: more than 0 in the pool.
+static func pool(p: Vector2) -> float:
+	var v: Vector2 = p - POOL
+	if v.y < 0.0:
+		v.y *= 0.5  # it reaches in under the rock
+	var k: float = (v / POOL_HALF).length()
+	var far: float = k * (1.0 - k) / maxf((v / (POOL_HALF * POOL_HALF)).length(), 0.0001) if k > 0.01 \
+		else minf(POOL_HALF.x, POOL_HALF.y)
+	return minf(far, p.y - POOL_TOP)
 
 
 ## The middle of the channel from the falls at height [param y].

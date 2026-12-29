@@ -237,10 +237,9 @@ func test_a_hero_is_stopped_by_the_front_beside_the_door() -> void:
 		p.global_position = Vector2(x, solid.end.y + 60.0)
 		await _walk(Vector2.UP, 60)
 		assert_float(p.global_position.y).is_between(solid.end.y, solid.end.y + 16.0)
-	# And from the side, along the wall.
-	p.global_position = Vector2(solid.position.x - 60.0, solid.get_center().y)
-	await _walk(Vector2.RIGHT, 60)
-	assert_float(p.global_position.x).is_between(solid.position.x - 16.0, solid.position.x)
+	# There is no way in from the side: the cliff stands there.
+	assert_bool(_region().is_floor(Vector2i(floori((solid.position.x - 20.0) / 32.0),
+		floori(solid.get_center().y / 32.0)))).is_false()
 
 
 func test_no_hero_walks_onto_the_picture_of_a_house() -> void:

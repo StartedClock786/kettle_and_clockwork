@@ -152,18 +152,13 @@ func test_the_wharfs_walls_and_edges_lie_where_they_belong() -> void:
 	var region: Region = _router.current_region()
 	var ground: GroundArt = region.get_node(^"WharfArt") as GroundArt
 	var edges: GroundArt = region.get_node(^"WharfEdges") as GroundArt
-	var wall: GroundArt = region.get_node(^"WharfWall") as GroundArt
-	for layer: GroundArt in [ground, edges, wall]:
+	for layer: GroundArt in [ground, edges]:
 		assert_bool(layer.collision_enabled).is_false()
 		assert_int(layer.tile_set.get_physics_layers_count()).is_equal(0)
 		for m: String in layer.materials:
 			assert_bool(ArtCatalog.TILES.has(StringName(m))).override_failure_message(m).is_true()
-	# The retaining wall is drawn on every wall tile of its row, and only there.
-	for x: int in range(1, 338):
-		var solid: bool = region.ground.get_cell_atlas_coords(Vector2i(x, 196)) != PlaceholderTileset.FLOOR
-		assert_bool(wall.get_cell_source_id(Vector2i(x, 196)) >= 0).override_failure_message(str(x)) \
-			.is_equal(solid)
-	# So is the sea wall.
+	# The sea wall is drawn on every wall tile of its row, and only there. (The
+	# upper city's edge is the cliff: cliff_test.)
 	var sea: int = ArtCatalog.TILES[&"sea_wall"]["row"]
 	for x: int in range(1, 338):
 		var solid: bool = region.ground.get_cell_atlas_coords(Vector2i(x, 247)) != PlaceholderTileset.FLOOR
@@ -297,5 +292,5 @@ func test_the_empty_catalog_loads_the_wharf() -> void:
 	assert_bool(region.player(1).hero_sprite.visible).is_false()
 	assert_int((region.get_node(^"WharfArt") as GroundArt).get_used_cells().size()).is_equal(0)
 	assert_int((region.get_node(^"WharfEdges") as GroundArt).get_used_cells().size()).is_equal(0)
-	assert_int((region.get_node(^"WharfWall") as GroundArt).get_used_cells().size()).is_equal(0)
+	assert_bool((region.get_node(^"Cliff") as CliffFace).is_painted()).is_false()
 	assert_bool((region.get_node(^"Rivers") as RiverArt).visible).is_false()

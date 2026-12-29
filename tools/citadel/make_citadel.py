@@ -160,14 +160,16 @@ def tiles_px(x, y, w, h):
 WHARF_LANDING = tiles_px(5760 - 560, 7600 - 160, 1120, 320)
 # On whole mud pictures (3 x 3 tiles), so the mud can fade into it.
 WET_MUD = (45, 228, 33, WHARF_SEA_WALL_ROW - 228)
+# The quay ends on both sides of the great falls (user, 29 Dec 2026): first tile
+# and tiles of the natural ground between. falls_art.py QUAY_ENDS paints its ends.
+FALLS_GROUND = (91, 18)
 WHARF_GROUND = [
     ("mud", (WALKABLE[0][0], WALKABLE[0][1], RIVER_X0 - WALKABLE[0][0], WALKABLE[0][3])),
     ("mud", (360, BRIDGE_ROWS[0], 20, BRIDGE_ROWS[1])),
     ("wet_mud", WET_MUD),
     ("planks", (WALKABLE[0][0], 197, RIVER_X0 - WALKABLE[0][0], 8)),
-    ("steps", (STAIR_TILES[0], 196, STAIR_TILES[1], 253 - 196)),
-    ("steps", (2600 // TILE - 2, 196, 4, 1)),
-    ("planks", (9400 // TILE - 2, 196, 4, 1)),
+    ("mud", (FALLS_GROUND[0], 197, FALLS_GROUND[1], 9)),
+    ("steps", (STAIR_TILES[0], 200, STAIR_TILES[1], 253 - 200)),
     ("stone", WHARF_LANDING),
     # The rivers lie over the mud (RIVER_AREAS).
     ("mud", (RIVER_X0, 197, 360 - RIVER_X0, 253 - 197)),
@@ -188,12 +190,47 @@ def between(x0, x1, y, gaps):
 # Laid over WHARF_GROUND, in the same way: walls on the wall tiles around the
 # Wharf, and the edge where one ground meets another, on the lower one's side.
 _WEST, _LAND_END = WALKABLE[0][0], WHARF_LANDING[1] + WHARF_LANDING[3]
-_WALL_GAPS = [STAIR_TILES] + [(x // TILE - 2, 4) for _, x, row, _, _ in SIDE_ROUTES if row == 196]
-WHARF_WALL = [("wall", r) for r in between(_WEST, RIVER_X0, 196, _WALL_GAPS)]
+# The cliff that is the edge of the upper city (user, 29 Dec 2026), in place of a
+# retaining wall: solid from the brink on Baker's Row (y 6208) to its foot on the
+# quay (y 6400). The three ways up are open gates in it: name, first tile, tiles,
+# kind (tools/sprites/cliff_art.py), half the width of the stairs in world px.
+CLIFF_ROWS = (194, 6)
+CLIFF_TOP, CLIFF_LINE = 6200, 6404      # its picture, and the ground line of the gates
+CLIFF_GATES = [("GrandStairGate", 178, 4, "great", 63), ("MillRaceGate", 80, 3, "small", 46),
+               ("CargoGate", 292, 3, "small", 46)]
+CLIFF_ALCOVE = (96, 8)                  # the falls' own rock and curtain (FallsCurtain)
+# On the brink: rock (art cliff_peak_N) and x. Clear of gates, houses and caches.
+CLIFF_PEAKS = [(3, 420), (1, 980), (2, 1420), (4, 2250), (1, 2930), (4, 3480), (3, 3640), (2, 4300), (3, 4980),
+               (1, 6420), (3, 6600), (4, 7480), (2, 7960), (1, 8800), (3, 9080), (2, 9900), (4, 10260)]
+
+
+def gate_x(g):
+    return g[1] * TILE + g[2] * TILE // 2
+
+
+def raise_cliff(lay):
+    """Makes the cliff solid: everything in its rows but the gates, the ground of
+    the houses that stand before it, and the alcove behind the falls."""
+    gates = [(g[1], g[2]) for g in CLIFF_GATES]
+    houses = []
+    for iid, _, _, p in lay.doors:
+        if iid in FRONTS and iid not in FREE_FRONTS:
+            x, _, w, _ = front_rect(iid, p)
+            # Whole tiles only: half a tile of rock goes in behind the house.
+            first = -(-x // TILE)
+            houses.append((first, (x + w) // TILE - first))
+    row, rows = CLIFF_ROWS
+    for y in range(row, row + rows):
+        quay = y >= WALKABLE[0][1]
+        gaps = gates + (houses + [CLIFF_ALCOVE] if quay else [])
+        for x, _, w, _ in between(_WEST, RIVER_X0 if quay else 341, y, gaps):
+            WALL_RECTS.append((x, y, w, 1))
+            for xx in range(x, x + w):
+                FLOOR[y * COLS + xx] = 0
 WHARF_EDGES = (
     [("sea_wall", r) for r in between(_WEST, RIVER_X0, WHARF_SEA_WALL_ROW, [STAIR_TILES])]
     + [("cliff_west", (_WEST - 1, 196, 1, WHARF_SEA_WALL_ROW + 1 - 196))]
-    + [("quay_edge", r) for r in between(_WEST, RIVER_X0, 205, [(99, 2), STAIR_TILES])]
+    + [("quay_edge", r) for r in between(_WEST, RIVER_X0, 205, [FALLS_GROUND, STAIR_TILES])]
     + [("kerb", r) for r in between(WHARF_LANDING[0], WHARF_LANDING[0] + WHARF_LANDING[2], _LAND_END, [STAIR_TILES])]
     + [("mud_from_north", (WET_MUD[0], WET_MUD[1], WET_MUD[2], 1)),
        ("mud_from_west", (WET_MUD[0], WET_MUD[1] + 1, 1, WET_MUD[3] - 1)),
@@ -204,9 +241,9 @@ WHARF_EDGES = (
 BRIDGE_SIDES = {"West": (5608, -1), "East": (5912, 1)}
 BRIDGE_POST_LINES = (6692, 6818)
 BRIDGE_POSTS = [(x, y) for y in BRIDGE_POST_LINES for x, _ in BRIDGE_SIDES.values()]
-# What the river shader draws on (px): the channel from the falls, the shallow
+# What the river shader draws on (px): the falls' pool and the channel from it, the shallow
 # river, the east river. The shader holds their course; it does not overlap.
-RIVER_AREAS = [(3080, 6304, 240, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
+RIVER_AREAS = [(2960, 6304, 480, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
 # Driftwood 0, lilies 1, flotsam 2, weed 3. Never by the bridge or the falls.
 # Driftwood and flotsam only start here: they drift downriver (RiverDrift).
 RIVER_THINGS = [(3420, 6790, 3), (3600, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
@@ -306,8 +343,8 @@ SIGNPOSTS = [
     ("SignGildedLanding", (5480, 2390), "Up: The Outer Ward. Down: Bureau Terrace. Tradesmen's Stair: west."),
     ("SignOuterLanding", (5480, 1440), "Up: The Keep (Tax Office). Down: Gilded Heights. Tradesmen's Stair: west."),
     ("SignKeepLanding", (6600, 450), "Down: The Outer Ward."),
-    ("SignMillRace", (2700, 6380), "Mill-race Steps: up to Baker's Row."),
-    ("SignCargoRamp", (9500, 6380), "Cargo Ramp: up to Baker's Row."),
+    ("SignMillRace", (2744, 6440), "Mill-race Steps: up to Baker's Row."),
+    ("SignCargoRamp", (9528, 6440), "Cargo Ramp: up to Baker's Row."),
     ("SignBackStair", (2500, 5480), "Bakers' Back Stair: up to Garrison Steps."),
     ("SignTowpath", (8900, 5480), "Towpath Ramp: up to Garrison Steps."),
     ("SignRecruits", (3100, 4040), "Recruits' Stair: up to Bureau Terrace."),
@@ -1220,6 +1257,8 @@ FRONT_THINGS = {"eel_barrel": (6960, 6414, 32, 14)}
 FREE_FRONTS = {"customs_house": 64}
 # A quest's own node stands there and draws the house (TollHouseSite).
 SITE_FRONTS = {"toll_house"}
+# The falls draw the gaol's front (FallsArt).
+DOOR_ART = {"water_gaol": "great_falls_bars"}
 # Doors moved from the spot the layout finds for them, in world px. Knot
 # Exactly's front would stand 64 px in the east river (x 10816 on).
 DOOR_MOVES = {"knot_exactly": (-96, 0)}
@@ -1230,11 +1269,15 @@ DOOR_MOVES = {"knot_exactly": (-96, 0)}
 # (3200, 6420) cannot be reached while the water runs.
 FALLS_CURTAIN = (3200, 6382)
 FALLS_SIZE = (224, 156)
+# The solid rock beside them (FallsCurtain.FLANKS), in the world.
+FALLS_FLANKS = [(2998, 6304, 90, 136), (3312, 6304, 102, 136)]
 FALLS_VOICE = (3200, 6450)
-# The Miller stands beside his wheel (the doc's (3200, 6100) is the wheel's
-# hub, 100 px east), and walks down the Mill-race Steps to the foot of the
-# falls and back.
-MILLER = (3300, 6110)
+# The foot of the little waterfall over the cliff.
+WALL_FALL = (1200, 6408)
+# The Miller stands at the end of his brake's lever (MillWheel; the doc's (3200,
+# 6100) is the wheel's hub, 160 px west), and walks down the Mill-race Steps to the
+# foot of the falls and back.
+MILLER = (3360, 6110)
 MILLER_WALK = [MILLER, (2592, 6110), (2592, 6420), (3060, 6520)]
 # The quay spot the Vampire walks out to after the Keepers (doc 4.9): on the
 # river bank east of the falls, looking up the Grand Stair.
@@ -1697,6 +1740,7 @@ def plan():
                         lay.report.append("shell %s -> cell %s" % (iid, cell))
                         break
         assert not todo, "no room for shells in %s" % did
+    raise_cliff(lay)
     # 2. Citizens: each one's first waypoint goes to an uncovered screen of
     #    its district if there is one; the other two stay within 260 px.
     seed = 0
@@ -1773,10 +1817,10 @@ def citizen_ok(p):
 
 
 def solid_houses(lay):
-    """The solid ground of every house on the Wharf."""
+    """The solid ground of every house on the Wharf, and the rock at the falls."""
     toll = next(d[3] for d in lay.doors if d[0] == "toll_house")
     return [front_rect(d[0], d[3]) for d in lay.doors if d[0] in FRONTS] \
-        + [(toll[0] - 140, toll[1] - 170, 280, 150)]  # TollHouseSite.FRONT
+        + [(toll[0] - 140, toll[1] - 170, 280, 150)] + FALLS_FLANKS  # TollHouseSite.FRONT
 
 
 # People and things a hero stands before: no citizen stops next to them.
@@ -2122,7 +2166,16 @@ def write_citadel(lay):
             ("display_name", gd_str(name)), ("rect", "Rect2(%d, %d, %d, %d)" % rect),
             ("tint", col(tint))])
     # Over the districts' tints: Baker's Row's would redden it.
-    ground_layer("WharfWall", WHARF_WALL)
+    runs, x = [], _WEST * TILE
+    for x0, x1 in sorted([(gate_x(g) - g[4], gate_x(g) + g[4]) for g in CLIFF_GATES]
+                         + [(FALLS_CURTAIN[0] - 176, FALLS_CURTAIN[0] + 176)]) + [(RIVER_X0 * TILE + 6, 0)]:
+        runs.append((x, x0))
+        x = x1
+    sc.node("Cliff", "Node2D", ".", [("z_index", "-1"), ("position", vec((0, CLIFF_TOP))),
+            ("script", E(R("Script", "res://src/world/cliff_face.gd"))),
+            ("runs", "PackedVector2Array(%s)" % ", ".join("%d, %d" % r for r in runs)),
+            ("gates", "PackedFloat32Array(%s)" % ", ".join(str(gate_x(g)) for g in CLIFF_GATES)),
+            ("gate_kinds", "PackedStringArray(%s)" % ", ".join('"%s"' % g[3] for g in CLIFF_GATES))])
 
     sc.node("LootDirector", "Node2D", ".", [("y_sort_enabled", "true"), ("script", E(loot))])
 
@@ -2198,6 +2251,8 @@ def write_citadel(lay):
                 ("script", E(R("Script", "res://src/world/bridge_side.gd"))),
                 ("length", "%.1f" % (BRIDGE_POST_LINES[-1] - BRIDGE_POST_LINES[0])),
                 ("outward", "%.1f" % outward)])
+    sc.node("WallFall", "Node2D", "WharfProps", [("position", vec(WALL_FALL)),
+            ("script", E(R("Script", "res://src/world/wall_fall.gd")))])
     sc.node("Landmarks", "Node2D", ".", YSORT)
     for node, label, look, p in LANDMARKS:
         sc.node(node, "Node2D", "Landmarks", [("position", vec(p)), ("script", E(clandmark)),
@@ -2369,6 +2424,14 @@ def write_citadel(lay):
                 ("art_id", '&"%s_front"' % iid),
                 ("footprint", "Rect2(%d, %d, %d, %d)" % (x - p[0], -h, w, h + DOORWAY[1])),
                 ("doorway", vec(DOORWAY)), ("fades", "true")])
+    sc.node("CliffGates", "Node2D", ".", YSORT)
+    for g in CLIFF_GATES:
+        sc.node(g[0], "Node2D", "CliffGates", [("position", vec((gate_x(g), CLIFF_LINE))), ("script", prop),
+                ("art_id", '&"gate_%s"' % g[3]), ("fades", "true")])
+    sc.node("CliffPeaks", "Node2D", ".", YSORT)
+    for i, (kind, x) in enumerate(CLIFF_PEAKS):
+        sc.node("Peak%d" % (i + 1), "Node2D", "CliffPeaks", [("position", vec((x, 6218))), ("script", prop),
+                ("art_id", '&"cliff_peak_%d"' % kind), ("fades", "true")])
     sc.node("FrontThings", "Node2D", ".", YSORT)
     for art, (x, y, w, h) in FRONT_THINGS.items():
         sc.node(pascal(art), "Node2D", "FrontThings", [
@@ -2381,7 +2444,8 @@ def write_citadel(lay):
         sc.node(n + "Door", "Area2D", "Doors", [("position", vec(p)), ("script", E(gate)),
                 ("target_scene", '&"%s"' % iid), ("target_spawn", '&"door"'),
                 ("size", vec(DOOR_SIZE)), ("label", gd_str(name))]
-                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS or iid in SITE_FRONTS else []))
+                + ([("front_art", '&"%s_front"' % iid)] if iid in FRONTS or iid in SITE_FRONTS else [])
+                + ([("front_art", '&"%s"' % DOOR_ART[iid])] if iid in DOOR_ART else []))
         sc.node(n + "Spawn", "Marker2D", "Doors", [("position", vec((p[0], p[1] + DOOR_SPAWN_OFFSET))),
                 ("script", E(spawn)), ("spawn_id", '&"%s_door"' % iid)])
 
@@ -2530,7 +2594,7 @@ def write_scenery(sc, script):
     rects.append((5600, 6720, 320, 60)); rcols.append((0.55, 0.42, 0.28, 0.9))  # Stair Bridge
     # Canals, one look per tier, all running to the mill-race (doc section 4).
     lines.append([(1000, 5700), (10500, 5700)]); lcols.append(water); widths.append(28)  # market canal
-    lines.append([(2800, 5700), (2800, 6200), (3200, 6280)]); lcols.append(water); widths.append(20)  # mill-race
+    lines.append([(2800, 5700), (2800, 6200), (3090, 6204)]); lcols.append(water); widths.append(20)  # mill-race
     lines.append([(1500, 4500), (9800, 4500)]); lcols.append((0.4, 0.33, 0.22, 0.8)); widths.append(14)  # ditch
     for k in range(8):
         x = 2400 + k * 900
@@ -2540,7 +2604,8 @@ def write_scenery(sc, script):
     lcols.append(water); widths.append(16)  # moat ring
     lines.append([(4600, 120), (6900, 120)]); lcols.append(water); widths.append(20)  # cistern
     # Small waterfalls where canals drop over a wall (different x per wall).
-    for x, row in [(1200, 196), (2800, 168), (9200, 168), (7200, 123), (4100, 101), (6900, 56)]:
+    # The Wharf's own is painted (WallFall).
+    for x, row in [(2800, 168), (9200, 168), (7200, 123), (4100, 101), (6900, 56)]:
         lines.append([(x, row * TILE - 30), (x, row * TILE + 60)]); lcols.append(water); widths.append(22)
     # The Tally's chains beside the stair, through every tier.
     for x in (5960, 6040):

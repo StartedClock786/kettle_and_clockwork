@@ -193,9 +193,11 @@ func test_the_floor_is_what_the_tiles_show_and_cliffs_have_no_tile() -> void:
 		assert_bool(r.is_floor(at)).is_equal(grid[at.y * r.cols + at.x] == 1)
 	# Sky west of the Keep: no tile at all.
 	assert_int(r.ground.get_cell_source_id(Vector2i(20, 10))).is_equal(-1)
-	# A retaining wall between Baker's Row and the Wharf, away from any gap.
-	assert_bool(r.is_floor(Vector2i(40, 196))).is_false()
-	assert_int(r.ground.get_cell_source_id(Vector2i(40, 196))).is_not_equal(-1)
+	# The cliff between Baker's Row and the Wharf, away from any gate: a solid
+	# tile at its brink and at its foot.
+	for row: int in [194, 199]:
+		assert_bool(r.is_floor(Vector2i(40, row))).is_false()
+		assert_int(r.ground.get_cell_source_id(Vector2i(40, row))).is_not_equal(-1)
 
 
 func test_retaining_walls_open_only_at_the_stair_and_the_side_routes() -> void:

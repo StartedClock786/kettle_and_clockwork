@@ -12,7 +12,9 @@ import numpy as np
 from PIL import Image
 
 import build_art
+import cliff_art
 import eel_lady_art
+import falls_art
 import ground_tiles
 import house_kit
 import hero_poses
@@ -40,6 +42,47 @@ class Ground(unittest.TestCase):
         # and that one repeats: its rim is the unbroken middle of the picture.
         np.testing.assert_allclose(base[0], np.roll(tiles[0], 48, 1)[48], atol=0.01)
         np.testing.assert_allclose(base[-1], np.roll(tiles[0], 48, 1)[47], atol=0.01)
+
+
+class Falls(unittest.TestCase):
+    def test_the_water_repeats_from_top_to_bottom(self):
+        rng = np.random.default_rng(2)
+        img = Image.fromarray(rng.integers(0, 255, (100, 20, 3), np.uint8))
+        out = np.array(falls_art.repeating(img, 20))
+        self.assertEqual(len(out), 80)
+        # The row after the last one is the first.
+        np.testing.assert_array_equal(out[0], np.array(img)[80])
+        np.testing.assert_array_equal(out[-1], np.array(img)[79])
+
+    def test_the_bars_have_holes_and_the_basin_a_way_out(self):
+        rock, water = falls_art.build(Image.new("RGB", (256, 256), (30, 50, 60)))
+        size = {name: picture.size for name, picture in rock.items()}
+        self.assertEqual(set(size.values()), {falls_art.FRAME})
+        bars = np.array(rock["great_falls_bars"])[..., 3]
+        row = bars[250, 440:590]                        # across the door
+        self.assertGreater((row > 200).sum(), 40)
+        self.assertGreater((row == 0).sum(), 60)
+        self.assertEqual(bars[348:].max(), 0)           # nothing before their foot
+        face = np.array(rock["great_falls_rock"])[..., 3]
+        self.assertEqual(face[400, 512], 0)             # the pool
+        self.assertEqual(face[230, 512], 255)
+        self.assertEqual(water["falls_trickles"].width % 3, 0)
+
+
+class Cliff(unittest.TestCase):
+    def test_stretches_are_rock_from_edge_to_edge_and_gates_are_open(self):
+        props, tiles = cliff_art.build()
+        for name in ("cliff_plain", "cliff_tall", "cliff_ledge", "cliff_wet", "cliff_timber"):
+            a = np.array(tiles[name])[..., 3]
+            self.assertEqual(a.shape, (cliff_art.HIGH, cliff_art.BLOCK))
+            self.assertGreater(a[60:340, cliff_art.SOFT:].min(), 200, name)
+        for name, spec in cliff_art.SPECS.items():
+            a = np.array(props["gate_" + name])[..., 3]
+            line = spec["rise"] * 2 + cliff_art.HIGH
+            middle = a.shape[1] // 2
+            self.assertLess(a[line - 120, middle], 10, name)            # through the arch
+            self.assertGreater(a[line - 120, middle - 150], 200, name)  # the stone beside it
+            self.assertGreaterEqual(tiles["steps_" + name].width, 180)
 
 
 class HighRes(unittest.TestCase):

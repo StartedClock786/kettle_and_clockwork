@@ -1,4 +1,4 @@
-[gd_scene load_steps=79 format=3]
+[gd_scene load_steps=81 format=3]
 
 [ext_resource type="Script" path="res://src/world/region.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="2"]
@@ -29,55 +29,57 @@
 [ext_resource type="Script" path="res://src/quests/vampire_rescue.gd" id="27"]
 [ext_resource type="Script" path="res://src/world/ground_art.gd" id="28"]
 [ext_resource type="Script" path="res://src/world/river_art.gd" id="29"]
-[ext_resource type="Script" path="res://src/world/whipple_reveal.gd" id="30"]
-[ext_resource type="Script" path="res://src/npcs/crier.gd" id="31"]
-[ext_resource type="Script" path="res://src/world/art_prop.gd" id="32"]
-[ext_resource type="Script" path="res://src/world/bridge_side.gd" id="33"]
-[ext_resource type="Script" path="res://src/world/phase_only.gd" id="34"]
-[ext_resource type="Script" path="res://src/quests/citadel/edmund.gd" id="35"]
-[ext_resource type="Script" path="res://src/quests/citadel/dimble.gd" id="36"]
-[ext_resource type="Script" path="res://src/quests/citadel/scaffold_show.gd" id="37"]
-[ext_resource type="Script" path="res://src/quests/quest_prop.gd" id="38"]
-[ext_resource type="Script" path="res://src/quests/citadel/nell.gd" id="39"]
-[ext_resource type="Script" path="res://src/quests/citadel/militia_watch.gd" id="40"]
-[ext_resource type="Script" path="res://src/quests/citadel/reaper.gd" id="41"]
-[ext_resource type="Script" path="res://src/quests/citadel/pending_zone.gd" id="42"]
-[ext_resource type="Script" path="res://src/quests/citadel/coffin_cart.gd" id="43"]
-[ext_resource type="Script" path="res://src/quests/citadel/pending_squad.gd" id="44"]
-[ext_resource type="Script" path="res://src/quests/citadel/dossie.gd" id="45"]
-[ext_resource type="Script" path="res://src/quests/citadel/tour_prop.gd" id="46"]
-[ext_resource type="Script" path="res://src/world/dark_zone.gd" id="47"]
-[ext_resource type="Script" path="res://src/quests/citadel/bakers_row_lamps.gd" id="48"]
-[ext_resource type="Script" path="res://src/quests/citadel/old_hettie.gd" id="49"]
-[ext_resource type="Script" path="res://src/quests/citadel/gus_bench.gd" id="50"]
-[ext_resource type="Script" path="res://src/world/flammable.gd" id="51"]
-[ext_resource type="Script" path="res://src/world/hero_spot.gd" id="52"]
-[ext_resource type="Script" path="res://src/quests/citadel/mortimer_wardrobe.gd" id="53"]
-[ext_resource type="Script" path="res://src/quests/citadel/gala_waltz.gd" id="54"]
-[ext_resource type="Script" path="res://src/quests/citadel/gala_set.gd" id="55"]
-[ext_resource type="Script" path="res://src/quests/citadel/gala_prop.gd" id="56"]
-[ext_resource type="Script" path="res://src/quests/quest_enemy_spawner.gd" id="57"]
-[ext_resource type="Script" path="res://src/quests/citadel/ambrose.gd" id="58"]
-[ext_resource type="Script" path="res://src/quests/citadel/audition_pen.gd" id="59"]
-[ext_resource type="Script" path="res://src/world/market_stalls.gd" id="60"]
-[ext_resource type="Script" path="res://src/world/eel_shack.gd" id="61"]
-[ext_resource type="Script" path="res://src/npcs/citizen.gd" id="62"]
-[ext_resource type="Script" path="res://src/npcs/round_stop.gd" id="63"]
-[ext_resource type="Script" path="res://src/entities/encounter_cluster.gd" id="64"]
-[ext_resource type="Script" path="res://src/entities/cluster_sub_group.gd" id="65"]
-[ext_resource type="Script" path="res://src/economy/audit_challenge.gd" id="66"]
-[ext_resource type="Script" path="res://src/economy/runner_spawner.gd" id="67"]
-[ext_resource type="PackedScene" path="res://scenes/walker.tscn" id="68"]
-[ext_resource type="PackedScene" path="res://scenes/shielded.tscn" id="69"]
-[ext_resource type="PackedScene" path="res://scenes/flyer.tscn" id="70"]
-[ext_resource type="PackedScene" path="res://scenes/digger.tscn" id="71"]
-[ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="72"]
-[ext_resource type="PackedScene" path="res://scenes/heavy.tscn" id="73"]
-[ext_resource type="PackedScene" path="res://scenes/garlic_censer_monk.tscn" id="74"]
-[ext_resource type="Script" path="res://src/world/soup_pot.gd" id="75"]
-[ext_resource type="Script" path="res://src/quests/citadel/toll_house_site.gd" id="76"]
-[ext_resource type="Script" path="res://src/quests/citadel/agnes.gd" id="77"]
-[ext_resource type="Script" path="res://src/economy/cap_beats.gd" id="78"]
+[ext_resource type="Script" path="res://src/world/cliff_face.gd" id="30"]
+[ext_resource type="Script" path="res://src/world/whipple_reveal.gd" id="31"]
+[ext_resource type="Script" path="res://src/npcs/crier.gd" id="32"]
+[ext_resource type="Script" path="res://src/world/art_prop.gd" id="33"]
+[ext_resource type="Script" path="res://src/world/bridge_side.gd" id="34"]
+[ext_resource type="Script" path="res://src/world/wall_fall.gd" id="35"]
+[ext_resource type="Script" path="res://src/world/phase_only.gd" id="36"]
+[ext_resource type="Script" path="res://src/quests/citadel/edmund.gd" id="37"]
+[ext_resource type="Script" path="res://src/quests/citadel/dimble.gd" id="38"]
+[ext_resource type="Script" path="res://src/quests/citadel/scaffold_show.gd" id="39"]
+[ext_resource type="Script" path="res://src/quests/quest_prop.gd" id="40"]
+[ext_resource type="Script" path="res://src/quests/citadel/nell.gd" id="41"]
+[ext_resource type="Script" path="res://src/quests/citadel/militia_watch.gd" id="42"]
+[ext_resource type="Script" path="res://src/quests/citadel/reaper.gd" id="43"]
+[ext_resource type="Script" path="res://src/quests/citadel/pending_zone.gd" id="44"]
+[ext_resource type="Script" path="res://src/quests/citadel/coffin_cart.gd" id="45"]
+[ext_resource type="Script" path="res://src/quests/citadel/pending_squad.gd" id="46"]
+[ext_resource type="Script" path="res://src/quests/citadel/dossie.gd" id="47"]
+[ext_resource type="Script" path="res://src/quests/citadel/tour_prop.gd" id="48"]
+[ext_resource type="Script" path="res://src/world/dark_zone.gd" id="49"]
+[ext_resource type="Script" path="res://src/quests/citadel/bakers_row_lamps.gd" id="50"]
+[ext_resource type="Script" path="res://src/quests/citadel/old_hettie.gd" id="51"]
+[ext_resource type="Script" path="res://src/quests/citadel/gus_bench.gd" id="52"]
+[ext_resource type="Script" path="res://src/world/flammable.gd" id="53"]
+[ext_resource type="Script" path="res://src/world/hero_spot.gd" id="54"]
+[ext_resource type="Script" path="res://src/quests/citadel/mortimer_wardrobe.gd" id="55"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_waltz.gd" id="56"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_set.gd" id="57"]
+[ext_resource type="Script" path="res://src/quests/citadel/gala_prop.gd" id="58"]
+[ext_resource type="Script" path="res://src/quests/quest_enemy_spawner.gd" id="59"]
+[ext_resource type="Script" path="res://src/quests/citadel/ambrose.gd" id="60"]
+[ext_resource type="Script" path="res://src/quests/citadel/audition_pen.gd" id="61"]
+[ext_resource type="Script" path="res://src/world/market_stalls.gd" id="62"]
+[ext_resource type="Script" path="res://src/world/eel_shack.gd" id="63"]
+[ext_resource type="Script" path="res://src/npcs/citizen.gd" id="64"]
+[ext_resource type="Script" path="res://src/npcs/round_stop.gd" id="65"]
+[ext_resource type="Script" path="res://src/entities/encounter_cluster.gd" id="66"]
+[ext_resource type="Script" path="res://src/entities/cluster_sub_group.gd" id="67"]
+[ext_resource type="Script" path="res://src/economy/audit_challenge.gd" id="68"]
+[ext_resource type="Script" path="res://src/economy/runner_spawner.gd" id="69"]
+[ext_resource type="PackedScene" path="res://scenes/walker.tscn" id="70"]
+[ext_resource type="PackedScene" path="res://scenes/shielded.tscn" id="71"]
+[ext_resource type="PackedScene" path="res://scenes/flyer.tscn" id="72"]
+[ext_resource type="PackedScene" path="res://scenes/digger.tscn" id="73"]
+[ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="74"]
+[ext_resource type="PackedScene" path="res://scenes/heavy.tscn" id="75"]
+[ext_resource type="PackedScene" path="res://scenes/garlic_censer_monk.tscn" id="76"]
+[ext_resource type="Script" path="res://src/world/soup_pot.gd" id="77"]
+[ext_resource type="Script" path="res://src/quests/citadel/toll_house_site.gd" id="78"]
+[ext_resource type="Script" path="res://src/quests/citadel/agnes.gd" id="79"]
+[ext_resource type="Script" path="res://src/economy/cap_beats.gd" id="80"]
 
 [node name="Citadel" type="Node2D"]
 y_sort_enabled = true
@@ -86,7 +88,7 @@ region_id = &"citadel"
 is_combat_region = true
 cols = 381
 rows = 254
-wall_rects = Array[Rect2i]([Rect2i(338, 197, 22, 32), Rect2i(338, 233, 22, 20)])
+wall_rects = Array[Rect2i]([Rect2i(338, 197, 22, 32), Rect2i(338, 233, 22, 20), Rect2i(1, 194, 79, 1), Rect2i(83, 194, 95, 1), Rect2i(182, 194, 110, 1), Rect2i(295, 194, 46, 1), Rect2i(1, 195, 79, 1), Rect2i(83, 195, 95, 1), Rect2i(182, 195, 110, 1), Rect2i(295, 195, 46, 1), Rect2i(1, 196, 79, 1), Rect2i(83, 196, 95, 1), Rect2i(182, 196, 110, 1), Rect2i(295, 196, 46, 1), Rect2i(1, 197, 54, 1), Rect2i(64, 197, 16, 1), Rect2i(83, 197, 13, 1), Rect2i(104, 197, 74, 1), Rect2i(182, 197, 33, 1), Rect2i(224, 197, 30, 1), Rect2i(265, 197, 27, 1), Rect2i(295, 197, 33, 1), Rect2i(337, 197, 1, 1), Rect2i(1, 198, 54, 1), Rect2i(64, 198, 16, 1), Rect2i(83, 198, 13, 1), Rect2i(104, 198, 74, 1), Rect2i(182, 198, 33, 1), Rect2i(224, 198, 30, 1), Rect2i(265, 198, 27, 1), Rect2i(295, 198, 33, 1), Rect2i(337, 198, 1, 1), Rect2i(1, 199, 54, 1), Rect2i(64, 199, 16, 1), Rect2i(83, 199, 13, 1), Rect2i(104, 199, 74, 1), Rect2i(182, 199, 33, 1), Rect2i(224, 199, 30, 1), Rect2i(265, 199, 27, 1), Rect2i(295, 199, 33, 1), Rect2i(337, 199, 1, 1)])
 walkable_rects = Array[Rect2i]([Rect2i(1, 197, 359, 50), Rect2i(20, 169, 320, 27), Rect2i(40, 124, 280, 44), Rect2i(60, 102, 240, 21), Rect2i(80, 57, 200, 44), Rect2i(100, 23, 160, 33), Rect2i(140, 1, 80, 21), Rect2i(176, 247, 8, 6), Rect2i(176, 196, 8, 1), Rect2i(176, 168, 8, 1), Rect2i(176, 123, 8, 1), Rect2i(176, 101, 8, 1), Rect2i(176, 56, 8, 1), Rect2i(176, 22, 8, 1), Rect2i(79, 196, 4, 1), Rect2i(291, 196, 4, 1), Rect2i(73, 168, 4, 1), Rect2i(273, 168, 4, 1), Rect2i(91, 123, 4, 1), Rect2i(266, 101, 4, 1), Rect2i(116, 56, 4, 1), Rect2i(360, 229, 20, 4)])
 
 [node name="Ground" type="TileMapLayer" parent="."]
@@ -96,26 +98,26 @@ z_index = -1
 script = ExtResource("22")
 rects = Array[Rect2]([Rect2(5632, 720, 256, 7380), Rect2(5200, 7440, 1120, 320), Rect2(5200, 5690, 1120, 320), Rect2(5200, 4540, 1120, 320), Rect2(5200, 3440, 1120, 320), Rect2(5200, 2340, 1120, 320), Rect2(5200, 1390, 1120, 320), Rect2(5840, 290, 1120, 320), Rect2(640, 6304, 10240, 24), Rect2(1280, 5408, 8960, 24), Rect2(1920, 3968, 7680, 24), Rect2(2560, 3264, 6400, 24), Rect2(3200, 1824, 5120, 24), Rect2(4480, 736, 2560, 24), Rect2(10816, 6304, 704, 1792), Rect2(5600, 6720, 320, 60)])
 rect_colors = PackedColorArray(0.75, 0.72, 0.66, 0.55, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0.8, 0.76, 0.68, 0.5, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0.35, 0.55, 0.85, 0.8, 0.55, 0.42, 0.28, 0.9)
-lines = Array[PackedVector2Array]([PackedVector2Array(3200, 6320, 3200, 6750, 10816, 6750), PackedVector2Array(1000, 5700, 10500, 5700), PackedVector2Array(2800, 5700, 2800, 6200, 3200, 6280), PackedVector2Array(1500, 4500, 9800, 4500), PackedVector2Array(2400, 3300, 2400, 3900), PackedVector2Array(3300, 3300, 3300, 3900), PackedVector2Array(4200, 3300, 4200, 3900), PackedVector2Array(5100, 3300, 5100, 3900), PackedVector2Array(6000, 3300, 6000, 3900), PackedVector2Array(6900, 3300, 6900, 3900), PackedVector2Array(7800, 3300, 7800, 3900), PackedVector2Array(8700, 3300, 8700, 3900), PackedVector2Array(2900, 2200, 8600, 2200), PackedVector2Array(3400, 800, 8100, 800, 8100, 1750, 3400, 1750, 3400, 800), PackedVector2Array(4600, 120, 6900, 120), PackedVector2Array(1200, 6242, 1200, 6332), PackedVector2Array(2800, 5346, 2800, 5436), PackedVector2Array(9200, 5346, 9200, 5436), PackedVector2Array(7200, 3906, 7200, 3996), PackedVector2Array(4100, 3202, 4100, 3292), PackedVector2Array(6900, 1762, 6900, 1852), PackedVector2Array(5960, 420, 5960, 8000), PackedVector2Array(6040, 420, 6040, 8000)])
-line_colors = PackedColorArray(0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.4, 0.33, 0.22, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.5, 0.45, 0.35, 0.9, 0.5, 0.45, 0.35, 0.9)
-line_widths = PackedFloat32Array(48, 28, 20, 14, 10, 10, 10, 10, 10, 10, 10, 10, 18, 16, 20, 22, 22, 22, 22, 22, 22, 6, 6)
+lines = Array[PackedVector2Array]([PackedVector2Array(3200, 6320, 3200, 6750, 10816, 6750), PackedVector2Array(1000, 5700, 10500, 5700), PackedVector2Array(2800, 5700, 2800, 6200, 3090, 6204), PackedVector2Array(1500, 4500, 9800, 4500), PackedVector2Array(2400, 3300, 2400, 3900), PackedVector2Array(3300, 3300, 3300, 3900), PackedVector2Array(4200, 3300, 4200, 3900), PackedVector2Array(5100, 3300, 5100, 3900), PackedVector2Array(6000, 3300, 6000, 3900), PackedVector2Array(6900, 3300, 6900, 3900), PackedVector2Array(7800, 3300, 7800, 3900), PackedVector2Array(8700, 3300, 8700, 3900), PackedVector2Array(2900, 2200, 8600, 2200), PackedVector2Array(3400, 800, 8100, 800, 8100, 1750, 3400, 1750, 3400, 800), PackedVector2Array(4600, 120, 6900, 120), PackedVector2Array(2800, 5346, 2800, 5436), PackedVector2Array(9200, 5346, 9200, 5436), PackedVector2Array(7200, 3906, 7200, 3996), PackedVector2Array(4100, 3202, 4100, 3292), PackedVector2Array(6900, 1762, 6900, 1852), PackedVector2Array(5960, 420, 5960, 8000), PackedVector2Array(6040, 420, 6040, 8000)])
+line_colors = PackedColorArray(0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.4, 0.33, 0.22, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.35, 0.55, 0.85, 0.8, 0.5, 0.45, 0.35, 0.9, 0.5, 0.45, 0.35, 0.9)
+line_widths = PackedFloat32Array(48, 28, 20, 14, 10, 10, 10, 10, 10, 10, 10, 10, 18, 16, 20, 22, 22, 22, 22, 22, 6, 6)
 
 [node name="WharfArt" type="TileMapLayer" parent="."]
 z_index = -1
 script = ExtResource("28")
-areas = Array[Rect2i]([Rect2i(1, 197, 337, 50), Rect2i(360, 229, 20, 4), Rect2i(45, 228, 33, 19), Rect2i(1, 197, 337, 8), Rect2i(176, 196, 8, 57), Rect2i(79, 196, 4, 1), Rect2i(291, 196, 4, 1), Rect2i(162, 232, 36, 11), Rect2i(338, 197, 22, 56), Rect2i(175, 209, 10, 4)])
-materials = PackedStringArray("mud", "mud", "wet_mud", "planks", "steps", "steps", "planks", "stone", "mud", "bridge")
+areas = Array[Rect2i]([Rect2i(1, 197, 337, 50), Rect2i(360, 229, 20, 4), Rect2i(45, 228, 33, 19), Rect2i(1, 197, 337, 8), Rect2i(91, 197, 18, 9), Rect2i(176, 200, 8, 53), Rect2i(162, 232, 36, 11), Rect2i(338, 197, 22, 56), Rect2i(175, 209, 10, 4)])
+materials = PackedStringArray("mud", "mud", "wet_mud", "planks", "mud", "steps", "stone", "mud", "bridge")
 
 [node name="WharfEdges" type="TileMapLayer" parent="."]
 z_index = -1
 script = ExtResource("28")
-areas = Array[Rect2i]([Rect2i(1, 247, 175, 1), Rect2i(184, 247, 154, 1), Rect2i(0, 196, 1, 52), Rect2i(1, 205, 98, 1), Rect2i(101, 205, 75, 1), Rect2i(184, 205, 154, 1), Rect2i(162, 243, 14, 1), Rect2i(184, 243, 14, 1), Rect2i(45, 228, 33, 1), Rect2i(45, 229, 1, 18), Rect2i(77, 229, 1, 18)])
+areas = Array[Rect2i]([Rect2i(1, 247, 175, 1), Rect2i(184, 247, 154, 1), Rect2i(0, 196, 1, 52), Rect2i(1, 205, 90, 1), Rect2i(109, 205, 67, 1), Rect2i(184, 205, 154, 1), Rect2i(162, 243, 14, 1), Rect2i(184, 243, 14, 1), Rect2i(45, 228, 33, 1), Rect2i(45, 229, 1, 18), Rect2i(77, 229, 1, 18)])
 materials = PackedStringArray("sea_wall", "sea_wall", "cliff_west", "quay_edge", "quay_edge", "quay_edge", "kerb", "kerb", "mud_from_north", "mud_from_west", "mud_from_east")
 
 [node name="Rivers" type="Node2D" parent="."]
 z_index = -1
 script = ExtResource("29")
-areas = Array[Rect2]([Rect2(3080, 6304, 240, 336), Rect2(3080, 6640, 7720, 240), Rect2(10800, 6304, 720, 1792)])
+areas = Array[Rect2]([Rect2(2960, 6304, 480, 336), Rect2(3080, 6640, 7720, 240), Rect2(10800, 6304, 720, 1792)])
 thing_places = PackedVector2Array(3420, 6790, 3600, 6738, 4330, 6775, 4390, 6742, 4980, 6764, 5400, 6786, 6180, 6736, 6620, 6780, 7120, 6748, 7580, 6776, 7655, 6756, 8230, 6744, 8760, 6782, 9240, 6750, 9850, 6772, 10330, 6748, 10905, 6520, 10980, 6560, 11390, 6700, 10900, 7080, 11200, 6960, 11420, 7180, 10920, 7640, 11330, 7720, 11090, 7930)
 thing_kinds = PackedInt32Array(3, 0, 1, 3, 2, 3, 1, 0, 3, 1, 1, 2, 3, 0, 1, 3, 1, 1, 0, 3, 2, 1, 1, 3, 0)
 
@@ -170,11 +172,13 @@ display_name = "The Keep"
 rect = Rect2(4480, 0, 2560, 720)
 tint = Color(0.82, 0.62, 0.25, 0.25)
 
-[node name="WharfWall" type="TileMapLayer" parent="."]
+[node name="Cliff" type="Node2D" parent="."]
 z_index = -1
-script = ExtResource("28")
-areas = Array[Rect2i]([Rect2i(1, 196, 78, 1), Rect2i(83, 196, 93, 1), Rect2i(184, 196, 107, 1), Rect2i(295, 196, 43, 1)])
-materials = PackedStringArray("wall", "wall", "wall", "wall")
+position = Vector2(0, 6200)
+script = ExtResource("30")
+runs = PackedVector2Array(32, 2562, 2654, 3024, 3376, 5697, 5823, 9346, 9438, 10822)
+gates = PackedFloat32Array(5760, 2608, 9392)
+gate_kinds = PackedStringArray("great", "small", "small")
 
 [node name="LootDirector" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -243,12 +247,12 @@ script = ExtResource("20")
 
 [node name="WhippleReveal" type="Node2D" parent="."]
 position = Vector2(10270, 7480)
-script = ExtResource("30")
+script = ExtResource("31")
 bridge_path = NodePath("../Drawbridge")
 
 [node name="Pettibone" type="Area2D" parent="."]
 position = Vector2(5700, 4700)
-script = ExtResource("31")
+script = ExtResource("32")
 walk_from = Vector2(5700, 4700)
 walk_to = Vector2(5700, 2500)
 bench = Vector2(5560, 3700)
@@ -515,35 +519,39 @@ y_sort_enabled = true
 
 [node name="BridgePost1" type="Node2D" parent="WharfProps"]
 position = Vector2(5608, 6692)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"bridge_post"
 
 [node name="BridgePost2" type="Node2D" parent="WharfProps"]
 position = Vector2(5912, 6692)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"bridge_post"
 
 [node name="BridgePost3" type="Node2D" parent="WharfProps"]
 position = Vector2(5608, 6818)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"bridge_post"
 
 [node name="BridgePost4" type="Node2D" parent="WharfProps"]
 position = Vector2(5912, 6818)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"bridge_post"
 
 [node name="BridgeSideWest" type="Node2D" parent="WharfProps"]
 position = Vector2(5608, 6692)
-script = ExtResource("33")
+script = ExtResource("34")
 length = 126.0
 outward = -1.0
 
 [node name="BridgeSideEast" type="Node2D" parent="WharfProps"]
 position = Vector2(5912, 6692)
-script = ExtResource("33")
+script = ExtResource("34")
 length = 126.0
 outward = 1.0
+
+[node name="WallFall" type="Node2D" parent="WharfProps"]
+position = Vector2(1200, 6408)
+script = ExtResource("35")
 
 [node name="Landmarks" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -629,12 +637,12 @@ script = ExtResource("17")
 text = "Down: The Outer Ward."
 
 [node name="SignMillRace" type="Node2D" parent="Signposts"]
-position = Vector2(2700, 6380)
+position = Vector2(2744, 6440)
 script = ExtResource("17")
 text = "Mill-race Steps: up to Baker's Row."
 
 [node name="SignCargoRamp" type="Node2D" parent="Signposts"]
-position = Vector2(9500, 6380)
+position = Vector2(9528, 6440)
 script = ExtResource("17")
 text = "Cargo Ramp: up to Baker's Row."
 
@@ -680,31 +688,31 @@ text = "Whispering Briar: east, over the drawbridge."
 
 [node name="Edmund" type="Area2D" parent="."]
 position = Vector2(4550, 5850)
-script = ExtResource("35")
+script = ExtResource("37")
 
 [node name="PhaseOnly" type="Node" parent="Edmund"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="Dimble" type="Area2D" parent="."]
 position = Vector2(3250, 4440)
-script = ExtResource("36")
+script = ExtResource("38")
 
 [node name="PhaseOnly" type="Node" parent="Dimble"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="ScaffoldShow" type="Node2D" parent="."]
 position = Vector2(3400, 4400)
-script = ExtResource("37")
+script = ExtResource("39")
 
 [node name="PhaseOnly" type="Node" parent="ScaffoldShow"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="CabbageProp" type="Area2D" parent="."]
 position = Vector2(7700, 1550)
-script = ExtResource("38")
+script = ExtResource("40")
 item_id = &"cabbage"
 quest_id = &"quest_off_with_his_head"
 stage = 1
@@ -713,7 +721,7 @@ label = "Cabbage"
 
 [node name="JamProp" type="Area2D" parent="."]
 position = Vector2(4200, 5100)
-script = ExtResource("38")
+script = ExtResource("40")
 item_id = &"raspberry_jam"
 quest_id = &"quest_off_with_his_head"
 stage = 1
@@ -722,179 +730,179 @@ label = "Jam"
 
 [node name="Nell" type="Area2D" parent="."]
 position = Vector2(8060, 4520)
-script = ExtResource("39")
+script = ExtResource("41")
 
 [node name="PhaseOnly" type="Node" parent="Nell"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="MilitiaWatch" type="Node" parent="."]
-script = ExtResource("40")
+script = ExtResource("42")
 
 [node name="Reaper" type="Area2D" parent="."]
 position = Vector2(5600, 2650)
-script = ExtResource("41")
+script = ExtResource("43")
 
 [node name="PhaseOnly" type="Node" parent="Reaper"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="PendingZone" type="Node2D" parent="."]
 position = Vector2(3200, 1200)
-script = ExtResource("42")
+script = ExtResource("44")
 size = Vector2(1400, 600)
 ledge_y = 600.0
 
 [node name="CoffinCart1" type="Node2D" parent="PendingZone"]
 position = Vector2(250, 100)
-script = ExtResource("43")
+script = ExtResource("45")
 
 [node name="CoffinCart2" type="Node2D" parent="PendingZone"]
 position = Vector2(1250, 100)
-script = ExtResource("43")
+script = ExtResource("45")
 
 [node name="CoffinCart3" type="Node2D" parent="PendingZone"]
 position = Vector2(250, 520)
-script = ExtResource("43")
+script = ExtResource("45")
 
 [node name="CoffinCart4" type="Node2D" parent="PendingZone"]
 position = Vector2(1200, 520)
-script = ExtResource("43")
+script = ExtResource("45")
 
 [node name="PendingSquad" type="Node2D" parent="."]
 position = Vector2(4250, 1450)
-script = ExtResource("44")
+script = ExtResource("46")
 
 [node name="Dossie" type="Area2D" parent="."]
 position = Vector2(5900, 3700)
-script = ExtResource("45")
+script = ExtResource("47")
 
 [node name="PhaseOnly" type="Node" parent="Dossie"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="FountainExhibit" type="Area2D" parent="."]
 position = Vector2(5840, 3450)
-script = ExtResource("46")
+script = ExtResource("48")
 kind = 0
 stop = 0
 
 [node name="FountainPlaque" type="Area2D" parent="."]
 position = Vector2(5920, 3420)
-script = ExtResource("46")
+script = ExtResource("48")
 kind = 1
 stop = 0
 ambush_offset = Vector2(340, -120)
 
 [node name="FirstCoinExhibit" type="Area2D" parent="."]
 position = Vector2(6000, 1440)
-script = ExtResource("46")
+script = ExtResource("48")
 kind = 0
 stop = 3
 
 [node name="FirstCoinPlaque" type="Area2D" parent="."]
 position = Vector2(6080, 1460)
-script = ExtResource("46")
+script = ExtResource("48")
 kind = 1
 stop = 3
 ambush_offset = Vector2(320, -140)
 
 [node name="BakersRowDark" type="Node2D" parent="."]
 position = Vector2(640, 5400)
-script = ExtResource("47")
+script = ExtResource("49")
 size = Vector2(10240, 900)
 lit_flag = &"bakers_row_lit"
 night_only = true
 
 [node name="BakersRowLamps" type="Node2D" parent="."]
-script = ExtResource("48")
+script = ExtResource("50")
 
 [node name="OldHettie" type="Area2D" parent="."]
 position = Vector2(1640, 5520)
-script = ExtResource("49")
+script = ExtResource("51")
 
 [node name="PhaseOnly" type="Node" parent="OldHettie"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="GusBench" type="Area2D" parent="."]
 position = Vector2(2600, 5960)
-script = ExtResource("50")
+script = ExtResource("52")
 
 [node name="PhaseOnly" type="Node" parent="GusBench"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="BakersAlley" type="Node2D" parent="."]
 position = Vector2(7920, 5600)
-script = ExtResource("47")
+script = ExtResource("49")
 size = Vector2(160, 160)
 lit_flag = &"bakers_alley_lit"
 
 [node name="AlleyBrazier" type="Node2D" parent="."]
 position = Vector2(7960, 5740)
-script = ExtResource("51")
+script = ExtResource("53")
 lit_flag = &"bakers_alley_lit"
 
 [node name="FlareBakersAlley" type="Area2D" parent="."]
 position = Vector2(8000, 5700)
-script = ExtResource("52")
+script = ExtResource("54")
 spot_id = &"flare_bakers_alley"
 flammables = Array[NodePath]([NodePath("../AlleyBrazier")])
 
 [node name="MortimerWardrobe" type="Area2D" parent="."]
 position = Vector2(3200, 2500)
-script = ExtResource("53")
+script = ExtResource("55")
 
 [node name="PhaseOnly" type="Node" parent="MortimerWardrobe"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="GalaWaltz" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(3264, 2464)
-script = ExtResource("54")
+script = ExtResource("56")
 
 [node name="PhaseOnly" type="Node" parent="GalaWaltz"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="GalaSet" type="Node2D" parent="."]
-script = ExtResource("55")
+script = ExtResource("57")
 
 [node name="PhaseOnly" type="Node" parent="GalaSet"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="GalaWig" type="Area2D" parent="."]
 position = Vector2(3552, 2650)
-script = ExtResource("56")
+script = ExtResource("58")
 kind = 0
 
 [node name="PhaseOnly" type="Node" parent="GalaWig"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="GalaMask" type="Area2D" parent="."]
 position = Vector2(3720, 2600)
-script = ExtResource("56")
+script = ExtResource("58")
 kind = 1
 
 [node name="PhaseOnly" type="Node" parent="GalaMask"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="GalaCravat" type="Area2D" parent="."]
 position = Vector2(3360, 2430)
-script = ExtResource("56")
+script = ExtResource("58")
 kind = 2
 
 [node name="PhaseOnly" type="Node" parent="GalaCravat"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="TrapdoorSentry" type="Node2D" parent="."]
 position = Vector2(3300, 1050)
-script = ExtResource("57")
+script = ExtResource("59")
 enemy_scene = "res://scenes/clockwork_sentry.tscn"
 quest_id = &"quest_off_with_his_head"
 stage = 1
@@ -904,15 +912,15 @@ loot_label = "TRAPDOOR KEY"
 
 [node name="Ambrose" type="Area2D" parent="."]
 position = Vector2(7000, 5900)
-script = ExtResource("58")
+script = ExtResource("60")
 
 [node name="PhaseOnly" type="Node" parent="Ambrose"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="Pebble1" type="Area2D" parent="."]
 position = Vector2(5200, 5560)
-script = ExtResource("38")
+script = ExtResource("40")
 item_id = &"pebble_1"
 quest_id = &"quest_small_favour_1"
 stage = 1
@@ -920,7 +928,7 @@ label = "Pebble"
 
 [node name="Pebble2" type="Area2D" parent="."]
 position = Vector2(9900, 5500)
-script = ExtResource("38")
+script = ExtResource("40")
 item_id = &"pebble_2"
 quest_id = &"quest_small_favour_1"
 stage = 1
@@ -928,7 +936,7 @@ label = "Pebble"
 
 [node name="Pebble3" type="Area2D" parent="."]
 position = Vector2(4600, 6900)
-script = ExtResource("38")
+script = ExtResource("40")
 item_id = &"pebble_3"
 quest_id = &"quest_small_favour_1"
 stage = 1
@@ -936,7 +944,7 @@ label = "Pebble"
 
 [node name="Pebble4" type="Area2D" parent="."]
 position = Vector2(7600, 7500)
-script = ExtResource("38")
+script = ExtResource("40")
 item_id = &"pebble_4"
 quest_id = &"quest_small_favour_1"
 stage = 1
@@ -944,64 +952,64 @@ label = "Pebble"
 
 [node name="SheepPen" type="Node2D" parent="."]
 position = Vector2(2000, 6750)
-script = ExtResource("59")
+script = ExtResource("61")
 kind = 0
 
 [node name="MuleYard" type="Node2D" parent="."]
 position = Vector2(1600, 4700)
-script = ExtResource("59")
+script = ExtResource("61")
 kind = 1
 
 [node name="MoleLawn" type="Node2D" parent="."]
 position = Vector2(3600, 2925)
-script = ExtResource("59")
+script = ExtResource("61")
 kind = 2
 
 [node name="HedgeBrazierWest" type="Node2D" parent="."]
 position = Vector2(6840, 3070)
-script = ExtResource("51")
+script = ExtResource("53")
 lit_flag = &"hedge_gate_west_lit"
 night_only = true
 
 [node name="HedgeBrazierEast" type="Node2D" parent="."]
 position = Vector2(6960, 3070)
-script = ExtResource("51")
+script = ExtResource("53")
 lit_flag = &"hedge_gate_east_lit"
 night_only = true
 
 [node name="DuelistBunkhouse" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(1900, 4300)
-script = ExtResource("52")
+script = ExtResource("54")
 spot_id = &"duelist_bunkhouse"
 
 [node name="DuelistArenaGate" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(8050, 2500)
-script = ExtResource("52")
+script = ExtResource("54")
 spot_id = &"duelist_arena_gate"
 
 [node name="EngineerSluice" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(3000, 3500)
-script = ExtResource("52")
+script = ExtResource("54")
 spot_id = &"engineer_sluice"
 
 [node name="EngineerBattlementSwitch" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(3400, 800)
-script = ExtResource("52")
+script = ExtResource("54")
 spot_id = &"engineer_battlement_switch"
 
 [node name="NecroMudflatBridge" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(1600, 7860)
-script = ExtResource("52")
+script = ExtResource("54")
 spot_id = &"necro_mudflat_bridge"
 
 [node name="NecroGuestWingLever" type="Area2D" parent="." groups=["hero_standin"]]
 position = Vector2(5000, 1300)
-script = ExtResource("52")
+script = ExtResource("54")
 spot_id = &"necro_guest_wing_lever"
 
 [node name="FlareHedgeGate" type="Area2D" parent="."]
 position = Vector2(6900, 3100)
-script = ExtResource("52")
+script = ExtResource("54")
 spot_id = &"flare_hedge_gate"
 flammables = Array[NodePath]([NodePath("../HedgeBrazierWest"), NodePath("../HedgeBrazierEast")])
 
@@ -1030,7 +1038,7 @@ opens_from_top = false
 points = PackedVector2Array(7760, 2560, 8100, 3000, 8480, 3190)
 
 [node name="MarketStalls" type="Node2D" parent="."]
-script = ExtResource("60")
+script = ExtResource("62")
 stalls = PackedVector2Array(6600, 5880, 6800, 5880, 7200, 5880, 7400, 5880)
 
 [node name="Fronts" type="Node2D" parent="."]
@@ -1038,7 +1046,7 @@ y_sort_enabled = true
 
 [node name="CustomsHouseFront" type="Node2D" parent="Fronts"]
 position = Vector2(3900, 6934)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"customs_house_front"
 footprint = Rect2(-192, -64, 384, 96)
 doorway = Vector2(64, 32)
@@ -1046,7 +1054,7 @@ fades = true
 
 [node name="LeakyLedgerFront" type="Node2D" parent="Fronts"]
 position = Vector2(1904, 6368)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"leaky_ledger_front"
 footprint = Rect2(-144, -64, 288, 96)
 doorway = Vector2(64, 32)
@@ -1054,7 +1062,7 @@ fades = true
 
 [node name="EelMongersShackFront" type="Node2D" parent="Fronts"]
 position = Vector2(7024, 6368)
-script = ExtResource("61")
+script = ExtResource("63")
 art_id = &"eel_mongers_shack_front"
 footprint = Rect2(-144, -64, 288, 96)
 doorway = Vector2(64, 32)
@@ -1062,7 +1070,7 @@ fades = true
 
 [node name="BargeesFlophouseFront" type="Node2D" parent="Fronts"]
 position = Vector2(8304, 6368)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"bargees_flophouse_front"
 footprint = Rect2(-192, -64, 384, 96)
 doorway = Vector2(64, 32)
@@ -1070,10 +1078,136 @@ fades = true
 
 [node name="KnotExactlyFront" type="Node2D" parent="Fronts"]
 position = Vector2(10640, 6368)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"knot_exactly_front"
 footprint = Rect2(-144, -64, 288, 96)
 doorway = Vector2(64, 32)
+fades = true
+
+[node name="CliffGates" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="GrandStairGate" type="Node2D" parent="CliffGates"]
+position = Vector2(5760, 6404)
+script = ExtResource("33")
+art_id = &"gate_great"
+fades = true
+
+[node name="MillRaceGate" type="Node2D" parent="CliffGates"]
+position = Vector2(2608, 6404)
+script = ExtResource("33")
+art_id = &"gate_small"
+fades = true
+
+[node name="CargoGate" type="Node2D" parent="CliffGates"]
+position = Vector2(9392, 6404)
+script = ExtResource("33")
+art_id = &"gate_small"
+fades = true
+
+[node name="CliffPeaks" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Peak1" type="Node2D" parent="CliffPeaks"]
+position = Vector2(420, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_3"
+fades = true
+
+[node name="Peak2" type="Node2D" parent="CliffPeaks"]
+position = Vector2(980, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_1"
+fades = true
+
+[node name="Peak3" type="Node2D" parent="CliffPeaks"]
+position = Vector2(1420, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_2"
+fades = true
+
+[node name="Peak4" type="Node2D" parent="CliffPeaks"]
+position = Vector2(2250, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_4"
+fades = true
+
+[node name="Peak5" type="Node2D" parent="CliffPeaks"]
+position = Vector2(2930, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_1"
+fades = true
+
+[node name="Peak6" type="Node2D" parent="CliffPeaks"]
+position = Vector2(3480, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_4"
+fades = true
+
+[node name="Peak7" type="Node2D" parent="CliffPeaks"]
+position = Vector2(3640, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_3"
+fades = true
+
+[node name="Peak8" type="Node2D" parent="CliffPeaks"]
+position = Vector2(4300, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_2"
+fades = true
+
+[node name="Peak9" type="Node2D" parent="CliffPeaks"]
+position = Vector2(4980, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_3"
+fades = true
+
+[node name="Peak10" type="Node2D" parent="CliffPeaks"]
+position = Vector2(6420, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_1"
+fades = true
+
+[node name="Peak11" type="Node2D" parent="CliffPeaks"]
+position = Vector2(6600, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_3"
+fades = true
+
+[node name="Peak12" type="Node2D" parent="CliffPeaks"]
+position = Vector2(7480, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_4"
+fades = true
+
+[node name="Peak13" type="Node2D" parent="CliffPeaks"]
+position = Vector2(7960, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_2"
+fades = true
+
+[node name="Peak14" type="Node2D" parent="CliffPeaks"]
+position = Vector2(8800, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_1"
+fades = true
+
+[node name="Peak15" type="Node2D" parent="CliffPeaks"]
+position = Vector2(9080, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_3"
+fades = true
+
+[node name="Peak16" type="Node2D" parent="CliffPeaks"]
+position = Vector2(9900, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_2"
+fades = true
+
+[node name="Peak17" type="Node2D" parent="CliffPeaks"]
+position = Vector2(10260, 6218)
+script = ExtResource("33")
+art_id = &"cliff_peak_4"
 fades = true
 
 [node name="FrontThings" type="Node2D" parent="."]
@@ -1081,7 +1215,7 @@ y_sort_enabled = true
 
 [node name="EelBarrel" type="Node2D" parent="FrontThings"]
 position = Vector2(6960, 6414)
-script = ExtResource("32")
+script = ExtResource("33")
 art_id = &"eel_barrel"
 footprint = Rect2(-16, -14, 32, 14)
 
@@ -1179,6 +1313,7 @@ target_scene = &"water_gaol"
 target_spawn = &"door"
 size = Vector2(48, 32)
 label = "The Water Gaol"
+front_art = &"great_falls_bars"
 
 [node name="WaterGaolSpawn" type="Marker2D" parent="Doors"]
 position = Vector2(3200, 6484)
@@ -1779,7 +1914,7 @@ y_sort_enabled = true
 
 [node name="CitadelCitizen01" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(1000, 6860)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_01"
 speaker_name = "Mudlark"
 art_id = &"citizen_mudlark"
@@ -1791,41 +1926,41 @@ body_color = Color(0.85, 0.72, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen01"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen01"]
 position = Vector2(0, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen01"]
 position = Vector2(560, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen01"]
 position = Vector2(800, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen01"]
 position = Vector2(800, -390)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"up"
 
 [node name="Stop6" type="Marker2D" parent="Citizens/CitadelCitizen01"]
 position = Vector2(0, -390)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="CitadelCitizen02" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3900, 6958)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_02"
 speaker_name = "Dock Clerk"
 art_id = &"citizen_dock_clerk"
@@ -1837,46 +1972,46 @@ body_color = Color(0.6, 0.75, 0.85, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen02"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen02"]
 position = Vector2(0, 102)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen02"]
 position = Vector2(-260, 102)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen02"]
 position = Vector2(-260, 282)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen02"]
 position = Vector2(300, 282)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop6" type="Marker2D" parent="Citizens/CitadelCitizen02"]
 position = Vector2(0, 282)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen02"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="CitadelCitizen03" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(7024, 6392)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_03"
 speaker_name = "Eel-Monger"
 art_id = &"citizen_eel_seller"
@@ -1888,42 +2023,42 @@ body_color = Color(0.8, 0.6, 0.75, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 14.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(0, 78)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(0, 342)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 1.0
 look = &"right"
 catches = true
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(-124, 342)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(-124, 138)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"down"
 
 [node name="Stop6" type="Marker2D" parent="Citizens/CitadelCitizen03"]
 position = Vector2(0, 138)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="CitadelCitizen04" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(8304, 6392)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_04"
 speaker_name = "Bargee"
 art_id = &"citizen_bargee"
@@ -1935,47 +2070,47 @@ body_color = Color(0.7, 0.8, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen04"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen04"]
 position = Vector2(0, 78)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen04"]
 position = Vector2(316, 78)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen04"]
 position = Vector2(316, 288)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 look = &"down"
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen04"]
 position = Vector2(-304, 288)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop6" type="Marker2D" parent="Citizens/CitadelCitizen04"]
 position = Vector2(-304, 78)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop7" type="Marker2D" parent="Citizens/CitadelCitizen04"]
 position = Vector2(0, 78)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="CitadelCitizen05" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(10640, 6392)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_05"
 speaker_name = "Net-Mender"
 art_id = &"citizen_net_mender"
@@ -1987,37 +2122,37 @@ body_color = Color(0.9, 0.85, 0.7, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen05"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen05"]
 position = Vector2(0, 78)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen05"]
 position = Vector2(-440, 78)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 10.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen05"]
 position = Vector2(-440, 288)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen05"]
 position = Vector2(0, 288)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="CitadelCitizen06" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(688, 5472)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_06"
 speaker_name = "Hatless Man"
 district_id = &"bakers_row"
@@ -2028,31 +2163,31 @@ body_color = Color(0.75, 0.65, 0.5, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen06"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 10.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen06"]
 position = Vector2(212, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen06"]
 position = Vector2(212, 192)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen06"]
 position = Vector2(0, 192)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 indoors = true
 
 [node name="CitadelCitizen07" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(1904, 5500)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_07"
 speaker_name = "Flour Carter"
 district_id = &"bakers_row"
@@ -2063,35 +2198,35 @@ body_color = Color(0.85, 0.72, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen07"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen07"]
 position = Vector2(396, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen07"]
 position = Vector2(396, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen07"]
 position = Vector2(0, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen07"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="CitadelCitizen08" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3184, 5472)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_08"
 speaker_name = "Candle Buyer"
 district_id = &"bakers_row"
@@ -2102,31 +2237,31 @@ body_color = Color(0.6, 0.75, 0.85, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen08"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen08"]
 position = Vector2(0, 128)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen08"]
 position = Vector2(-244, 128)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"right"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen08"]
 position = Vector2(-244, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="CitadelCitizen09" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4550, 5720)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_09"
 speaker_name = "Bread Buyer"
 district_id = &"bakers_row"
@@ -2137,36 +2272,36 @@ body_color = Color(0.8, 0.6, 0.75, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen09"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen09"]
 position = Vector2(-200, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen09"]
 position = Vector2(-200, -220)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen09"]
 position = Vector2(150, -220)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen09"]
 position = Vector2(0, -220)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="CitadelCitizen10" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(6000, 5480)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_10"
 speaker_name = "Queuer"
 art_id = &"citizen_queuer"
@@ -2180,74 +2315,74 @@ body_color = Color(0.7, 0.8, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Visit1" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(-280, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit2" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(-280, 1020)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit3" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(1096, 1020)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit4" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(1096, 960)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 90.0
 look = &"left"
 visit = true
 
 [node name="Visit5" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(1096, 1020)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit6" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(-200, 1020)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit7" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(-200, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(400, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(400, 140)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(0, 140)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="CitadelCitizen11" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(7024, 5500)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_11"
 speaker_name = "Market Shopper"
 art_id = &"citizen_market_shopper"
@@ -2261,80 +2396,80 @@ body_color = Color(0.9, 0.85, 0.7, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="Visit1" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(-1304, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit2" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(-1304, 1020)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit3" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(120, 1020)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit4" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(120, 940)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 28.0
 look = &"left"
 visit = true
 
 [node name="Visit5" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(120, 1020)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit6" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(-1224, 1020)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Visit7" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(-1224, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 visit = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(276, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(276, 300)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(-324, 300)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(-324, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"right"
 
 [node name="CitadelCitizen12" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(8304, 5500)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_12"
 speaker_name = "Street Sweeper"
 district_id = &"bakers_row"
@@ -2345,35 +2480,35 @@ body_color = Color(0.75, 0.65, 0.5, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen12"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen12"]
 position = Vector2(296, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen12"]
 position = Vector2(296, 220)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen12"]
 position = Vector2(0, 220)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen12"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="CitadelCitizen13" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(9584, 5472)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_13"
 speaker_name = "One-Shoed Man"
 district_id = &"bakers_row"
@@ -2384,31 +2519,31 @@ body_color = Color(0.85, 0.72, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen13"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 9.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen13"]
 position = Vector2(0, 128)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen13"]
 position = Vector2(-284, 128)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen13"]
 position = Vector2(-284, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="CitadelCitizen14" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(10800, 5472)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_14"
 speaker_name = "Fortune Seeker"
 district_id = &"bakers_row"
@@ -2419,31 +2554,31 @@ body_color = Color(0.6, 0.75, 0.85, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen14"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 9.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen14"]
 position = Vector2(0, 148)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen14"]
 position = Vector2(-300, 148)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen14"]
 position = Vector2(-300, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="CitadelCitizen15" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(688, 6100)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_15"
 speaker_name = "Retired Baker"
 district_id = &"bakers_row"
@@ -2454,31 +2589,31 @@ body_color = Color(0.8, 0.6, 0.75, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen15"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen15"]
 position = Vector2(312, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen15"]
 position = Vector2(312, -140)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"up"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen15"]
 position = Vector2(0, -140)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="CitadelCitizen16" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(1904, 6128)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_16"
 speaker_name = "Barge Watcher"
 district_id = &"bakers_row"
@@ -2489,31 +2624,31 @@ body_color = Color(0.7, 0.8, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen16"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen16"]
 position = Vector2(-404, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen16"]
 position = Vector2(-404, -168)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen16"]
 position = Vector2(0, -168)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="CitadelCitizen17" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(9400, 4688)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_17"
 speaker_name = "Off-Duty Guard"
 district_id = &"garrison_steps"
@@ -2524,31 +2659,31 @@ body_color = Color(0.9, 0.85, 0.7, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen17"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen17"]
 position = Vector2(440, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen17"]
 position = Vector2(440, 172)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen17"]
 position = Vector2(0, 172)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="CitadelCitizen18" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3220, 4040)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_18"
 speaker_name = "Drill Sergeant"
 district_id = &"garrison_steps"
@@ -2559,35 +2694,35 @@ body_color = Color(0.75, 0.65, 0.5, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen18"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen18"]
 position = Vector2(300, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen18"]
 position = Vector2(300, 110)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen18"]
 position = Vector2(0, 110)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen18"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="CitadelCitizen19" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4464, 4040)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_19"
 speaker_name = "Kitchen Corporal"
 district_id = &"garrison_steps"
@@ -2598,31 +2733,31 @@ body_color = Color(0.85, 0.72, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen19"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen19"]
 position = Vector2(336, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen19"]
 position = Vector2(336, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen19"]
 position = Vector2(0, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="CitadelCitizen20" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(6020, 4040)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_20"
 speaker_name = "New Guard"
 district_id = &"garrison_steps"
@@ -2633,31 +2768,31 @@ body_color = Color(0.6, 0.75, 0.85, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen20"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen20"]
 position = Vector2(480, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen20"]
 position = Vector2(480, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen20"]
 position = Vector2(0, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="CitadelCitizen21" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(1968, 3312)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_21"
 speaker_name = "Form Filler"
 district_id = &"bureau_terrace"
@@ -2668,31 +2803,31 @@ body_color = Color(0.8, 0.6, 0.75, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen21"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 10.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen21"]
 position = Vector2(172, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen21"]
 position = Vector2(172, 192)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen21"]
 position = Vector2(0, 192)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 10.0
 indoors = true
 
 [node name="CitadelCitizen22" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3184, 3312)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_22"
 speaker_name = "Tea Clerk"
 district_id = &"bureau_terrace"
@@ -2703,31 +2838,31 @@ body_color = Color(0.7, 0.8, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen22"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen22"]
 position = Vector2(0, 108)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen22"]
 position = Vector2(256, 108)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen22"]
 position = Vector2(256, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 10.0
 indoors = true
 
 [node name="CitadelCitizen23" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4200, 3560)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_23"
 speaker_name = "Ticket Holder"
 district_id = &"bureau_terrace"
@@ -2738,35 +2873,35 @@ body_color = Color(0.9, 0.85, 0.7, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen23"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 10.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen23"]
 position = Vector2(264, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen23"]
 position = Vector2(264, -230)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen23"]
 position = Vector2(0, -230)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen23"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="CitadelCitizen24" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(5100, 3290)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_24"
 speaker_name = "Pending Man"
 district_id = &"bureau_terrace"
@@ -2777,31 +2912,31 @@ body_color = Color(0.75, 0.65, 0.5, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen24"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen24"]
 position = Vector2(400, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen24"]
 position = Vector2(400, 60)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen24"]
 position = Vector2(0, 60)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"up"
 
 [node name="CitadelCitizen25" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(7024, 3300)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_25"
 speaker_name = "Sluice Inspector"
 district_id = &"bureau_terrace"
@@ -2812,31 +2947,31 @@ body_color = Color(0.85, 0.72, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen25"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen25"]
 position = Vector2(376, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen25"]
 position = Vector2(376, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"up"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen25"]
 position = Vector2(0, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="CitadelCitizen26" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(8304, 3300)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_26"
 speaker_name = "Queue Captain"
 district_id = &"bureau_terrace"
@@ -2847,31 +2982,31 @@ body_color = Color(0.6, 0.75, 0.85, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen26"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen26"]
 position = Vector2(-304, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen26"]
 position = Vector2(-304, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"right"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen26"]
 position = Vector2(0, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="CitadelCitizen27" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(9520, 3300)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_27"
 speaker_name = "Queue Follower"
 district_id = &"bureau_terrace"
@@ -2882,31 +3017,31 @@ body_color = Color(0.8, 0.6, 0.75, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen27"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen27"]
 position = Vector2(-240, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen27"]
 position = Vector2(-240, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen27"]
 position = Vector2(0, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"up"
 
 [node name="CitadelCitizen28" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(1968, 3840)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_28"
 speaker_name = "Stamp Collector"
 district_id = &"bureau_terrace"
@@ -2917,31 +3052,31 @@ body_color = Color(0.7, 0.8, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen28"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen28"]
 position = Vector2(332, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen28"]
 position = Vector2(332, -160)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen28"]
 position = Vector2(0, -160)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="CitadelCitizen29" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3184, 3840)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_29"
 speaker_name = "Patient Lady"
 district_id = &"bureau_terrace"
@@ -2952,31 +3087,31 @@ body_color = Color(0.9, 0.85, 0.7, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen29"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"up"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen29"]
 position = Vector2(316, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen29"]
 position = Vector2(316, -160)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen29"]
 position = Vector2(0, -160)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"right"
 
 [node name="CitadelCitizen30" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4464, 3840)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_30"
 speaker_name = "Junior Clerk"
 district_id = &"bureau_terrace"
@@ -2987,31 +3122,31 @@ body_color = Color(0.75, 0.65, 0.5, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen30"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"left"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen30"]
 position = Vector2(-314, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"up"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen30"]
 position = Vector2(-314, -140)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen30"]
 position = Vector2(0, -140)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"down"
 
 [node name="CitadelCitizen31" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(5110, 3830)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_31"
 speaker_name = "Courier"
 district_id = &"bureau_terrace"
@@ -3022,31 +3157,31 @@ body_color = Color(0.85, 0.72, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen31"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 2.0
 look = &"right"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen31"]
 position = Vector2(390, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 2.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen31"]
 position = Vector2(390, 70)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 2.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen31"]
 position = Vector2(0, 70)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 2.0
 look = &"up"
 
 [node name="CitadelCitizen32" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3184, 1872)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_32"
 speaker_name = "Perfumed Lady"
 district_id = &"gilded_heights"
@@ -3057,31 +3192,31 @@ body_color = Color(0.6, 0.75, 0.85, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen32"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 9.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen32"]
 position = Vector2(0, 128)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen32"]
 position = Vector2(256, 128)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen32"]
 position = Vector2(256, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 10.0
 indoors = true
 
 [node name="CitadelCitizen33" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4464, 1860)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_33"
 speaker_name = "Nobleman"
 district_id = &"gilded_heights"
@@ -3092,35 +3227,35 @@ body_color = Color(0.8, 0.6, 0.75, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen33"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen33"]
 position = Vector2(436, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen33"]
 position = Vector2(436, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen33"]
 position = Vector2(0, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelCitizen33"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 0
 
 [node name="CitadelCitizen34" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(5200, 1870)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_34"
 speaker_name = "Baroness"
 district_id = &"gilded_heights"
@@ -3131,31 +3266,31 @@ body_color = Color(0.7, 0.8, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen34"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen34"]
 position = Vector2(340, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen34"]
 position = Vector2(340, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen34"]
 position = Vector2(0, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="CitadelCitizen35" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(6700, 1880)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_35"
 speaker_name = "Anxious Suitor"
 district_id = &"gilded_heights"
@@ -3166,31 +3301,31 @@ body_color = Color(0.9, 0.85, 0.7, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen35"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 9.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen35"]
 position = Vector2(0, 100)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen35"]
 position = Vector2(400, 100)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen35"]
 position = Vector2(400, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"left"
 
 [node name="CitadelCitizen36" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(8624, 1872)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_36"
 speaker_name = "Smiling Lady"
 district_id = &"gilded_heights"
@@ -3201,36 +3336,36 @@ body_color = Color(0.75, 0.65, 0.5, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen36"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 9.0
 indoors = true
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen36"]
 position = Vector2(256, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen36"]
 position = Vector2(256, 228)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen36"]
 position = Vector2(96, 228)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelCitizen36"]
 position = Vector2(96, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="CitadelCitizen37" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4144, 900)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_37"
 speaker_name = "Gate Guard"
 district_id = &"outer_ward"
@@ -3241,31 +3376,31 @@ body_color = Color(0.85, 0.72, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen37"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen37"]
 position = Vector2(0, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen37"]
 position = Vector2(-244, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen37"]
 position = Vector2(-244, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="CitadelCitizen38" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4250, 820)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_38"
 speaker_name = "Tally Watcher"
 district_id = &"outer_ward"
@@ -3276,31 +3411,31 @@ body_color = Color(0.6, 0.75, 0.85, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen38"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"up"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen38"]
 position = Vector2(-550, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen38"]
 position = Vector2(-550, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen38"]
 position = Vector2(0, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"up"
 
 [node name="CitadelCitizen39" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(6050, 1290)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_citizen_39"
 speaker_name = "Kitchen Maid"
 district_id = &"outer_ward"
@@ -3311,31 +3446,31 @@ body_color = Color(0.8, 0.6, 0.75, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelCitizen39"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelCitizen39"]
 position = Vector2(450, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen39"]
 position = Vector2(450, -130)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"right"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen39"]
 position = Vector2(0, -130)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="CitadelNight01" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3900, 6958)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_night_01"
 speaker_name = "Lost Old Man"
 art_id = &"citizen_night_wanderer"
@@ -3347,45 +3482,45 @@ body_color = Color(0.35, 0.38, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelNight01"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 8.0
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelNight01"]
 position = Vector2(0, 102)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 3.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelNight01"]
 position = Vector2(-260, 102)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelNight01"]
 position = Vector2(-260, 282)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="Stop5" type="Marker2D" parent="Citizens/CitadelNight01"]
 position = Vector2(300, 282)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="Stop6" type="Marker2D" parent="Citizens/CitadelNight01"]
 position = Vector2(0, 282)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 0.0
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight01"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="CitadelNight02" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(1904, 5500)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_night_02"
 speaker_name = "Hungry Sleepwalker"
 district_id = &"bakers_row"
@@ -3396,35 +3531,35 @@ body_color = Color(0.35, 0.38, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelNight02"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelNight02"]
 position = Vector2(396, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"up"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelNight02"]
 position = Vector2(396, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelNight02"]
 position = Vector2(0, 180)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight02"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="CitadelNight03" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(8304, 5500)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_night_03"
 speaker_name = "Lampless Man"
 district_id = &"bakers_row"
@@ -3435,35 +3570,35 @@ body_color = Color(0.35, 0.38, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelNight03"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelNight03"]
 position = Vector2(296, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelNight03"]
 position = Vector2(296, 220)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelNight03"]
 position = Vector2(0, 220)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"right"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight03"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="CitadelNight04" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(3220, 4040)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_night_04"
 speaker_name = "Night Watchman"
 district_id = &"garrison_steps"
@@ -3474,35 +3609,35 @@ body_color = Color(0.35, 0.38, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelNight04"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelNight04"]
 position = Vector2(300, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelNight04"]
 position = Vector2(300, 110)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelNight04"]
 position = Vector2(0, 110)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight04"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="CitadelNight05" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4200, 3560)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_night_05"
 speaker_name = "Night Clerk"
 district_id = &"bureau_terrace"
@@ -3513,34 +3648,34 @@ body_color = Color(0.35, 0.38, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelNight05"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 10.0
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelNight05"]
 position = Vector2(264, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelNight05"]
 position = Vector2(264, -230)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelNight05"]
 position = Vector2(0, -230)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"down"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight05"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="CitadelNight06" type="CharacterBody2D" parent="Citizens"]
 position = Vector2(4464, 1860)
-script = ExtResource("62")
+script = ExtResource("64")
 citizen_id = &"citadel_night_06"
 speaker_name = "Lost Nobleman"
 district_id = &"gilded_heights"
@@ -3551,30 +3686,30 @@ body_color = Color(0.35, 0.38, 0.55, 1)
 
 [node name="Stop1" type="Marker2D" parent="Citizens/CitadelNight06"]
 position = Vector2(0, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"down"
 
 [node name="Stop2" type="Marker2D" parent="Citizens/CitadelNight06"]
 position = Vector2(436, 0)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 5.0
 look = &"left"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelNight06"]
 position = Vector2(436, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 6.0
 look = &"down"
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelNight06"]
 position = Vector2(0, 200)
-script = ExtResource("63")
+script = ExtResource("65")
 pause = 4.0
 look = &"right"
 
 [node name="PhaseOnly" type="Node" parent="Citizens/CitadelNight06"]
-script = ExtResource("34")
+script = ExtResource("36")
 when = 1
 
 [node name="Encounters" type="Node2D" parent="."]
@@ -3583,357 +3718,357 @@ y_sort_enabled = true
 [node name="WharfC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(2000, 7600)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"wharf_c1"
 
-[node name="Digger" parent="Encounters/WharfC1" instance=ExtResource("71")]
+[node name="Digger" parent="Encounters/WharfC1" instance=ExtResource("73")]
 position = Vector2(0, 0)
 
-[node name="Digger2" parent="Encounters/WharfC1" instance=ExtResource("71")]
+[node name="Digger2" parent="Encounters/WharfC1" instance=ExtResource("73")]
 position = Vector2(0, -48)
 
-[node name="Digger3" parent="Encounters/WharfC1" instance=ExtResource("71")]
+[node name="Digger3" parent="Encounters/WharfC1" instance=ExtResource("73")]
 position = Vector2(48, 0)
 
-[node name="Digger4" parent="Encounters/WharfC1" instance=ExtResource("71")]
+[node name="Digger4" parent="Encounters/WharfC1" instance=ExtResource("73")]
 position = Vector2(0, 48)
 
-[node name="Digger5" parent="Encounters/WharfC1" instance=ExtResource("71")]
+[node name="Digger5" parent="Encounters/WharfC1" instance=ExtResource("73")]
 position = Vector2(-48, 0)
 
-[node name="Walker" parent="Encounters/WharfC1" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/WharfC1" instance=ExtResource("70")]
 position = Vector2(-48, -48)
 
-[node name="Shooter" parent="Encounters/WharfC1" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/WharfC1" instance=ExtResource("74")]
 position = Vector2(48, -48)
 garlic = 2
 
 [node name="WharfC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3200, 6800)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"wharf_c2"
 hidden_until_flag = &"garlic_keepers_arrived"
 
-[node name="Walker" parent="Encounters/WharfC2" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/WharfC2" instance=ExtResource("70")]
 position = Vector2(0, 0)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/WharfC2" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/WharfC2" instance=ExtResource("70")]
 position = Vector2(0, -48)
 garlic = 1
 
-[node name="Walker3" parent="Encounters/WharfC2" instance=ExtResource("68")]
+[node name="Walker3" parent="Encounters/WharfC2" instance=ExtResource("70")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Heavy" parent="Encounters/WharfC2" instance=ExtResource("73")]
+[node name="Heavy" parent="Encounters/WharfC2" instance=ExtResource("75")]
 position = Vector2(0, 48)
 garlic = 1
 
-[node name="Walker4" parent="Encounters/WharfC2" instance=ExtResource("68")]
+[node name="Walker4" parent="Encounters/WharfC2" instance=ExtResource("70")]
 position = Vector2(-48, 0)
 
 [node name="WharfC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(8600, 7700)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"wharf_c3"
 
-[node name="Walker" parent="Encounters/WharfC3" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/WharfC3" instance=ExtResource("70")]
 position = Vector2(0, 0)
 
-[node name="Walker2" parent="Encounters/WharfC3" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/WharfC3" instance=ExtResource("70")]
 position = Vector2(0, -48)
 
-[node name="Shielded" parent="Encounters/WharfC3" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/WharfC3" instance=ExtResource("71")]
 position = Vector2(48, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Digger" parent="Encounters/WharfC3" instance=ExtResource("71")]
+[node name="Digger" parent="Encounters/WharfC3" instance=ExtResource("73")]
 position = Vector2(0, 48)
 
-[node name="Digger2" parent="Encounters/WharfC3" instance=ExtResource("71")]
+[node name="Digger2" parent="Encounters/WharfC3" instance=ExtResource("73")]
 position = Vector2(-48, 0)
 
 [node name="GarrisonC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(8200, 4900)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"garrison_c1"
 
-[node name="Heavy" parent="Encounters/GarrisonC1" instance=ExtResource("73")]
+[node name="Heavy" parent="Encounters/GarrisonC1" instance=ExtResource("75")]
 position = Vector2(0, 0)
 
-[node name="Walker" parent="Encounters/GarrisonC1" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/GarrisonC1" instance=ExtResource("70")]
 position = Vector2(0, -48)
 
-[node name="Walker2" parent="Encounters/GarrisonC1" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/GarrisonC1" instance=ExtResource("70")]
 position = Vector2(48, 0)
 
-[node name="Walker3" parent="Encounters/GarrisonC1" instance=ExtResource("68")]
+[node name="Walker3" parent="Encounters/GarrisonC1" instance=ExtResource("70")]
 position = Vector2(0, 48)
 
-[node name="Shielded" parent="Encounters/GarrisonC1" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/GarrisonC1" instance=ExtResource("71")]
 position = Vector2(-48, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shielded2" parent="Encounters/GarrisonC1" instance=ExtResource("69")]
+[node name="Shielded2" parent="Encounters/GarrisonC1" instance=ExtResource("71")]
 position = Vector2(-48, -48)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shooter" parent="Encounters/GarrisonC1" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/GarrisonC1" instance=ExtResource("74")]
 position = Vector2(48, -48)
 
 [node name="GarrisonC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(2200, 5100)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"garrison_c2"
 
-[node name="Digger" parent="Encounters/GarrisonC2" instance=ExtResource("71")]
+[node name="Digger" parent="Encounters/GarrisonC2" instance=ExtResource("73")]
 position = Vector2(0, 0)
 
-[node name="Digger2" parent="Encounters/GarrisonC2" instance=ExtResource("71")]
+[node name="Digger2" parent="Encounters/GarrisonC2" instance=ExtResource("73")]
 position = Vector2(0, -48)
 
-[node name="Digger3" parent="Encounters/GarrisonC2" instance=ExtResource("71")]
+[node name="Digger3" parent="Encounters/GarrisonC2" instance=ExtResource("73")]
 position = Vector2(48, 0)
 
-[node name="Shooter" parent="Encounters/GarrisonC2" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/GarrisonC2" instance=ExtResource("74")]
 position = Vector2(0, 48)
 garlic = 2
 
-[node name="Walker" parent="Encounters/GarrisonC2" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/GarrisonC2" instance=ExtResource("70")]
 position = Vector2(-48, 0)
 
 [node name="GarrisonC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(4200, 5100)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"garrison_c3"
 
-[node name="Walker" parent="Encounters/GarrisonC3" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/GarrisonC3" instance=ExtResource("70")]
 position = Vector2(0, 0)
 
-[node name="Walker2" parent="Encounters/GarrisonC3" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/GarrisonC3" instance=ExtResource("70")]
 position = Vector2(0, -48)
 
-[node name="Shielded" parent="Encounters/GarrisonC3" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/GarrisonC3" instance=ExtResource("71")]
 position = Vector2(48, 0)
 initial_facing = Vector2(1, 0)
 
-[node name="Walker3" parent="Encounters/GarrisonC3" instance=ExtResource("68")]
+[node name="Walker3" parent="Encounters/GarrisonC3" instance=ExtResource("70")]
 position = Vector2(0, 48)
 garlic = 1
 
-[node name="Flyer" parent="Encounters/GarrisonC3" instance=ExtResource("70")]
+[node name="Flyer" parent="Encounters/GarrisonC3" instance=ExtResource("72")]
 position = Vector2(-48, 0)
 
 [node name="GildedC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(7400, 2900)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"gilded_c1"
 
-[node name="Shielded" parent="Encounters/GildedC1" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/GildedC1" instance=ExtResource("71")]
 position = Vector2(0, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shielded2" parent="Encounters/GildedC1" instance=ExtResource("69")]
+[node name="Shielded2" parent="Encounters/GildedC1" instance=ExtResource("71")]
 position = Vector2(0, -48)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shielded3" parent="Encounters/GildedC1" instance=ExtResource("69")]
+[node name="Shielded3" parent="Encounters/GildedC1" instance=ExtResource("71")]
 position = Vector2(48, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Flyer" parent="Encounters/GildedC1" instance=ExtResource("70")]
+[node name="Flyer" parent="Encounters/GildedC1" instance=ExtResource("72")]
 position = Vector2(0, 48)
 
-[node name="Flyer2" parent="Encounters/GildedC1" instance=ExtResource("70")]
+[node name="Flyer2" parent="Encounters/GildedC1" instance=ExtResource("72")]
 position = Vector2(-48, 0)
 
-[node name="Shooter" parent="Encounters/GildedC1" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/GildedC1" instance=ExtResource("74")]
 position = Vector2(-48, -48)
 garlic = 2
 
-[node name="Walker" parent="Encounters/GildedC1" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/GildedC1" instance=ExtResource("70")]
 position = Vector2(48, -48)
 garlic = 1
 
 [node name="GildedC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(8300, 2050)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"gilded_c2"
 
-[node name="Shielded" parent="Encounters/GildedC2" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/GildedC2" instance=ExtResource("71")]
 position = Vector2(0, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Shielded2" parent="Encounters/GildedC2" instance=ExtResource("69")]
+[node name="Shielded2" parent="Encounters/GildedC2" instance=ExtResource("71")]
 position = Vector2(0, -48)
 initial_facing = Vector2(-1, 0)
 
-[node name="Heavy" parent="Encounters/GildedC2" instance=ExtResource("73")]
+[node name="Heavy" parent="Encounters/GildedC2" instance=ExtResource("75")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Monk" parent="Encounters/GildedC2" instance=ExtResource("74")]
+[node name="Monk" parent="Encounters/GildedC2" instance=ExtResource("76")]
 position = Vector2(0, 48)
 
-[node name="Shooter" parent="Encounters/GildedC2" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/GildedC2" instance=ExtResource("74")]
 position = Vector2(-48, 0)
 
 [node name="GildedC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(6300, 2050)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"gilded_c3"
 
-[node name="Flyer" parent="Encounters/GildedC3" instance=ExtResource("70")]
+[node name="Flyer" parent="Encounters/GildedC3" instance=ExtResource("72")]
 position = Vector2(0, 0)
 
-[node name="Flyer2" parent="Encounters/GildedC3" instance=ExtResource("70")]
+[node name="Flyer2" parent="Encounters/GildedC3" instance=ExtResource("72")]
 position = Vector2(0, -48)
 
-[node name="Walker" parent="Encounters/GildedC3" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/GildedC3" instance=ExtResource("70")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/GildedC3" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/GildedC3" instance=ExtResource("70")]
 position = Vector2(0, 48)
 garlic = 1
 
-[node name="Shooter" parent="Encounters/GildedC3" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/GildedC3" instance=ExtResource("74")]
 position = Vector2(-48, 0)
 garlic = 2
 
 [node name="OuterWardC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(5760, 880)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"outer_ward_c1"
 
 [node name="A" type="Node2D" parent="Encounters/OuterWardC1"]
 position = Vector2(0, 0)
-script = ExtResource("65")
+script = ExtResource("67")
 group_id = &"A"
 wake_link = &""
 
-[node name="Shielded" parent="Encounters/OuterWardC1/A" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/OuterWardC1/A" instance=ExtResource("71")]
 position = Vector2(0, 0)
 initial_facing = Vector2(0, 1)
 
-[node name="Walker" parent="Encounters/OuterWardC1/A" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/OuterWardC1/A" instance=ExtResource("70")]
 position = Vector2(0, -48)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/OuterWardC1/A" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/OuterWardC1/A" instance=ExtResource("70")]
 position = Vector2(48, 0)
 garlic = 1
 
 [node name="B" type="Node2D" parent="Encounters/OuterWardC1"]
 position = Vector2(-1160, 120)
-script = ExtResource("65")
+script = ExtResource("67")
 group_id = &"B"
 wake_link = &"A"
 
-[node name="Shooter" parent="Encounters/OuterWardC1/B" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/OuterWardC1/B" instance=ExtResource("74")]
 position = Vector2(0, 0)
 
-[node name="Shooter2" parent="Encounters/OuterWardC1/B" instance=ExtResource("72")]
+[node name="Shooter2" parent="Encounters/OuterWardC1/B" instance=ExtResource("74")]
 position = Vector2(0, -48)
 garlic = 2
 
-[node name="Shooter3" parent="Encounters/OuterWardC1/B" instance=ExtResource("72")]
+[node name="Shooter3" parent="Encounters/OuterWardC1/B" instance=ExtResource("74")]
 position = Vector2(48, 0)
 garlic = 2
 
 [node name="C" type="Node2D" parent="Encounters/OuterWardC1"]
 position = Vector2(1240, 270)
-script = ExtResource("65")
+script = ExtResource("67")
 group_id = &"C"
 wake_link = &"B"
 
-[node name="Monk" parent="Encounters/OuterWardC1/C" instance=ExtResource("74")]
+[node name="Monk" parent="Encounters/OuterWardC1/C" instance=ExtResource("76")]
 position = Vector2(0, 0)
 
-[node name="Monk2" parent="Encounters/OuterWardC1/C" instance=ExtResource("74")]
+[node name="Monk2" parent="Encounters/OuterWardC1/C" instance=ExtResource("76")]
 position = Vector2(0, -48)
 
-[node name="Heavy" parent="Encounters/OuterWardC1/C" instance=ExtResource("73")]
+[node name="Heavy" parent="Encounters/OuterWardC1/C" instance=ExtResource("75")]
 position = Vector2(48, 0)
 garlic = 1
 
 [node name="OuterWardC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(7700, 1550)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"outer_ward_c2"
 
-[node name="Monk" parent="Encounters/OuterWardC2" instance=ExtResource("74")]
+[node name="Monk" parent="Encounters/OuterWardC2" instance=ExtResource("76")]
 position = Vector2(0, 0)
 
-[node name="Monk2" parent="Encounters/OuterWardC2" instance=ExtResource("74")]
+[node name="Monk2" parent="Encounters/OuterWardC2" instance=ExtResource("76")]
 position = Vector2(0, -48)
 
-[node name="Walker" parent="Encounters/OuterWardC2" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/OuterWardC2" instance=ExtResource("70")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/OuterWardC2" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/OuterWardC2" instance=ExtResource("70")]
 position = Vector2(0, 48)
 garlic = 1
 
-[node name="Walker3" parent="Encounters/OuterWardC2" instance=ExtResource("68")]
+[node name="Walker3" parent="Encounters/OuterWardC2" instance=ExtResource("70")]
 position = Vector2(-48, 0)
 
 [node name="OuterWardC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3900, 1500)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"outer_ward_c3"
 
-[node name="Heavy" parent="Encounters/OuterWardC3" instance=ExtResource("73")]
+[node name="Heavy" parent="Encounters/OuterWardC3" instance=ExtResource("75")]
 position = Vector2(0, 0)
 
-[node name="Shielded" parent="Encounters/OuterWardC3" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/OuterWardC3" instance=ExtResource("71")]
 position = Vector2(0, -48)
 initial_facing = Vector2(1, 0)
 
-[node name="Shielded2" parent="Encounters/OuterWardC3" instance=ExtResource("69")]
+[node name="Shielded2" parent="Encounters/OuterWardC3" instance=ExtResource("71")]
 position = Vector2(48, 0)
 initial_facing = Vector2(1, 0)
 
-[node name="Shooter" parent="Encounters/OuterWardC3" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/OuterWardC3" instance=ExtResource("74")]
 position = Vector2(0, 48)
 
-[node name="Shooter2" parent="Encounters/OuterWardC3" instance=ExtResource("72")]
+[node name="Shooter2" parent="Encounters/OuterWardC3" instance=ExtResource("74")]
 position = Vector2(-48, 0)
 garlic = 2
 
 [node name="WharfP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(7200, 7000)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"wharf_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/WharfP1"]
 visible = false
 points = PackedVector2Array(0, 0, 3200, 0)
 
-[node name="Walker" parent="Encounters/WharfP1" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/WharfP1" instance=ExtResource("70")]
 position = Vector2(0, 0)
 
-[node name="Shooter" parent="Encounters/WharfP1" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/WharfP1" instance=ExtResource("74")]
 position = Vector2(48, 0)
 
 [node name="WharfP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(600, 6600)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"wharf_p2"
 
 [node name="Path" type="Line2D" parent="Encounters/WharfP2"]
@@ -3941,17 +4076,17 @@ visible = false
 points = PackedVector2Array(0, 0, 800, 0, 800, 600, 0, 600)
 closed = true
 
-[node name="Walker" parent="Encounters/WharfP2" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/WharfP2" instance=ExtResource("70")]
 position = Vector2(0, 0)
 garlic = 1
 
-[node name="Walker2" parent="Encounters/WharfP2" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/WharfP2" instance=ExtResource("70")]
 position = Vector2(48, 0)
 
 [node name="GarrisonP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3000, 4200)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"garrison_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/GarrisonP1"]
@@ -3959,36 +4094,36 @@ visible = false
 points = PackedVector2Array(0, 0, 800, 0, 800, 400, 0, 400)
 closed = true
 
-[node name="Walker" parent="Encounters/GarrisonP1" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/GarrisonP1" instance=ExtResource("70")]
 position = Vector2(0, 0)
 
-[node name="Walker2" parent="Encounters/GarrisonP1" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/GarrisonP1" instance=ExtResource("70")]
 position = Vector2(48, 0)
 
-[node name="Shielded" parent="Encounters/GarrisonP1" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/GarrisonP1" instance=ExtResource("71")]
 position = Vector2(96, 0)
 initial_facing = Vector2(1, 0)
 
 [node name="GarrisonP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(9200, 4150)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"garrison_p2"
 
 [node name="Path" type="Line2D" parent="Encounters/GarrisonP2"]
 visible = false
 points = PackedVector2Array(0, 0, 800, 0, 800, 350)
 
-[node name="Walker" parent="Encounters/GarrisonP2" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/GarrisonP2" instance=ExtResource("70")]
 position = Vector2(0, 0)
 
-[node name="Shooter" parent="Encounters/GarrisonP2" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/GarrisonP2" instance=ExtResource("74")]
 position = Vector2(48, 0)
 
 [node name="GildedP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3000, 2800)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"gilded_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/GildedP1"]
@@ -3996,13 +4131,13 @@ visible = false
 points = PackedVector2Array(0, 0, 1200, 0, 1200, 250, 0, 250)
 closed = true
 
-[node name="Digger" parent="Encounters/GildedP1" instance=ExtResource("71")]
+[node name="Digger" parent="Encounters/GildedP1" instance=ExtResource("73")]
 position = Vector2(0, 0)
 
 [node name="GildedP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(4300, 2000)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"gilded_p2"
 
 [node name="Path" type="Line2D" parent="Encounters/GildedP2"]
@@ -4010,82 +4145,82 @@ visible = false
 points = PackedVector2Array(0, 0, 500, 0, 500, 200, 0, 200)
 closed = true
 
-[node name="Shielded" parent="Encounters/GildedP2" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/GildedP2" instance=ExtResource("71")]
 position = Vector2(0, 0)
 initial_facing = Vector2(1, 0)
 
-[node name="Walker" parent="Encounters/GildedP2" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/GildedP2" instance=ExtResource("70")]
 position = Vector2(48, 0)
 garlic = 1
 
-[node name="Flyer" parent="Encounters/GildedP2" instance=ExtResource("70")]
+[node name="Flyer" parent="Encounters/GildedP2" instance=ExtResource("72")]
 position = Vector2(96, 0)
 
 [node name="OuterWardP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(3300, 800)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"outer_ward_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/OuterWardP1"]
 visible = false
 points = PackedVector2Array(0, 0, 0, 500)
 
-[node name="Shooter" parent="Encounters/OuterWardP1" instance=ExtResource("72")]
+[node name="Shooter" parent="Encounters/OuterWardP1" instance=ExtResource("74")]
 position = Vector2(0, 0)
 garlic = 2
 
-[node name="Shooter2" parent="Encounters/OuterWardP1" instance=ExtResource("72")]
+[node name="Shooter2" parent="Encounters/OuterWardP1" instance=ExtResource("74")]
 position = Vector2(0, 48)
 
 [node name="OuterWardP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(6750, 1600)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"outer_ward_p2"
 
 [node name="Path" type="Line2D" parent="Encounters/OuterWardP2"]
 visible = false
 points = PackedVector2Array(0, 0, 450, 0)
 
-[node name="Monk" parent="Encounters/OuterWardP2" instance=ExtResource("74")]
+[node name="Monk" parent="Encounters/OuterWardP2" instance=ExtResource("76")]
 position = Vector2(0, 0)
 
-[node name="Walker" parent="Encounters/OuterWardP2" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/OuterWardP2" instance=ExtResource("70")]
 position = Vector2(48, 0)
 garlic = 1
 
 [node name="BakersP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(6800, 6000)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"bakers_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/BakersP1"]
 visible = false
 points = PackedVector2Array(0, 0, 2800, 0)
 
-[node name="Walker" parent="Encounters/BakersP1" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/BakersP1" instance=ExtResource("70")]
 position = Vector2(0, 0)
 
-[node name="Walker2" parent="Encounters/BakersP1" instance=ExtResource("68")]
+[node name="Walker2" parent="Encounters/BakersP1" instance=ExtResource("70")]
 position = Vector2(48, 0)
 
 [node name="BureauP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
 position = Vector2(7000, 3700)
-script = ExtResource("64")
+script = ExtResource("66")
 cluster_name = &"bureau_p1"
 
 [node name="Path" type="Line2D" parent="Encounters/BureauP1"]
 visible = false
 points = PackedVector2Array(0, 0, 1800, 0)
 
-[node name="Shielded" parent="Encounters/BureauP1" instance=ExtResource("69")]
+[node name="Shielded" parent="Encounters/BureauP1" instance=ExtResource("71")]
 position = Vector2(0, 0)
 initial_facing = Vector2(-1, 0)
 
-[node name="Walker" parent="Encounters/BureauP1" instance=ExtResource("68")]
+[node name="Walker" parent="Encounters/BureauP1" instance=ExtResource("70")]
 position = Vector2(48, 0)
 
 [node name="AuditPosts" type="Node2D" parent="."]
@@ -4093,27 +4228,27 @@ y_sort_enabled = true
 
 [node name="AuditPostWharf" type="Node2D" parent="AuditPosts"]
 position = Vector2(2000, 7440)
-script = ExtResource("66")
+script = ExtResource("68")
 challenge_id = &"citadel_wharf_c1"
 
 [node name="AuditPostGarrison" type="Node2D" parent="AuditPosts"]
 position = Vector2(8200, 5060)
-script = ExtResource("66")
+script = ExtResource("68")
 challenge_id = &"citadel_garrison_c1"
 
 [node name="AuditPostGilded" type="Node2D" parent="AuditPosts"]
 position = Vector2(7400, 2740)
-script = ExtResource("66")
+script = ExtResource("68")
 challenge_id = &"citadel_gilded_c1"
 
 [node name="AuditPostOuterWard" type="Node2D" parent="AuditPosts"]
 position = Vector2(5900, 1000)
-script = ExtResource("66")
+script = ExtResource("68")
 challenge_id = &"citadel_outer_ward_c1"
 
 [node name="RunnerSpawner" type="Node2D" parent="."]
 y_sort_enabled = true
-script = ExtResource("67")
+script = ExtResource("69")
 
 [node name="SpawnWharf" type="Marker2D" parent="RunnerSpawner"]
 position = Vector2(6900, 7780)
@@ -4136,9 +4271,9 @@ script = ExtResource("25")
 falls_path = NodePath("../FallsCurtain")
 
 [node name="Miller" type="Area2D" parent="."]
-position = Vector2(3300, 6110)
+position = Vector2(3360, 6110)
 script = ExtResource("26")
-walk_path = PackedVector2Array(3300, 6110, 2592, 6110, 2592, 6420, 3060, 6520)
+walk_path = PackedVector2Array(3360, 6110, 2592, 6110, 2592, 6420, 3060, 6520)
 falls_voice_path = NodePath("../FallsVoice")
 
 [node name="VampireRescue" type="Node2D" parent="."]
@@ -4147,15 +4282,15 @@ script = ExtResource("27")
 
 [node name="SoupPot" type="Area2D" parent="."]
 position = Vector2(2024, 4040)
-script = ExtResource("75")
+script = ExtResource("77")
 
 [node name="TollHouseSite" type="Node2D" parent="."]
 position = Vector2(10450, 7250)
-script = ExtResource("76")
+script = ExtResource("78")
 
 [node name="Agnes" type="Area2D" parent="."]
 position = Vector2(10370, 7300)
-script = ExtResource("77")
+script = ExtResource("79")
 
 [node name="PlayerRig" parent="." instance=ExtResource("2")]
 position = Vector2(5760, 7960)
@@ -4167,4 +4302,4 @@ script = ExtResource("6")
 script = ExtResource("7")
 
 [node name="CapBeats" type="Node" parent="."]
-script = ExtResource("78")
+script = ExtResource("80")

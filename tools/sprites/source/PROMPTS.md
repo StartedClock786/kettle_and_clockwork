@@ -236,7 +236,7 @@ Reference: `wharf_water.png`, `wharf_kit.png`
 
 > Same art style, outline, shading and level of detail as the reference images. The dry rock face behind a great waterfall, seen straight on from slightly above. Wide and low: 5 units wide, 3 units tall. Dark wet cliff rock with moss on both sides. In the middle third a wide, shallow, dark alcove, closed by a row of thick iron prison bars set into the stone, with a plain barred door in the exact middle. Along the left side of the alcove a narrow, flat stone ledge that a person can walk on. An empty, damp stone basin along the bottom. No water flowing anywhere. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-For chunk 5, not in the game yet.
+In the game since 28 Dec 2026 (`falls_art.py`). Its sides are cut along the painted cracks and melt into the cliff (`cliff_art.py`); what reaches onto the quay is solid.
 
 ## great_falls_water.png
 
@@ -244,7 +244,7 @@ Reference: `wharf_water.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Parts of a great waterfall for a game, water only, no rock. Seen straight on. Sheet of 4 separate pictures. Picture 1, the largest: a broad rectangular curtain of falling blue-green water with white streaks, repeating seamlessly from top to bottom and with ragged left and right edges. Picture 2: a band of white foam and spray for the foot of the falls, as wide as the curtain. Picture 3: three thin, separate trickles of water falling straight down. Picture 4: a small, narrow waterfall, for a side wall, falling straight down. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-For chunk 5, not in the game yet.
+In the game since 28 Dec 2026 (`falls_art.py`). The curtain did not repeat; the script makes it.
 
 ## kit_walls_timber.png
 
@@ -439,3 +439,59 @@ Reference: `citizen_eel_seller.png` (her eels), `fish_trout.png`
 > Same art style, outline, shading, level of detail and view from above as the fish in the second reference. A long, thin river eel like the ones in the basket in the first reference, seen from straight above, looking down on its back: smooth olive green back, a thin yellowish edge along both sides, a small pointed head, a tail that ends in a point. Light enough to stand out on dark river water. Bold, simple shape, easy to recognise at a very small size. Sprite sheet of this one eel, exactly 4 rows of 3 pictures, 12 eels, all the same size, each at least 200 pixels long, never curled up. Row 1: the head points exactly to the right. Row 2: the head points exactly to the left. Row 3: the head points exactly to the top of the picture. Row 4: the head points exactly to the bottom of the picture. In each row: 1 body almost straight; 2 swimming, the body in a gentle S-shaped wave; 3 swimming, the same wave mirrored, bending the other way. Pictures 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No water, no ripples, no bubbles, no text, no shadow, no effects.
 
 Both swimming pictures in the left row bent the same way, and the eel was as dark as the river. `eel_lady_art.py` flips the right row for it and makes the eel lighter.
+
+## kit_cliff.png
+
+Reference: `great_falls_rock.png` (the rock itself), `kit_walls_stone.png` (only the grid)
+
+> Same art style, outline, shading, colours and level of detail as the rock in the first reference image. Building blocks for a game: pieces of a high natural cliff that divides a lower city from an upper city, seen exactly straight on, only slightly from above, no perspective, never turned to the side. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them, all exactly the same size. The rock is dark grey-brown stone in large, angular, cracked slabs with a little brown and green moss. Row 1, the upper half of the cliff: along the top edge a narrow, nearly level strip of flat ground is visible, trodden earth with a few tufts of short grass, ending in a broken rocky brink, and below the brink the steep rock face. Left end piece, its left side a rough, natural broken edge; plain middle piece; a clearly different second middle piece with a deep vertical crack and one jutting ledge; right end piece, its right side a rough, natural broken edge. Row 2, the lower half of the same cliff, the same four pieces in the same order: steep rock face that gets a little darker toward the bottom, standing on a nearly straight foot with a few boulders and loose stones in front of it. The middle pieces are completely filled with rock from the left edge to the right edge. The brink is at the same height in all four blocks of row 1 and the foot is at the same height in all four blocks of row 2. Rock of the same brightness and the same size of slabs meets at every joining edge, so any block fits seamlessly beside any other in its row, and every block of row 1 fits seamlessly on top of the block below it. No single stone stands out so much that a repeat would be noticed. Light from the upper left. Transparent background. No water, no caves, no buildings, no walls of cut stone, no stairs, no trees, no people, no ground in front of the cliff, no shadow outside the blocks, no text.
+
+In the game since 29 Dec 2026 (`cliff_art.py`). The painted earth at the foot fades out by script.
+
+## kit_cliff_2.png
+
+Reference: `kit_cliff.png`, `great_falls_rock.png`
+
+> Same art style, outline, shading, colours and level of detail as the cliff in the first reference image. Building blocks for a game: single pieces to place on and in front of that cliff, seen exactly straight on, only slightly from above, no perspective, never turned to the side. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them. Row 1, four bare rock peaks that rise from the top of the cliff, each with a broad, ragged foot: one tall, pointed peak; one double peak with a deep notch between its two tips; one low, broad, jagged peak; one slender rock needle leaning a little to the right. Row 2: one large pile of fallen boulders; one long, low row of loose stones; one square block of cliff face, completely filled from edge to edge, dark and wet with thin trickles of water and green algae; one square block of cliff face, completely filled from edge to edge, shored up with old tarred timber beams, iron clamps and a patch of grey cut stone. Light from the upper left. Transparent background. No snow, no waterfall, no buildings, no trees, no people, no ground, no shadow outside the pieces, no text.
+
+In the game since 29 Dec 2026, but for the pile of boulders and the row of stones. The peaks came with a ledge under them; the script takes it off.
+
+## kit_gates.png
+
+Reference: `kit_cliff.png` (the rock around it), `kit_doors.png` (stone and wood)
+
+> Same art style, outline, shading, colours and level of detail as the reference images. Building blocks for a game: city gates built into a natural cliff, seen exactly straight on, only slightly from above, no perspective, never turned to the side. 4 separate pictures in 2 rows, wide empty gaps between them. Row 1, the great main gate of a proud old clockwork city, twice: a wide, high round arch of large grey cut stones, flanked by two short, strong square stone towers with flat tops, a big brass gear wheel set into the stone above the arch, two small brass lanterns with warm light beside the opening. First picture: both heavy timber gate wings, with iron bands and brass studs, standing wide open against the inside walls, and behind them a dark tunnel in which the first broad stone steps lead upward. Second picture: exactly the same gate, unchanged, with both wings closed. Row 2, a small side gate, twice: a simple round arch of worn grey stones just wide enough for a cart, one small brass lantern above it. First picture: its single heavy timber door standing open inward, and behind it a dark tunnel in which narrow stone steps lead upward. Second picture: exactly the same small gate, unchanged, with its door closed. A few rough natural rocks of the cliff overlap the outer edges of the stonework, so that every gate looks built into the rock. Every gate stands on an exactly horizontal line. The great gate is about one and a half times as wide as it is high; the small gate is a little higher than it is wide. Light from the upper left. Transparent background. No people, no flags, no coats of arms, no trees, no ground in front of the gates, no shadow outside the pictures, no text.
+
+In the game since 29 Dec 2026 without doors and without the dark tunnel (user): the script cuts the arch open and the steps of `wharf_stairs.png` show behind it. The closed gates are not used.
+
+## kit_cave.png
+
+Reference: `kit_cliff.png`, `kit_cliff_2.png`
+
+> Same art style, outline, shading, stone shapes, grey colours and level of detail as the reference images. Building blocks for a game: pieces of a wide natural cave mouth in a grey, angular cliff, seen exactly straight on, flat, no perspective. A grid of 8 equal square blocks, 4 columns and 2 rows, wide empty gaps between them, all exactly the same size. Row 1, the upper edge of the opening: left corner, rock above and to the left, the opening curving away to the lower right; plain middle piece, rock in the upper half with a broken, uneven lower edge; second middle piece, the same with a crack and one hanging block of stone; right corner, rock above and to the right, the opening curving away to the lower left. Row 2: left side of the opening, rock on the left half, fallen stones at its foot; right side of the opening, rock on the right half, fallen stones at its foot; the back wall of the cave, a full square of very dark, wet rock, almost black at the top; the foot of the back wall, a full square, very dark wet rock above and a wet stone floor with gravel along the bottom. In the first six pieces the opening itself is completely empty and transparent. All rock is filled right up to the outer edges of its block, and the edges of the opening meet at the same height and depth, so the pieces fit together without gaps and the middle pieces and both back wall pieces repeat from left to right. The rock near the opening is wet and darker, with a little moss. Light from the upper left. Transparent background. No bars, no door, no water, no people, no shadow outside the blocks, no text.
+
+Put together by `cave_art.py`. Not used yet: the middle piece with the hanging stone.
+
+## kit_overgrown.png
+
+Reference: `kit_cliff.png`, `kit_parts.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single pieces that will be laid over a dark cave mouth, seen exactly straight on, flat, no perspective. A grid of 12 separate pieces, 4 columns and 3 rows, wide empty gaps between them. Row 1, very old iron, thin, crooked and eaten by brown rust, the gaps between the bars completely empty and transparent: a square section of upright bars with one crossbar, fitting side by side with itself; the same section with two bars broken off and one bent; one low, narrow barred door with a rusty lock; one long, crooked, rusty horizontal bar. Row 2, plants and stone that hang down from above, each with a straight upper edge: a wide, thick curtain of dark green moss with a ragged lower edge; a narrow, long strand of hanging moss; a bundle of thin, wet, brown roots; pale lime that has run down like candle wax, with small stone icicles. Row 3: one flat cushion of moss to lie over a stone edge; one small, crooked, rotten wooden sign, completely blank, moss over its upper corner; one low heap of small wet fallen stones; one small fern growing out of a crack. One single object in every cell. Light from the upper left. Transparent background. No cave, no wall, no water, no people, no ground shadow, no readable text.
+
+Put together by `cave_art.py`. Not used yet: the single long bar.
+
+## kit_gaol.png
+
+Reference: `kit_details.png`, `kit_cliff.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single things from the cell of a very tidy gentleman who was forgotten in a cave for two hundred years, seen exactly straight on, only slightly from above, never turned to the side. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them. Row 1: a wide field of hundreds of small tally marks scratched into stone in neat rows, pale scratches only, no wall behind them; an old round stone seal with a crown on a coin purse, cracked and half covered in moss; one heavy, rusty iron chain hanging straight down, repeating seamlessly from top to bottom; one long narrow wooden shelf with a row of empty porcelain teacups, perfectly lined up. Row 2: one small elegant dark wooden chair with a worn red velvet seat, seen from the front; one clean white cravat, neatly folded over a nail; one old brass candlestick with a huge frozen waterfall of melted wax and a tiny burning flame; one old, faded paper contract with a red wax seal and a ribbon, only faint lines instead of writing. One single object in every cell. Light from the upper left. Transparent background. No cave, no wall, no people, no ground, no ground shadow, no glow around the flame, no readable text.
+
+Put together by `cave_art.py`. The contract's writing came out as scribbles that look like filler text; at its size in the game it cannot be read.
+
+## kit_mill.png
+
+Reference: `kit_parts.png`, `kit_walls_timber.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: parts of a very old wooden mill waterwheel and its water channel, seen exactly straight on, flat, no perspective. 9 separate pieces in 3 rows, wide empty gaps between them. Row 1, 3 pieces: exactly one quarter of a large round waterwheel seen from its round side, the centre of the wheel at the lower left corner of the piece, with a thick curved double rim of dark wet timber, iron bands, wooden paddles along the outside and one spoke in the middle, both straight ends cut cleanly so that four turned copies make one whole wheel; one round wheel hub of dark timber with a heavy brass axle cap; one single wet wooden paddle. Row 2, 3 pieces: a straight open wooden water channel seen from the front, old mossy planks with an iron band, empty, repeating seamlessly from left to right; the open end of that channel, from which water can fall; one thick timber trestle that holds the wheel, green with algae at its foot. Row 3, 3 pieces: one big wooden brake shoe with an iron lever; one brass gear wheel with a little green tarnish; one long, wide patch of green algae and moss to lie over wet timber. One single object in every cell. Light even, only slightly from the upper left. Transparent background. No water, no building, no people, no ground, no shadow outside the pieces, no text.
+
+Put together by `cave_art.py`. Not used yet: the paddle, both water channel pieces, the gear and the algae.
