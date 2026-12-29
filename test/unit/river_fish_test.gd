@@ -172,3 +172,42 @@ func test_scared_they_whip_round_and_calm_they_take_their_time() -> void:
 			assert_float(absf(angle_difference(f.angle, away))).is_less(0.6)
 	assert_float(RiverFish.TURN).is_equal(1.9)
 	assert_float(RiverFish.EASE).is_equal(3.0)
+
+
+## User, 29 Dec 2026: hit by an attack, it lies on its side and disappears.
+func test_a_hit_fish_drifts_dead_and_then_another_comes_unseen() -> void:
+	var r: RiverFish = _river()
+	var count: int = r.fish.size()
+	var f: RiverFish.Fish = r.fish[0]
+	var heroes: Array[Vector2] = [f.at + Vector2(0, -60)]
+	assert_bool(r.strike(f)).is_true()
+	assert_bool(r.strike(f)).is_false()
+	assert_float(RiverFish.shown(f)).is_equal(1.0)
+	var was: Vector2 = f.at
+	while f.struck < RiverFish.DEAD_TIME - 2.0 * DT:
+		r.step(DT, heroes, heroes)
+		assert_bool(f.is_alive()).is_false()
+		assert_float(f.fright).is_equal(0.0)
+		assert_bool(_wet(f.at)).is_true()
+	assert_float(RiverFish.shown(f)).is_less(0.1)
+	assert_float(f.at.x).is_greater(was.x + 30.0)  # with the river
+	for i: int in 3:
+		r.step(DT, heroes, [])
+	assert_bool(f.is_alive()).is_true()
+	assert_int(r.fish.size()).is_equal(count)
+	assert_float(f.at.distance_to(heroes[0])).is_greater_equal(RiverFish.UNSEEN - 5.0)
+
+
+func test_a_blow_frightens_the_others_and_spares_her_fish() -> void:
+	var r: RiverFish = _river()
+	var hers: RiverFish.Fish = r.call_fish(FishCatch.EEL, EEL_SPOT)
+	assert_bool(r.strike(hers)).is_false()
+	var hit: RiverFish.Fish = r.call_fish(FishCatch.EEL, EEL_SPOT)
+	hit.called = false
+	assert_bool(r.strike(hit)).is_true()
+	for f: RiverFish.Fish in r.fish:
+		if f != hit and f != hers and f.at.distance_to(hit.at) < RiverFish.STRUCK_FEAR:
+			assert_float(f.fright).is_greater(0.0)
+	# She never catches a dead one.
+	for i: int in 6:
+		assert_object(r.call_fish(FishCatch.EEL, EEL_SPOT)).is_not_same(hit)

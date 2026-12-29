@@ -11,6 +11,10 @@ extends RefCounted
 ## ([method take]). For each one taken, another of its kind comes swimming from
 ## where no player can see it, so the river never runs empty.
 ##
+## A hero's blow ([method strike]) kills a fish: it rolls onto its side, drifts
+## with the river and fades; then another takes its place in the same way. The
+## one that is on its way to the eel lady cannot be hit.
+##
 ## Pure: time, heroes and waders are passed in, and its dice are its own, never
 ## the game's. [RiverArt] steps it, with or without pictures, and [RiverShoal]
 ## draws it.
@@ -37,6 +41,8 @@ class Fish:
 	var fright: float = 0.0
 	## Seconds after a fright in which it glides out and does not turn back yet.
 	var wary: float = 0.0
+	## Seconds since a blow hit it; below 0 while it lives.
+	var struck: float = -1.0
 	## Swims with this one, so far beside it.
 	var leader: Fish = null
 	var beside: Vector2
@@ -44,6 +50,9 @@ class Fish:
 	var called: bool = false
 	## For the tail: grows faster the faster it swims.
 	var beat: float = 0.0
+
+	func is_alive() -> bool:
+		return struck < 0.0
 
 
 ## Where they live: x, eels, roach, trout. The first is the eel lady's place.
@@ -90,6 +99,12 @@ const THERE: float = 6.0
 const AWAKE: float = 950.0
 ## No player sees this far: half a screen is 480 px.
 const UNSEEN: float = 760.0
+## Hit: how long it drifts on its side, how fast, and how long of that it fades.
+const DEAD_TIME: float = 4.0
+const DEAD_FADE: float = 1.5
+const DEAD_DRIFT: float = 16.0
+## How far a blow at a fish frightens the others.
+const STRUCK_FEAR: float = 110.0
 ## Turning, in radians a second: calm, on the way to the eel lady, in fright.
 const TURN: float = 1.9
 const TURN_LURED: float = 6.0
@@ -150,6 +165,11 @@ func _settle(s: Vector4i, lane: float) -> void:
 ## stands in the water and frightens fish.
 func step(delta: float, heroes: Array[Vector2], waders: Array[Vector2]) -> void:
 	for f: Fish in fish:
+		if not f.is_alive():
+			_drift(f, delta)
+			if f.struck >= DEAD_TIME:
+				take(f, heroes)
+			continue
 		if not _near(f.at, heroes, AWAKE):
 			continue
 		if f.called:
@@ -166,7 +186,7 @@ func step(delta: float, heroes: Array[Vector2], waders: Array[Vector2]) -> void:
 func call_fish(kind: StringName, to: Vector2) -> Fish:
 	var best: Fish = null
 	for f: Fish in fish:
-		if f.called or f.lane != 0.0:
+		if f.called or f.lane != 0.0 or not f.is_alive():
 			continue
 		if best == null or (f.kind == kind and best.kind != kind) or ((f.kind == kind) == (best.kind == kind) \
 				and f.at.distance_squared_to(to) < best.at.distance_squared_to(to)):
@@ -209,6 +229,7 @@ func release(f: Fish, from: Vector2) -> void:
 ## where none of the [param heroes] can see it.
 func take(f: Fish, heroes: Array[Vector2]) -> void:
 	f.called = false
+	f.struck = -1.0
 	f.fright = 0.0
 	f.wary = 0.0
 	f.spin = 0.0
@@ -236,8 +257,36 @@ func _unseen(f: Fish, heroes: Array[Vector2]) -> float:
 ## The fish near [param at] dart away from it.
 func scare(at: Vector2, radius: float) -> void:
 	for f: Fish in fish:
-		if not f.called and f.at.distance_to(at) < radius:
+		if not f.called and f.is_alive() and f.at.distance_to(at) < radius:
 			_frighten(f, at)
+
+
+## A blow hits [param f]; those around it flee. False when it cannot be hit.
+func strike(f: Fish) -> bool:
+	if f.called or not f.is_alive():
+		return false
+	f.struck = 0.0
+	f.fright = 0.0
+	f.wary = 0.0
+	f.spin = 0.0
+	scare(f.at, STRUCK_FEAR)
+	return true
+
+
+## Dead in the water: what is left of its speed runs out, and the river has it.
+func _drift(f: Fish, delta: float) -> void:
+	f.struck += delta
+	f.speed *= exp(-4.0 * delta)
+	var was: float = f.at.x
+	f.at += (Vector2.from_angle(f.angle) * f.speed + _along(f, DEAD_DRIFT)) * delta
+	if f.lane == 0.0:
+		var mid: float = middle(f.at.x)
+		f.at.y = clampf(f.at.y + mid - middle(was), mid - EDGE, mid + EDGE)
+
+
+## How much of it shows: all of it, until it fades.
+static func shown(f: Fish) -> float:
+	return clampf((DEAD_TIME - f.struck) / DEAD_FADE, 0.0, 1.0)
 
 
 func _frighten(f: Fish, from: Vector2) -> void:
@@ -281,7 +330,7 @@ func _swim(f: Fish, delta: float) -> void:
 ## True while it swims with its leader: both calm, and not too far apart.
 static func _follows(f: Fish) -> bool:
 	var l: Fish = f.leader
-	return l != null and not l.called and l.fright <= 0.0 and l.wary <= 0.0 \
+	return l != null and not l.called and l.is_alive() and l.fright <= 0.0 and l.wary <= 0.0 \
 		and f.at.distance_to(l.at) < 200.0
 
 

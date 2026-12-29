@@ -272,6 +272,49 @@ func _attack(p: Player, aim: Vector2) -> void:
 		await get_tree().physics_frame
 
 
+## Fish (29 Dec 2026): the same blows kill a fish, out of reach it lives, and the
+## attack notices nothing. The one the eel lady has called is safe.
+func test_attacks_kill_a_fish_and_nothing_else_changes() -> void:
+	_start("fish")
+	_router.go_to(&"citadel", &"camp_gate")
+	var region: Region = _router.current_region()
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.free()
+	var rivers: RiverArt = region.get_node(^"Rivers") as RiverArt
+	var p: Player = region.player(1)
+	p.set_physics_process(false)
+	var at := Vector2(4400, RiverFish.middle(4400))
+	for hero: String in ["brute", "gunslinger"]:
+		if hero == "gunslinger":
+			for i: int in 60:
+				p.step(DT, Vector2.ZERO, Vector2.RIGHT, false, i == 0, false)
+				await get_tree().physics_frame
+		assert_str(String(p.hero_sprite.art_id)).is_equal(hero)
+		p.global_position = at - Vector2(50, 0)
+		var hits: Array = []
+		for h: Node in p.find_children("*", "Hitbox", true, false):
+			(h as Hitbox).hit.connect(func(_b: Hurtbox) -> void: hits.append(h))
+		var f: RiverFish.Fish = rivers.fish.fish[0 if hero == "brute" else 1]
+		# As if it had not noticed him: held in its place while he attacks.
+		for case: Array in [[Vector2.LEFT, false], [Vector2.RIGHT, true], [Vector2.RIGHT, false]]:
+			f.called = case[1]
+			for i: int in 45:
+				if f.is_alive():
+					f.at = at
+					f.angle = 0.0
+				p.step(DT, Vector2.ZERO, case[0], false, false, i < 3)
+				await get_tree().physics_frame
+			var hit: bool = case[0] == Vector2.RIGHT and not case[1]
+			assert_bool(f.is_alive()).override_failure_message("%s %s" % [hero, case]).is_equal(not hit)
+		assert_array(hits).is_empty()
+	var third: RiverFish.Fish = rivers.fish.fish[2]
+	third.at = at
+	rivers.blast(at + Vector2(500, 0), 100.0)
+	assert_bool(third.is_alive()).is_true()
+	rivers.blast(at + Vector2(50, 0), 100.0)
+	assert_bool(third.is_alive()).is_false()
+
+
 func test_things_a_hero_can_walk_behind_are_y_sorted() -> void:
 	_start("sorted")
 	_router.go_to(&"citadel", &"camp_gate")

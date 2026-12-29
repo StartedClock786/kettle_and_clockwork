@@ -17,6 +17,10 @@ const TAIL: Array[int] = [0, 1, 0, 2]
 ## The four rows of the sheet, by quarter turns from the right.
 const WAYS: Array[StringName] = [&"swim_right", &"swim_down", &"swim_left", &"swim_up"]
 
+## Dead, it floats up on its side: brighter, for it lies at the surface.
+const AFLOAT := Color(0.95, 1.0, 0.98, 0.95)
+## Seconds it takes to roll over.
+const ROLL: float = 0.35
 ## How near the diagonal the next painted row begins to show.
 const FADE: float = 0.3
 
@@ -44,6 +48,9 @@ func _draw() -> void:
 		if shown <= 0.0 or not RiverFish._near(f.at, _heroes, SEEN) \
 				or not ArtCatalog.shown(f.kind):
 			continue
+		if not f.is_alive():
+			_draw_dead(f, shown * RiverFish.shown(f))
+			continue
 		var quarter: int = posmod(roundi(f.angle / (PI / 2.0)), 4)
 		_draw_row(f, quarter, f.at + SHADOW_AT * f.size, Color(SHADOW, SHADOW.a * shown))
 		# Between two painted rows one fades into the other, so a fish that
@@ -60,6 +67,26 @@ func _draw() -> void:
 ## The painted row on the other side of [param angle] than [param quarter].
 static func _next_row(angle: float, quarter: int) -> int:
 	return posmod(quarter + (1 if angle_difference(quarter * PI / 2.0, angle) >= 0.0 else -1), 4)
+
+
+## On its side, as seen from above: the picture of the fish hanging from the eel
+## lady's hand, lying down. It rolls over from the swimming one.
+func _draw_dead(f: RiverFish.Fish, shown: float) -> void:
+	var rolled: float = smoothstep(0.0, ROLL, f.struck)
+	if rolled < 1.0:
+		_draw_row(f, posmod(roundi(f.angle / (PI / 2.0)), 4), f.at, Color(UNDER_WATER, UNDER_WATER.a * shown))
+	var frames: SpriteFrames = ArtCatalog.frames_for(f.kind)
+	if not frames.has_animation(&"held"):
+		return
+	var tex: Texture2D = frames.get_frame_texture(&"held", 0)
+	# It is painted head up, gripped at CitizenCatch.GRIP, a fifth down its body.
+	var middle: Vector2 = CitizenCatch.GRIP + Vector2(0.0, 0.3 * CitizenCatch.LENGTH[f.kind])
+	var size: Vector2 = Vector2(lerpf(0.4, 1.0, rolled), 1.0) * ArtCatalog.draw_scale(f.kind) * f.size
+	var turn: float = f.angle + PI / 2.0 + 0.06 * sin(f.struck * 2.2)
+	draw_set_transform(f.at + SHADOW_AT * f.size, turn, size)
+	draw_texture(tex, -middle, Color(SHADOW, SHADOW.a * shown * rolled))
+	draw_set_transform(f.at, turn, size)
+	draw_texture(tex, -middle, Color(AFLOAT, AFLOAT.a * shown * rolled))
 
 
 ## The fish from one painted row, turned by the rest.
