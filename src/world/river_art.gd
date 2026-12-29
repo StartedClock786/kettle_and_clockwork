@@ -75,6 +75,14 @@ func _ready() -> void:
 	_refresh()
 
 
+## How much the great falls pour into their pool: 1 running, 0 dry. The river
+## itself keeps its water: springs feed it too ([FallsArt]).
+func set_falls_flow(flow: float) -> void:
+	var mat: ShaderMaterial = material as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter(&"falls_flow", flow)
+
+
 func _process(delta: float) -> void:
 	if _seen != ArtCatalog.revision:
 		_refresh()

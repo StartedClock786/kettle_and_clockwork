@@ -12,6 +12,10 @@ uniform float lip_height = 58.5;
 uniform float left = 0.0;       // dry up to here: the ledge
 uniform float flow = 1.0;       // 1 running, 0 dry
 uniform float speed = 125.0;
+// One arm of the river beside the cell: -1 the left, 1 the right, 0 all of it.
+uniform float arm = 0.0;
+uniform float push = 25.0;      // how far the rock over the cell pushes an arm aside
+uniform float share = 1.0;      // how much of the foam's picture it shows
 uniform float above = 1.0;      // how much shows of the part over [brim]
 uniform float brim = 0.0;
 // Someone behind the water, seen as a dark shape: his picture, and where it is.
@@ -50,6 +54,13 @@ void fragment() {
 	vec2 p = UV * size;
 	float t = TIME;
 	float side = min(p.x - left, size.x - p.x);
+	// Where this part lies in the whole painted sheet.
+	float from = arm > 0.0 ? sheet.x - size.x : 0.0;
+	if (arm != 0.0 && !foam) {
+		// Together at the brink, the rock over the cell pushes it aside.
+		float inner = arm > 0.0 ? p.x : size.x - p.x;
+		side = min(side, inner - push * smoothstep(16.0, 74.0, p.y + 7.0 * noise(vec2(p.y / 12.0, arm * 9.0))));
+	}
 	vec4 c;
 	if (foam) {
 		// It boils: every part of the painting stirs on its own, more in the billows.
@@ -57,22 +68,29 @@ void fragment() {
 			noise(vec2(p.x / 13.0 + 50.0, p.y / 13.0 - t * 2.1))) - 0.5;
 		float swell = sin(t * 3.1 + 6.0 * noise(vec2(p.x / 26.0, 9.0)));
 		vec2 q = p + stir * 6.0 + vec2(0.0, swell * 1.6);
-		c = texture(TEXTURE, clamp(q / size, 0.004, 0.996));
+		vec2 uv = clamp(q / size, 0.004, 0.996);
+		uv.x = arm == 0.0 ? uv.x : (arm > 0.0 ? 1.0 - share : 0.0) + uv.x * share;
+		c = texture(TEXTURE, uv);
 		// Its falling part is the curtain's; its lower edge runs out into the basin.
 		c.a *= smoothstep(2.0, 18.0, p.y);
 		c.a *= smoothstep(0.0, 9.0, size.y - p.y - 7.0 * noise(vec2(p.x / 11.0, t * 0.8)));
 		c.a *= smoothstep(0.0, 5.0, side - 5.0 * noise(vec2(p.y / 6.0, t * 1.3)));
+		if (arm != 0.0) {
+			// An arm's foam runs out toward the pool's middle.
+			float in_side = arm > 0.0 ? p.x : size.x - p.x;
+			c.a *= smoothstep(4.0, 22.0, in_side + 16.0 * (noise(vec2(p.y / 5.0, t * 0.9)) - 0.5));
+		}
 	} else {
 		// Two runs of the same water at different speeds, so no pattern is seen
 		// coming round again.
 		float v = p.y + 4.0 * noise(vec2(p.x / 21.0, p.y / 60.0 - t));
-		vec3 one = texture(TEXTURE, vec2(p.x / sheet.x, fract((v - t * speed) / sheet.y))).rgb;
-		vec3 two = texture(TEXTURE, vec2(fract(1.37 - p.x / sheet.x), fract((v - t * speed * 1.27) / sheet.y))).rgb;
+		vec3 one = texture(TEXTURE, vec2((p.x + from) / sheet.x, fract((v - t * speed) / sheet.y))).rgb;
+		vec3 two = texture(TEXTURE, vec2(fract(1.37 - (p.x + from) / sheet.x), fract((v - t * speed * 1.27) / sheet.y))).rgb;
 		vec3 rgb = mix(one, max(one, two), 0.55);
 		// Over the edge the painting stays, and only shivers.
-		vec2 q = vec2(p.x + 1.2 * (noise(vec2(p.x / 7.0, p.y / 16.0 - t * 4.0)) - 0.5),
+		vec2 q = vec2(p.x + from + 1.2 * (noise(vec2(p.x / 7.0, p.y / 16.0 - t * 4.0)) - 0.5),
 			p.y + 2.4 * (noise(vec2(p.x / 9.0, p.y / 22.0 - t * 3.0)) - 0.5));
-		vec4 edge = texture(lip, clamp(q / vec2(size.x, lip_height), 0.003, 0.997));
+		vec4 edge = texture(lip, clamp(q / vec2(sheet.x, lip_height), 0.003, 0.997));
 		edge.rgb += 0.10 * smoothstep(0.62, 0.8, noise(vec2(p.x / 3.5, p.y / 24.0 - t * 3.6)));
 		float over = smoothstep(lip_height * 0.62, lip_height * 0.98, p.y);
 		float light = dot(rgb, vec3(0.3, 0.6, 0.1));

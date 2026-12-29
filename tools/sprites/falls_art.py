@@ -24,6 +24,10 @@ Water (assets/tiles, 2 picture px to a world px, drawn by falls.gdshader):
 - falls_ground, falls_small_ground: what lies around them on the ground: shadow,
   wet planks, puddles, loose stones, and the bed of the stream above.
 - falls_pond: the water of that stream.
+
+The river parts above the cell and falls on both sides of it, always; only the
+middle, over the cell, is the mill's water and stops with the wheel. The pool below
+is part of the river (river.gdshader, RiverCourse POOL).
 """
 import sys
 from pathlib import Path
@@ -42,13 +46,19 @@ MIDDLE, TOP = 672, 114                  # the door's middle, the frame's upper e
 # The rock's outline where it is cut, along the painted cracks, in sheet px; and
 # the way out of the basin.
 SILHOUETTE = [(112, 100), (1226, 100), (1226, 262), (1222, 292), (1214, 330), (1206, 372),
-              (1210, 418), (1192, 452), (1160, 487), (1150, 512), (1131, 543), (1112, 556), (1098, 578),
-              (1113, 592), (1121, 610), (1119, 660), (326, 660), (325, 612), (341, 589), (318, 583),
-              (300, 566), (258, 566), (240, 552), (222, 556), (212, 532), (198, 505), (190, 476),
+              (1210, 418), (1192, 452), (1160, 487), (1150, 512), (1131, 543), (1112, 556), (1085, 566),
+              (1040, 570), (300, 570), (258, 566), (240, 552), (222, 556), (212, 532), (198, 505), (190, 476),
               (176, 462), (182, 432), (172, 405), (184, 372), (176, 345), (160, 322), (150, 300),
               (122, 288), (112, 270)]
-OUTLET = [(616, 670), (617, 628), (612, 604), (622, 591), (650, 586), (690, 587), (720, 590), (732, 603),
-          (727, 626), (729, 670)]
+# From here down the basin's floor lies under the pool's water, deeper and deeper.
+SHORE = (532, 566)
+# The pool as in RiverCourse, in world px: its middle and its half axes.
+POOL, POOL_HALF = (3200, 6470), (185, 66)
+# Where the wooden quay ends on both sides of the falls (make_citadel.py
+# FALLS_GROUND): natural ground lies between. The beam over the planks' ends, on
+# its sheet, and from where to where it runs (world y).
+QUAY, QUAY_ENDS = "wharf_edges.png", (2912, 3488)
+BEAM, BEAM_RUN = (40, 633, 640, 683), (6402, 6581)
 # Down to this row of the sheet there is cliff on both sides of it (world y 6400).
 CLIFF_FOOT = 500
 # Single stones on the sheet, each by its outline.
@@ -114,8 +124,8 @@ def _hole(size, points, scale=4):
 
 def _keep_mask(size):
     """What stays of the sheet: the rock along its own cracks, wide where it grows
-    out of the wall and narrow at the basin, without the channel's way out."""
-    return np.clip(_hole(size, SILHOUETTE) - _hole(size, OUTLET), 0, 1)
+    out of the wall and narrow at the basin."""
+    return _hole(size, SILHOUETTE)
 
 
 def _turned_away(rgba, keep, deep=13, melts=-99):
@@ -138,7 +148,11 @@ def _turned_away(rgba, keep, deep=13, melts=-99):
 
 def rock_pictures(sheet):
     keep = _keep_mask(sheet.size)
-    rock = np.array(_frame(Image.fromarray(_turned_away(np.array(sheet), keep, melts=CLIFF_FOOT))))
+    cut = _turned_away(np.array(sheet), keep, melts=CLIFF_FOOT)
+    h, w = keep.shape
+    row = np.arange(h)[:, None] + 16 * _noise((w, h), 9, 71)
+    cut[..., 3] = (cut[..., 3] * np.clip((SHORE[1] - row) / (SHORE[1] - SHORE[0]), 0, 1)).astype(np.uint8)
+    rock = np.array(_frame(Image.fromarray(cut)))
 
     # In front: the bars, and the rock beside and over the opening.
     front = Image.new("L", sheet.size, 255)
@@ -206,9 +220,9 @@ def water_pictures(sheet):
 
 
 # --- the ground around them, so that they stand in the place and not on it ---
-# Frames in picture px, 2 to a world px; the first is 640 x 400 world px with its
+# Frames in picture px, 2 to a world px; the first is 640 x 500 world px with its
 # middle on x 3200 and its top at y 6100.
-GROUND = (1280, 800)
+GROUND = (1280, 1000)
 GROUND_TOP = 6100
 DARK, WET = (14, 13, 15), (17, 24, 26)
 
@@ -254,6 +268,26 @@ def _put_stones(canvas, kinds, places):
         _lay(canvas, full[..., :3], full[..., 3] / 255)
 
 
+def quay_end(canvas, beam, x, side):
+    """The end of the wooden quay at [x] picture px: a bolted beam over the planks'
+    ends, and its shadow on the lower ground. [side] is where that ground is."""
+    h, w = canvas.shape[:2]
+    y0, y1 = ((y - GROUND_TOP) * 2 for y in BEAM_RUN)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    out = (xx - x) * side
+    run = np.clip((yy - y0) / 6, 0, 1) * np.clip((y1 - yy) / 6, 0, 1)
+    # Its drop, as at the quay's front, and the shadow it throws.
+    deep = 30 if side > 0 else 16
+    _lay(canvas, DARK, run * 0.85 * np.clip((deep + 10 * _noise(GROUND, 9, 91) - out) / 14, 0, 1) * (out > 0))
+    one = np.array(beam).astype(np.float32)
+    one[..., :3] = (one[..., :3] * (1.12, 0.98, 0.86)).clip(0, 255)
+    full = np.zeros((h, w, 4), np.float32)
+    left = round(x - one.shape[1] / 2)
+    rows = min(len(one), y1 - y0)
+    full[y0:y0 + rows, left:left + one.shape[1]] = one[:rows]
+    _lay(canvas, full[..., :3], full[..., 3] / 255)
+
+
 def ground_picture(rock, sheet):
     """Shadow, wet planks, puddles and loose stones around the foot of the rock, and
     the stream's bed and banks above it. It lies on the ground, under everyone."""
@@ -271,16 +305,6 @@ def ground_picture(rock, sheet):
     out = nd.distance_transform_edt(solid < 0.5)
     ragged = out + 26 * _noise(GROUND, 14, 11) + 12 * _noise(GROUND, 5, 12)
     _lay(canvas, WET, quay * 0.52 * np.clip(1 - ragged / 74, 0, 1) ** 0.7)
-    # Puddles: dark and flat, with a little sky on them.
-    for px, py, pw, seed in ((236, 632, 52, 1), (430, 744, 84, 2), (838, 746, 92, 3), (1072, 652, 46, 4)):
-        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        r = np.hypot((xx - px) / pw, (yy - py) / (pw * 0.2)) + 0.5 * _noise(GROUND, 11, 20 + seed) + 0.2 * _noise(GROUND, 4, 25 + seed)
-        inside = np.clip((1 - r) * 6, 0, 1)
-        _lay(canvas, (27, 32, 32), inside * 0.75)
-        rim = np.clip(1 - np.abs(r - 0.93) * 14, 0, 1) * np.clip((py - yy) / 14 + 0.45, 0, 1)
-        _lay(canvas, (104, 112, 106), rim * 0.3)
-        glint = np.clip(1 - np.abs(np.hypot((xx - px + pw * 0.1) / (pw * 0.6), (yy - py) / (pw * 0.13)) - 1) * 6, 0, 1)
-        _lay(canvas, (92, 104, 100), glint * inside * 0.3 * (_noise(GROUND, 6, 30 + seed) > 0.05))
     # The rock's shadow: it stands down to the right of it, and close all round.
     cast = nd.gaussian_filter(nd.shift(solid, (12, 20), order=0), 11)
     close = nd.gaussian_filter(solid, 6)
@@ -289,7 +313,7 @@ def ground_picture(rock, sheet):
     # Above: the stream's bed and trodden earth on both sides, from under the mill
     # wheel to the brink.
     brink = (6246 - GROUND_TOP) * 2
-    half = np.interp(np.arange(h), (56, 150, brink), (128, 158, 200))[:, None]
+    half = np.interp(np.arange(h), (56, 150, brink), (150, 262, 356))[:, None]
     xx = np.abs(np.arange(w)[None, :] - w / 2) + 0.0
     side = half - xx + 13 * _noise(GROUND, 16, 41) + 5 * _noise(GROUND, 5, 42)
     upper = np.clip((y - 40 - 16 * _noise(GROUND, 12, 43)) / 34.0, 0, 1) * (y < foot - 30)
@@ -298,40 +322,51 @@ def ground_picture(rock, sheet):
     _lay(canvas, np.array((58, 47, 37), np.float32) * grain, earth * 0.92)
     _lay(canvas, np.array((31, 27, 24), np.float32) * grain, np.clip((side + 12) / 12, 0, 1) * upper * 0.9)
     # Nothing of all this on the cliff beside it.
-    beside = (y > (6203 - GROUND_TOP) * 2) & (y < (6402 - GROUND_TOP) * 2) & (np.abs(np.arange(w) - w / 2) > 236)[None, :]
+    beside = (y > (6203 - GROUND_TOP) * 2) & (y < (6402 - GROUND_TOP) * 2) & (np.abs(np.arange(w) - w / 2) > 430)[None, :]
     canvas[..., 3:] *= 1 - beside[..., None]
+
+    beam = _shrink(Image.open(SOURCE / QUAY).convert("RGBA").crop(BEAM), (358, 28)).rotate(90, expand=True)
+    for x, side in zip(QUAY_ENDS, (1, -1)):
+        quay_end(canvas, beam, (x - POOL[0]) * 2 + w // 2, side)
+    # Not on the pool nor on the river: they have their own light. Only the rock's
+    # shadow falls on them.
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    px, py = (xx - w / 2) / 2, yy / 2 + GROUND_TOP - POOL[1]
+    near = np.where(py < 0, py * 0.5, py) / POOL_HALF[1]
+    in_pool = np.clip((1.04 - np.hypot(px / POOL_HALF[0], near)) * 14, 0, 1)
+    in_pool = np.maximum(in_pool, (np.abs(px) < 60) & (py > 0)) * (yy > (6408 - GROUND_TOP) * 2)
+    canvas[..., 3:] *= 1 - in_pool[..., None]
+    _lay(canvas, DARK, 0.6 * in_pool * np.clip(1 - (py + 34) / 22, 0, 1))
 
     kinds = stones(sheet)
     _put_stones(canvas, kinds, [
         # the banks of the stream
-        (3, 496, 112, 34, 0), (1, 482, 140, 62, 1), (0, 452, 150, 30, 0), (3, 470, 186, 48, 0), (2, 436, 214, 72, 0),
-        (0, 402, 226, 34, 1), (1, 452, 246, 44, 0), (3, 398, 262, 60, 1),
-        (2, 780, 104, 50, 1), (0, 806, 128, 28, 1), (3, 806, 168, 76, 1), (1, 846, 182, 36, 0), (0, 826, 212, 44, 0),
-        (2, 862, 238, 66, 1), (1, 832, 254, 40, 0), (0, 902, 250, 28, 0),
-        # the foot of the rock
-        (2, 240, 622, 52, 0), (3, 300, 668, 66, 0),
-        (0, 268, 690, 36, 1), (1, 356, 728, 46, 1), (2, 392, 742, 28, 0),
-        (3, 1078, 618, 58, 1), (1, 1112, 622, 36, 0), (0, 1024, 690, 60, 0),
-        (2, 1058, 706, 34, 1), (3, 950, 732, 44, 0), (1, 914, 744, 26, 0),
+        (3, 470, 112, 34, 0), (1, 440, 134, 62, 1), (0, 404, 146, 30, 0), (3, 384, 172, 48, 0), (2, 336, 200, 72, 0),
+        (0, 298, 214, 34, 1), (1, 284, 240, 50, 0), (3, 268, 272, 62, 1), (0, 300, 284, 32, 0),
+        (3, 290, 226, 70, 0), (2, 282, 258, 74, 1), (1, 996, 224, 60, 0), (3, 1002, 250, 70, 0),
+        (2, 808, 104, 50, 1), (0, 846, 124, 28, 1), (3, 884, 156, 76, 1), (1, 936, 182, 36, 0), (0, 960, 204, 44, 0),
+        (2, 994, 232, 66, 1), (1, 1000, 262, 44, 0), (0, 1022, 276, 32, 0),
+        # the foot of the rock, on both sides of the pool
+        (2, 206, 640, 64, 0), (3, 244, 662, 74, 0), (0, 218, 690, 40, 1), (1, 168, 652, 34, 1), (1, 262, 706, 40, 0),
+        (3, 1040, 658, 78, 1), (1, 1082, 640, 50, 0), (0, 1068, 682, 44, 0), (2, 1024, 704, 40, 1), (0, 1120, 652, 28, 0),
+        # loose ones
+        (0, 186, 804, 30, 0), (3, 330, 890, 44, 1), (1, 1088, 836, 34, 0), (2, 922, 906, 38, 1), (0, 958, 916, 22, 0),
     ])
     a = canvas.copy()
     a[..., 3] *= 255
-    # Nothing of it on the river or the wall's stones.
-    out_way = _hole(GROUND, [(574, 716), (706, 716), (706, 800), (574, 800)])
-    a[..., 3] *= 1 - out_way * 0.75
     return Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8))
 
 
 def pond_picture(deep):
-    """The water of that stream, 200 x 100 world px; it runs by trickle.gdshader."""
-    w, h = 440, 220
+    """The water of that stream, 370 x 110 world px; it runs by trickle.gdshader."""
+    w, h = 740, 220
     tile = np.array(deep.convert("RGB")).astype(np.float32)
-    rgb = np.tile(tile, (1, 2, 1))[:h, :w] * (0.8, 0.62, 0.56) * 0.72 + (14, 17, 15)
+    rgb = np.tile(tile, (1, 3, 1))[:h, :w] * (0.8, 0.62, 0.56) * 0.72 + (14, 17, 15)
     lines = nd.gaussian_filter(np.random.default_rng(51).normal(0, 1, (h, w)), (30, 6))
     lines /= np.abs(lines).max()
     rgb = rgb * (1 + 0.3 * lines)[..., None]
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    half = np.interp(np.arange(h), (0, 90, h), (112, 140, 188))[:, None]
+    half = np.interp(np.arange(h), (0, 90, h), (130, 236, 346))[:, None]
     side = half - np.abs(x - w / 2) + 9 * _noise((w, h), 12, 52) + 3 * _noise((w, h), 4, 53)
     foam = np.clip(1 - np.abs(side - 5) / 3.5, 0, 1) * np.clip(_noise((w, h), 7, 54) * 3 + 0.4, 0, 1)
     rgb = rgb * (1 - 0.6 * foam[..., None]) + np.array((158, 186, 178)) * 0.6 * foam[..., None]

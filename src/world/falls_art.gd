@@ -36,7 +36,27 @@ const WATER_SHORT: float = 14.0
 ## How far over that edge the foam ends: it stays inside the basin.
 const FOAM_SHORT: float = 5.0
 ## Where the trickles fall, from the middle, beside the door.
-const TRICKLES: Array[float] = [-56.0, 74.0, 98.0]
+const TRICKLES: Array[float] = [-56.0, 56.0, 76.0]
+## The boulder on the brink over the cell (user, 29 Dec 2026). The mill's water runs
+## over it; without that water it stands out and parts the river. Its foot is behind
+## the stones over the cell, where the floor of the next tier is solid already.
+const BOULDER: StringName = &"cliff_peak_3"
+const BOULDER_LINE: float = -129.0
+const BOULDER_SIZE: float = 1.45
+## It begins to show, and stands dry, with this little water running.
+const BOULDER_FLOW := Vector2(0.75, 0.15)
+## The river parts above the cell: two arms fall beside it and always run, so the
+## pool and the river have water while the middle is dry. How far they reach from
+## the middle, how wide they are, and the ground they sort by (they fall over
+## solid rock).
+const ARM_REACH: float = 170.0
+const ARM_WIDE: float = 86.0
+const ARM_LINE: float = 58.0
+## How far the rock over the cell pushes them aside, with the middle dry and running.
+const ARM_PUSH: float = 25.0
+const ARM_PUSH_WET: float = 8.0
+## Their share of the painted foam.
+const ARM_FOAM: float = 0.38
 ## The trickles come once this little water is left.
 const TRICKLE_FLOW: float = 0.35
 const DETAIL: float = 2.0
@@ -52,6 +72,10 @@ var pond: Sprite2D
 var water: Sprite2D
 var foam: Sprite2D
 var trickles: Array[Sprite2D] = []
+## Holds the boulder's picture.
+var boulder: Node2D
+var arms: Array[Sprite2D] = []
+var arm_foams: Array[Sprite2D] = []
 ## For the one behind the bars ([FallsVoice]).
 var figure: Node2D
 ## False once the cell is empty.
@@ -80,6 +104,15 @@ func _ready() -> void:
 	pond.position.y = top - POND_UP
 	rock = _picture(ROCK, top)
 	bars = [_picture(BARS_LEFT, top + BARS_LEFT_LINE), _picture(BARS, top + BARS_LINE)]
+	boulder = Node2D.new()
+	boulder.name = "Boulder"
+	boulder.position.y = BOULDER_LINE
+	boulder.scale = Vector2.ONE * BOULDER_SIZE
+	var stone := ActorSprite.new()
+	stone.set_art(BOULDER)
+	stone.flip_h = true
+	boulder.add_child(stone)
+	add_child(boulder)
 	figure = Node2D.new()
 	figure.name = "Figure"
 	figure.position.y = top + FIGURE_LINE
@@ -92,11 +125,33 @@ func _ready() -> void:
 		var one: Sprite2D = _sheet("trickles", Vector2.ZERO,
 			Vector2(TRICKLES[i], top + TRICKLE_LINE), top + TRICKLE_LINE, TRICKLE_SHADER, i)
 		trickles.append(one)
+	for right: bool in [false, true]:
+		_add_arm(right, foot)
 	refresh()
 
 
 func _process(_delta: float) -> void:
 	refresh()
+
+
+func _add_arm(right: bool, foot: float) -> void:
+	var side: float = 1.0 if right else -1.0
+	var at := Vector2(side * (ARM_REACH - ARM_WIDE / 2.0), foot - WATER_SHORT)
+	var arm: Sprite2D = _sheet("sheet", Vector2(ARM_WIDE, falls.size.y + WATER_UP - WATER_SHORT),
+		at, ARM_LINE, WATER_SHADER)
+	arm.name = "ArmRight" if right else "ArmLeft"
+	arms.append(arm)
+	var wide: float = foam.texture.get_width() / DETAIL if foam.texture != null else 0.0
+	var spray: Sprite2D = _sheet("foam", Vector2(wide * ARM_FOAM, foam.texture.get_height() / DETAIL if foam.texture != null else 1.0),
+		Vector2(side * (wide / 2.0 + 58.0 - wide * ARM_FOAM / 2.0), foot - FOAM_SHORT), ARM_LINE + 0.5, WATER_SHADER)
+	spray.name = "FoamRight" if right else "FoamLeft"
+	arm_foams.append(spray)
+	for part: Sprite2D in [arm, spray]:
+		var mat: ShaderMaterial = part.material as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter(&"arm", side)
+			mat.set_shader_parameter(&"sheet", Vector2(falls.size.x, float(part.texture.get_height()) / DETAIL))
+			mat.set_shader_parameter(&"share", ARM_FOAM)
 
 
 ## True while the pictures replace the placeholder.
@@ -123,6 +178,11 @@ func refresh() -> void:
 	if not _painted:
 		return
 	var flow: float = falls.flow
+	var region: Region = Region.of(falls)
+	var river: RiverArt = region.get_node_or_null(^"Rivers") as RiverArt if region != null else null
+	if river != null:
+		river.set_falls_flow(flow)
+	(pond.material as ShaderMaterial).set_shader_parameter(&"middle_dry", 1.0 - flow)
 	water.visible = flow > 0.0
 	foam.visible = flow > 0.0
 	var dry: float = FallsCurtain.LEDGE_WIDTH if falls.ledge_open() else 0.0
@@ -167,6 +227,14 @@ func hides_a_hero() -> bool:
 	return _heroes().any(func(p: Vector2) -> bool: return p.y < top and _hero_rect(p).intersects(area))
 
 
+## True while a hero of any player stands behind the boulder.
+func boulder_hides_a_hero() -> bool:
+	var size := Vector2(150.0, 92.0)
+	var area := Rect2(boulder.global_position - Vector2(size.x / 2.0, size.y), size)
+	return _heroes().any(func(p: Vector2) -> bool:
+		return p.y < boulder.global_position.y and _hero_rect(p).intersects(area))
+
+
 ## True while a hero of any player is in the alcove, behind the water.
 func water_hides_a_hero() -> bool:
 	var area := Rect2(falls.global_position - falls.size / 2.0, falls.size)
@@ -179,8 +247,16 @@ func _fade() -> void:
 	# Rock and water lie over each other: together they let through as much as
 	# one house does. The stone over the bars is on the rock's picture too.
 	var each: float = 1.0 - sqrt(1.0 - alpha) if falls.flow > 0.0 else alpha
+	var bare: float = smoothstep(BOULDER_FLOW.x, BOULDER_FLOW.y, falls.flow)
+	boulder.visible = bare > 0.0
+	boulder.modulate.a = bare * (alpha if boulder_hides_a_hero() else 1.0)
 	_above(rock, each if behind else 1.0)
 	_above(water, each if behind else 1.0)
+	for arm: Sprite2D in arms:
+		# Beside the running middle they close up with it.
+		(arm.material as ShaderMaterial).set_shader_parameter(&"push",
+			ARM_PUSH if arm == arms[0] and falls.ledge_open() else lerpf(ARM_PUSH, ARM_PUSH_WET, falls.flow))
+		_above(arm, each if behind else 1.0)
 	figure.visible = occupied and not behind
 	for piece: ActorSprite in bars:
 		_above(piece, 0.0 if behind else 1.0)

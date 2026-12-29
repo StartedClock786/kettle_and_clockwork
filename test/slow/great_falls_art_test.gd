@@ -176,3 +176,63 @@ func test_the_little_fall_on_the_wall_is_painted_and_makes_way() -> void:
 	ArtCatalog.set_placeholders(true)
 	fall._process(0.0)
 	assert_bool(fall.is_painted()).is_false()
+
+
+## The river parts above the cell: its two arms always fall into the pool, so it
+## never stands there without a source while the middle is dry (user, 29 Dec 2026).
+func test_the_arms_and_the_pool_keep_their_water_when_the_middle_stops() -> void:
+	for stopped: bool in [false, true]:
+		var falls: FallsCurtain = _load(stopped, false)
+		falls.art.refresh()
+		var river: RiverArt = _router.current_region().get_node("Rivers") as RiverArt
+		assert_float((river.material as ShaderMaterial).get_shader_parameter(&"falls_flow")) \
+			.is_equal(0.0 if stopped else 1.0)
+		assert_bool(falls.art.water.visible).is_equal(not stopped)
+		assert_int(falls.art.arms.size()).is_equal(2)
+		for arm: Sprite2D in falls.art.arms + falls.art.arm_foams:
+			assert_bool(arm.is_visible_in_tree()).is_true()
+			assert_float(arm.modulate.a).is_equal(1.0)
+		# They fall beside the way into the cell, onto solid rock, and into the pool.
+		for x: float in [-138.0, 138.0]:
+			var foot: Vector2 = falls.global_position + Vector2(x, 0)
+			assert_bool(FallsCurtain.FLANKS.any(func(r: Rect2) -> bool: return r.has_point(Vector2(x, 0)))).is_true()
+			assert_float(RiverCourse.inside(Vector2(foot.x, 6455))).is_greater(0.0)
+		for at: Vector2 in [Vector2(3200, 6490), Vector2(3090, 6470), Vector2(3200, 6560), Vector2(3400, 6760)]:
+			assert_bool(river.is_wet(at)).override_failure_message(str(at)).is_true()
+		# The ground beside it stays dry, also where the Miller comes to stand.
+		for at: Vector2 in [Vector2(3060, 6540), Vector2(2990, 6480), Vector2(3410, 6480), Vector2(3320, 6550)]:
+			assert_bool(river.is_wet(at)).override_failure_message(str(at)).is_false()
+
+
+## The boulder shows only when the mill's water no longer covers it, and makes way
+## for a hero behind it.
+func test_the_boulder_that_parts_the_river_shows_when_the_wheel_stops() -> void:
+	var falls: FallsCurtain = _load(false, false)
+	falls.art.refresh()
+	assert_bool(falls.art.boulder.visible).is_false()
+	_gs.data.set_flag(FallsCurtain.STOPPED_FLAG, true)
+	falls.step(FallsCurtain.CHANGE_TIME / 2.0)
+	falls.art.refresh()
+	assert_float(falls.art.boulder.modulate.a).is_between(0.1, 0.9)
+	falls.step(FallsCurtain.CHANGE_TIME)
+	_hero_at(Vector2(3060, 6600))
+	falls.art.refresh()
+	assert_float(falls.art.boulder.modulate.a).is_equal(1.0)
+	# It stands on floor that is solid anyway.
+	assert_bool(_router.current_region().is_floor(Vector2i(falls.art.boulder.global_position / 32.0))).is_false()
+	_hero_at(Vector2(3180, 6200))
+	falls.art.refresh()
+	assert_float(falls.art.boulder.modulate.a).is_equal_approx(Tuning.art.behind_alpha, 0.001)
+
+
+## The wooden quay ends on both sides of the falls, on the same line on the ground
+## and in the picture of its ends.
+func test_the_quay_ends_beside_the_falls_on_natural_ground() -> void:
+	_load(false, false)
+	var ground: GroundArt = _router.current_region().get_node("WharfArt") as GroundArt
+	var planks: int = int(ArtCatalog.tiles[&"planks"]["row"])
+	var is_planks := func(x: int) -> bool: return ground.get_cell_atlas_coords(Vector2i(x, 201)).y in range(planks, planks + ArtCatalog.tile_size(ArtCatalog.tiles[&"planks"]).y)
+	assert_bool(is_planks.call(2911 / 32)).is_true()
+	assert_bool(is_planks.call(2912 / 32)).is_false()
+	assert_bool(is_planks.call(3487 / 32)).is_false()
+	assert_bool(is_planks.call(3488 / 32)).is_true()

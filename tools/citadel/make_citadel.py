@@ -160,11 +160,15 @@ def tiles_px(x, y, w, h):
 WHARF_LANDING = tiles_px(5760 - 560, 7600 - 160, 1120, 320)
 # On whole mud pictures (3 x 3 tiles), so the mud can fade into it.
 WET_MUD = (45, 228, 33, WHARF_SEA_WALL_ROW - 228)
+# The quay ends on both sides of the great falls (user, 29 Dec 2026): first tile
+# and tiles of the natural ground between. falls_art.py QUAY_ENDS paints its ends.
+FALLS_GROUND = (91, 18)
 WHARF_GROUND = [
     ("mud", (WALKABLE[0][0], WALKABLE[0][1], RIVER_X0 - WALKABLE[0][0], WALKABLE[0][3])),
     ("mud", (360, BRIDGE_ROWS[0], 20, BRIDGE_ROWS[1])),
     ("wet_mud", WET_MUD),
     ("planks", (WALKABLE[0][0], 197, RIVER_X0 - WALKABLE[0][0], 8)),
+    ("mud", (FALLS_GROUND[0], 197, FALLS_GROUND[1], 9)),
     ("steps", (STAIR_TILES[0], 200, STAIR_TILES[1], 253 - 200)),
     ("stone", WHARF_LANDING),
     # The rivers lie over the mud (RIVER_AREAS).
@@ -226,7 +230,7 @@ def raise_cliff(lay):
 WHARF_EDGES = (
     [("sea_wall", r) for r in between(_WEST, RIVER_X0, WHARF_SEA_WALL_ROW, [STAIR_TILES])]
     + [("cliff_west", (_WEST - 1, 196, 1, WHARF_SEA_WALL_ROW + 1 - 196))]
-    + [("quay_edge", r) for r in between(_WEST, RIVER_X0, 205, [(99, 2), STAIR_TILES])]
+    + [("quay_edge", r) for r in between(_WEST, RIVER_X0, 205, [FALLS_GROUND, STAIR_TILES])]
     + [("kerb", r) for r in between(WHARF_LANDING[0], WHARF_LANDING[0] + WHARF_LANDING[2], _LAND_END, [STAIR_TILES])]
     + [("mud_from_north", (WET_MUD[0], WET_MUD[1], WET_MUD[2], 1)),
        ("mud_from_west", (WET_MUD[0], WET_MUD[1] + 1, 1, WET_MUD[3] - 1)),
@@ -237,9 +241,9 @@ WHARF_EDGES = (
 BRIDGE_SIDES = {"West": (5608, -1), "East": (5912, 1)}
 BRIDGE_POST_LINES = (6692, 6818)
 BRIDGE_POSTS = [(x, y) for y in BRIDGE_POST_LINES for x, _ in BRIDGE_SIDES.values()]
-# What the river shader draws on (px): the channel from the falls, the shallow
+# What the river shader draws on (px): the falls' pool and the channel from it, the shallow
 # river, the east river. The shader holds their course; it does not overlap.
-RIVER_AREAS = [(3080, 6304, 240, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
+RIVER_AREAS = [(2960, 6304, 480, 336), (3080, 6640, 7720, 240), (10800, 6304, 720, 1792)]
 # Driftwood 0, lilies 1, flotsam 2, weed 3. Never by the bridge or the falls.
 # Driftwood and flotsam only start here: they drift downriver (RiverDrift).
 RIVER_THINGS = [(3420, 6790, 3), (3600, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
@@ -2164,7 +2168,7 @@ def write_citadel(lay):
     # Over the districts' tints: Baker's Row's would redden it.
     runs, x = [], _WEST * TILE
     for x0, x1 in sorted([(gate_x(g) - g[4], gate_x(g) + g[4]) for g in CLIFF_GATES]
-                         + [(FALLS_CURTAIN[0] - 112, FALLS_CURTAIN[0] + 112)]) + [(RIVER_X0 * TILE + 6, 0)]:
+                         + [(FALLS_CURTAIN[0] - 176, FALLS_CURTAIN[0] + 176)]) + [(RIVER_X0 * TILE + 6, 0)]:
         runs.append((x, x0))
         x = x1
     sc.node("Cliff", "Node2D", ".", [("z_index", "-1"), ("position", vec((0, CLIFF_TOP))),
