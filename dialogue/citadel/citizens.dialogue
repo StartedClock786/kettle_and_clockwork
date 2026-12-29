@@ -39,6 +39,13 @@ elif active_hero == "vampire"
 ~ citadel_citizen_03
 # The eel lady's news (Eel Lady Plan section 5) is the same here and in
 # citadel_interiors.dialogue. All of it is a draft, open to veto.
+if eel_news("house")
+	if eel_helped()
+		Eel-Monger: New roof. Your brass is up there somewhere, holding off the rain.
+	else
+		Eel-Monger: Roof's mended. I kept the bowl under it. Habit.
+	do set_flag("eel_house_told")
+	do set_flag("eel_net_told")
 if eel_news("net")
 	if eel_helped()
 		Eel-Monger: That net? Half of it's yours. The half with the holes.
@@ -208,6 +215,11 @@ elif active_hero == "vampire"
 	Vampire: There was a coronation. I missed it. And the next.
 => END
 
+# Beside the eel lady's door (stage 3). A draft, open to veto.
+~ citadel_citizen_10_visit
+Queuer: It's a real queue. I'm in it. I could cry.
+=> END
+
 ~ citadel_citizen_11
 if boss_beaten()
 	Market Shopper: The Row's quiet without the knocking.
@@ -222,6 +234,11 @@ elif active_hero == "gunslinger"
 elif active_hero == "vampire"
 	Market Shopper: The tomatoes are very red today, sir. Just a suggestion.
 	Vampire: I have been fooled by tomatoes before.
+=> END
+
+# Beside the eel lady's door (stage 3). A draft, open to veto.
+~ citadel_citizen_11_visit
+Market Shopper: I came for eels. I have eels. I don't know what to do with my face.
 => END
 
 ~ citadel_citizen_12

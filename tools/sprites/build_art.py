@@ -68,7 +68,7 @@ def bridge_post(sheet):
 
 def build(here, assets, out):
     """Makes everything first and copies only when all of it worked."""
-    characters = json.loads((here / "sprites.json").read_text())["characters"]
+    characters = sprite_cleanup.drawn(json.loads((here / "sprites.json").read_text())["characters"], here)
     needed = [here / s["file"] for c in characters for s in c["sheets"]]
     ground = here / "wharf_ground.json"
     if ground.exists():
@@ -94,6 +94,7 @@ def build(here, assets, out):
     rivers.update(water)
 
     states = eel_lady_art.build(out / "people")
+    states.update(house_kit.states(here / "houses.json"))
 
     for char in characters:
         name, folder = char["name"], char.get("folder", "")

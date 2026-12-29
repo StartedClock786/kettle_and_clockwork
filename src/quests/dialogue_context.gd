@@ -129,12 +129,16 @@ func owns(good_id: String, region_id: String = "citadel") -> bool:
 
 
 ## News of the eel lady's ([EelLady]) that she has not told yet: "net" (she has
-## one now) or "licence" (it was paid for her). Her line raises the flag that
-## goes with it, so she says it once.
+## one now), "house" (it is mended) or "licence" (it was paid for her). Her
+## line raises the flag that goes with it, so she says it once. Of the net and
+## the house she tells only the newest: with the house she raises both flags.
 func eel_news(what: String) -> bool:
 	match what:
 		"net":
-			return data.eel_lady.has_net() and not data.flag(EelLady.NET_TOLD)
+			return data.eel_lady.has_net() and not data.eel_lady.is_known() \
+					and not data.flag(EelLady.NET_TOLD)
+		"house":
+			return data.eel_lady.is_known() and not data.flag(EelLady.HOUSE_TOLD)
 		"licence":
 			return data.eel_lady.licence and not data.flag(EelLady.LICENCE_TOLD)
 	return false

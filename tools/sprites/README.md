@@ -21,7 +21,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   or listed in `"unused"` are not copied. For walks, `"align": true` keeps the
   body from jittering sideways and `"order"` changes the pictures' order;
   `"anchor"` says where a picture stands when its lowest part is not its feet
-  (the Heavy's hammer, the Digger's hole).
+  (the Heavy's hammer, the Digger's hole). `"waiting": true` leaves a figure out
+  until its sheet is in `source/`: it is wired in already, so put the sheet
+  there (repaired by `people_steps.py` if need be), run `build_art.py`, import,
+  and take its name out of `ArtCatalog.WAITING`.
 - `hero_poses.py`: puts the heroes' missing poses (the Gunslinger's shots up and
   down and his dashes, the Vampire's dashes up and down) and fixed walks together
   from the user's sheets, and writes them to `source/` as `gunslinger_moves.png`,

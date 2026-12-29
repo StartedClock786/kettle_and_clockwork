@@ -239,3 +239,71 @@ func test_after_a_fright_it_rejoins_its_round_where_that_is_nearest() -> void:
 	b.step(pos, b.calm_time + 0.1)
 	assert_bool(b.is_scattering()).is_false()
 	assert_int(b.target_index).is_equal(2)
+
+
+# --- a round through two districts ---
+
+const HOME := Rect2(0, 0, 1000, 400)
+const ACROSS := Rect2(0, 400, 1000, 600)
+
+
+## Home round 0 to 1, the way across down at x 300 and up at x 380, and a visit
+## at (800, 500), stop 5.
+func _visitor() -> CitizenBrain:
+	var b := CitizenBrain.new(HOME, [Vector2(600, 100), Vector2(600, 200), Vector2(300, 200),
+		Vector2(300, 600), Vector2(800, 600), Vector2(800, 500), Vector2(800, 600), Vector2(380, 600),
+		Vector2(380, 100)] as Array[Vector2], 0, ACROSS)
+	b.pauses = [1.0, 1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0]
+	b.visit_stop = 5
+	return b
+
+
+func test_only_a_marked_round_keeps_its_waypoints_in_a_second_district() -> void:
+	assert_vector(_visitor().waypoints[5]).is_equal(Vector2(800, 500))
+	var bound := CitizenBrain.new(HOME, [Vector2(300, 600)] as Array[Vector2])
+	assert_vector(bound.waypoints[0]).is_equal(Vector2(300, 400))
+	# Running, it stays in one of the two.
+	assert_vector(_visitor().clamp_point(Vector2(1100, 700))).is_equal(Vector2(1000, 700))
+	assert_vector(_visitor().clamp_point(Vector2(-5, 100))).is_equal(Vector2(0, 100))
+
+
+func test_after_a_fright_it_goes_on_on_the_side_it_is_on() -> void:
+	# [where, was at the stop already] -> the stop it goes on to.
+	for want: Array in [
+			[Vector2(310, 500), false, 3],  # on the way across: on down
+			[Vector2(390, 300), true, 8],   # on the way across: on up
+			[Vector2(500, 390), false, 2],  # home, beside it: first to where it begins
+			[Vector2(800, 390), false, 1],  # just above the stop, with the wall between
+			[Vector2(800, 410), false, 5],
+			[Vector2(500, 420), true, 7],   # across, beside it
+			[Vector2(800, 520), true, 6],
+			[Vector2(610, 90), true, 0]]:
+		var b := _visitor()
+		b.visited = want[1]
+		b.alarm(want[0])
+		assert_int(b.rejoin_target(want[0])).override_failure_message(str(want)).is_equal(want[2])
+
+
+func test_stopped_on_its_way_it_never_heads_for_the_other_side() -> void:
+	for at: Vector2 in [Vector2(900, 380), Vector2(900, 420)]:
+		var b := _visitor()
+		for i: int in b.waypoints.size():
+			b.resume(i, false, 0.0)
+			# It cannot move an inch.
+			for tick: int in int(1.2 / DT):
+				b.step(at, DT)
+			if b.target_index != i:
+				assert_bool(ACROSS.has_point(b.waypoints[b.target_index])).is_equal(ACROSS.has_point(at))
+
+
+func test_it_goes_there_every_time_round() -> void:
+	var b := _visitor()
+	var pos: Vector2 = b.waypoints[0]
+	var visits: int = 0
+	for i: int in int(130.0 / DT):
+		var was: bool = b.is_pausing()
+		pos += b.step(pos, DT)
+		if b.is_pausing() and not was and b.target_index == b.visit_stop:
+			visits += 1
+			assert_bool(b.visited).is_false()
+	assert_int(visits).is_equal(2)

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Eel Lady Plan part 2, the pure half: her points and stages ([EelLady]), the
+## Eel Lady Plan parts 2 and 3, the pure half: her points and stages ([EelLady]), the
 ## save that keeps them, her two shop rows, and the round with the net
 ## ([FishCatch]). Play is in test/slow/eel_lady_stages_test.gd.
 
@@ -29,6 +29,44 @@ func _rests_to_stage_2(her: EelLady, buys: bool) -> int:
 func test_three_rests_alone_and_two_with_eels_before_each() -> void:
 	assert_int(_rests_to_stage_2(EelLady.new(), false)).is_equal(3)
 	assert_int(_rests_to_stage_2(EelLady.new(), true)).is_equal(2)
+
+
+func test_stage_3_after_six_rests_alone_and_four_with_eels() -> void:
+	for buys: bool in [false, true]:
+		var her := EelLady.new()
+		var stages: Array[int] = []
+		for n: int in 4 if buys else 6:
+			assert_bool(her.is_known()).is_false()
+			if buys:
+				her.buy_eels()
+			her.rest(e)
+			stages.append(her.stage)
+		assert_array(stages).is_equal(([1, 2, 2, 3] if buys else [1, 1, 2, 2, 2, 3]) as Array[int])
+		assert_bool(her.is_known()).is_true()
+
+
+## A save from before part 3: stage 2, six points saved up, any number of rests
+## at the last stage there was. Not a rest earlier than two.
+func test_a_save_waiting_at_stage_2_moves_up_at_the_next_rest() -> void:
+	var data := SaveData.new()
+	data.eel_lady.stage = 2
+	data.eel_lady.points = 6
+	data.eel_lady.rests = 4
+	var text: String = SaveCodec.encode(data)
+	var her: EelLady = SaveCodec.decode(text).data.eel_lady
+	assert_bool(her.rest(e)).is_true()
+	assert_array([her.stage, her.points, her.rests]).is_equal([3, 2, 0])
+	her = SaveCodec.decode(text).data.eel_lady
+	her.rests = 0
+	assert_bool(her.rest(e)).is_false()
+	assert_bool(her.rest(e)).is_true()
+
+
+## She fishes and sells at stage 3 as at stage 2.
+func test_stage_3_keeps_the_net() -> void:
+	var her := EelLady.new()
+	her.stage = 3
+	assert_bool(her.has_net()).is_true()
 
 
 func test_the_licence_saves_a_rest_and_counts_once() -> void:
@@ -93,18 +131,20 @@ func test_every_number_is_tunable() -> void:
 
 func test_the_save_keeps_everything_about_her() -> void:
 	var data := SaveData.new()
-	data.eel_lady.stage = 2
+	data.eel_lady.stage = 3
 	data.eel_lady.points = 4
 	data.eel_lady.rests = 1
 	data.eel_lady.buy_eels()
 	data.eel_lady.licence = true
 	data.set_flag(EelLady.NET_TOLD, true)
+	data.set_flag(EelLady.HOUSE_TOLD, true)
 	var r: SaveDecodeResult = SaveCodec.decode(SaveCodec.encode(data))
 	assert_int(r.file_version).is_equal(5)
 	var her: EelLady = r.data.eel_lady
 	assert_array([her.stage, her.points, her.rests, her.bought, her.purchases, her.licence]) \
-		.is_equal([2, 4, 1, true, 1, true])
+		.is_equal([3, 4, 1, true, 1, true])
 	assert_bool(r.data.flag(EelLady.NET_TOLD)).is_true()
+	assert_bool(r.data.flag(EelLady.HOUSE_TOLD)).is_true()
 	assert_dict(SaveCodec.to_dict(r.data)).is_equal(SaveCodec.to_dict(data))
 
 
@@ -133,7 +173,7 @@ func test_old_saves_load_and_start_at_stage_1() -> void:
 func test_bad_values_are_clamped() -> void:
 	var her: EelLady = SaveCodec.decode(JSON.stringify({"version": 5,
 		"eel_lady": {"stage": 9, "points": -3, "rests": "x", "licence": 1}})).data.eel_lady
-	assert_array([her.stage, her.points, her.rests, her.licence]).is_equal([2, 0, 0, false])
+	assert_array([her.stage, her.points, her.rests, her.licence]).is_equal([3, 0, 0, false])
 	assert_int(SaveCodec.decode("{\"version\": 5, \"eel_lady\": 7}").data.eel_lady.stage).is_equal(1)
 
 

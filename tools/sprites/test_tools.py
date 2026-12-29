@@ -236,6 +236,20 @@ class Houses(unittest.TestCase):
                 left, right = house_kit.ridge(roof[:, x - 12:x - 4]), house_kit.ridge(roof[:, x + 4:x + 12])
                 self.assertLessEqual(abs(left - right), 2, (name, x))
 
+    def test_a_house_in_another_state_has_its_size_and_its_door(self):
+        kit = house_kit.Kit()
+        states = house_kit.states()
+        self.assertEqual(list(states["eel_mongers_shack_front"]), ["mended"])
+        for name, house in kit.cfg["houses"].items():
+            if "of" not in house:
+                continue
+            plain = kit.cfg["houses"][house["of"][0]]
+            self.assertEqual(kit.size(name), kit.size(house["of"][0]))
+            self.assertEqual(house["walls"], plain["walls"])
+            door = lambda h: [p for p in h["on"] if p[0].startswith("door")]
+            self.assertEqual(door(house), door(plain))
+            self.assertFalse(np.array_equal(np.asarray(kit.build(name)), np.asarray(kit.build(house["of"][0]))))
+
     def test_the_doors_are_as_tall_as_the_brute(self):
         # He is 91 world px tall; one picture px is half a world px.
         kit = house_kit.Kit()
@@ -332,6 +346,16 @@ class BuildArt(unittest.TestCase):
                     self.assertEqual(a.size, b.size, p.name)
                     d = np.abs(np.asarray(a).astype(int) - np.asarray(b).astype(int))
                     self.assertLess(d.mean(), 0.5, p.name)
+
+    def test_a_waiting_sheet_is_left_out_until_it_is_there(self):
+        characters = json.loads((HERE / "sprites.json").read_text())["characters"]
+        waiting = [c["name"] for c in characters if c.get("waiting")]
+        self.assertEqual(waiting, ["citizen_queuer", "citizen_market_shopper"])
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "source").mkdir()
+            (Path(tmp) / "source" / "citizen_queuer.png").touch()
+            left = [c["name"] for c in sprite_cleanup.drawn([c for c in characters if c.get("waiting")], tmp)]
+            self.assertEqual(left, ["citizen_queuer"])
 
     def test_a_missing_image_stops_it_before_anything_is_written(self):
         with tempfile.TemporaryDirectory() as tmp:

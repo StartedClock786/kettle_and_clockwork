@@ -169,9 +169,10 @@ func test_it_can_be_talked_to_from_wherever_the_prompt_shows() -> void:
 
 func test_everybody_says_another_line_to_each_hero() -> void:
 	var res: DialogueResource = load(CitizenTalk.DIALOGUE) as DialogueResource
-	assert_int(res.titles.size()).is_equal(45)
+	var people: Array = res.titles.keys().filter(func(t: String) -> bool: return not t.ends_with(CitizenTalk.VISIT))
+	assert_int(people.size()).is_equal(45)
 	var greetings: Dictionary = {}
-	for title: String in res.titles:
+	for title: String in people:
 		var seen: Array[String] = []
 		for beaten: bool in [false, true]:
 			for hero: String in HEROES:
@@ -187,6 +188,22 @@ func test_everybody_says_another_line_to_each_hero() -> void:
 					seen.append(said[1].text)
 				greetings[said[0].text] = true
 	assert_int(greetings.size()).is_equal(90)
+
+
+## Beside the eel lady's door the two customers say one line, the same to every
+## hero (Eel Lady Plan, part 3).
+func test_the_eel_ladys_customers_have_a_line_for_her_door() -> void:
+	var res: DialogueResource = load(CitizenTalk.DIALOGUE) as DialogueResource
+	var lines: Dictionary = {
+		"citadel_citizen_10_visit": "It's a real queue. I'm in it. I could cry.",
+		"citadel_citizen_11_visit": "I came for eels. I have eels. I don't know what to do with my face."}
+	assert_array(res.titles.keys().filter(func(t: String) -> bool: return t.ends_with(CitizenTalk.VISIT))) \
+		.contains_exactly_in_any_order(lines.keys())
+	for title: String in lines:
+		for hero: String in HEROES:
+			var said: Array[DialogueLine] = await _run(res, title, DialogueContext.make(hero, SaveData.new()))
+			assert_int(said.size()).is_equal(1)
+			assert_str(said[0].text).is_equal(lines[title])
 
 
 func _run(res: DialogueResource, title: String, ctx: DialogueContext) -> Array[DialogueLine]:

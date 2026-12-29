@@ -62,6 +62,13 @@
       "on": [["door_patched", 150, 0, 70], ["window_crooked", 62, 34, 38], ["eels", 236, 32, 66],
              ["stovepipe", 246, 120, 26, "above"]]
     },
+    "eel_mongers_shack_mended": {
+      "of": ["eel_mongers_shack", "mended"],
+      "walls": [["junk_left", "junk", "junk_right"]],
+      "roof": ["tin_right~", "tin", "tin_right"],
+      "on": [["door_patched", 150, 0, 70], ["window_crooked", 62, 34, 38], ["window_crooked", 214, 34, 38, "flip"], ["eels", 258, 30, 46],
+             ["sign", 150, 92, 56, "above"], ["stovepipe", 246, 120, 26, "above"]]
+    },
     "knot_exactly": {
       "walls": [["plaster_left", "plaster", "plaster_right"]],
       "roof": ["slate_left", "slate", "slate_left~"],
