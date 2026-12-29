@@ -3,6 +3,8 @@ extends RefCounted
 ## The fish in the Wharf's rivers (29 Dec 2026): eels, roach in little groups
 ## and trout, up and down the shallow river, and a few in the deep east river.
 ## Each keeps to its own stretch and darts away from whoever wades close.
+## A fish always swims where its nose points: it never slides backwards, and to
+## go the other way it slows down and swims a bow.
 ##
 ## The eel lady catches these very fish: she calls one ([method call_fish]), it
 ## swims to her hands ([method lure]) and leaves the water when she has it
@@ -23,12 +25,18 @@ class Fish:
 	var at: Vector2
 	var angle: float = 0.0
 	var speed: float = 0.0
+	## How fast it is turning (radians a second).
+	var spin: float = 0.0
+	## How big it is for its kind: 1 is the size it is painted.
+	var size: float = 1.0
 	## Which way along the river it swims, and how far from its middle.
 	var way: float = 1.0
 	var side: float = 0.0
 	## Seconds until it makes up its mind again, and of fright left.
 	var mind: float = 0.0
 	var fright: float = 0.0
+	## Seconds after a fright in which it glides out and does not turn back yet.
+	var wary: float = 0.0
 	## Swims with this one, so far beside it.
 	var leader: Fish = null
 	var beside: Vector2
@@ -58,11 +66,22 @@ const ASIDE: float = 13.0
 const PACE: Dictionary[StringName, float] = {
 	FishCatch.EEL: 20.0, FishCatch.ROACH: 27.0, FishCatch.TROUT: 32.0,
 }
+## The smallest and the biggest of each kind, 1 being as painted. Most are in
+## between; a really big one is rare.
+const SIZES: Dictionary[StringName, Vector2] = {
+	FishCatch.EEL: Vector2(0.75, 1.2), FishCatch.ROACH: Vector2(0.8, 1.45),
+	FishCatch.TROUT: Vector2(0.75, 1.3),
+}
 ## Back to its own stretch, and in fright.
 const HOMEWARD: float = 60.0
 const DART: float = 170.0
 const DART_TIME: float = 0.9
 const FEAR: float = 62.0
+## After a fright: the share of its speed it loses per second while it glides
+## out, and how long it keeps away before it thinks of turning back.
+const GLIDE: float = 1.5
+const WARY_MIN: float = 2.5
+const WARY_MAX: float = 5.5
 ## To the eel lady: between these, so that it is there when she wants it.
 const LURED_MIN: float = 40.0
 const LURED_MAX: float = 150.0
@@ -71,7 +90,14 @@ const THERE: float = 6.0
 const AWAKE: float = 950.0
 ## No player sees this far: half a screen is 480 px.
 const UNSEEN: float = 760.0
-const TURN: float = 3.2
+## Turning, in radians a second: calm, on the way to the eel lady, in fright.
+const TURN: float = 1.9
+const TURN_LURED: float = 6.0
+const TURN_FRIGHT: float = 11.0
+## Turning round, it keeps this share of its pace.
+const BOW: float = 0.4
+## No fish's middle comes farther from the middle of the shallow river.
+const EDGE: float = 24.0
 
 static var _middles := PackedFloat32Array()
 
@@ -103,6 +129,7 @@ func _settle(s: Vector4i, lane: float) -> void:
 			f.home = float(s.x)
 			f.lane = lane
 			f.beat = dice.randf() * 4.0
+			f.size = _roll_size(f.kind)
 			_decide(f)
 			if f.kind == FishCatch.ROACH and first != null:
 				f.leader = first
@@ -144,6 +171,7 @@ func call_fish(kind: StringName, to: Vector2) -> Fish:
 	if best != null:
 		best.called = true
 		best.fright = 0.0
+		best.wary = 0.0
 	return best
 
 
@@ -159,9 +187,11 @@ func lure(f: Fish, to: Vector2, time: float, delta: float) -> bool:
 	if absf(to.x - f.at.x) > 70.0:
 		goal = _spot(f, f.at.x + 50.0 * signf(to.x - f.at.x))
 	f.speed = move_toward(f.speed, clampf(far / maxf(time, 0.4), LURED_MIN, LURED_MAX), 260.0 * delta)
-	var before: Vector2 = f.at
-	f.at = f.at.move_toward(goal, f.speed * delta)
-	_turn(f, f.at - before, delta * 1.6)
+	var off: float = _steer(f, goal, TURN_LURED, delta)
+	if far > 30.0:
+		f.at += Vector2.from_angle(f.angle) * f.speed * maxf(cos(off), 0.15) * delta
+	else:
+		f.at = f.at.move_toward(to, f.speed * delta)
 	f.beat += delta * _beats(f)
 	return f.at.distance_to(to) <= THERE
 
@@ -177,6 +207,9 @@ func release(f: Fish, from: Vector2) -> void:
 func take(f: Fish, heroes: Array[Vector2]) -> void:
 	f.called = false
 	f.fright = 0.0
+	f.wary = 0.0
+	f.spin = 0.0
+	f.size = _roll_size(f.kind)
 	f.speed = PACE[f.kind]
 	_decide(f)
 	f.at = _spot(f, _unseen(f, heroes))
@@ -209,6 +242,7 @@ func _frighten(f: Fish, from: Vector2) -> void:
 		var away: float = (f.at - from).y if f.lane != 0.0 else (f.at - from).x
 		f.way = 1.0 if away >= 0.0 else -1.0
 	f.fright = DART_TIME
+	f.wary = dice.randf_range(WARY_MIN, WARY_MAX)
 
 
 func _swim(f: Fish, delta: float) -> void:
@@ -218,15 +252,16 @@ func _swim(f: Fish, delta: float) -> void:
 	if f.fright > 0.0:
 		f.fright -= delta
 		pace = DART
-	elif f.leader != null and not f.leader.called and f.leader.fright <= 0.0 \
-			and f.at.distance_to(f.leader.at) < 150.0:
-		var goal: Vector2 = _beside(f)
-		var far: float = f.at.distance_to(goal)
-		f.way = f.leader.way
-		_go(f, goal, minf(far * 1.2, pace * 1.9), delta)
+	elif f.wary > 0.0:
+		# The fright is over: on the same way, slower and slower.
+		f.wary -= delta
+		pace *= 0.6
+	elif _follows(f):
+		_keep_up(f, delta)
 		return
 	elif absf(s - f.home) > ROAM:
 		f.way = signf(f.home - s)
+		f.mind = maxf(f.mind, 3.0)  # not back again as soon as it is home
 		pace = maxf(pace, HOMEWARD if absf(s - f.home) > ROAM * 1.3 else pace)
 	elif f.mind <= 0.0:
 		_decide(f)
@@ -235,26 +270,74 @@ func _swim(f: Fish, delta: float) -> void:
 	elif s >= _last(f):
 		f.way = -1.0
 	# Now and then it rests, its head against the current, as fish do.
-	if f.fright <= 0.0 and f.way < 0.0 and f.mind < 3.0:
+	if f.fright <= 0.0 and f.wary <= 0.0 and f.way < 0.0 and f.mind < 3.0:
 		pace *= 0.3
-	_go(f, _spot(f, s + 34.0 * f.way), pace, delta)
+	_go(f, _spot(f, s + 40.0 * f.way), pace, delta)
 
 
+## True while it swims with its leader: both calm, and not too far apart.
+static func _follows(f: Fish) -> bool:
+	var l: Fish = f.leader
+	return l != null and not l.called and l.fright <= 0.0 and l.wary <= 0.0 \
+		and f.at.distance_to(l.at) < 200.0
+
+
+## Beside its leader. It looks ahead of its place there and swims faster or
+## slower to reach it, so it never turns round for a place it has overshot.
+func _keep_up(f: Fish, delta: float) -> void:
+	var l: Fish = f.leader
+	f.way = l.way
+	var place: Vector2 = _beside(f)
+	var behind: float = (place - f.at).dot(_along(f, f.way))
+	var pace: float = clampf(l.speed + behind * 0.7, PACE[f.kind] * 0.25, PACE[f.kind] * 1.9)
+	_go(f, place + _along(f, f.way) * (40.0 + maxf(-behind, 0.0)), pace, delta)
+
+
+## On towards [param goal], nose first. What goes round, goes slowly.
 func _go(f: Fish, goal: Vector2, pace: float, delta: float) -> void:
-	f.speed = move_toward(f.speed, pace, (900.0 if f.fright > 0.0 else 60.0) * delta)
-	var before: Vector2 = f.at
-	f.at = f.at.move_toward(goal, f.speed * delta)
-	_turn(f, f.at - before, delta * (3.0 if f.fright > 0.0 else 1.0))
+	var scared: bool = f.fright > 0.0
+	var off: float = _steer(f, goal, TURN_FRIGHT if scared else TURN, delta)
+	var want: float = pace * maxf(cos(off), BOW)
+	if want > f.speed:
+		f.speed = move_toward(f.speed, want, (900.0 if scared else 30.0) * delta)
+	else:
+		f.speed = lerpf(want, f.speed, exp(-GLIDE * delta))
+	var was: Vector2 = f.at
+	f.at += Vector2.from_angle(f.angle) * f.speed * delta
+	if f.lane == 0.0:
+		var mid: float = middle(f.at.x)
+		# Its nose at the bank, it nearly stands until it has turned.
+		if absf(f.at.y - mid) > EDGE and (f.at.y - mid) * sin(f.angle) > 0.0:
+			f.speed *= maxf(cos(f.angle) * cos(f.angle), 0.3)
+		f.at.y = clampf(f.at.y, mid - EDGE, mid + EDGE)
+		f.at = was + (f.at - was).limit_length(f.speed * delta)
 	f.beat += delta * _beats(f)
 
 
+## How fast the tail beats: also in a turn, and slower on a big fish.
 static func _beats(f: Fish) -> float:
-	return 2.5 + f.speed / 14.0
+	return (2.5 + f.speed / 14.0 + absf(f.spin) * 0.6) / sqrt(f.size)
 
 
-static func _turn(f: Fish, moved: Vector2, delta: float) -> void:
-	if moved.length_squared() > 0.0001:
-		f.angle = rotate_toward(f.angle, moved.angle(), TURN * delta)
+## Turns its nose towards [param goal], gently into the turn and out of it, at
+## [param most] radians a second. Returns how far it still has to turn.
+static func _steer(f: Fish, goal: Vector2, most: float, delta: float) -> float:
+	var off: float = angle_difference(f.angle, (goal - f.at).angle())
+	# Straight behind it, left and right are the same: it stays with one.
+	if absf(off) > 2.4:
+		var turning: float = f.spin
+		if absf(turning) < 0.1:
+			turning = off if f.lane != 0.0 else (middle(f.at.x) - f.at.y) * cos(f.angle)
+		if turning * off < 0.0:
+			off += TAU * signf(turning)
+	f.spin = move_toward(f.spin, clampf(off * 3.0, -most, most), most * 5.0 * delta)
+	f.angle = wrapf(f.angle + f.spin * delta, -PI, PI)
+	return off
+
+
+func _roll_size(kind: StringName) -> float:
+	var roll: float = dice.randf()
+	return lerpf(SIZES[kind].x, SIZES[kind].y, roll * sqrt(roll))
 
 
 func _decide(f: Fish) -> void:

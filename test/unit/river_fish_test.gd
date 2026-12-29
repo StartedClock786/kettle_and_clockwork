@@ -102,3 +102,56 @@ func test_their_dice_never_touch_the_games() -> void:
 	for i: int in 200:
 		r.step(DT, [EEL_SPOT], [EEL_SPOT])
 	assert_float(randf()).is_equal(want)
+
+
+## Playtest, 29 Dec 2026: calm again after a fright, they turned round on the
+## spot and slid home tail first.
+func test_they_swim_nose_first_and_never_spin() -> void:
+	for p_seed: int in [5, 6, 7]:
+		var r: RiverFish = _river(p_seed)
+		var heroes: Array[Vector2] = [Vector2(7046, 6640), Vector2(4060, 6640), Vector2(11080, 7180)]
+		for i: int in 30 * 60:
+			var was: Array = r.fish.map(func(f: RiverFish.Fish) -> Array: return [f.at, f.angle, f.fright])
+			var waders: Array[Vector2] = []
+			if i % 400 < 20:
+				waders = [EEL_SPOT, Vector2(4060, 6760), Vector2(11080, 7180)]
+			r.step(DT, heroes, waders)
+			for k: int in r.fish.size():
+				var f: RiverFish.Fish = r.fish[k]
+				var moved: Vector2 = f.at - was[k][0]
+				if moved.length() > 0.3 and moved.normalized().dot(Vector2.from_angle(f.angle)) < 0.7:
+					fail("%s of %d slides at tick %d" % [f.kind, f.home, i])
+					return
+				if was[k][2] <= 0.0 and f.fright <= 0.0 and f.wary < 1.0 \
+						and absf(angle_difference(was[k][1], f.angle)) > RiverFish.TURN * DT + 0.01:
+					fail("%s of %d spins at tick %d" % [f.kind, f.home, i])
+					return
+
+
+func test_after_a_fright_they_glide_out_before_they_turn_back() -> void:
+	var r: RiverFish = _river()
+	for f: RiverFish.Fish in r.fish:
+		var hero: Vector2 = f.at + RiverFish._along(f, -f.way) * 30.0
+		r.step(DT, [hero], [hero])
+		var way: float = f.way
+		var was: float = RiverFish.DART
+		while f.fright > 0.0:
+			r.step(DT, [hero], [])
+		for i: int in int(RiverFish.WARY_MIN / DT) - 30:
+			was = f.speed
+			r.step(DT, [hero], [])
+			assert_float(was - f.speed).is_less(12.0)  # no sudden stop
+			if RiverFish._s(f) > RiverFish._first(f) + 60.0 and RiverFish._s(f) < RiverFish._last(f) - 60.0:
+				assert_float(f.way).is_equal(way)
+
+
+func test_they_have_different_sizes_and_a_trout_is_longer_than_a_roach() -> void:
+	var sizes: Dictionary = {}
+	for p_seed: int in 20:
+		for f: RiverFish.Fish in _river(p_seed).fish:
+			assert_float(f.size).is_between(RiverFish.SIZES[f.kind].x, RiverFish.SIZES[f.kind].y)
+			sizes.get_or_add(f.kind, []).append(f.size)
+	for kind: StringName in sizes:
+		assert_float(sizes[kind].max() - sizes[kind].min()).is_greater(0.3)
+	assert_float(CitizenCatch.LENGTH[FishCatch.TROUT] * sizes[FishCatch.TROUT].min()) \
+		.is_greater(CitizenCatch.LENGTH[FishCatch.ROACH] * sizes[FishCatch.ROACH].max())
