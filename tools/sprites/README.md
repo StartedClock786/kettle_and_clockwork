@@ -36,6 +36,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   right foot, by mirroring the legs of another picture. Reads the painted sheets
   `source/walker_walk_down_painted.png` and `..._up_painted.png`. Run it **before**
   `build_art.py`, and only after changing it.
+- `walker_f_steps.py`: the same for the female Walker's three walks: the tag, scarf
+  and wrapped arm on one side from the front, the right foot from the back, the far
+  leg darker from the side. Reads `source/walker_f_walk_*_painted.png`. Run it
+  **before** `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens' second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
   leg darker (so it is the far one) from the side. Reads

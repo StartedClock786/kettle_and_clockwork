@@ -118,6 +118,25 @@ const TABLE: Dictionary = {
 			&"strike_right": [1, 96, 1.0, false],
 		},
 	},
+	# The same soldier as a woman, for looks only ([member Walker.female]).
+	&"walker_f": {
+		"path": "res://assets/enemies/walker_f/walker_f_", "view": FOUR, "head": 44,
+		"base": &"walk_down",
+		"anims": {
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [6, 64, WALK_FPS, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"windup_down": [1, 96, 1.0, false],
+			&"windup_up": [1, 96, 1.0, false],
+			&"windup_right": [1, 96, 1.0, false],
+			&"strike_down": [1, 96, 1.0, false],
+			&"strike_up": [1, 96, 1.0, false],
+			&"strike_right": [1, 96, 1.0, false],
+		},
+	},
 	# His hole is on his spot, so the ground line runs through its middle.
 	&"digger": {
 		"path": "res://assets/enemies/digger/digger_", "view": FOUR, "head": 30,
