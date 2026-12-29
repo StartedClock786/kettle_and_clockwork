@@ -86,13 +86,26 @@ func test_the_water_leaves_the_open_ledge_free() -> void:
 
 
 ## The solid shape is the same with and without the pictures, nothing painted is
-## solid, and the rock covers no more than a hero's own width of open quay.
+## solid in itself, and no rock lies over quay a hero can walk on: beside the
+## alcove it is solid ground, painted or not.
 func test_the_pictures_change_nothing_in_play() -> void:
 	var falls: FallsCurtain = _load(false, false)
 	assert_array(falls.art.find_children("*", "CollisionObject2D", true, false)).is_empty()
 	assert_vector((falls.shape.shape as RectangleShape2D).size).is_equal(Vector2(224, 156))
-	var over: float = (falls.art._rock_width() - falls.size.x) / 2.0
-	assert_float(over).is_less_equal(24.0)
+	var solid: Array[Rect2] = [Rect2(-falls.size / 2.0, falls.size)]
+	for side: CollisionShape2D in falls.flanks.get_children():
+		solid.append(Rect2(side.position - (side.shape as RectangleShape2D).size / 2.0,
+			(side.shape as RectangleShape2D).size))
+	assert_int(solid.size()).is_equal(3)
+	assert_int(falls.flanks.collision_layer).is_equal(CollisionLayers.WORLD)
+	var image: Image = ArtCatalog.strip(FallsArt.ROCK, &"idle").get_image()
+	var corner := Vector2(-image.get_width() / 4.0, -falls.size.y / 2.0 - FallsArt.ROCK_UP)
+	for y: int in range(int(FallsArt.ROCK_UP) * 2 + 28, image.get_height() - 44, 6):
+		for x: int in range(0, image.get_width(), 6):
+			if image.get_pixel(x, y).a > 0.5:
+				var at: Vector2 = corner + Vector2(x, y) / 2.0
+				assert_bool(solid.any(func(r: Rect2) -> bool: return r.grow(16.0).has_point(at))) \
+					.override_failure_message("open quay under the rock at %s" % at).is_true()
 	ArtCatalog.set_placeholders(true)
 	falls.art.refresh()
 	assert_bool(falls.art.visible).is_false()
@@ -102,6 +115,21 @@ func test_the_pictures_change_nothing_in_play() -> void:
 	ArtCatalog.set_placeholders(false)
 	falls.art.refresh()
 	assert_bool(falls.art.visible).is_true()
+
+
+func test_the_rock_beside_the_alcove_stops_a_hero_and_the_way_in_stays_open() -> void:
+	var falls: FallsCurtain = _load(true, false)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var p: Player = _router.current_region().player(1)
+	p.set_physics_process(false)
+	for from: Vector2 in [Vector2(2940, 6380), Vector2(3460, 6380)]:
+		p.global_position = from
+		p.move_and_collide(Vector2(3200 - from.x, 0))
+		assert_float(absf(p.global_position.x - 3200.0)).is_greater(200.0)
+	p.global_position = Vector2(3130, 6520)
+	assert_object(p.move_and_collide(Vector2(0, -160))).is_null()
+	assert_bool(falls.is_passable()).is_true()
 
 
 func test_what_hides_a_hero_goes_see_through() -> void:

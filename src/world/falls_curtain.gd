@@ -44,7 +44,12 @@ const LEDGE_WIDTH: float = 40.0
 ## The gaol's door (a [RegionGate]); it takes players only while passable.
 @export var door_path: NodePath = NodePath("")
 
+## The rock left and right of the alcove, around this node: solid whatever the
+## water does (make_citadel.py keeps the citizens off it: FALLS_FLANKS there).
+const FLANKS: Array[Rect2] = [Rect2(-202, -78, 90, 136), Rect2(112, -78, 102, 136)]
+
 var shape: CollisionShape2D
+var flanks: StaticBody2D
 var art: FallsArt
 var door: RegionGate
 ## How much water falls: 1 running, 0 dry.
@@ -73,6 +78,7 @@ func _ready() -> void:
 	if not door_path.is_empty():
 		door = get_node_or_null(door_path) as RegionGate
 	step(0.0)
+	_make_flanks()
 	art = FallsArt.new(self)
 	add_child(art)
 	_loading = false
@@ -134,6 +140,21 @@ func set_local_flags(p_stopped: bool, p_ledge: bool) -> void:
 	_local[LEDGE_FLAG] = p_ledge
 
 
+func _make_flanks() -> void:
+	flanks = StaticBody2D.new()
+	flanks.name = "Flanks"
+	flanks.collision_layer = CollisionLayers.WORLD
+	flanks.collision_mask = 0
+	for r: Rect2 in FLANKS:
+		var side := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = r.size
+		side.shape = rect
+		side.position = r.get_center()
+		flanks.add_child(side)
+	add_child(flanks)
+
+
 ## The pictures came or went (also the F1 Placeholders switch): they sort by
 ## depth with the figures, the plain shapes lie over everything.
 func art_switched() -> void:
@@ -177,6 +198,8 @@ func _flag(id: StringName) -> bool:
 func _draw() -> void:
 	if art != null and art.is_painted():
 		return
+	for r: Rect2 in FLANKS:
+		draw_rect(r, ROCK.lightened(0.1))
 	var half: Vector2 = size / 2.0
 	# The alcove behind the water: dark rock and the gaol's bars.
 	draw_rect(Rect2(-half, size), ROCK)

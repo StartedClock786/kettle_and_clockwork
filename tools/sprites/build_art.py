@@ -89,7 +89,7 @@ def build(here, assets, out):
     pictures["bridge_post"] = bridge_post(here / "source" / "wharf_stairs.png")
     pictures["bridge_rail"] = bridge_rail(here / "source" / "wharf_stairs.png")
 
-    rock, water = falls_art.build()
+    rock, water = falls_art.build(rivers["river_deep"])
     pictures.update(rock)
     rivers.update(water)
 

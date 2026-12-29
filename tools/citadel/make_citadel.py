@@ -55,6 +55,7 @@ district. It prints a report of what filled what.
 
 import math
 import os
+import random
 import re
 import sys
 
@@ -1207,6 +1208,8 @@ DOOR_MOVES = {"knot_exactly": (-96, 0)}
 # (3200, 6420) cannot be reached while the water runs.
 FALLS_CURTAIN = (3200, 6382)
 FALLS_SIZE = (224, 156)
+# The solid rock beside them (FallsCurtain.FLANKS), in the world.
+FALLS_FLANKS = [(2998, 6304, 90, 136), (3312, 6304, 102, 136)]
 FALLS_VOICE = (3200, 6450)
 # The foot of the little waterfall on the Wharf's retaining wall.
 WALL_FALL = (1200, 6332)
@@ -1752,10 +1755,10 @@ def citizen_ok(p):
 
 
 def solid_houses(lay):
-    """The solid ground of every house on the Wharf."""
+    """The solid ground of every house on the Wharf, and the rock at the falls."""
     toll = next(d[3] for d in lay.doors if d[0] == "toll_house")
     return [front_rect(d[0], d[3]) for d in lay.doors if d[0] in FRONTS] \
-        + [(toll[0] - 140, toll[1] - 170, 280, 150)]  # TollHouseSite.FRONT
+        + [(toll[0] - 140, toll[1] - 170, 280, 150)] + FALLS_FLANKS  # TollHouseSite.FRONT
 
 
 # People and things a hero stands before: no citizen stops next to them.
@@ -2461,7 +2464,7 @@ def write_scenery(sc, script):
     rects.append((5600, 6720, 320, 60)); rcols.append((0.55, 0.42, 0.28, 0.9))  # Stair Bridge
     # Canals, one look per tier, all running to the mill-race (doc section 4).
     lines.append([(1000, 5700), (10500, 5700)]); lcols.append(water); widths.append(28)  # market canal
-    lines.append([(2800, 5700), (2800, 6200), (3200, 6280)]); lcols.append(water); widths.append(20)  # mill-race
+    lines.append([(2800, 5700), (2800, 6200), (3090, 6204)]); lcols.append(water); widths.append(20)  # mill-race
     lines.append([(1500, 4500), (9800, 4500)]); lcols.append((0.4, 0.33, 0.22, 0.8)); widths.append(14)  # ditch
     for k in range(8):
         x = 2400 + k * 900

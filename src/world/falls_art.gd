@@ -23,10 +23,14 @@ const BARS_LINE: float = 92.0
 const BARS_LEFT_LINE: float = 54.0
 ## Whoever sits in the cell: just behind the bars.
 const FIGURE_LINE: float = 88.0
+## The ground around it lies under everyone: its upper edge over the top of the
+## alcove, and the stream's, which feeds it.
+const GROUND_UP: float = 204.0
+const POND_UP: float = 174.0
 const TRICKLE_LINE: float = 136.0
 ## How far the rock reaches up over the top of the alcove, and the water.
 const ROCK_UP: float = 72.0
-const WATER_UP: float = 68.0
+const WATER_UP: float = 74.0
 ## How far over the alcove's lower edge the falling water ends, under the foam.
 const WATER_SHORT: float = 14.0
 ## How far over that edge the foam ends: it stays inside the basin.
@@ -43,6 +47,8 @@ const HERO := Vector2(40.0, 90.0)
 var falls: FallsCurtain
 var rock: ActorSprite
 var bars: Array[ActorSprite] = []
+var ground: Sprite2D
+var pond: Sprite2D
 var water: Sprite2D
 var foam: Sprite2D
 var trickles: Array[Sprite2D] = []
@@ -64,6 +70,14 @@ func _init(p_falls: FallsCurtain) -> void:
 
 func _ready() -> void:
 	var top: float = -falls.size.y / 2.0
+	ground = _sheet("ground", Vector2.ZERO, Vector2.ZERO, 0.0, null)
+	pond = _sheet("pond", Vector2.ZERO, Vector2.ZERO, 0.0, TRICKLE_SHADER)
+	for flat: Sprite2D in [ground, pond]:
+		flat.z_index = -1
+		if flat.texture != null:
+			flat.offset = Vector2(0, flat.texture.get_height() / 2.0)
+	ground.position.y = top - GROUND_UP
+	pond.position.y = top - POND_UP
 	rock = _picture(ROCK, top)
 	bars = [_picture(BARS_LEFT, top + BARS_LEFT_LINE), _picture(BARS, top + BARS_LINE)]
 	figure = Node2D.new()
@@ -93,7 +107,7 @@ func is_painted() -> bool:
 static func available() -> bool:
 	if not ArtCatalog.shown(ROCK) or ArtCatalog.tiles.is_empty():
 		return false
-	for part: String in ["sheet", "lip", "foam", "trickles"]:
+	for part: String in ["sheet", "lip", "foam", "trickles", "ground", "pond"]:
 		if not ResourceLoader.exists(TILES % part, "Texture2D"):
 			return false
 	return true
@@ -233,9 +247,14 @@ func _sheet(part: String, size: Vector2, foot_at: Vector2, line: float, shader: 
 	sprite.scale = size / own
 	sprite.position = Vector2(foot_at.x, line)
 	sprite.offset = Vector2(0, -own.y / 2.0 + (foot_at.y - line) / sprite.scale.y)
+	if shader == null:
+		return sprite
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter(&"size", size)
+	if part == "pond":
+		mat.set_shader_parameter(&"splash", -10.0)
+		mat.set_shader_parameter(&"rush", 0.0)
 	if shader == WATER_SHADER:
 		mat.set_shader_parameter(&"foam", part == "foam")
 		mat.set_shader_parameter(&"sheet", Vector2(size.x, own.y / DETAIL))

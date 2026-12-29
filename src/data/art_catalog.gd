@@ -454,17 +454,17 @@ const TABLE: Dictionary = {
 	&"great_falls_rock": {
 		"path": "res://assets/props/great_falls_rock/great_falls_rock_",
 		"view": SIDE, "head": 36, "base": &"idle", "height": 114, "feet": 36,
-		"anims": {&"idle": [1, 136, 1.0, true]},
+		"anims": {&"idle": [1, 256, 1.0, true]},
 	},
 	&"great_falls_bars_left": {
 		"path": "res://assets/props/great_falls_bars_left/great_falls_bars_left_",
 		"view": SIDE, "head": 63, "base": &"idle", "height": 114, "feet": 63,
-		"anims": {&"idle": [1, 136, 1.0, true]},
+		"anims": {&"idle": [1, 256, 1.0, true]},
 	},
 	&"great_falls_bars": {
 		"path": "res://assets/props/great_falls_bars/great_falls_bars_",
 		"view": SIDE, "head": 82, "base": &"idle", "height": 114, "feet": 82,
-		"anims": {&"idle": [1, 136, 1.0, true]},
+		"anims": {&"idle": [1, 256, 1.0, true]},
 	},
 	# An end post of the Stair Bridge.
 	&"bridge_post": {

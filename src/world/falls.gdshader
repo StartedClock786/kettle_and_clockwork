@@ -84,5 +84,8 @@ void fragment() {
 		c.a *= smoothstep(-0.5, 1.5, side - 5.5 * noise(vec2(p.y / 13.0 - t * 5.0, step(size.x * 0.5, p.x) * 20.0)));
 	}
 	c.a *= strands(p.x) * mix(above, 1.0, smoothstep(brim - 8.0, brim + 4.0, p.y));
+	if (!foam) {
+		c.a *= smoothstep(0.0, 11.0, p.y + 4.0 * noise(vec2(p.x / 9.0, t)) - 2.0);
+	}
 	COLOR = c * tint;
 }

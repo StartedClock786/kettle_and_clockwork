@@ -3,6 +3,7 @@ shader_type canvas_item;
 // down it and its foot splashes ([WallFall], the Great Falls' trickles).
 
 uniform vec2 size = vec2(32.0, 204.0);  // the whole picture, in world px
+uniform float rush = 1.0;                // 1 falling, less for a flat stream
 uniform float splash = 14.0;            // how high its foot is, in world px
 
 varying vec4 tint;
@@ -33,7 +34,9 @@ void fragment() {
 	q.x += (1.0 - foot) * 1.3 * (noise(vec2(p.x / 60.0, p.y / 15.0 - t * 6.0)) - 0.5);
 	q += foot * 4.5 * (vec2(noise(p / 3.5 + vec2(0.0, t * 6.0)), noise(p / 3.5 + vec2(40.0, t * 7.0))) - 0.5);
 	vec4 c = texture(TEXTURE, clamp(q / size, 0.002, 0.998));
-	float run = noise(vec2(p.x / 2.2, p.y / 15.0 - t * 6.5));
-	c.rgb += (1.0 - foot) * (0.22 * smoothstep(0.6, 0.85, run) - 0.07 * smoothstep(0.4, 0.15, run));
+	// Flat water bends and shows few, long lights that drift with it.
+	float bend = (1.0 - rush) * 9.0 * noise(vec2(p.x / 30.0, p.y / 26.0 - t * 0.7));
+	float run = noise(vec2((p.x + bend) / mix(5.0, 2.2, rush), p.y / mix(34.0, 15.0, rush) - t * mix(1.1, 6.5, rush)));
+	c.rgb += (1.0 - foot) * mix(0.42, 1.0, rush) * (0.22 * smoothstep(0.6, 0.85, run) - 0.07 * smoothstep(0.4, 0.15, run));
 	COLOR = c * tint;
 }

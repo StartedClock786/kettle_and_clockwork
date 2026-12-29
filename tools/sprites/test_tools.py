@@ -54,17 +54,17 @@ class Falls(unittest.TestCase):
         np.testing.assert_array_equal(out[-1], np.array(img)[79])
 
     def test_the_bars_have_holes_and_the_basin_a_way_out(self):
-        rock, water = falls_art.build()
+        rock, water = falls_art.build(Image.new("RGB", (256, 256), (30, 50, 60)))
         size = {name: picture.size for name, picture in rock.items()}
         self.assertEqual(set(size.values()), {falls_art.FRAME})
         bars = np.array(rock["great_falls_bars"])[..., 3]
-        row = bars[230, 130:500]                        # across the bars
+        row = bars[230, 370:740]                        # across the bars
         self.assertGreater((row > 200).sum(), 60)
         self.assertGreater((row == 0).sum(), 100)
         self.assertEqual(bars[340:].max(), 0)           # nothing before their foot
         face = np.array(rock["great_falls_rock"])[..., 3]
-        self.assertEqual(face[440, 272], 0)             # the channel
-        self.assertEqual(face[230, 272], 255)
+        self.assertEqual(face[440, 512], 0)             # the channel
+        self.assertEqual(face[230, 512], 255)
         self.assertEqual(water["falls_trickles"].width % 3, 0)
 
 
