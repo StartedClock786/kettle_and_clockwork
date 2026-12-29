@@ -55,6 +55,9 @@ const NET_POSES: Dictionary[FishCatch.Phase, StringName] = {
 const AT_BASKET: Array[FishCatch.Phase] = [FishCatch.Phase.PUT_DOWN, FishCatch.Phase.TAKE_NET,
 	FishCatch.Phase.STOW, FishCatch.Phase.PUT_NET, FishCatch.Phase.PICK_UP]
 
+## The only fish small enough for a cat to carry.
+const FOR_A_CAT: StringName = FishCatch.ROACH
+
 ## Where her hands are in the water, from her feet.
 const DIPS := Vector2(20, -9)
 ## Where the net lands, from her feet: at the end of her rope.
@@ -275,6 +278,26 @@ func startle() -> void:
 	rules.startle(Tuning.citizens)
 
 
+## A cat could take a fish now: the basket stands on the bank with a small one
+## in it, and she is busy with the river.
+func can_be_robbed() -> bool:
+	return rules.on_ground and rules.is_working() and not AT_BASKET.has(rules.phase) \
+		and rules.basket.has(FOR_A_CAT)
+
+
+## Where the basket stands while it is not with her: on the bank, or on the barrel
+## beside her rack.
+func basket_spot() -> Vector2:
+	if rules.at_rack:
+		return citizen.brain.waypoints[citizen.brain.target_index] + BASKET_AT * Vector2(-1.0, 1.0)
+	return citizen.brain.waypoints[stop_index] + BASKET_AT
+
+
+## Takes that fish out of her basket. Returns how big it is for its kind, or 0.
+func rob() -> float:
+	return rules.lose(FOR_A_CAT) if can_be_robbed() else 0.0
+
+
 func is_working() -> bool:
 	return rules.is_working()
 
@@ -439,14 +462,12 @@ func update_view() -> void:
 	ground.visible = rules.on_ground and (ArtCatalog.shown(CATCH) or not citizen.body_sprite.is_shown()) \
 		and not is_basket_in_hands()
 	if ground.visible:
-		var stop: Vector2 = citizen.brain.waypoints[citizen.brain.target_index if rules.at_rack else stop_index]
+		ground.global_position = basket_spot()
+		_back.position.y = 0.0
 		if rules.at_rack:
 			# On the barrel: sorted just before it, as high as it is.
-			ground.global_position = stop + Vector2(-BASKET_AT.x, BARREL_NEARER + 1.0)
+			ground.position.y += BARREL_NEARER + 1.0 - BASKET_AT.y
 			_back.position.y = BASKET_AT.y - BARREL_NEARER - 1.0
-		else:
-			ground.global_position = stop + BASKET_AT
-			_back.position.y = 0.0
 		ground.queue_redraw()
 		_back.queue_redraw()
 	_tell_rack()

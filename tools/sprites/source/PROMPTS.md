@@ -610,6 +610,38 @@ Reference: `minnow.png`
 
 She is painted larger than in `minnow.png`, so she needs a scale of her own. Not in the game yet.
 
+## cache.png
+
+Reference: `wharf_props.png`, `wharf_kit.png`
+
+> Same art style, outline, shading and level of detail as the reference images. One small wooden box, shown in four states, same size, same angle, seen from the front and above. Sheet of 2 rows of 2 pictures. Row 1: closed, with an iron clasp, plain and easy to miss; open and empty, the lid tipped back. Row 2: closed with nailed-on wooden shutters and a bolt; the same shuttered box with a small grey cat asleep on top. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+Put together by `cat_art.py`. The fourth picture is not used: the cat of `cat_actions.png` lies on the shut box instead, so that it is the same cat, in the same size, that walks about at night.
+
+## cat_walk_painted.png, cat_walk.png
+
+Reference: `cache.png` (the cat only), `woolsworth.png` (the layout and the steps)
+
+> Same art style, outline, shading and level of detail as the reference images. The small grey tabby cat from the first reference, awake and walking: grey fur with darker grey stripes, pink nose, yellow-green eyes, a long striped tail held up in a relaxed curve. A slim, slightly scruffy harbour cat. No collar, nothing in its mouth. Sprite sheet of this one cat, exactly 4 rows of 3 full-body pictures, 12 cats, all the same size, each at least 180 pixels long in the side views. Row 1: exact front view, walking toward the viewer: 1 standing still on all four legs; 2 one front leg lifted; 3 the other front leg lifted. Row 2: exact back view, no face visible, walking away: 1 standing still on all four legs; 2 one hind leg lifted; 3 the other hind leg lifted. Row 3: exact side view facing right: 1 standing still on all four legs; 2 walking, the legs stretched apart; 3 walking, the legs gathered under the body. Row 4: exact side view facing left, the same three poses. Pictures 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No box, no other objects, no text, no ground shadow, no effects.
+
+From the side both strides were the same. Repaired by `cat_art.py`, which also makes the ginger, black, cream and brown cats from the grey one.
+
+## cat_actions.png
+
+Reference: `cat_walk.png`
+
+> The same grey tabby cat as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 3 rows of 3 separate full-body pictures, 9 cats, all at the same scale, each at least 180 pixels long when stretched out, exact side view facing right, all pictures of a row standing on the same line. Row 1: 1 sitting upright, tail around its paws, looking ahead; 2 sitting and washing, licking one raised front paw; 3 curled up asleep, eyes closed. Row 2, hunting: 4 crouched flat to the ground, staring ahead, hindquarters raised a little; 5 leaping forward in the air, front paws stretched out; 6 just landed, both front paws pressed on the ground, looking down at them in surprise because there is nothing under them. Row 3: 7 crouched and eating, head down at the ground, mouth at the ground, nothing visible there; 8 sitting, one front paw raised and batting at something in front of it that is not in the picture; 9 lying on its back, all four paws in the air, playing. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No mouse, no fish, no toy, no other objects, no text, no ground shadow, no effects.
+
+Painted larger than `cat_walk.png`, so it has a scale of its own in `sprites.json`.
+
+## mouse_gull.png
+
+Reference: `cat_walk.png`
+
+> Same art style, outline, shading and level of detail as the reference image. Two small animals for a game, bold, simple shapes, easy to recognise at a very small size. Sprite sheet, exactly 2 rows of separate pictures, every picture an exact side view facing right. Row 1, 3 pictures of one small brown mouse with big round ears and a long thin tail, each at least 150 pixels long: 1 sitting up on its hind legs, looking around; 2 running, the legs stretched apart; 3 running, the legs gathered under the body. Row 2, 4 pictures of one plump white and grey seagull with a yellow beak and a cheeky look, all at the same scale, each at least 180 pixels tall when standing: 1 standing with folded wings; 2 standing, beak wide open, screeching; 3 flying, wings raised high; 4 flying, wings pushed down. Pictures 2 and 3 of the mouse and pictures 3 and 4 of the gull are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No other objects, no text, no ground shadow, no effects.
+
+The mouse is in the game, the gull not yet.
+
 ## citizen_queuer_painted.png, citizen_queuer.png
 
 Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`

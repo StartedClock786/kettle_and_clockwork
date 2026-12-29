@@ -58,6 +58,25 @@ const GUNSLINGER_STRIDE: float = 74.0
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
 const WAITING: Array[StringName] = []
 
+## The five street cats are one painted cat in five coats (cat_art.py).
+const CAT_ANIMS: Dictionary = {
+	&"walk_down": [4, 32, WALK_FPS, true],
+	&"walk_up": [4, 32, WALK_FPS, true],
+	&"walk_right": [4, 32, WALK_FPS, true],
+	&"walk_left": [4, 32, WALK_FPS, true],
+	&"sit_right": [1, 48, 1.0, true],
+	&"wash_right": [1, 48, 1.0, true],
+	&"sleep_right": [1, 48, 1.0, true],
+	&"stalk_right": [1, 48, 1.0, true],
+	&"leap_right": [1, 48, 1.0, true],
+	&"land_right": [1, 48, 1.0, true],
+	&"eat_right": [1, 48, 1.0, true],
+	&"bat_right": [1, 48, 1.0, true],
+	&"roll_right": [1, 48, 1.0, true],
+}
+## World px in one round of a cat's walk.
+const CAT_STRIDE: float = 38.0
+
 const TABLE: Dictionary = {
 	&"brute": {
 		"path": "res://assets/heroes/brute/brute_", "view": FOUR, "head": 46,
@@ -412,6 +431,49 @@ const TABLE: Dictionary = {
 			&"swim_right": [3, 32, WALK_FPS, true],
 			&"swim_left": [3, 32, WALK_FPS, true],
 			&"held": [3, 32, WALK_FPS, true],
+		},
+	},
+	# The Wharf's street cats, what they hunt and play with ([StreetCat]).
+	&"cat_grey": {
+		"path": "res://assets/animals/cat_grey/cat_grey_", "view": FOUR, "head": 17, "height": 32, "feet": 28,
+		"base": &"walk_down", "stride": CAT_STRIDE, "anims": CAT_ANIMS,
+	},
+	&"cat_ginger": {
+		"path": "res://assets/animals/cat_ginger/cat_ginger_", "view": FOUR, "head": 17, "height": 32, "feet": 28,
+		"base": &"walk_down", "stride": CAT_STRIDE, "anims": CAT_ANIMS,
+	},
+	&"cat_black": {
+		"path": "res://assets/animals/cat_black/cat_black_", "view": FOUR, "head": 17, "height": 32, "feet": 28,
+		"base": &"walk_down", "stride": CAT_STRIDE, "anims": CAT_ANIMS,
+	},
+	&"cat_cream": {
+		"path": "res://assets/animals/cat_cream/cat_cream_", "view": FOUR, "head": 17, "height": 32, "feet": 28,
+		"base": &"walk_down", "stride": CAT_STRIDE, "anims": CAT_ANIMS,
+	},
+	&"cat_brown": {
+		"path": "res://assets/animals/cat_brown/cat_brown_", "view": FOUR, "head": 17, "height": 32, "feet": 28,
+		"base": &"walk_down", "stride": CAT_STRIDE, "anims": CAT_ANIMS,
+	},
+	&"mouse": {
+		"path": "res://assets/animals/mouse/mouse_", "view": SIDE, "head": 7, "height": 16, "feet": 14,
+		"base": &"idle",
+		"anims": {&"idle": [1, 24, 1.0, true], &"walk": [2, 24, 14.0, true]},
+	},
+	&"cork_float": {
+		"path": "res://assets/props/cork_float/cork_float_", "view": SIDE, "head": 4, "height": 16, "feet": 14,
+		"base": &"idle",
+		"anims": {&"idle": [1, 16, 1.0, true]},
+	},
+	# A hidden cache ([CacheSpot]): closed, open, nailed shut, and shut with the
+	# grey cat asleep on it.
+	&"cache": {
+		"path": "res://assets/props/cache/cache_", "view": SIDE, "head": 28, "height": 48, "feet": 44,
+		"base": &"idle",
+		"anims": {
+			&"idle": [1, 40, 1.0, true],
+			&"open": [1, 40, 1.0, true],
+			&"shut": [1, 40, 1.0, true],
+			&"cat": [1, 40, 1.0, true],
 		},
 	},
 	&"citizen_mudlark": {

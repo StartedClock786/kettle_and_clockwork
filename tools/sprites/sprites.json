@@ -2303,6 +2303,159 @@
         }
       ],
       "detail": 4
+    },
+    {
+      "name": "cat_grey",
+      "folder": "animals",
+      "target_height": 21,
+      "frame": [
+        32,
+        32
+      ],
+      "attack_frame": [
+        48,
+        32
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 28,
+      "attack_anims": [
+        "sit_right",
+        "wash_right",
+        "sleep_right",
+        "stalk_right",
+        "leap_right",
+        "land_right",
+        "eat_right",
+        "bat_right",
+        "roll_right"
+      ],
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      },
+      "sheets": [
+        {
+          "file": "source/cat_walk.png",
+          "ref": [
+            2,
+            0
+          ],
+          "remove_shadow": false,
+          "align": true,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        },
+        {
+          "file": "source/cat_actions.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 0.914,
+          "remove_shadow": false,
+          "rows": [
+            [
+              "sit_right",
+              "wash_right",
+              "sleep_right"
+            ],
+            [
+              "stalk_right",
+              "leap_right",
+              "land_right"
+            ],
+            [
+              "eat_right",
+              "bat_right",
+              "roll_right"
+            ]
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
+      "name": "mouse",
+      "folder": "animals",
+      "target_height": 7.2,
+      "frame": [
+        24,
+        16
+      ],
+      "attack_frame": [
+        24,
+        16
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 14,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/mouse_gull.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "cuts": [
+            [
+              340,
+              843
+            ],
+            [
+              330,
+              670,
+              990
+            ]
+          ],
+          "rows": [
+            [
+              "idle",
+              "walk",
+              "walk"
+            ],
+            [
+              "x_gull_stand",
+              "x_gull_cry",
+              "x_gull_fly",
+              "x_gull_fly"
+            ]
+          ]
+        }
+      ],
+      "detail": 4
     }
   ]
 }
