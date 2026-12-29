@@ -1,26 +1,22 @@
 #!/usr/bin/env python3
-"""Repairs the Brute's six-picture side walks and makes him stand sideways
-(29 Dec 2026).
+"""Repairs the Brute's six-picture walks (29 Dec 2026).
 
-The painted sheets have 2 rows of 3 pictures: near foot in front, far foot
-lifted, far foot passing, then the same with the legs changed. What was wrong:
+The painted sheets have 2 rows of 3 pictures: one foot in front, the other lifted,
+the other passing, then the same with the legs changed. In all four directions every
+picture gets the same upper body in the same place, and only the near arm (from the
+front and back: both) swings a little against the legs, evenly and without twitching
+(user, 29 Dec 2026).
 
-- right: the near shoulder was brass in pictures 1 and 4 and grey in the others,
-  and picture 5 had the legs of picture 2;
-- left: picture 1 had a plain glove on the far arm, which wears the gauntlet;
-- both: the arms were in another place from picture to picture and would twitch.
+- Left and right: the upper body is that of the standing picture, so that nothing
+  changes when he sets off. The legs are the left sheet's, to the right flipped: on
+  the right sheet pictures 4 and 5 were 1 and 2 again. The far leg is darker.
+- Front: pictures 3 and 6 were 2 and 5 again; their free leg is lifted higher.
+- Back: picture 3 was 2 again; it has the legs of picture 6, flipped, and the
+  swinging foot of both is lifted a little.
 
-So all pictures of a direction have the upper body of picture 2 (right: with the
-brass shoulder of picture 1), in the same place. Over that still body the near arm
-swings a little, evenly and against the legs, about as much as the Vampire's (user,
-29 Dec 2026; [SWING]). The legs are the left sheet's, to the right flipped. Standing is picture 2
-with the far leg of picture 5 on the ground.
-
-Reads `source/brute_walk_<direction>_6_painted.png`, writes
-`source/brute_sides.png`, right (2 rows) and left (2 rows), and
-`source/brute_stand.png`, right and left. `sprites.json` gives the standing ones an
-"anchor", so his body stays where it is when he stops.
-Positions are px in a picture's cell.
+Reads `source/brute_walk_<direction>_6_painted.png` and `source/brute_stand_sides.png`,
+writes `source/brute_walk_<direction>_6.png`. Positions are px in a picture's cell, or
+on the standing sheet where it says so.
 
     python3 tools/sprites/brute_steps.py
 """
@@ -30,39 +26,57 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
+import sprite_cleanup
+
 SOURCE = Path(__file__).resolve().parent / "source"
 CELL = 416
-MIRROR = 414          # a left leg at x is a right one at MIRROR - x
-SWING = 1.6           # degrees the arm swings each way, against the legs
-SOLE = 386            # every picture's lowest px, so the body stays at one height
-WAIST = 274           # under the hem: from here down the legs are visible
+SWING = 1.6           # degrees the near arm swings each way, from the side
+GROUND = {"right": 387, "left": 387, "down": 405, "up": 405}     # under the lowest px
+FAR = 0.68            # how bright the far leg is
 
-# The brass shoulder in picture 1 to the right, and its way to picture 2.
-BRASS = [(156, 119), (162, 113), (172, 111), (176, 114), (185, 111), (196, 114), (206, 121),
-         (213, 130), (217, 141), (218, 155), (214, 164), (205, 169), (197, 175), (194, 186),
-         (190, 191), (180, 190), (168, 184), (157, 181), (147, 182), (145, 178), (149, 165),
-         (142, 163), (141, 158), (145, 150), (147, 140), (152, 131), (157, 127)]
-BRASS_TO = (-3, 4)
+# --- from the side
 
-# The upper body in picture 2, down to the hem and the hand.
+SIZE = 341 / 776      # the standing sheet's figures to the walking ones
+# The upper body on the standing sheet, down to the hem and the hand, where its
+# picture 0, 0 goes in a cell, the stiff forearm, and the shoulder it swings round.
 BODY = {
-    "right": [(60, 0), (300, 0), (300, 249), (266, 249), (270, 262), (258, 273), (253, 249), (236, 249),
-              (235, 268), (233, 286), (218, 293), (206, 296), (196, 298), (184, 292), (184, 282),
-              (180, 270), (168, 271), (160, 268), (148, 263), (134, 256), (60, 256)],
-    "left": [(100, 0), (330, 0), (330, 248), (276, 248), (264, 253), (252, 258), (246, 262), (232, 264),
-             (229, 270), (226, 276), (216, 281), (204, 281), (192, 278), (185, 271), (184, 267),
-             (170, 267), (164, 258), (161, 265), (148, 260), (100, 260)],
+    "right": [(0, 0), (470, 0), (470, 430), (443, 448), (451, 496), (437, 508), (433, 497), (426, 452),
+              (395, 452), (384, 513), (361, 510), (357, 510), (357, 532), (350, 537), (341, 536), (338, 528),
+              (343, 555), (340, 568), (330, 570), (320, 567), (313, 573), (290, 570), (268, 564), (258, 558),
+              (250, 545), (246, 535), (238, 505), (213, 494), (0, 494)],
+    "left": [(780, 0), (1247, 0), (1247, 494), (1031, 494), (1012, 504), (998, 507), (993, 540), (985, 553),
+             (965, 562), (950, 570), (935, 571), (922, 570), (914, 566), (914, 555), (920, 532), (910, 538),
+             (903, 533), (905, 508), (890, 508), (865, 513), (851, 452), (818, 452), (815, 497), (811, 507),
+             (798, 497), (798, 480), (806, 448), (780, 448)],
 }
-# The hand and forearm, which stay stiff, and the shoulder they swing round.
+# On the standing sheet too: where the trousers show between the belt and the hem.
+FLY = {
+    "right": [(384, 440), (433, 440), (433, 520), (375, 520)],
+    "left": [(816, 440), (858, 440), (870, 520), (816, 520)],
+}
+AT = {"right": (57, 29), "left": (-194, 29)}
 ARM = {
-    "right": ([(149, 222), (164, 205), (184, 198), (203, 202), (216, 238), (229, 248), (234, 265),
-               (232, 285), (196, 297), (184, 292), (182, 268), (174, 264)], (174, 150)),
-    "left": ([(200, 205), (224, 204), (248, 215), (250, 235), (234, 250), (230, 268), (216, 280),
-              (192, 277), (185, 262), (187, 245), (197, 235)], (234, 150)),
+    "right": ([(200, 380), (230, 365), (305, 370), (322, 460), (355, 500), (355, 535), (340, 570), (255, 562),
+               (212, 470)], (270, 240)),
+    "left": ([(935, 400), (1030, 400), (1025, 440), (1000, 480), (995, 545), (940, 572), (915, 568), (905, 535),
+              (935, 460)], (975, 245)),
 }
-# Where a hand covers the legs, by picture (x from, x to, y down to): filled with
-# what is under it.
-HANDS = [(224, 285, 283), (184, 236, 282), (176, 233, 282), (130, 184, 268), (186, 241, 282), (168, 229, 278)]
+MIRROR = 412          # a left leg at x is a right one at MIRROR - x
+WAIST = 264           # under the hem: from here down the legs are visible
+HAND = (198, 246, 285)     # where the glove covers them: x from, x to, y down to
+# The far leg on the left sheet, by picture.
+FAR_LEG = [
+    [(204, 291), (210, 262), (240, 255), (250, 285), (265, 315), (287, 355), (287, 390), (222, 390), (222, 370),
+     (236, 328), (221, 322), (204, 308)],
+    [(219, 298), (235, 270), (255, 282), (300, 320), (305, 378), (245, 378), (245, 335), (227, 326), (221, 322)],
+    [(158, 250), (184, 250), (185, 312), (192, 322), (194, 344), (196, 364), (180, 365), (155, 368), (145, 305)],
+    [(170, 250), (186, 256), (201, 280), (202, 298), (193, 318), (188, 330), (173, 375), (107, 375), (107, 335),
+     (145, 330), (150, 295)],
+    [(170, 250), (189, 252), (196, 275), (198, 297), (201, 311), (212, 321), (222, 324), (221, 388), (152, 388),
+     (152, 372), (180, 370), (180, 330), (170, 305)],
+    [(202, 285), (240, 275), (240, 388), (167, 388), (167, 364), (198, 362), (216, 354), (208, 330), (202, 312),
+     (206, 300)],
+]
 
 
 def mask(points):
@@ -102,6 +116,15 @@ def warped(img, at):
     return out
 
 
+def grounded(img, ground):
+    """[img] moved so that its lowest px is just over the line [ground]."""
+    return moved(img, 0, ground - 1 - np.where((img[..., 3] > 127).any(1))[0][-1])
+
+
+def sheet_of(pics):
+    return Image.fromarray(np.vstack([np.hstack(pics[:3]), np.hstack(pics[3:])]))
+
+
 def swung(img, arm, degrees, soft=24):
     """The hand and forearm turned round the shoulder ([degrees] > 0: the hand
     goes left); what is round them follows, less and less over [soft] px."""
@@ -122,62 +145,138 @@ def cells(direction):
     return [sheet[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL].copy() for r in (0, 1) for c in (0, 1, 2)]
 
 
-def legs_of(img, hand):
-    """The legs alone, going on under the hem and where the hand was."""
+def bright_trousers(img, by=1.14):
+    """The olive of the trousers as bright as on the standing pictures."""
+    hsv = np.asarray(Image.fromarray(img[..., :3]).convert("HSV")).astype(int)
+    olive = (hsv[..., 0] > 27) & (hsv[..., 0] < 50) & (hsv[..., 1] > 55) & (hsv[..., 1] < 140)
+    share = nd.gaussian_filter(olive.astype(np.float32), 0.7)[..., None]
     out = img.copy()
-    x0, x1, y1 = hand
-    out[WAIST:y1, x0:x1] = out[y1, x0:x1]
-    out[250:WAIST] = out[WAIST]
-    out[:250] = 0
-    return moved(out, 0, SOLE - 1 - np.where((out[..., 3] > 127).any(1))[0][-1])
-
-
-def standing(pics):
-    """Picture 2's near leg, and the far one of picture 5 a little ahead."""
-    near = keep(legs_of(pics[1], HANDS[1]),
-                ~mask([(245, 250), (240, 266), (231, 283), (223, 293), (220, 308), (220, 328), (224, 334), (225, 345),
-                       (225, 392), (330, 392), (330, 250)]))
-    far = keep(legs_of(pics[4], HANDS[4]),
-               mask([(140, 250), (187, 250), (188, 265), (192, 279), (197, 296), (202, 310), (214, 327),
-                     (225, 330), (225, 392), (140, 392)]))
-    # Leaning ahead: the foot goes 20 px, the hip stays.
-    y, x = np.mgrid[0:CELL, 0:CELL].astype(np.float32)
-    far = warped(far, [y + 3, x + np.clip((y - 262) / 118, 0, 1) * 20])
-    far[..., :3] = (far[..., :3] * 0.8).astype(np.uint8)
-    return outlined(over(far, near))
-
-
-def outlined(img, wide=2):
-    """A dark line where the lifted legs were cut off."""
-    solid = img[..., 3] > 127
-    rim = solid & ~nd.binary_erosion(solid, iterations=wide)
-    rim[:252] = False
-    out = img.copy()
-    out[rim, :3] = np.minimum(out[rim, :3], (14, 10, 20))
+    out[..., :3] = np.clip(img[..., :3] * (1 + (by - 1) * share), 0, 255)
     return out
 
 
-def flipped(img):
-    return moved(img[:, ::-1], MIRROR - (CELL - 1), 0)
+def side_legs():
+    """The left sheet's legs, going on under the hem and where the hand was."""
+    out = []
+    for img, far in zip(cells("left"), FAR_LEG):
+        img = bright_trousers(img)
+        dark = nd.gaussian_filter(mask(far).astype(np.float32), 0.8)[..., None]
+        img[..., :3] = (img[..., :3] * (1 + (FAR - 1) * dark)).astype(np.uint8)
+        x0, x1, y1 = HAND
+        img[WAIST:y1, x0:x1] = img[y1, x0:x1]
+        img[215:WAIST] = img[WAIST]
+        img[:215] = 0
+        out.append(grounded(img, GROUND["left"]))
+    return out
+
+
+def standing_part(points, dx, dy):
+    """What is inside [points] on the standing sheet, as big as the walking figures and
+    with the sheet's corner at [dx], [dy] of a cell."""
+    sheet = np.array(Image.open(SOURCE / "brute_stand_sides.png").convert("RGBA"))
+    m = Image.new("L", sheet.shape[1::-1], 0)
+    ImageDraw.Draw(m).polygon(points, fill=255)
+    sheet[np.asarray(m) == 0] = 0
+    small = sprite_cleanup.shrink_soft(sheet, 1 / SIZE)
+    out = np.zeros((CELL, CELL, 4), np.uint8)
+    x0, x1 = max(0, -dx), min(small.shape[1], CELL - dx)
+    out[dy:dy + small.shape[0], x0 + dx:x1 + dx] = small[:CELL - dy, x0:x1]
+    return out
+
+
+def side(way, legs):
+    dx, dy = AT[way]
+    body = standing_part(BODY[way], dx, dy)
+    y = np.arange(CELL)[:, None]
+    shown = mask([(x * SIZE + dx, y * SIZE + dy) for x, y in FLY[way]]) | (y >= 250)
+    points, pivot = ARM[way]
+    arm = ([(x * SIZE + dx, y * SIZE + dy) for x, y in points], (pivot[0] * SIZE + dx, pivot[1] * SIZE + dy))
+    # The near leg leads in picture 1, so the near arm is back there.
+    back = SWING if way == "right" else -SWING
+    turn = (lambda p: moved(p[:, ::-1], MIRROR - (CELL - 1), 0)) if way == "right" else (lambda p: p)
+    return sheet_of([over(keep(turn(leg), shown), swung(body, arm, back * np.cos(np.pi * i / 3)))
+                     for i, leg in enumerate(legs)])
+
+
+# --- from the front and back
+
+# Under this line are the legs, and the hands beside them.
+HEM = {"down": 263, "up": 258}
+# The forearms and hands, and how far they go (px down) when picture 1's foot is down:
+# an arm swinging forward or back only looks longer or shorter from here.
+HANG = {
+    "down": [([(74, 175), (130, 175), (146, 292), (70, 292)], -2.5), ([(282, 190), (330, 190), (330, 292), (282, 292)], 2.5)],
+    "up": [([(88, 188), (142, 188), (150, 286), (88, 286)], 2.5), ([(286, 170), (338, 170), (338, 288), (284, 288)], -2.5)],
+}
+FLIP = 415       # to the back: a leg at x is the other one at FLIP - x
+
+
+def headed(img, other):
+    """[img] moved so that its head lies on the one in [other]."""
+    def head(a):
+        return (a[15:110, 140:290, :3].astype(int).sum(2) + 60) * (a[15:110, 140:290, 3] > 127)
+    _, dx, dy = min((np.abs(head(moved(img, dx, dy)) - head(other)).sum(), dx, dy)
+                    for dx in range(-10, 11) for dy in range(-4, 5))
+    return moved(img, dx, dy)
+
+
+def lifted(img, left, top, knee, foot, middle):
+    """The leg [left] or right of x [middle] drawn up under the line [top]: its knee
+    (at y [knee]) and boot go up [foot] px, the thigh gets shorter."""
+    y, x = np.mgrid[0:CELL, 0:CELL].astype(np.float32)
+    up = np.interp(y[:, 0], [top, knee - foot], [0, foot])[:, None] * np.ones_like(x)
+    side = x < middle if left else x >= middle
+    return warped(img, [y + up * side, x])
+
+
+def nudged(img, points, dy, soft=16):
+    """What is inside [points] moved [dy] px down, and what is round it a little."""
+    pull = np.clip(1 - nd.distance_transform_edt(~mask(points)) / soft, 0, 1)
+    pull = pull * pull * (3 - 2 * pull)
+    y, x = np.mgrid[0:CELL, 0:CELL].astype(np.float32)
+    return warped(img, [y - dy * pull, x])
+
+
+def legs_under(img, line):
+    """Where the legs are under [line]: what hangs together with the feet. The hands
+    end higher up."""
+    low = img[..., 3] > 127
+    low[:line] = False
+    lab, _ = nd.label(low)
+    feet = np.isin(lab, [n for n in np.unique(lab[340:]) if n])
+    soft = nd.binary_dilation(feet, iterations=2)      # with their soft edge
+    soft[:line] = False
+    return soft
+
+
+def front_or_back(way):
+    pics = cells(way)
+    pics = [headed(p, pics[1]) for p in pics]
+    body = keep(pics[1], ~legs_under(pics[1], HEM[way]))
+    legs = []
+    for p in pics:
+        legs.append(keep(p, legs_under(p, HEM[way])))
+        legs[-1][HEM[way] - 12:HEM[way] + 1] = legs[-1][HEM[way] + 1]    # going on under the hem
+    if way == "down":
+        legs[2] = lifted(legs[2], False, 268, 312, 13, 207)
+        legs[5] = lifted(legs[5], True, 268, 312, 13, 207)
+    else:
+        legs[5] = lifted(legs[5], True, 268, 312, 9, FLIP / 2)
+        legs[2] = moved(legs[5][:, ::-1], FLIP - (CELL - 1), 0)
+    out = []
+    for i, leg in enumerate(legs):
+        top = body
+        for points, dy in HANG[way]:
+            top = nudged(top, points, dy * np.cos(np.pi * i / 3))
+        out.append(over(grounded(leg, GROUND[way]), top))
+    return sheet_of(out)
 
 
 def made():
-    right, left = cells("right"), cells("left")
-    chest = over(right[1], moved(keep(right[0], mask(BRASS)), *BRASS_TO))
-    bodies = {"right": keep(chest, mask(BODY["right"])), "left": keep(left[1], mask(BODY["left"]))}
-    legs = [legs_of(p, h) for p, h in zip(left, HANDS)]
-    stand = standing(left)
-    rows, last = [], []
-    for way in ("right", "left"):
-        turn = flipped if way == "right" else (lambda p: p)
-        # The near leg leads in picture 1, so the near arm is back there.
-        back = SWING if way == "right" else -SWING
-        pics = [over(turn(leg), swung(bodies[way], ARM[way], back * np.cos(np.pi * i / 3)))
-                for i, leg in enumerate(legs)]
-        rows += [np.hstack(pics[:3]), np.hstack(pics[3:])]
-        last.append(over(turn(stand), bodies[way]))
-    return {"brute_sides.png": Image.fromarray(np.vstack(rows)),
-            "brute_stand.png": Image.fromarray(np.hstack(last))}
+    legs = side_legs()
+    pictures = {way: side(way, legs) for way in ("right", "left")}
+    pictures.update({way: front_or_back(way) for way in ("down", "up")})
+    return {f"brute_walk_{way}_6.png": picture for way, picture in pictures.items()}
 
 
 if __name__ == "__main__":

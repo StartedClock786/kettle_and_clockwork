@@ -22,92 +22,199 @@
         "punch_down",
         "punch_up",
         "punch_right",
-        "punch_left",
-        "x_punch_left"
+        "punch_left"
       ],
       "sheets": [
         {
-          "file": "source/brute_walk_fixed.png",
+          "file": "source/brute_walk_down_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ],
+          "anchor": [
+            [
+              [
+                207
+              ],
+              [
+                623
+              ],
+              [
+                1039
+              ]
+            ],
+            [
+              [
+                207
+              ],
+              [
+                623
+              ],
+              [
+                1039
+              ]
+            ]
+          ],
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 405
+        },
+        {
+          "file": "source/brute_walk_up_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ],
+          "anchor": [
+            [
+              [
+                207
+              ],
+              [
+                623
+              ],
+              [
+                1039
+              ]
+            ],
+            [
+              [
+                207
+              ],
+              [
+                623
+              ],
+              [
+                1039
+              ]
+            ]
+          ],
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 405
+        },
+        {
+          "file": "source/brute_stand_front_back.png",
           "ref": [
             0,
             0
           ],
           "rows": [
-            "walk_down",
-            "walk_up",
-            "x_side_right",
-            "x_side_left",
-            "idle_down"
+            [
+              "idle_down",
+              "idle_up"
+            ]
+          ],
+          "anchor": [
+            [
+              [
+                313
+              ],
+              [
+                936
+              ]
+            ]
           ],
           "remove_shadow": false
         },
         {
-          "file": "source/brute_sides.png",
+          "file": "source/brute_walk_right_6.png",
           "ref": [
             0,
             1
           ],
           "rows": [
             "walk_right",
-            "walk_right",
-            "walk_left",
-            "walk_left"
+            "walk_right"
           ],
-          "remove_shadow": false,
           "anchor": [
             [
               [
-                210.6
+                205
               ],
               [
-                626.6
+                621
               ],
               [
-                1042.6
+                1037
               ]
             ],
             [
               [
-                210.6
+                205
               ],
               [
-                626.6
+                621
               ],
               [
-                1042.6
-              ]
-            ],
-            [
-              [
-                203.1
-              ],
-              [
-                619.1
-              ],
-              [
-                1035.1
-              ]
-            ],
-            [
-              [
-                203.1
-              ],
-              [
-                619.1
-              ],
-              [
-                1035.1
+                1037
               ]
             ]
           ],
+          "remove_shadow": false,
           "cell": [
             416,
             416
           ],
-          "ground": 386
+          "ground": 387
         },
         {
-          "file": "source/brute_stand.png",
+          "file": "source/brute_walk_left_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "rows": [
+            "walk_left",
+            "walk_left"
+          ],
+          "anchor": [
+            [
+              [
+                207
+              ],
+              [
+                623
+              ],
+              [
+                1039
+              ]
+            ],
+            [
+              [
+                207
+              ],
+              [
+                623
+              ],
+              [
+                1039
+              ]
+            ]
+          ],
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 387
+        },
+        {
+          "file": "source/brute_stand_sides.png",
           "ref": [
             0,
             0
@@ -121,19 +228,50 @@
           "anchor": [
             [
               [
-                210.6
+                336.8
               ],
               [
-                619.1
+                912.5
               ]
             ]
           ],
-          "remove_shadow": false,
-          "cell": [
-            416,
-            416
+          "remove_shadow": false
+        },
+        {
+          "file": "source/brute_punch_down_new.png",
+          "ref": [
+            0,
+            0
           ],
-          "ground": 386
+          "ref_pose_factor": 0.96,
+          "rows": [
+            "punch_down"
+          ],
+          "remove_shadow": false
+        },
+        {
+          "file": "source/brute_punch_up_new.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 0.96,
+          "rows": [
+            "punch_up"
+          ],
+          "remove_shadow": false
+        },
+        {
+          "file": "source/brute_punch_right_new.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 0.96,
+          "rows": [
+            "punch_right"
+          ],
+          "remove_shadow": false
         },
         {
           "file": "source/brute_punch_left_new.png",
@@ -141,7 +279,7 @@
             0,
             0
           ],
-          "ref_pose_factor": 0.92,
+          "ref_pose_factor": 0.96,
           "rows": [
             "punch_left"
           ],
@@ -161,36 +299,6 @@
             ],
             "fx_shockwave"
           ]
-        },
-        {
-          "file": "source/brute_directions.png",
-          "ref": [
-            0,
-            0
-          ],
-          "rows": [
-            [
-              "x_idle_down",
-              "punch_down",
-              "x_step_down"
-            ],
-            [
-              "x_idle_up",
-              "punch_up",
-              "x_step_up"
-            ],
-            [
-              "x_idle_right",
-              "punch_right",
-              "x_step_right"
-            ],
-            [
-              "x_idle_left",
-              "x_punch_left",
-              "x_step_left"
-            ]
-          ],
-          "shadow_tolerance": 16
         }
       ],
       "detail": 4,

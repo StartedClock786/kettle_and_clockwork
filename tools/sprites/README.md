@@ -50,11 +50,12 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   blows alike to both sides. Her bow is on the left: never seen from the right in
   any picture. Reads `source/vampire_walk_*_6_painted.png`. Run it **before**
   `build_art.py`, and only after changing it.
-- `brute_steps.py`: the same for the Brute's side walks: one upper body with the
-  brass shoulder, keeping still but for a small arm swing, on the painted legs; also makes him stand
-  sideways. Reads `source/brute_walk_*_6_painted.png`, writes `brute_sides.png` and
-  `brute_stand.png`.
-  Run it **before** `build_art.py`, and only after changing it.
+- `brute_steps.py`: the same for the Brute's four walks: one still upper body per
+  direction with a small, even arm swing, on repaired legs. Reads
+  `source/brute_walk_*_6_painted.png` and `brute_stand_sides.png`, writes
+  `source/brute_walk_*_6.png`. Run it **before** `build_art.py`, and only after
+  changing it. The older `brute_walk.png`, `brute_walk_fixed.png` and
+  `brute_directions.png` are not in the game any more.
 - `whipple_wave.py`: makes two more waving pictures for Coachman Whipple by swinging
   his forearm. Reads `source/whipple_painted.png`. Run it **before** `build_art.py`,
   and only after changing it.
