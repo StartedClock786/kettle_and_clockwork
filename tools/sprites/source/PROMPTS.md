@@ -468,6 +468,22 @@ Reference: `citizen_eel_seller.png`, `eel_seller_empty.png`
 
 Used as painted. The game puts the fish into her hands and flips her for the left.
 
+## eel_seller_dip.png
+
+Reference: `eel_seller_catch.png`
+
+> The same old woman as in the reference, unchanged in every detail, same style and proportions: faded blue headscarf, brown dress, grey apron, rolled-up sleeves, wooden clogs, no basket on her head. She catches fish with her bare hands, but no fish is ever visible: her hands are empty in every picture. Sprite sheet, exactly 1 row of 3 full-body figures of this one woman, all at the same scale, each at least 300 pixels tall, exact side view facing right, feet planted apart, all soles on the same horizontal line. In pictures 1 and 2 she squats low, knees deeply bent, back leaning forward, head low, both arms stretched straight down in front of her clogs. Her hands are the lowest part of the picture: they are clearly lower than her ankles and reach down to the line of her soles, a hand's width in front of her toes. 1 waiting, both hands on that line, fingers open and spread, looking down at them; 2 the same squat, both hands on that line, snapped shut and gripping, shoulders tense; 3 rising, knees still bent, both closed hands pulled up to the height of her knees, close together, arms straight, leaning back a little against a weight. Nothing in her hands, and empty space around them. Light from the upper left. Transparent background, wide empty gaps between the figures. No fish, no eels, no water, no splashes, no text, no ground shadow, no effects.
+
+Used as painted, at the size of `eel_seller_catch.png`. The game draws the water over her hands.
+
+## fish_held.png
+
+Reference: `fish_eel.png`, `fish_trout.png`, `fish_roach.png`, `eel_seller_catch.png`
+
+> Same art style, outline, shading and level of detail as the reference images. The three river fish from the references, with the same colours and markings, but now taken out of the water and seen exactly from the side, no longer from above: one eye, one side of the body, the pale belly and the closed fins are visible. Each fish hangs straight down as if an invisible hand held it just behind the head: head at the top, tail at the bottom, heavy and wet, with a few small highlights. Sprite sheet, exactly 3 rows of 3 separate pictures, 9 fish, each at least 250 pixels long. Row 1: the long, thin olive green eel. Row 2: the plump brown trout with dark spots. Row 3: the slim silver roach with orange-red fins. In each row all three are the same size, with the head in the same place and pointing up, and the belly to the left: 1 hanging limp and almost straight; 2 struggling, the lower half of the body bent strongly to the left, the tail flicked up, mouth open; 3 struggling, the lower half of the body bent strongly to the right, the tail flicked up, mouth open. Pictures 2 and 3 of a row are never copies of each other. Bold, simple shapes, easy to recognise at a very small size. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No hands, no hook, no line, no water, no drops, no text, no shadow, no effects.
+
+Used as painted; `eel_lady_art.py` cuts it into one strip per fish.
+
 ## eel_seller_net_painted.png, eel_seller_net.png
 
 Reference: `eel_seller_catch.png`, `citizen_net_mender.png` (the net)

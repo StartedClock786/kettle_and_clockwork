@@ -1357,7 +1357,7 @@
             [
               "idle",
               "reach",
-              "grab"
+              "x_grab"
             ],
             [
               "hold",
@@ -1366,6 +1366,22 @@
             ],
             [
               "x_basket"
+            ]
+          ]
+        },
+        {
+          "file": "source/eel_seller_dip.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 0.7375,
+          "remove_shadow": false,
+          "rows": [
+            [
+              "dip",
+              "snatch",
+              "rise"
             ]
           ]
         }

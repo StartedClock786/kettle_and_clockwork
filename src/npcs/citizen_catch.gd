@@ -17,15 +17,15 @@ const BASKET: StringName = &"eel_basket"
 const RIM: StringName = &"eel_seller_rim"
 ## Where the basket stands, from her feet: on the dry bank behind her. She
 ## fishes to the right and turns left to it.
-const BASKET_AT := Vector2(-44, -35)
+const BASKET_AT := Vector2(-44, -43)
 ## World px the basket is lifted when it comes from her head or goes there.
 const LIFT: float = 88.0
 const LIFT_TIME: float = 0.4
 
 const POSES: Dictionary[FishCatch.Phase, StringName] = {
 	FishCatch.Phase.PUT_DOWN: &"reach", FishCatch.Phase.READY: &"idle",
-	FishCatch.Phase.REACH: &"reach", FishCatch.Phase.GRAB: &"grab",
-	FishCatch.Phase.HOLD: &"hold", FishCatch.Phase.WRIGGLE: &"wriggle",
+	FishCatch.Phase.REACH: &"dip", FishCatch.Phase.GRAB: &"snatch",
+	FishCatch.Phase.HOLD: &"rise", FishCatch.Phase.WRIGGLE: &"wriggle",
 	FishCatch.Phase.SHOW: &"show", FishCatch.Phase.STOW: &"hold",
 	FishCatch.Phase.PICK_UP: &"reach",
 }
@@ -40,20 +40,30 @@ const AT_BASKET: Array[FishCatch.Phase] = [FishCatch.Phase.PUT_DOWN, FishCatch.P
 	FishCatch.Phase.PICK_UP]
 
 ## Where her hands are in the water, from her feet.
-const DIPS := Vector2(22, 3)
+const DIPS := Vector2(20, -9)
 ## Where the net lands, from her feet: at the end of her rope.
 const LANDS := Vector2(56, -2)
 
 # Picture px from here on: 2 to a world px, from her feet, facing right.
 const HANDS: Dictionary[StringName, Vector2] = {
+	&"rise": Vector2(42, -70),
 	&"hold": Vector2(40, -106), &"wriggle": Vector2(38, -119), &"show": Vector2(36, -140),
 }
-## How long each fish is, and how far down its body she grips it, held and
-## shown (shares of its length).
-const FISH: Dictionary[StringName, Array] = {
-	FishCatch.EEL: [104.0, 0.35, 0.14], FishCatch.TROUT: [72.0, 0.3, 0.12],
-	FishCatch.ROACH: [44.0, 0.3, 0.1],
+## Held up, a small fish hangs lower, or her arm would hide it.
+const SHOWN_LOWER: Dictionary[StringName, float] = {FishCatch.TROUT: 8.0, FishCatch.ROACH: 20.0}
+## Where her two hands go under, the near one first, and how much water closes
+## over each.
+const UNDER: Dictionary[StringName, Array] = {
+	&"dip": [Vector2(28, -24), Vector2(50, -30)],
+	&"snatch": [Vector2(26, -28), Vector2(50, -33)],
 }
+const UNDER_HALF := Vector2(17, 11)
+const WATER := Color(0.172, 0.232, 0.217)
+## Rising, she pulls the fish out of the water: what is lower is still in it.
+const WATER_LINE: float = -22.0
+const SINK_ROWS: int = 8
+## Where she grips a fish on its picture (GRIP_AT in eel_lady_art.py).
+const GRIP := Vector2(64, 40)
 ## The share of STOW in which she still holds the fish, before it drops.
 const STOW_HOLD: float = 0.45
 ## The net's way from her hands to the water (its middle), and how much of its
@@ -100,6 +110,7 @@ var ground: Node2D
 ## She was talked to while the net flew: it has landed meanwhile.
 var _landed: bool = false
 var _hands: Node2D
+var _water: Node2D
 var _net: Node2D
 var _load: Node2D
 var _back: Node2D
@@ -117,6 +128,7 @@ func _ready() -> void:
 	# Children of her picture, so they share its px and its fading.
 	_hands = _layer("Hands", _draw_hands)
 	_hands.show_behind_parent = true  # her fingers close over the fish
+	_water = _layer("Water", _draw_water)
 	_net = _layer("Net", _draw_net)
 	_load = _layer("Load", _draw_load)
 	citizen.body_sprite.frame_changed.connect(_load.queue_redraw)
@@ -311,6 +323,7 @@ func update_view() -> void:
 		_back.position.y = -LIFT * _lifted()
 		_back.queue_redraw()
 	_hands.queue_redraw()
+	_water.queue_redraw()
 	_net.queue_redraw()
 	_load.queue_redraw()
 
@@ -334,6 +347,7 @@ func _at_work_stop() -> bool:
 func _stir_water() -> void:
 	var at: Vector2 = DIPS
 	var size: float = 0.7
+	var drops: int = 0
 	if rules.net:
 		match rules.phase:
 			FishCatch.Phase.HOLD:
@@ -343,14 +357,26 @@ func _stir_water() -> void:
 				at = LANDS
 			_:
 				return
-	elif rules.phase != FishCatch.Phase.GRAB:
-		return
+	else:
+		match rules.phase:
+			FishCatch.Phase.REACH:
+				size = 0.45
+			FishCatch.Phase.GRAB:
+				size = 1.0
+				drops = 9
+			FishCatch.Phase.HOLD:
+				drops = 6
+			_:
+				return
 	var river: RiverArt = _river()
 	if river == null:
 		return
-	river.fish.scare(citizen.global_position + at, 80.0)
+	if rules.net or rules.phase == FishCatch.Phase.GRAB:
+		river.fish.scare(citizen.global_position + at, 80.0)
 	if river.visible:
 		river.wakes.add_ring(citizen.global_position + at, size)
+		if drops > 0:
+			river.wakes.splash_at(citizen.get_instance_id(), citizen.global_position + at, drops)
 
 
 # --- drawing ---
@@ -398,22 +424,84 @@ func _draw_hands() -> void:
 	var pose: StringName = POSES[rules.phase]
 	if not HANDS.has(pose):
 		return
+	var tex: Texture2D = _picture(rules.in_hand, &"held", _struggle(pose))
+	if tex == null:
+		return
 	var side: float = -1.0 if sprite.facing == &"left" else 1.0
-	var length: float = FISH[rules.in_hand][0]
-	var grip: float = FISH[rules.in_hand][2 if pose == &"show" else 1]
-	var turn: float = deg_to_rad(8.0)
-	var index: int = 0
-	if pose == &"wriggle" and not citizen.is_talking():
-		var beat: float = rules.progress() * rules.length * 7.0
-		index = 1 + int(beat) % 2
-		turn = deg_to_rad(14.0) * sin(beat * PI)
-	elif pose == &"show":
-		turn = 0.0
 	var hands: Vector2 = HANDS[pose]
+	if pose == &"show":
+		hands.y += SHOWN_LOWER.get(rules.in_hand, 0.0)
+	var size: Vector2 = tex.get_size()
+	if pose == &"rise":
+		size.y = clampf(WATER_LINE - hands.y + GRIP.y, 0.0, size.y)
 	# It swings about her grip.
-	var middle: Vector2 = hands + Vector2(0.0, (0.5 - grip) * length).rotated(turn)
-	_draw_fish(_hands, rules.in_hand, &"swim_up", index, Vector2(middle.x * side, middle.y),
-		turn * side, Vector2(side, 1.0))
+	_hands.draw_set_transform(Vector2(hands.x * side, hands.y), _swing(pose) * side, Vector2(side, 1.0))
+	_hands.draw_texture_rect_region(tex, Rect2(-GRIP, size), Rect2(Vector2.ZERO, size))
+	# Under the surface it fades from sight.
+	for i: int in SINK_ROWS if pose == &"rise" else 0:
+		var row := Rect2(0.0, size.y + 2.0 * i, size.x, 2.0)
+		_hands.draw_texture_rect_region(tex, Rect2(row.position - GRIP, row.size), row,
+			Color(0.6, 0.8, 0.78, 0.75 * (1.0 - float(i) / SINK_ROWS)))
+	_hands.draw_set_transform(Vector2.ZERO)
+
+
+## The fish fights while she pulls it out and holds on; then it hangs still.
+func _struggle(pose: StringName) -> int:
+	if citizen.is_talking() or not pose in [&"rise", &"wriggle"]:
+		return 0
+	return 1 + int(rules.progress() * rules.length * 6.0) % 2
+
+
+func _swing(pose: StringName) -> float:
+	if citizen.is_talking() or pose == &"rise":
+		return 0.0
+	var time: float = rules.progress() * rules.length
+	if pose == &"wriggle":
+		return deg_to_rad(9.0) * sin(time * 6.0 * PI)
+	# Held up, it swings out.
+	return deg_to_rad(6.0) * sin(time * 5.0) * exp(-time * 2.5) if pose == &"show" else 0.0
+
+
+## The river closes over her hands while she feels for the fish.
+func _draw_water() -> void:
+	var sprite: ActorSprite = citizen.body_sprite
+	if sprite.art_id != CATCH:
+		return
+	var side: float = -1.0 if sprite.facing == &"left" else 1.0
+	if sprite.animation == &"rise" and rules.in_hand == FishCatch.EEL:
+		_draw_light(Vector2((HANDS[&"rise"].x + 6.0) * side, WATER_LINE))  # it is not out yet
+	if not UNDER.has(sprite.animation):
+		return
+	for hand: Vector2 in UNDER[sprite.animation]:
+		var at := Vector2(hand.x * side, hand.y)
+		_draw_pool(at)
+		_draw_light(at + Vector2(0, -5))
+
+
+## The line of light where something comes out of the water, in front of it.
+func _draw_light(at: Vector2) -> void:
+	var line := PackedVector2Array()
+	var light := PackedColorArray()
+	for i: int in 13:
+		line.append(at + Vector2.from_angle(PI * i / 12.0) * Vector2(15.0, 5.0))
+		light.append(Color(RiverSplash.FOAM, 0.38 * sin(PI * i / 12.0)))
+	_water.draw_polyline_colors(line, light, 1.4, true)
+
+
+## Water that is thick in the middle and gone at its rim.
+func _draw_pool(at: Vector2) -> void:
+	const N: int = 20
+	for i: int in N:
+		var a: Vector2 = Vector2.from_angle(TAU * i / N) * UNDER_HALF
+		var b: Vector2 = Vector2.from_angle(TAU * (i + 1) / N) * UNDER_HALF
+		var full := Color(WATER, 0.92)
+		var none := Color(WATER, 0.0)
+		_water.draw_primitive(PackedVector2Array([at, at + a * 0.55, at + b * 0.55]),
+			PackedColorArray([full, full, full]), PackedVector2Array())
+		_water.draw_primitive(PackedVector2Array([at + a * 0.55, at + a, at + b]),
+			PackedColorArray([full, none, none]), PackedVector2Array())
+		_water.draw_primitive(PackedVector2Array([at + a * 0.55, at + b, at + b * 0.55]),
+			PackedColorArray([full, none, full]), PackedVector2Array())
 
 
 ## The net in the air: it opens as it flies in a bow, then lies on the water and
@@ -502,5 +590,5 @@ func _draw_dropping(i: int, kind: StringName, held: Vector2, inside: Vector2, sh
 	var from: Vector2 = Vector2(-held.x, held.y) - BASKET_AT / ArtCatalog.draw_scale(BASKET)
 	_draw_fish(_back, kind, &"swim_right", 1 + i % 2,
 		from.lerp(inside + _place(i, kind, 1.5), share) - Vector2(0, 8.0 * sin(share * PI)),
-		lerp_angle(deg_to_rad(70.0), deg_to_rad(PLACES[i % PLACES.size()].z), share),
+		lerp_angle(deg_to_rad(80.0 * -signf(_lying(i, kind).x)), deg_to_rad(PLACES[i % PLACES.size()].z), share),
 		_lying(i, kind))

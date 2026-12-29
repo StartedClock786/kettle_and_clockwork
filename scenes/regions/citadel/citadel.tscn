@@ -2034,14 +2034,14 @@ pause = 3.0
 look = &"down"
 
 [node name="Stop3" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(0, 342)
+position = Vector2(0, 350)
 script = ExtResource("65")
 pause = 1.0
 look = &"right"
 catches = true
 
 [node name="Stop4" type="Marker2D" parent="Citizens/CitadelCitizen03"]
-position = Vector2(-124, 342)
+position = Vector2(-124, 350)
 script = ExtResource("65")
 pause = 0.0
 

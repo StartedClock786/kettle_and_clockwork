@@ -281,7 +281,9 @@ const TABLE: Dictionary = {
 		"anims": {
 			&"idle": [1, 64, 1.0, true],
 			&"reach": [1, 64, 1.0, true],
-			&"grab": [1, 64, 1.0, true],
+			&"dip": [1, 64, 1.0, true],
+			&"snatch": [1, 64, 1.0, true],
+			&"rise": [1, 64, 1.0, true],
 			&"hold": [1, 64, 1.0, true],
 			&"wriggle": [1, 64, 1.0, true],
 			&"show": [1, 64, 1.0, true],
@@ -324,7 +326,8 @@ const TABLE: Dictionary = {
 		"base": &"idle",
 		"anims": {&"idle": [1, 32, 1.0, true], &"front": [1, 32, 1.0, true]},
 	},
-	# The river fish, seen from above; their "feet" are their middle.
+	# The river fish, seen from above; their "feet" are their middle. "held" is
+	# the fish out of the water, from the side, hanging from her hand.
 	&"fish_eel": {
 		"path": "res://assets/props/fish_eel/fish_eel_", "view": FOUR, "head": 0, "height": 32, "feet": 17,
 		"base": &"swim_right",
@@ -333,6 +336,7 @@ const TABLE: Dictionary = {
 			&"swim_up": [3, 32, WALK_FPS, true],
 			&"swim_right": [3, 32, WALK_FPS, true],
 			&"swim_left": [3, 32, WALK_FPS, true],
+			&"held": [3, 32, WALK_FPS, true],
 		},
 	},
 	&"fish_trout": {
@@ -343,6 +347,7 @@ const TABLE: Dictionary = {
 			&"swim_up": [3, 32, WALK_FPS, true],
 			&"swim_right": [3, 32, WALK_FPS, true],
 			&"swim_left": [3, 32, WALK_FPS, true],
+			&"held": [3, 32, WALK_FPS, true],
 		},
 	},
 	&"fish_roach": {
@@ -353,6 +358,7 @@ const TABLE: Dictionary = {
 			&"swim_up": [3, 32, WALK_FPS, true],
 			&"swim_right": [3, 32, WALK_FPS, true],
 			&"swim_left": [3, 32, WALK_FPS, true],
+			&"held": [3, 32, WALK_FPS, true],
 		},
 	},
 	&"citizen_mudlark": {
