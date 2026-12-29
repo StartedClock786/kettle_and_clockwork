@@ -9,9 +9,9 @@ const SHADOW := Color(0.0, 0.04, 0.05, 0.28)
 const SHADOW_AT := Vector2(4, 7)
 ## Fish this far from every hero are not drawn.
 const SEEN: float = 700.0
-## It is gone under the Stair Bridge before its nose would lie on the planks.
-const BRIDGE_NEAR: float = 28.0
-const BRIDGE_FAR: float = 52.0
+## Like the driftwood they are hidden under the Stair Bridge and past the end of
+## the river.
+const UNDER: Shader = preload("res://src/world/river_wood.gdshader")
 ## Straight, one side, straight, other side.
 const TAIL: Array[int] = [0, 1, 0, 2]
 ## The four rows of the sheet, by quarter turns from the right.
@@ -31,6 +31,9 @@ var _heroes: Array[Vector2] = []
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var mat := ShaderMaterial.new()
+	mat.shader = UNDER
+	material = mat
 
 
 func follow(heroes: Array[Vector2]) -> void:
@@ -42,17 +45,14 @@ func _draw() -> void:
 	if fish == null:
 		return
 	for f: RiverFish.Fish in fish.fish:
-		var bridge: Rect2 = RiverCourse.BRIDGE
-		var shown: float = 1.0 if f.lane != 0.0 else smoothstep(BRIDGE_NEAR, BRIDGE_FAR,
-			absf(f.at.x - bridge.get_center().x) - bridge.size.x / 2.0)
-		if shown <= 0.0 or not RiverFish._near(f.at, _heroes, SEEN) \
+		if not RiverFish._near(f.at, _heroes, SEEN) \
 				or not ArtCatalog.shown(f.kind):
 			continue
 		if not f.is_alive():
-			_draw_dead(f, shown * RiverFish.shown(f))
+			_draw_dead(f, RiverFish.shown(f))
 			continue
 		var quarter: int = posmod(roundi(f.angle / (PI / 2.0)), 4)
-		_draw_row(f, quarter, f.at + SHADOW_AT * f.size, Color(SHADOW, SHADOW.a * shown))
+		_draw_row(f, quarter, f.at + SHADOW_AT * f.size, SHADOW)
 		# Between two painted rows one fades into the other, so a fish that
 		# turns round does not flicker.
 		var side: int = quarter if quarter % 2 == 0 else _next_row(f.angle, quarter)
@@ -60,7 +60,7 @@ func _draw() -> void:
 		var blend: float = smoothstep(-FADE, FADE, absf(sin(f.angle)) - absf(cos(f.angle)))
 		for row: Vector2 in [Vector2(side, 2.0 - 2.0 * blend), Vector2(tall, 2.0 * blend)]:
 			if row.y > 0.0:
-				_draw_row(f, int(row.x), f.at, Color(UNDER_WATER, UNDER_WATER.a * shown * minf(row.y, 1.0)))
+				_draw_row(f, int(row.x), f.at, Color(UNDER_WATER, UNDER_WATER.a * minf(row.y, 1.0)))
 	draw_set_transform(Vector2.ZERO)
 
 

@@ -2,14 +2,17 @@ class_name RiverFish
 extends RefCounted
 ## The fish in the Wharf's rivers (29 Dec 2026): eels, roach in little groups
 ## and trout, up and down the shallow river, and a few in the deep east river.
-## Each keeps to its own stretch and darts away from whoever wades close.
+## They travel along the river, under the Stair Bridge, from the shallow river
+## into the east river and back, and leave with it over the edge of the map. They
+## dart away from whoever wades close.
 ## A fish always swims where its nose points: it never slides backwards, and to
 ## go the other way it slows down and swims a bow.
 ##
 ## The eel lady catches these very fish: she calls one ([method call_fish]), it
 ## swims to her hands ([method lure]) and leaves the water when she has it
 ## ([method take]). For each one taken, another of its kind comes swimming from
-## where no player can see it, so the river never runs empty.
+## where no player can see it, so the river never runs empty. The same goes for
+## one that has swum away out of everyone's sight.
 ##
 ## A hero's blow ([method strike]) kills a fish: it rolls onto its side, drifts
 ## with the river and fades; then another takes its place in the same way. The
@@ -22,8 +25,12 @@ extends RefCounted
 class Fish:
 	extends RefCounted
 	var kind: StringName
-	## The middle of its stretch: x in the shallow river, y in the east river.
+	## Where it comes into the river again: x in the shallow river, y in the east
+	## river. It is not bound to it.
 	var home: float
+	var home_lane: float = 0.0
+	## A hero was near at the last tick.
+	var awake: bool = false
 	## In the deep east river, up and down along this x; 0 in the shallow one.
 	var lane: float = 0.0
 	var at: Vector2
@@ -55,10 +62,10 @@ class Fish:
 		return struck < 0.0
 
 
-## Where they live: x, eels, roach, trout. The first is the eel lady's place.
+## Where they start: x, eels, roach, trout. The first is the eel lady's place.
 const STRETCHES: Array[Vector4i] = [
-	Vector4i(7030, 6, 4, 3), Vector4i(3560, 0, 0, 1), Vector4i(4060, 0, 3, 0),
-	Vector4i(4640, 1, 0, 1), Vector4i(5260, 0, 3, 0), Vector4i(6260, 1, 0, 1),
+	Vector4i(7030, 7, 6, 4), Vector4i(3560, 0, 0, 1), Vector4i(4060, 0, 3, 0),
+	Vector4i(4640, 1, 0, 1), Vector4i(5260, 1, 3, 1), Vector4i(6260, 2, 3, 1),
 	Vector4i(7900, 0, 3, 0), Vector4i(8600, 1, 0, 1), Vector4i(9300, 0, 3, 0),
 	Vector4i(10000, 1, 0, 1),
 ]
@@ -67,8 +74,12 @@ const EAST_STRETCHES: Array[Vector4i] = [
 	Vector4i(6700, 0, 0, 2), Vector4i(7180, 1, 3, 0), Vector4i(7600, 0, 0, 2), Vector4i(7950, 1, 0, 0),
 ]
 const EAST_LANES: Array[float] = [10970.0, 11180.0, 11080.0]
-## How far from its home a fish roams, along the river.
-const ROAM: float = 260.0
+## How far around it they are spread at the start, along the river.
+const ROAM: float = 420.0
+## How often one turns back when it makes up its mind: mostly it swims on.
+const TURN_BACK: float = 0.12
+## How often one swimming up the east river turns into the shallow one.
+const TURN_IN: float = 0.5
 ## How far from the middle of the shallow river it swims: there are at least
 ## 35 px of open water.
 const ASIDE: float = 13.0
@@ -81,8 +92,7 @@ const SIZES: Dictionary[StringName, Vector2] = {
 	FishCatch.EEL: Vector2(0.75, 1.2), FishCatch.ROACH: Vector2(0.8, 1.45),
 	FishCatch.TROUT: Vector2(0.75, 1.3),
 }
-## Back to its own stretch, and in fright.
-const HOMEWARD: float = 60.0
+## In fright.
 const DART: float = 170.0
 const DART_TIME: float = 0.9
 const FEAR: float = 62.0
@@ -117,6 +127,11 @@ const BOW: float = 0.4
 ## No fish's middle comes farther from the middle of the shallow river.
 const EDGE: float = 24.0
 
+## Where the shallow river runs into the east river, by y, and where the river
+## is out of sight, over the edge of the map.
+const MOUTH: float = 6760.0
+const SOUTH_END: float = 8096.0 + 45.0
+
 static var _middles := PackedFloat32Array()
 
 var fish: Array[Fish] = []
@@ -146,6 +161,7 @@ func _settle(s: Vector4i, lane: float) -> void:
 			f.kind = kinds[k]
 			f.home = float(s.x)
 			f.lane = lane
+			f.home_lane = lane
 			f.beat = dice.randf() * 4.0
 			f.size = _roll_size(f.kind)
 			_decide(f)
@@ -171,7 +187,11 @@ func step(delta: float, heroes: Array[Vector2], waders: Array[Vector2]) -> void:
 				take(f, heroes)
 			continue
 		if not _near(f.at, heroes, AWAKE):
+			if f.awake and not f.called:
+				_leave(f, heroes)
+			f.awake = false
 			continue
+		f.awake = true
 		if f.called:
 			f.beat += delta * 3.0
 			continue
@@ -179,6 +199,15 @@ func step(delta: float, heroes: Array[Vector2], waders: Array[Vector2]) -> void:
 			if f.at.distance_to(w) < FEAR:
 				_frighten(f, w)
 		_swim(f, delta)
+		if f.lane != 0.0 and f.at.y >= _last(f):
+			take(f, heroes)  # over the edge of the map
+
+
+## Out of everyone's sight. Far from where it started, it comes in again there,
+## or the water round a hero who stands still would run empty.
+func _leave(f: Fish, heroes: Array[Vector2]) -> void:
+	if f.lane != f.home_lane or absf(_s(f) - f.home) > ROAM:
+		take(f, heroes)
 
 
 ## Calls the nearest free fish of [param kind] to [param to]; when there is none
@@ -236,8 +265,16 @@ func take(f: Fish, heroes: Array[Vector2]) -> void:
 	f.size = _roll_size(f.kind)
 	f.speed = PACE[f.kind]
 	_decide(f)
+	f.lane = f.home_lane
 	f.at = _spot(f, _unseen(f, heroes))
-	f.way = 1.0 if f.home > _s(f) else -1.0
+	var far: float = f.home - _s(f)
+	if absf(far) > 1.0:
+		f.way = signf(far)
+		f.mind = maxf(f.mind, absf(far) / PACE[f.kind])  # it does come in
+	if _follows(f) or (f.leader != null and f.leader.is_alive() and not f.leader.called \
+			and f.leader.lane == f.lane and not _near(_beside(f), heroes, UNSEEN)):
+		f.at = _beside(f)  # the group comes in together
+		f.way = f.leader.way
 	f.angle = _along(f, f.way).angle()
 
 
@@ -250,7 +287,11 @@ func _unseen(f: Fish, heroes: Array[Vector2]) -> float:
 			if s < _first(f) or s > _last(f):
 				continue
 			if not _near(_spot(f, s), heroes, UNSEEN):
-				return s
+				# Not all from the same place.
+				var on: float = s + dir * dice.randf_range(0.0, 150.0)
+				var free: bool = on >= _first(f) and on <= _last(f) - 100.0 \
+					and not _near(_spot(f, on), heroes, UNSEEN)
+				return on if free else s
 	return f.home
 
 
@@ -311,26 +352,32 @@ func _swim(f: Fish, delta: float) -> void:
 	elif _follows(f):
 		_keep_up(f, delta)
 		return
-	elif absf(s - f.home) > ROAM:
-		f.way = signf(f.home - s)
-		f.mind = maxf(f.mind, 3.0)  # not back again as soon as it is home
-		pace = maxf(pace, HOMEWARD if absf(s - f.home) > ROAM * 1.3 else pace)
 	elif f.mind <= 0.0:
 		_decide(f)
 	if s <= _first(f):
 		f.way = 1.0
-	elif s >= _last(f):
-		f.way = -1.0
+	elif s >= _last(f) and f.lane == 0.0 and f.way > 0.0:
+		_turn_south(f)
+		s = _s(f)
 	# Now and then it rests, its head against the current, as fish do.
 	if f.fright <= 0.0 and f.wary <= 0.0 and f.way < 0.0 and f.mind < 3.0:
 		pace *= 0.3
 	_go(f, _spot(f, s + 40.0 * f.way), pace, delta)
+	if f.lane != 0.0 and f.way < 0.0 and s > MOUTH and f.at.y <= MOUTH and dice.randf() < TURN_IN:
+		f.lane = 0.0  # up the shallow river
+
+
+## Out of the shallow river into the east river, and down it.
+func _turn_south(f: Fish) -> void:
+	f.lane = EAST_LANES[dice.randi() % EAST_LANES.size()]
+	f.way = 1.0
+	f.mind = maxf(f.mind, 10.0)
 
 
 ## True while it swims with its leader: both calm, and not too far apart.
 static func _follows(f: Fish) -> bool:
 	var l: Fish = f.leader
-	return l != null and not l.called and l.is_alive() and l.fright <= 0.0 and l.wary <= 0.0 \
+	return l != null and l.lane == f.lane and not l.called and l.is_alive() and l.fright <= 0.0 and l.wary <= 0.0 \
 		and f.at.distance_to(l.at) < 200.0
 
 
@@ -398,7 +445,7 @@ func _roll_size(kind: StringName) -> float:
 func _decide(f: Fish) -> void:
 	f.mind = dice.randf_range(4.0, 11.0)
 	f.side = dice.randf_range(-1.0, 1.0)
-	if dice.randf() < 0.45:
+	if dice.randf() < TURN_BACK:
 		f.way = -f.way
 
 
@@ -425,7 +472,7 @@ static func _first(f: Fish) -> float:
 
 
 static func _last(f: Fish) -> float:
-	return 8060.0 if f.lane != 0.0 else RiverCourse.EAST.x - 120.0
+	return SOUTH_END if f.lane != 0.0 else RiverCourse.EAST.x + 14.0
 
 
 ## In the water, [param s] along the river of [param f], on its side of it.
