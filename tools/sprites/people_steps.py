@@ -59,6 +59,10 @@ REPAIRS = {
         FRONT: {"legs": 233},
         RIGHT: {"far": 225, "body": 2}, LEFT: {"far": 225, "body": 2},
     },
+    "minnow": {
+        FRONT: {"legs": 228, "blend": 14}, BACK: {"legs": 234, "blend": 14},
+        RIGHT: {"far": 226, "body": 2}, LEFT: {"far": 226, "body": 2},
+    },
 }
 
 
