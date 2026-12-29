@@ -162,16 +162,27 @@ class VampireSteps(unittest.TestCase):
                 np.testing.assert_array_equal(
                     np.asarray(vampire_steps.repaired(direction)), np.asarray(there), direction)
 
-    def test_to_the_right_her_head_and_arms_keep_still(self):
-        """They twitched: 3 px down and up with every step (user, 29 Dec 2026)."""
-        with Image.open(HERE.parents[1] / "assets/heroes/vampire/vampire_walk_right.png") as im:
-            strip = np.asarray(im).astype(int)
-        pics = [strip[:, i * 256:(i + 1) * 256] for i in range(6)]
-        for i, pic in enumerate(pics):
-            for part, (x0, y0, x1, y1) in {"head": (122, 45, 160, 85), "near arm": (102, 125, 120, 160),
-                                           "far arm": (145, 115, 172, 158)}.items():
-                d = np.abs(pic[y0:y1, x0:x1] - pics[1][y0:y1, x0:x1]).mean()
-                self.assertLess(d, 4, f"{part}, picture {i + 1}")
+    def test_her_head_keeps_still_and_her_arms_swing_evenly(self):
+        """Both twitched with every step (user, 29 Dec 2026). An arm goes back the way
+        it came: pictures 2 and 6 have it in one place, and so have 3 and 5."""
+        front = [(105, 45, 150, 85), (80, 125, 102, 168), (154, 125, 180, 168)]
+        boxes = {"down": front, "up": front,
+                 "right": [(122, 45, 160, 85), (102, 125, 120, 160), (145, 115, 172, 158)],
+                 "left": [(95, 45, 135, 85), (138, 125, 158, 160), (76, 115, 108, 158)]}
+        for direction, (head, *arms) in boxes.items():
+            with Image.open(HERE.parents[1] / f"assets/heroes/vampire/vampire_walk_{direction}.png") as im:
+                strip = np.asarray(im).astype(int)
+
+            def apart(a, b, box):
+                x0, y0, x1, y1 = box
+                return np.abs(strip[y0:y1, (a - 1) * 256 + x0:(a - 1) * 256 + x1]
+                              - strip[y0:y1, (b - 1) * 256 + x0:(b - 1) * 256 + x1]).mean()
+            for picture in range(2, 7):
+                self.assertLess(apart(1, picture, head), 1, f"{direction}, head, {picture}")
+            for arm in arms:
+                self.assertLess(apart(2, 6, arm), 5, direction)
+                self.assertLess(apart(3, 5, arm), 5, direction)
+                self.assertGreater(apart(1, 4, arm), 5, direction)
 
 
 class Strips(unittest.TestCase):
