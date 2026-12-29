@@ -265,6 +265,7 @@ func test_the_truth_puts_mara_ashe_in_patrol_p1_and_keeps_the_count() -> void:
 	_watch._physics_process(1.0 / 60.0)
 	var mara: Enemy = _walkers()[0]
 	assert_str(mara.nameplate).is_equal("M. ASHE")
+	assert_str(mara.art_id()).is_equal("walker_f")
 	assert_str(_walkers()[1].nameplate).is_empty()
 	assert_bool(mara.militia).is_true()
 	assert_int(_counted()).is_equal(before)
@@ -280,6 +281,7 @@ func test_the_truth_puts_mara_ashe_in_patrol_p1_and_keeps_the_count() -> void:
 	_patrol.reset()
 	await _settle()
 	assert_str(_walkers()[0].nameplate).is_equal("M. ASHE")
+	assert_str(_walkers()[0].art_id()).is_equal("walker_f")
 	assert_bool(_walkers()[0].militia).is_true()
 	assert_int(_counted()).is_equal(before)
 

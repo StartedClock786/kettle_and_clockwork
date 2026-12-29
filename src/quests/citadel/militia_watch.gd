@@ -110,6 +110,8 @@ func apply_mara() -> Enemy:
 				and e.placed_at.is_equal_approx(_mara_place as Vector2):
 			if e.nameplate != Kill34.MARA_NAMEPLATE:
 				e.nameplate = Kill34.MARA_NAMEPLATE
+				if e is Walker:
+					(e as Walker).female = true
 				e.queue_redraw()
 			mara = e
 			return e

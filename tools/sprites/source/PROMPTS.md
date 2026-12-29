@@ -88,6 +88,54 @@ Reference: `walker_walk_right.png`, `walker_attack.png`
 
 Not used: the club is in his left hand in pictures 1, 2, 4 and 5 and in his right hand in 3 and 6. Left is `walker_walk_right.png` flipped (proposed).
 
+In the game with the female Walker, 29 Dec 2026:
+
+## walker_f_attack.png
+
+Reference: `walker_attack.png`, `vampire_directions.png` (style only)
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A female soldier of the same poor city militia, with the same uniform and the same club as the militiaman in the first reference, but clearly a different person: a tired, sturdy woman in her forties with a weathered face, and dark hair with grey strands tied in a low, messy bun that shows below the back of her helmet. Dented slate grey helmet one size too big, dark red scarf, patched brown tabard with a brass number tag without readable digits, wrapped forearms, worn leather boots, short wooden club. Tired rather than evil. Same height as the man. Practical clothes, no make-up. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Row 1: exact side view facing right. Row 2: exact side view facing left, so the club arm is the far one, partly hidden behind her body. In each row: frame 1 standing still, club held low; frame 2 club raised high behind her head; frame 3 club swung down in front of her, in the direction she is facing. The club is always in her right hand; her left hand is always empty. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Row 2 is not used: left is row 1 flipped, as for the man (proposed).
+
+## walker_f_attack_b.png
+
+Reference: `walker_f_attack.png`, `walker_attack_b.png` (poses)
+
+> The same female soldier as in the first reference, unchanged in every detail, same style and proportions, in the poses of the second reference. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Row 1: exact front view. Row 2: exact back view, no face visible. In each row: frame 1 standing still, club held low; frame 2 club raised high above her head; frame 3 the strike. The strike in row 1 comes straight down toward the viewer: the club is strongly foreshortened, its thick end large and low in the middle of the picture. The strike in row 2 goes straight ahead, away from the viewer: arm stretched forward and up, only the end of the club showing above her right shoulder. The club never points to the left or right in frame 3. The club is always in her right hand. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+## walker_f_walk_right_painted.png, walker_f_walk_right.png
+
+Reference: `walker_f_attack.png`
+
+> The same female soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the right. Row 1, she stands on the near leg: 1 near leg under the body, far foot just lifted behind her; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the right, heel on the ground. Row 2, the legs are swapped, she stands on the far leg: 4 far leg under the body, near foot just lifted behind her; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the right, heel on the ground. Row 2 is not a copy of row 1. The club is in her right hand, held low, and does not hide the feet. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The bottom row repeats the top one. `walker_f_steps.py` makes the far leg darker, so the legs change places. Play order by picture: 2, 3, 1, 5, 6, 4.
+
+## walker_f_walk_left.png
+
+Reference: `walker_f_attack.png`
+
+> The same female soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the left. Row 1, she stands on the near leg: 1 near leg under the body, far foot just lifted behind her; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, she stands on the far leg: 4 far leg under the body, near foot just lifted behind her; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. The club is in her right hand, held low, and does not hide the feet. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Not used: the club is in her left hand. Left is `walker_f_walk_right.png` flipped (proposed).
+
+## walker_f_walk_down_painted.png, walker_f_walk_down.png
+
+Reference: `walker_f_attack_b.png`
+
+> The same female soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. The club is in her right hand, held low, and does not hide the feet. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+In pictures 3, 4 and 6 the tag, the scarf's end and the wrapped arm were on the other side. `walker_f_steps.py` gives every picture the upper body of picture 1.
+
+## walker_f_walk_up_painted.png, walker_f_walk_up.png
+
+Reference: `walker_f_attack_b.png`
+
+> The same female soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, walking straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. The club is in her right hand, held low, and does not hide the feet. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Pictures 1 and 6 had the wrong foot and 2 barely lifted it; `walker_f_steps.py` gives them the mirrored legs of 4, 3 and 5.
+
 ## digger.png
 
 Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)

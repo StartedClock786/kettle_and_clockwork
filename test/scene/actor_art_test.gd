@@ -27,6 +27,8 @@ func after_test() -> void:
 
 func _enemy(scene: String) -> Enemy:
 	var e: Enemy = auto_free((load("res://scenes/%s.tscn" % scene) as PackedScene).instantiate())
+	if e is Walker:
+		(e as Walker).female = false
 	add_child(e)
 	e.set_physics_process(false)
 	return e
@@ -47,6 +49,29 @@ func test_only_the_six_types_show_art_and_their_subclasses_stay_placeholders() -
 		var e: Enemy = _enemy(scene)
 		assert_str(e.art_id()).override_failure_message(scene).is_equal(ENEMIES[scene])
 		assert_bool(e.shows_art()).override_failure_message(scene).is_equal(ENEMIES[scene] != &"")
+
+
+func test_a_walker_can_be_a_woman_for_looks_only() -> void:
+	ArtCatalog.reset()
+	var w: Walker = _enemy("walker") as Walker
+	var man: Array = [w.mark_height(24.0, 26.0), ArtCatalog.shadow(w.art_id()), w.stats, w.enemy_id]
+	w.female = true
+	assert_str(w.art_id()).is_equal("walker_f")
+	assert_str(w.body_sprite.art_id).is_equal("walker_f")
+	assert_bool(w.shows_art()).is_true()
+	assert_array([w.mark_height(24.0, 26.0), ArtCatalog.shadow(w.art_id()), w.stats, w.enemy_id]).is_equal(man)
+
+
+func test_walkers_are_men_and_women_and_the_pick_leaves_the_games_numbers_alone() -> void:
+	seed(7)
+	var next: int = randi()
+	seed(7)
+	var women: int = 0
+	for i: int in 200:
+		var w: Walker = auto_free(Walker.new())
+		women += int(w.female)
+	assert_int(randi()).is_equal(next)
+	assert_int(women).is_between(50, 150)
 
 
 func test_an_empty_catalog_shows_only_placeholders_and_todays_heights() -> void:
@@ -195,16 +220,17 @@ func test_the_loot_runner_runs_stands_and_pants_in_every_direction() -> void:
 func test_the_walker_walks_in_every_direction_with_his_left_flipped() -> void:
 	ArtCatalog.reset()
 	var s: ActorSprite = auto_free(ActorSprite.new())
-	s.set_art(&"walker")
-	for dir: Array in [[Vector2.DOWN, "down", false], [Vector2.UP, "up", false],
-			[Vector2.RIGHT, "right", false], [Vector2.LEFT, "right", true]]:
-		s.show_state(dir[0], true)
-		assert_str(s.animation).is_equal("walk_" + dir[1])
-		assert_int(s.sprite_frames.get_frame_count(s.animation)).is_equal(6)
-		assert_bool(s.flip_h).is_equal(dir[2])
-		s.show_state(dir[0], false)
-		assert_str(s.animation).is_equal("idle_" + dir[1])
-		assert_bool(s.flip_h).is_equal(dir[2])
+	for who: StringName in [&"walker", &"walker_f"]:
+		s.set_art(who)
+		for dir: Array in [[Vector2.DOWN, "down", false], [Vector2.UP, "up", false],
+				[Vector2.RIGHT, "right", false], [Vector2.LEFT, "right", true]]:
+			s.show_state(dir[0], true)
+			assert_str(s.animation).is_equal("walk_" + dir[1])
+			assert_int(s.sprite_frames.get_frame_count(s.animation)).is_equal(6)
+			assert_bool(s.flip_h).is_equal(dir[2])
+			s.show_state(dir[0], false)
+			assert_str(s.animation).is_equal("idle_" + dir[1])
+			assert_bool(s.flip_h).is_equal(dir[2])
 
 
 func test_a_walk_that_is_not_drawn_stands_or_is_seen_from_the_side() -> void:
@@ -238,7 +264,8 @@ func test_every_attack_pose_is_drawn_in_every_direction() -> void:
 	ArtCatalog.reset()
 	var s: ActorSprite = auto_free(ActorSprite.new())
 	for figure: Array in [[&"shooter", [&"aim", &"shoot"]], [&"heavy", [&"windup", &"slam", &"stagger"]],
-			[&"shielded", [&"windup", &"strike"]], [&"walker", [&"windup", &"strike"]]]:
+			[&"shielded", [&"windup", &"strike"]], [&"walker", [&"windup", &"strike"]],
+			[&"walker_f", [&"windup", &"strike"]]]:
 		s.set_art(figure[0])
 		for pose: StringName in figure[1]:
 			for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:

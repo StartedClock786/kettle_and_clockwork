@@ -16,6 +16,7 @@ static func entries() -> Dictionary:
 	hero["textures"][&"idle_down"] = hero["textures"][&"shoot_down"]
 	out[&"gunslinger"] = hero
 	out[&"walker"] = _side(&"walk", {&"walk": 3, &"windup": 1, &"strike": 1})
+	out[&"walker_f"] = out[&"walker"]
 	out[&"digger"] = _side(&"mound", {&"mound": 2, &"surfaced": 1, &"strike": 1})
 	out[&"shooter"] = _side(&"walk", {&"walk": 3, &"aim": 1, &"shoot": 1})
 	out[&"heavy"] = _side(&"walk", {&"walk": 3, &"windup": 1, &"slam": 1, &"stagger": 1})

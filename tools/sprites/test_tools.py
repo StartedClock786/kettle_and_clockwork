@@ -20,6 +20,7 @@ import house_kit
 import hero_poses
 import people_steps
 import sprite_cleanup
+import walker_f_steps
 import whipple_wave
 
 HERE = Path(__file__).resolve().parent
@@ -186,6 +187,14 @@ class WhippleWave(unittest.TestCase):
         rest = np.where((still[..., 3] > 127).any(0))[0][-1]
         self.assertLess(ends[0], rest)
         self.assertGreater(ends[1], rest)
+
+
+class WalkerFSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, repair in walker_f_steps.REPAIRS.items():
+            painted = np.array(Image.open(walker_f_steps.SOURCE / f"{name}_painted.png").convert("RGBA"))
+            np.testing.assert_array_equal(
+                repair(painted), np.array(Image.open(walker_f_steps.SOURCE / f"{name}.png")), name)
 
 
 class PeopleSteps(unittest.TestCase):
