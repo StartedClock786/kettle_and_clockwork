@@ -315,6 +315,16 @@ class Houses(unittest.TestCase):
             self.assertEqual(door(house), door(plain))
             self.assertFalse(np.array_equal(np.asarray(kit.build(name)), np.asarray(kit.build(house["of"][0]))))
 
+    def test_the_net_rack_is_whole_and_one_can_look_through_the_net(self):
+        rack = np.asarray(house_kit.Kit().thing("net_rack"))[..., 3] > 128
+        self.assertTrue(rack[18, 16:240].all(), "a gap in the beam")
+        for post in (26, 230):
+            self.assertTrue(rack[30:205, post].all(), "a gap in a post")
+        self.assertFalse(rack[208:].any(), "below its foot")
+        self.assertFalse(rack[:, 0].any() or rack[:, -1].any() or rack[0].any(), "cut off")
+        net = rack[90:150, 60:196].mean()
+        self.assertTrue(0.15 < net < 0.7, net)
+
     def test_the_doors_are_as_tall_as_the_brute(self):
         # He is 91 world px tall; one picture px is half a world px.
         kit = house_kit.Kit()
@@ -434,12 +444,14 @@ class BuildArt(unittest.TestCase):
 
     def test_a_waiting_sheet_is_left_out_until_it_is_there(self):
         characters = json.loads((HERE / "sprites.json").read_text())["characters"]
-        waiting = [c["name"] for c in characters if c.get("waiting")]
-        self.assertEqual(waiting, ["citizen_queuer", "citizen_market_shopper"])
+        # Every wired sheet is painted now; two of them stand in for the next ones.
+        self.assertEqual([c["name"] for c in characters if c.get("waiting")], [])
+        waiting = [dict(c, waiting=True) for c in characters
+                   if c["name"] in ("citizen_queuer", "citizen_market_shopper")]
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "source").mkdir()
             (Path(tmp) / "source" / "citizen_queuer.png").touch()
-            left = [c["name"] for c in sprite_cleanup.drawn([c for c in characters if c.get("waiting")], tmp)]
+            left = [c["name"] for c in sprite_cleanup.drawn(waiting, tmp)]
             self.assertEqual(left, ["citizen_queuer"])
 
     def test_a_missing_image_stops_it_before_anything_is_written(self):

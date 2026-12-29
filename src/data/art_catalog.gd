@@ -56,7 +56,7 @@ const GUNSLINGER_STRIDE: float = 74.0
 
 ## Wired in, but not painted yet: they show their placeholder until the sheet is
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
-const WAITING: Array[StringName] = [&"citizen_queuer", &"citizen_market_shopper"]
+const WAITING: Array[StringName] = []
 
 const TABLE: Dictionary = {
 	&"brute": {
@@ -418,7 +418,7 @@ const TABLE: Dictionary = {
 			&"walk_left": [4, 64, WALK_FPS, true],
 		},
 	},
-	# The eel lady's two customers from Baker's Row ([constant WAITING]).
+	# The eel lady's two customers from Baker's Row.
 	&"citizen_queuer": {
 		"path": "res://assets/people/citizen_queuer/citizen_queuer_", "view": FOUR, "head": 42,
 		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
@@ -482,6 +482,13 @@ const TABLE: Dictionary = {
 		"path": "res://assets/props/eel_barrel/eel_barrel_",
 		"view": SIDE, "head": 22, "base": &"idle", "height": 28, "feet": 24,
 		"anims": {&"idle": [1, 24, 1.0, true]},
+	},
+	# The eel lady's net ([NetRack]), 104 world px high: posts, beam and net from
+	# the building blocks ("things" in houses.json).
+	&"net_rack": {
+		"path": "res://assets/props/net_rack/net_rack_",
+		"view": SIDE, "head": 52, "base": &"idle", "height": 56, "feet": 52,
+		"anims": {&"idle": [1, 64, 1.0, true]},
 	},
 	# Free-standing: two storeys and a roof, so it hides more behind it.
 	&"customs_house_front": {

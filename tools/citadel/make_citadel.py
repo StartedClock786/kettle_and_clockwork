@@ -1250,8 +1250,10 @@ FRONTS = {"leaky_ledger": 288, "bargees_flophouse": 384, "eel_mongers_shack": 28
 DOORWAY = (64, DOOR_SIZE[1])
 # Things on the ground before a front: art id -> (x, ground line y, width and
 # depth of its solid ground), which reaches back to the front's foot.
-FRONT_SCRIPTS = {"eel_mongers_shack": "res://src/world/eel_shack.gd"}  # in place of ArtProp's
-FRONT_THINGS = {"eel_barrel": (6960, 6414, 32, 14)}
+FRONT_THINGS = {"eel_barrel": (6960, 6414, 32, 14),
+                "net_rack": (6808, 6418, 124, 14)}  # against the cliff, west of the shack: her customers wait east
+# In place of ArtProp's own script: a front by its interior id, a thing by its art id.
+FRONT_SCRIPTS = {"eel_mongers_shack": "res://src/world/eel_shack.gd", "net_rack": "res://src/world/net_rack.gd"}
 # These stand free, with people walking all round them: solid for so many world
 # px above the door's trigger.
 FREE_FRONTS = {"customs_house": 64}
@@ -1823,6 +1825,11 @@ def solid_houses(lay):
         + [(toll[0] - 140, toll[1] - 170, 280, 150)] + FALLS_FLANKS  # TollHouseSite.FRONT
 
 
+def solid_things():
+    """The solid ground of the things before the fronts, there or not (NetRack)."""
+    return [(x - w // 2, y - h, w, h) for x, y, w, h in FRONT_THINGS.values()]
+
+
 # People and things a hero stands before: no citizen stops next to them.
 ROUND_KEEP_CLEAR = [EDMUND, DIMBLE, NELL, REAPER, DOSSIE, HETTIE, GUS_BENCH, MORTIMER_WARDROBE, GALA_WALTZ,
                     AMBROSE, MILLER, AGNES, BRIDGE_KEEPER, FALLS_VOICE] \
@@ -1859,7 +1866,7 @@ def leg_ok(a, b, did, houses):
 def citizen_round(cid, did, lay):
     """The round of [cid] with its corners: (x, y, seconds, look, indoors)."""
     doors = {d[0]: d[3] for d in lay.doors}
-    houses = solid_houses(lay)
+    houses = solid_houses(lay) + solid_things()
     stops = []
     for a, b, secs, look, *indoors in CITIZEN_ROUNDS[cid]:
         if indoors:
@@ -1893,7 +1900,7 @@ def visit_legs(cid, did, lay):
     clear of, of every patrol, and of the way to the shop's door."""
     stops = CITIZEN_VISITS[cid][1]
     home = citizen_round(cid, did, lay)
-    houses = solid_houses(lay) + [(x - w // 2, y - h, w, h) for x, y, w, h in FRONT_THINGS.values()]
+    houses = solid_houses(lay) + solid_things()
     way = [home[0][:2]] + [s[:2] for s in stops] + [home[1][:2]]
     crossings = 0
     for a, b in zip(way, way[1:]):
@@ -2435,7 +2442,8 @@ def write_citadel(lay):
     sc.node("FrontThings", "Node2D", ".", YSORT)
     for art, (x, y, w, h) in FRONT_THINGS.items():
         sc.node(pascal(art), "Node2D", "FrontThings", [
-            ("position", vec((x, y))), ("script", prop), ("art_id", '&"%s"' % art),
+            ("position", vec((x, y))),
+            ("script", E(R("Script", FRONT_SCRIPTS[art])) if art in FRONT_SCRIPTS else prop), ("art_id", '&"%s"' % art),
             ("footprint", "Rect2(%d, %d, %d, %d)" % (-w // 2, -h, w, h))])
 
     sc.node("Doors", "Node2D", ".", YSORT)
