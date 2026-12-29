@@ -213,6 +213,8 @@ func _tuning(count: int = 5) -> CitizenTuning:
 
 func _with_net() -> FishCatch:
 	var c := FishCatch.new()
+	c.river = RiverFish.new()
+	c.bait = Vector2(7080, 6732)
 	c.sell(true)
 	return c
 
@@ -297,6 +299,8 @@ func test_a_fright_at_every_step_of_the_throw_loses_only_what_is_in_the_net() ->
 func test_the_net_changes_only_at_home() -> void:
 	var t: CitizenTuning = _tuning(1)
 	var c := FishCatch.new()
+	c.river = RiverFish.new()
+	c.bait = Vector2(7080, 6732)
 	assert_bool(c.net).is_false()
 	c.begin(t)
 	_run_until(c, t, P.NONE)

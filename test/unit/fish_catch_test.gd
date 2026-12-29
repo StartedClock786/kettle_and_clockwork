@@ -11,6 +11,13 @@ func _tuning(count: int = 3) -> CitizenTuning:
 	return t
 
 
+func _at_the_river() -> FishCatch:
+	var c := FishCatch.new()
+	c.river = RiverFish.new()
+	c.bait = Vector2(7046, 6737)
+	return c
+
+
 func _run_until(c: FishCatch, t: CitizenTuning, phase: FishCatch.Phase, fish: int = 0) -> void:
 	for i: int in 6000:
 		if c.phase == phase and c.basket.size() == fish:
@@ -37,7 +44,7 @@ func test_the_shares_are_the_plans_and_can_be_tuned() -> void:
 
 func test_one_fish_at_a_time_from_the_hands_into_the_basket() -> void:
 	var t: CitizenTuning = _tuning()
-	var c := FishCatch.new()
+	var c := _at_the_river()
 	c.begin(t)
 	assert_bool(c.on_ground).is_true()
 	var seen: Array[StringName] = []
@@ -69,7 +76,7 @@ func test_a_fright_in_any_phase_keeps_the_basket_and_the_catch() -> void:
 	for phase: FishCatch.Phase in FishCatch.Phase.values():
 		if phase == FishCatch.Phase.NONE:
 			continue
-		var c := FishCatch.new()
+		var c := _at_the_river()
 		c.begin(t)
 		var fish: int = {FishCatch.Phase.PUT_DOWN: 0, FishCatch.Phase.PICK_UP: 3}.get(phase, 1)
 		_run_until(c, t, phase, fish)
@@ -88,7 +95,7 @@ func test_a_fright_in_any_phase_keeps_the_basket_and_the_catch() -> void:
 
 func test_sold_it_is_empty_and_the_next_trip_begins() -> void:
 	var t: CitizenTuning = _tuning(1)
-	var c := FishCatch.new()
+	var c := _at_the_river()
 	c.begin(t)
 	_run_until(c, t, FishCatch.Phase.NONE, 1)
 	c.begin(t)
@@ -104,10 +111,69 @@ func test_her_dice_never_touch_the_games() -> void:
 	var want: float = randf()
 	seed(99)
 	var t: CitizenTuning = _tuning()
-	var c := FishCatch.new()
+	var c := _at_the_river()
 	c.begin(t)
 	_run_until(c, t, FishCatch.Phase.NONE, 3)
 	assert_float(randf()).is_equal(want)
+
+
+## No fish from nothing (29 Dec 2026): what she has was in the river, right where
+## she reached for it, and it is there no more.
+func test_every_fish_comes_out_of_the_river() -> void:
+	for net: bool in [false, true]:
+		var t: CitizenTuning = _tuning(5)
+		var c: FishCatch = _at_the_river()
+		c.heroes = [Vector2(7100, 6640)]
+		c.sell(net)
+		c.begin(t)
+		var landed: int = 0
+		for i: int in 60 * 120:
+			var called: Array[RiverFish.Fish] = c.called.duplicate()
+			var from: Array = called.map(func(f: RiverFish.Fish) -> Vector2: return f.at)
+			c.step(DT, t)
+			var got: Array[StringName] = c.in_net.duplicate()
+			if c.in_hand != &"":
+				got.append(c.in_hand)
+			if c.phase == FishCatch.Phase.HOLD and not called.is_empty():
+				landed += got.size()
+				assert_int(got.size()).is_equal(called.size())
+				for k: int in called.size():
+					assert_str(got[k]).is_equal(called[k].kind)
+					assert_float(from[k].distance_to(c.bait)).is_less(35.0)
+					assert_float(called[k].at.distance_to(c.heroes[0])).is_greater_equal(RiverFish.UNSEEN)
+			if not c.is_working():
+				break
+		assert_bool(c.done).is_true()
+		assert_int(landed).is_equal(c.basket.size())
+		assert_bool(c.river.fish.any(func(f: RiverFish.Fish) -> bool: return f.called)).is_false()
+
+
+func test_without_a_fish_she_waits_and_catches_nothing() -> void:
+	var t: CitizenTuning = _tuning()
+	for river: bool in [false, true]:
+		var c: FishCatch = _at_the_river()
+		c.river.fish.clear()
+		if not river:
+			c.river = null
+		c.begin(t)
+		for i: int in 60 * 30:
+			c.step(DT, t)
+		assert_int(c.phase).is_equal(FishCatch.Phase.REACH)
+		assert_array(c.basket).is_empty()
+		c.river = RiverFish.new()
+		_run_until(c, t, FishCatch.Phase.NONE, 3)
+
+
+func test_a_fright_lets_the_called_fish_go() -> void:
+	var t: CitizenTuning = _tuning()
+	var c: FishCatch = _at_the_river()
+	c.begin(t)
+	_run_until(c, t, FishCatch.Phase.GRAB)
+	var f: RiverFish.Fish = c.called[0]
+	c.startle(t)
+	assert_bool(f.called).is_false()
+	assert_float(f.fright).is_greater(0.0)
+	assert_array(c.called).is_empty()
 
 
 # --- the round ---

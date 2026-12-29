@@ -3,7 +3,8 @@ extends Node2D
 ## The Wharf's rivers, drawn in one piece by [code]river.gdshader[/code] over
 ## the painted ground (Slice 5 chunk 4), with lilies and weed on them, moving
 ## where someone wades ([RiverWakes]), and wood that drifts down them and
-## breaks when a hero's attack hits it ([RiverDrift]). Looks only: no
+## breaks when a hero's attack hits it ([RiverDrift]). Under all of it swim the
+## fish the eel lady catches ([RiverFish]). Looks only: no
 ## collision, no say in what is floor, and a blow at wood changes nothing else.
 ## Without its pictures, or with the F1 Placeholders switch on, it is hidden
 ## and the greybox water shows.
@@ -43,6 +44,9 @@ var _splashes: Node2D
 var _splash_of: Dictionary[int, RiverSplash] = {}
 var _fresh: bool = true
 var drift := RiverDrift.new()
+## They swim, and are caught, also while the river is not painted.
+var fish := RiverFish.new()
+var _shoal: RiverShoal
 var _woods: Node2D
 var _blow: PhysicsShapeQueryParameters2D
 
@@ -56,6 +60,10 @@ static func painted() -> bool:
 
 func _ready() -> void:
 	z_index = -1
+	_shoal = RiverShoal.new()
+	_shoal.name = "Fish"
+	_shoal.fish = fish
+	add_child(_shoal)
 	_things = Node2D.new()
 	_things.name = "Things"
 	_things.draw.connect(_draw_things)
@@ -87,6 +95,8 @@ func _process(delta: float) -> void:
 	if _seen != ArtCatalog.revision:
 		_refresh()
 	_stir(delta)
+	if visible:
+		_shoal.follow(_heroes())
 	if visible and _sheet != null:
 		_things.position.y = BOB * sin(Time.get_ticks_msec() / 900.0)
 		drift.step(delta)
@@ -94,10 +104,11 @@ func _process(delta: float) -> void:
 			(node as RiverWood).follow(BOB)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	var heroes: Array[Vector2] = _heroes()
+	fish.step(delta, heroes, _frightening(heroes))
 	if not visible or _sheet == null:
 		return
-	var heroes: Array[Vector2] = _heroes()
 	for w: RiverDrift.Wood in drift.woods:
 		if w.is_whole() and heroes.any(func(h: Vector2) -> bool: return h.distance_to(w.at) < WAKE_REACH) \
 				and _is_struck(w):
@@ -195,6 +206,22 @@ func _wading() -> Dictionary[int, Vector2]:
 			var at: Vector2 = figure.global_position
 			if heroes.any(func(h: Vector2) -> bool: return h.distance_to(at) < WAKE_REACH) and is_wet(at):
 				out[figure.get_instance_id()] = at
+	return out
+
+
+## Heroes and enemies in the water. The citizens are the fish's neighbours.
+func _frightening(heroes: Array[Vector2]) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for h: Vector2 in heroes:
+		if is_wet(h):
+			out.append(h)
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy: Node2D = node as Node2D
+		if enemy == null or not get_parent().is_ancestor_of(enemy) or not _wades(enemy):
+			continue
+		var at: Vector2 = enemy.global_position
+		if heroes.any(func(h: Vector2) -> bool: return h.distance_to(at) < WAKE_REACH) and is_wet(at):
+			out.append(at)
 	return out
 
 

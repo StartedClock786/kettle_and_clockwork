@@ -39,6 +39,8 @@ const NET_POSES: Dictionary[FishCatch.Phase, StringName] = {
 const AT_BASKET: Array[FishCatch.Phase] = [FishCatch.Phase.PUT_DOWN, FishCatch.Phase.STOW,
 	FishCatch.Phase.PICK_UP]
 
+## Where her hands are in the water, from her feet.
+const DIPS := Vector2(22, 3)
 ## Where the net lands, from her feet: at the end of her rope.
 const LANDS := Vector2(56, -2)
 
@@ -155,6 +157,7 @@ func tell(brain: CitizenBrain) -> void:
 
 ## After the brain's step: works, runs or sells.
 func process_tick(delta: float) -> void:
+	_look_into_the_river()
 	var brain: CitizenBrain = citizen.brain
 	if brain.is_scattering():
 		rules.startle(Tuning.citizens)
@@ -171,6 +174,25 @@ func process_tick(delta: float) -> void:
 	elif brain.work_done:
 		rules.done = true  # she could not get there and gave it up
 	brain.work_done = rules.done
+
+
+## Tells the rules which fish there are, and where she reaches for them.
+func _look_into_the_river() -> void:
+	if rules.river == null:
+		var art: RiverArt = _river()
+		rules.river = art.fish if art != null else null
+	rules.bait = citizen.brain.waypoints[stop_index] + (LANDS if rules.net else DIPS)
+	rules.heroes.clear()
+	for p: Node2D in citizen._players():
+		rules.heroes.append(p.global_position)
+
+
+func _river() -> RiverArt:
+	var region: Region = Region.of(citizen)
+	for node: Node in get_tree().get_nodes_in_group(RiverArt.GROUP):
+		if node is RiverArt and region != null and region.is_ancestor_of(node):
+			return node as RiverArt
+	return null
 
 
 ## What the save says about her (no net without a game).
@@ -201,6 +223,7 @@ func remember(gs: Node) -> void:
 		return
 	if brain.is_scattering():
 		rules.startle(Tuning.citizens)
+	rules.leave_river()
 	var trip := CatchTrip.new()
 	trip.at = citizen.global_position
 	trip.facing = citizen.body_sprite.facing
@@ -309,7 +332,7 @@ func _at_work_stop() -> bool:
 
 ## Rings in the water, as [member FishCatch.phase] begins.
 func _stir_water() -> void:
-	var at := Vector2(20, 2)
+	var at: Vector2 = DIPS
 	var size: float = 0.7
 	if rules.net:
 		match rules.phase:
@@ -322,10 +345,12 @@ func _stir_water() -> void:
 				return
 	elif rules.phase != FishCatch.Phase.GRAB:
 		return
-	for node: Node in get_tree().get_nodes_in_group(RiverArt.GROUP):
-		var river: RiverArt = node as RiverArt
-		if river != null and river.visible:
-			river.wakes.add_ring(citizen.global_position + at, size)
+	var river: RiverArt = _river()
+	if river == null:
+		return
+	river.fish.scare(citizen.global_position + at, 80.0)
+	if river.visible:
+		river.wakes.add_ring(citizen.global_position + at, size)
 
 
 # --- drawing ---

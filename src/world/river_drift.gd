@@ -49,18 +49,20 @@ const GAP: float = 600.0
 ## It surfaces over this many px.
 const SURFACE: float = 45.0
 
+static var _found := PackedVector2Array()
+
 var woods: Array[Wood] = []
 
 var _lanes: Array[Curve2D] = []
 
 
 func _init() -> void:
-	var course: PackedVector2Array = _course()
-	var turn: Vector2 = course[course.size() - 1]
+	var middle: PackedVector2Array = course()
+	var turn: Vector2 = middle[middle.size() - 1]
 	for x: float in LANES:
 		var lane := Curve2D.new()
 		lane.bake_interval = 16.0
-		for p: Vector2 in course:
+		for p: Vector2 in middle:
 			lane.add_point(p)
 		for i: int in range(1, 9):
 			var t: float = i / 8.0
@@ -150,7 +152,14 @@ static func _east(at: Vector2) -> float:
 	return smoothstep(RiverCourse.EAST.x - 70.0, RiverCourse.EAST.x + 110.0, at.x)
 
 
-## The middle of the water from the falls to the mouth of the shallow river.
+## The middle of the water from the falls to the mouth of the shallow river,
+## worked out once. [RiverFish] swims along it too.
+static func course() -> PackedVector2Array:
+	if _found.is_empty():
+		_found = _course()
+	return _found
+
+
 static func _course() -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var y: float = SOURCE_Y
