@@ -155,3 +155,20 @@ func test_they_have_different_sizes_and_a_trout_is_longer_than_a_roach() -> void
 		assert_float(sizes[kind].max() - sizes[kind].min()).is_greater(0.3)
 	assert_float(CitizenCatch.LENGTH[FishCatch.TROUT] * sizes[FishCatch.TROUT].min()) \
 		.is_greater(CitizenCatch.LENGTH[FishCatch.ROACH] * sizes[FishCatch.ROACH].max())
+
+
+## User, 29 Dec 2026: scared they turn fast; the calm turn stays as it is.
+func test_scared_they_whip_round_and_calm_they_take_their_time() -> void:
+	for p_seed: int in 6:
+		var r: RiverFish = _river(p_seed)
+		for f: RiverFish.Fish in r.fish:
+			if f.lane != 0.0 or f.fright > 0.0 or f.wary > 0.0:
+				continue
+			var ahead: Vector2 = f.at + Vector2(25.0 * signf(cos(f.angle)), 0.0)
+			var away: float = 0.0 if ahead.x < f.at.x else PI
+			r.step(DT, [ahead], [ahead])
+			for i: int in 13:
+				r.step(DT, [ahead], [])
+			assert_float(absf(angle_difference(f.angle, away))).is_less(0.6)
+	assert_float(RiverFish.TURN).is_equal(1.9)
+	assert_float(RiverFish.EASE).is_equal(3.0)

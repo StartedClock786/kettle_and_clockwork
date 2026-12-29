@@ -93,7 +93,10 @@ const UNSEEN: float = 760.0
 ## Turning, in radians a second: calm, on the way to the eel lady, in fright.
 const TURN: float = 1.9
 const TURN_LURED: float = 6.0
-const TURN_FRIGHT: float = 11.0
+const TURN_FRIGHT: float = 18.0
+## How briskly it turns: calm it eases out of the turn, in fright it whips round.
+const EASE: float = 3.0
+const EASE_FRIGHT: float = 12.0
 ## Turning round, it keeps this share of its pace.
 const BOW: float = 0.4
 ## No fish's middle comes farther from the middle of the shallow river.
@@ -296,7 +299,8 @@ func _keep_up(f: Fish, delta: float) -> void:
 ## On towards [param goal], nose first. What goes round, goes slowly.
 func _go(f: Fish, goal: Vector2, pace: float, delta: float) -> void:
 	var scared: bool = f.fright > 0.0
-	var off: float = _steer(f, goal, TURN_FRIGHT if scared else TURN, delta)
+	var off: float = _steer(f, goal, TURN_FRIGHT if scared else TURN, delta,
+		EASE_FRIGHT if scared else EASE)
 	var want: float = pace * maxf(cos(off), BOW)
 	if want > f.speed:
 		f.speed = move_toward(f.speed, want, (900.0 if scared else 30.0) * delta)
@@ -321,7 +325,8 @@ static func _beats(f: Fish) -> float:
 
 ## Turns its nose towards [param goal], gently into the turn and out of it, at
 ## [param most] radians a second. Returns how far it still has to turn.
-static func _steer(f: Fish, goal: Vector2, most: float, delta: float) -> float:
+static func _steer(f: Fish, goal: Vector2, most: float, delta: float,
+		ease_by: float = EASE) -> float:
 	var off: float = angle_difference(f.angle, (goal - f.at).angle())
 	# Straight behind it, left and right are the same: it stays with one.
 	if absf(off) > 2.4:
@@ -330,7 +335,8 @@ static func _steer(f: Fish, goal: Vector2, most: float, delta: float) -> float:
 			turning = off if f.lane != 0.0 else (middle(f.at.x) - f.at.y) * cos(f.angle)
 		if turning * off < 0.0:
 			off += TAU * signf(turning)
-	f.spin = move_toward(f.spin, clampf(off * 3.0, -most, most), most * 5.0 * delta)
+	f.spin = move_toward(f.spin, clampf(off * ease_by, -most, most),
+		most * (5.0 if ease_by == EASE else 12.0) * delta)
 	f.angle = wrapf(f.angle + f.spin * delta, -PI, PI)
 	return off
 
