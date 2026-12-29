@@ -18,6 +18,7 @@ import house_kit
 import hero_poses
 import people_steps
 import sprite_cleanup
+import vampire_steps
 import whipple_wave
 
 HERE = Path(__file__).resolve().parent
@@ -152,6 +153,14 @@ class PeopleSteps(unittest.TestCase):
             made = people_steps.repair(painted, rows)
             np.testing.assert_array_equal(
                 made, np.array(Image.open(people_steps.SOURCE / f"{name}.png")), name)
+
+
+class VampireSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for direction in vampire_steps.DIRECTIONS:
+            with Image.open(vampire_steps.SOURCE / f"vampire_walk_{direction}_6.png") as there:
+                np.testing.assert_array_equal(
+                    np.asarray(vampire_steps.repaired(direction)), np.asarray(there), direction)
 
 
 class Strips(unittest.TestCase):

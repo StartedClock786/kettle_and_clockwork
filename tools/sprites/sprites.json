@@ -126,12 +126,140 @@
             0
           ],
           "rows": [
-            "walk_down",
-            "walk_up",
-            "walk_right",
-            "walk_left"
+            [
+              "idle_down",
+              "x_old_walk",
+              "x_old_walk"
+            ],
+            [
+              "idle_up",
+              "x_old_walk",
+              "x_old_walk"
+            ],
+            [
+              "idle_right",
+              "x_old_walk",
+              "x_old_walk"
+            ],
+            [
+              "idle_left",
+              "x_old_walk",
+              "x_old_walk"
+            ]
           ],
           "remove_shadow": false
+        },
+        {
+          "file": "source/vampire_walk_down_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "remove_shadow": false,
+          "align": true,
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ],
+          "anchor": [
+            [
+              [
+                208,
+                380
+              ],
+              [
+                624,
+                380
+              ],
+              [
+                1040,
+                380
+              ]
+            ],
+            [
+              [
+                208,
+                796
+              ],
+              [
+                624,
+                796
+              ],
+              [
+                1040,
+                796
+              ]
+            ]
+          ]
+        },
+        {
+          "file": "source/vampire_walk_up_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "remove_shadow": false,
+          "align": true,
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ],
+          "anchor": [
+            [
+              [
+                208,
+                377
+              ],
+              [
+                624,
+                377
+              ],
+              [
+                1040,
+                377
+              ]
+            ],
+            [
+              [
+                208,
+                793
+              ],
+              [
+                624,
+                793
+              ],
+              [
+                1040,
+                793
+              ]
+            ]
+          ]
+        },
+        {
+          "file": "source/vampire_walk_right_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "remove_shadow": false,
+          "align": true,
+          "rows": [
+            "walk_right",
+            "walk_right"
+          ]
+        },
+        {
+          "file": "source/vampire_walk_left_6.png",
+          "ref": [
+            0,
+            1
+          ],
+          "remove_shadow": false,
+          "align": true,
+          "rows": [
+            "walk_left",
+            "walk_left"
+          ]
         },
         {
           "file": "source/vampire_attack.png",

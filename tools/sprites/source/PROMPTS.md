@@ -388,6 +388,12 @@ The user's own sheets: building and quay pieces, props, water. Prompts not
 recorded. The driftwood, lilies, flotsam and weed in the rivers are from `wharf_water.png`, and so is
 the bank on both sides of them (second row, first picture). The Leaky Ledger's front is put together from `wharf_kit.png`.
 
+## vampire_walk_<direction>_6_painted.png, vampire_walk_<direction>_6.png
+
+29 Dec 2026. The prompts are in the Project's "Hero Walk Prompts". Repaired by
+`vampire_steps.py` (its head says what was wrong). The standing pictures are still
+those of `vampire_walk_fixed.png`.
+
 ## brute_*.png, vampire_*.png
 
 December 2026, before prompts were recorded.
