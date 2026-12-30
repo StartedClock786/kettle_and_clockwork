@@ -69,6 +69,23 @@ static func solid_rects(ground: Rect2, opening: Vector2) -> Array[Rect2]:
 		Rect2(Vector2(ground.end.x - side.x, top), side)]
 
 
+## The picture of [param owner_node], a sign or the like: it stands on the same
+## spot, behind what its owner draws, and goes see-through for a hero behind it.
+## The owner draws its placeholder while there is no art, and is redrawn when that
+## changes.
+static func standing(owner_node: Node2D, id: StringName, p_state: StringName = &"idle") -> ArtProp:
+	var prop := ArtProp.new()
+	prop.name = "Art"
+	prop.art_id = id
+	prop.state = p_state
+	prop.draws_block = false
+	prop.fades = true
+	prop.show_behind_parent = true
+	owner_node.add_child(prop)
+	prop.picture.art_changed.connect(owner_node.queue_redraw)
+	return prop
+
+
 ## True while a hero of any player stands behind the picture.
 func hides_a_hero() -> bool:
 	if not picture.is_shown() or not is_inside_tree():

@@ -34,7 +34,7 @@ houses.json holds:
             Instead of "piece" and "width", "on" puts it together from several, laid
             on each other in this order: [piece, x, y, width], x and y the middle of
             its bottom edge, from the frame's left side and the foot, in picture px;
-            "flip" mirrors it.
+            "flip" mirrors it. "high" squeezes a single piece: a wheel lying flat.
 
     python3 tools/sprites/house_kit.py out/      # every house as a picture
 """
@@ -180,7 +180,7 @@ class Kit:
         out = Image.new("RGBA", tuple(cfg["frame"]))
         for piece, x, y, width, *how in cfg.get("on") or [[cfg["piece"], out.width / 2, 0, cfg["width"]]]:
             art = self.pieces[piece]
-            img = scaled(art, width, round(art.shape[0] * width / art.shape[1]))
+            img = scaled(art, width, cfg.get("high") or round(art.shape[0] * width / art.shape[1]))
             if "flip" in how:
                 img = img.transpose(Image.FLIP_LEFT_RIGHT)
             self._lay(out, img, int(x - img.width / 2), cfg["foot"] - y - img.height)

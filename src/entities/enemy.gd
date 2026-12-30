@@ -816,18 +816,12 @@ func update_sprite(_delta: float = 0.0) -> void:
 	body_sprite.position = Vector2.ZERO
 	body_sprite.modulate = Color.WHITE
 	body_sprite.show_state(facing, velocity.length() > ActorSprite.MOVING_SPEED, _sprite_pose())
-	body_sprite.speed_scale = _walk_pace()
+	# A knockback is faster than any step: the legs do not keep up with it.
+	body_sprite.keep_pace(minf(velocity.length(), stats.move_speed))
+	if velocity.dot(facing) < -0.5 * velocity.length() \
+			and ArtCatalog.has_stride(body_sprite.art_id, body_sprite.animation):
+		body_sprite.speed_scale *= -1.0  # Backing off, it walks backwards.
 	body_sprite.set_flash(WINDUP_COLOR, _windup_share() * WINDUP_FLASH)
-
-
-## How fast its walk plays: with its speed when the walk has a stride, and
-## backwards while it backs off from what it looks at.
-func _walk_pace() -> float:
-	if not ArtCatalog.has_stride(body_sprite.art_id, body_sprite.animation):
-		return 1.0
-	var speed: float = velocity.length()
-	var pace: float = ArtCatalog.walk_pace(body_sprite.art_id, body_sprite.animation, speed)
-	return -pace if velocity.dot(facing) < -0.5 * speed else pace
 
 
 ## False for a figure that cannot lie on its side while "Pending".

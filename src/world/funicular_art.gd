@@ -1,5 +1,5 @@
 class_name FunicularArt
-extends Node2D
+extends ShortcutArt
 ## The Grand Funicular's pictures (Slice 5 plan section 4.6), made by its
 ## [TravelShortcut]: the red car, the track high on its trestles from station to
 ## station, and the barrier of the closed lower station. Looks only: the ride,
@@ -49,7 +49,6 @@ const LABEL_HEIGHT: float = 184.0
 const LABEL_COLOR := Color(0.95, 0.85, 0.6)
 const CLOSED_COLOR := Color(0.95, 0.85, 0.7)
 
-var shortcut: TravelShortcut
 var top_car: ArtProp
 var bottom_car: ArtProp
 var barrier: ArtProp

@@ -46,7 +46,33 @@
     "net_rack": {"frame": [192, 192], "foot": 176, "on": [
       ["post", 16, 0, 30], ["post", 16, 64, 30], ["post", 176, 0, 30, "flip"], ["post", 176, 64, 30, "flip"],
       ["beam", 54, 150, 96], ["beam", 138, 150, 96]]},
-    "goods_barrel": {"piece": "barrel", "width": 50, "frame": [64, 96], "foot": 88}
+    "goods_barrel": {"piece": "barrel", "width": 50, "frame": [64, 96], "foot": 88},
+    "pile_hoist": {"frame": [352, 208], "foot": 200, "on": [
+      ["crate", 100, 14, 96], ["crate_straw", 194, 10, 92], ["crate", 148, 62, 88, "flip"],
+      ["sack", 48, 0, 60], ["sack", 252, 4, 64], ["barrel", 306, 0, 62]]},
+    "pile_barrels": {"frame": [240, 176], "foot": 168, "on": [
+      ["barrel", 82, 12, 66], ["barrel", 150, 14, 66], ["barrel", 46, 0, 64], ["barrel", 114, 0, 66], ["sack", 188, 0, 60]]},
+    "pile_nets": {"frame": [400, 208], "foot": 200, "on": [
+      ["net", 120, 26, 200], ["net", 292, 34, 180, "flip"],
+      ["net_folded", 74, 0, 84], ["net_folded", 218, 0, 90, "flip"], ["barrel", 350, 0, 58]]},
+    "pile_sacks": {"frame": [320, 160], "foot": 152, "on": [
+      ["crate_straw", 226, 10, 94], ["sack", 84, 14, 62], ["sack", 146, 12, 66], ["sack", 48, 0, 62],
+      ["sack", 112, 0, 66], ["sack", 280, 0, 60]]},
+    "pile_rope": {"frame": [320, 208], "foot": 200, "on": [
+      ["ropes", 214, 70, 150], ["barrel", 58, 6, 66], ["barrel", 120, 0, 66], ["net_folded", 206, 0, 88], ["sack", 270, 0, 56]]},
+    "pile_freight": {"frame": [448, 240], "foot": 232, "on": [
+      ["crate", 122, 16, 100], ["crate", 222, 20, 100, "flip"], ["crate", 318, 14, 96], ["crate", 172, 68, 94],
+      ["crate_straw", 268, 68, 90], ["barrel", 52, 4, 66], ["sack", 88, 0, 58], ["sack", 372, 4, 66], ["sack", 414, 0, 58]]},
+    "pile_knot": {"frame": [336, 208], "foot": 200, "on": [
+      ["net", 104, 28, 184], ["ropes", 250, 64, 146], ["net_folded", 66, 0, 86], ["net_folded", 150, 0, 80, "flip"], ["sack", 284, 0, 58]]},
+    "clerk_crates": {"frame": [240, 208], "foot": 200, "on": [
+      ["crate", 74, 14, 96], ["crate", 164, 12, 94, "flip"], ["crate", 118, 62, 88], ["sack", 208, 0, 56]]},
+    "flat_planks": {"frame": [208, 144], "foot": 136, "on": [
+      ["plank", 104, 26, 180], ["plank", 92, 12, 168, "flip"], ["plank", 116, 0, 170]]},
+    "flat_net": {"frame": [128, 80], "foot": 72, "on": [["net_folded", 64, 0, 92]]},
+    "flat_timber": {"frame": [208, 144], "foot": 136, "on": [["timber", 96, 18, 150, "flip"], ["plank", 116, 0, 170]]},
+    "flat_wheel": {"piece": "wheel", "width": 104, "high": 46, "frame": [128, 64], "foot": 56},
+    "mooring_post": {"piece": "mooring", "width": 28, "frame": [64, 64], "foot": 60}
   },
   "houses": {
     "leaky_ledger": {

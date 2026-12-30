@@ -55,6 +55,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   flipped. Front and back: one body for all pictures, so the musket stays on one side.
   Reads `source/shooter_f_walk_<right|down|up>_painted.png`. Run it **before**
   `build_art.py`, and only after changing it.
+- `heavy_steps.py`: the Heavy's walks: from the side one painted leg, cut into shin and
+  boot and posed anew in 8 pictures under one body, right is left flipped; the right
+  foot ahead in one picture from the back. Reads `source/heavy_walk_left_painted.png` and
+  `..._up_painted.png`. Run it **before** `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens' second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
   leg darker (so it is the far one) from the side. Reads
@@ -105,11 +109,15 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `funicular_art.py`: the Grand Funicular's car, trestle (shortened to one storey),
   station, track and the barrier of its closed lower station.
   `src/world/funicular_art.gd` lays the track along the shortcut's path.
+- `quay_art.py`: the signs, the camp gate's arch, the Tally's chain, the drawbridge,
+  the Goods Hoist with its crate, and the two boats in the east river. The quay's
+  piles of crates and nets are recipes in `houses.json` ("things"); where they lie,
+  and the check that they are in nobody's way, is in `tools/citadel/make_citadel.py`.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
 Chunk 3's enemies are in with what is painted so far. When a missing sheet
-arrives, add it to `sprites.json` and its strips to `ArtCatalog`: the
-Shielded's walks, the Heavy's walks left, down and up, the Shielded's shield
+arrives, add it to `sprites.json` and its strips to `ArtCatalog`: the Shielded's walks
+and shield
 (`shielded_shield`).
 
 A new animation or material also needs its line in `src/data/art_catalog.gd`. To

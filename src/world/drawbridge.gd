@@ -37,8 +37,12 @@ const CHAIN_COLOR := Color(0.3, 0.3, 0.32)
 @export var lowered_flag: StringName = CITADEL_FLAG
 ## The water it spans, in px: x across (west to east), y the bridge's width.
 @export var size: Vector2 = Vector2(96, 64)
+## Shows the painted bridge ([DrawbridgeArt]), which is made for the Citadel's
+## width. Looks only.
+@export var painted: bool = false
 
 var shape: CollisionShape2D
+var art: DrawbridgeArt
 var _down: bool = false
 var _lowering: bool = false
 var _t: float = 0.0
@@ -66,6 +70,10 @@ func _ready() -> void:
 	rect.size = size
 	shape.shape = rect
 	refresh()
+	if painted:
+		art = DrawbridgeArt.new()
+		art.bridge = self
+		add_child(art)
 	_loading = false
 
 
@@ -102,6 +110,11 @@ func flag_set() -> bool:
 	if gs != null:
 		return (gs.get(&"data") as SaveData).flag(lowered_flag)
 	return _flag_local
+
+
+## True where [param at] (in the world) is on the deck of the lowered bridge.
+func carries(at: Vector2) -> bool:
+	return _down and Rect2(global_position - size / 2.0, size).has_point(at)
 
 
 ## Starts the lowering if the flag is set (or puts it down at once while the
@@ -174,6 +187,8 @@ func _notice_pos() -> Vector2:
 func _draw() -> void:
 	# Placeholder: the water it spans, a post at each end, the deck turning
 	# down from standing at the far end to lying across, and the notice.
+	if art != null and art.visible:
+		return
 	var half: Vector2 = size / 2.0
 	if not RiverArt.painted():
 		draw_rect(Rect2(-half, size), WATER_COLOR)

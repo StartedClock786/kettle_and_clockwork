@@ -16,6 +16,9 @@ extends Area2D
 ## shows, the doorway is not drawn and the name stands above the roof.
 @export var front_art: StringName = &""
 
+## The front shows the name itself (a sign on it).
+@export var front_names: bool = false
+
 var _seen: int = 0
 
 ## Emitted when a player walks in.
@@ -70,7 +73,7 @@ func _draw() -> void:
 	if not ArtCatalog.shown(front_art):
 		draw_rect(Rect2(-half, size), Color(0.12, 0.10, 0.08, 0.85))
 		draw_rect(Rect2(-half, size), Color(0.85, 0.7, 0.35), false, 2.0)
-	if label != "":
+	if label != "" and not (front_names and ArtCatalog.shown(front_art)):
 		var font: Font = ThemeDB.fallback_font
 		var width: float = size.x + 40.0
 		if front_art != &"":

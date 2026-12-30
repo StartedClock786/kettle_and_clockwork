@@ -325,7 +325,7 @@ func test_the_shooters_walk_in_every_direction_and_stand_when_they_stop() -> voi
 			assert_str(s.animation).is_equal("idle_%s" % to)
 
 
-func test_the_female_shooters_steps_keep_pace_with_her_speed() -> void:
+func test_an_enemys_steps_keep_pace_with_its_speed() -> void:
 	ArtCatalog.reset()
 	var s: Shooter = _enemy("shooter") as Shooter
 	s.female = true
@@ -342,6 +342,29 @@ func test_the_female_shooters_steps_keep_pace_with_her_speed() -> void:
 	s.female = false
 	s.update_sprite()
 	assert_float(s.body_sprite.speed_scale).is_equal(1.0)
+	# The Heavy's has.
+	var h: Enemy = _enemy("heavy")
+	h.velocity = Vector2(25.5, 0.0)
+	h.facing = Vector2.RIGHT
+	h.update_sprite()
+	var heavy_fps: float = ArtCatalog.entry(&"heavy")["anims"][&"walk_right"][2]
+	assert_float(h.body_sprite.speed_scale * heavy_fps).is_equal_approx(8.0 / 2.0, 0.001)
+
+
+func test_the_heavy_walks_and_stands_in_every_direction() -> void:
+	ArtCatalog.reset()
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"heavy")
+	for to: StringName in ActorSprite.DIRECTIONS:
+		s.show_state(ActorSprite.DIRECTIONS[to], true)
+		assert_str(s.animation).is_equal("walk_%s" % to)
+		assert_bool(s.is_playing()).is_true()
+		assert_bool(s.flip_h).is_false()
+		s.show_state(ActorSprite.DIRECTIONS[to], false)
+		# From the front and back he stands on the first picture of the walk.
+		var side: bool = to == &"left" or to == &"right"
+		assert_str(s.animation).is_equal("%s_%s" % ["idle" if side else "walk", to])
+		assert_bool(s.is_playing()).is_false()
 
 
 # --- the shield ---

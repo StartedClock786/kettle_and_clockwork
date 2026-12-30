@@ -42,6 +42,9 @@ const SIGN_SIZE := Vector2(30, 22)
 const COLOR_WOOD := Color(0.45, 0.3, 0.18)
 const COLOR_PAPER := Color(0.93, 0.89, 0.76)
 const MARK_FONT_SIZE: int = 8
+const ART: StringName = &"notice_post"
+## The middle of the painted paper, over the ground.
+const PAPER_HEIGHT: float = 44.0
 
 @export var challenge_id: StringName = &""
 
@@ -64,6 +67,7 @@ var _countdown_up: bool = false
 
 func _ready() -> void:
 	add_to_group(&"audit_challenges")
+	ArtProp.standing(self, ART)
 	_region = Region.of(self)
 	if game_state == null and _region != null:
 		game_state = _region.game_state
@@ -363,10 +367,13 @@ func _live_players() -> Array[Player]:
 
 
 func _draw() -> void:
-	draw_line(Vector2.ZERO, Vector2(0, -POST_HEIGHT), COLOR_WOOD, 3.0)
 	var sign_rect := Rect2(Vector2(-SIGN_SIZE.x * 0.5, -POST_HEIGHT - SIGN_SIZE.y), SIGN_SIZE)
-	draw_rect(sign_rect, COLOR_PAPER)
-	draw_rect(sign_rect, COLOR_WOOD, false, 1.5)
+	if ArtCatalog.shown(ART):
+		sign_rect.position.y = -PAPER_HEIGHT - SIGN_SIZE.y * 0.5
+	else:
+		draw_line(Vector2.ZERO, Vector2(0, -POST_HEIGHT), COLOR_WOOD, 3.0)
+		draw_rect(sign_rect, COLOR_PAPER)
+		draw_rect(sign_rect, COLOR_WOOD, false, 1.5)
 	var mark: String = post_mark()
 	if mark == "":
 		return

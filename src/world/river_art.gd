@@ -266,7 +266,9 @@ static func _girth(figure: Node2D) -> float:
 ## True where feet at [param at] stand in water (not on the bank or a bridge).
 func is_wet(at: Vector2) -> bool:
 	return areas.any(func(r: Rect2) -> bool: return r.has_point(at)) \
-		and not RiverCourse.BRIDGE.has_point(at) and RiverCourse.inside(at) > WET
+		and not RiverCourse.BRIDGE.has_point(at) and RiverCourse.inside(at) > WET \
+		and not get_tree().get_nodes_in_group(&"drawbridges").any(func(b: Drawbridge) -> bool:
+			return b.carries(at))
 
 
 func _refresh() -> void:

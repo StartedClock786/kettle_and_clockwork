@@ -57,6 +57,8 @@ const GUNSLINGER_STRIDE: float = 74.0
 ## tools/sprites/shooter_f_steps.py: with any other number her feet slide.
 const SHOOTER_F_STRIDE: float = 70.0
 const SHOOTER_F_SIDE_STRIDE: float = 50.0
+## The Heavy: 2 * STEP / STANCE in heavy_steps.py, at the size he is drawn.
+const HEAVY_STRIDE: float = 51.0
 
 ## Wired in, but not painted yet: they show their placeholder until the sheet is
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
@@ -273,13 +275,19 @@ const TABLE: Dictionary = {
 			&"shoot_left": [1, 96, 1.0, false],
 		},
 	},
-	# Walking left, down and up is not drawn yet: until then he is seen from the
-	# side.
+	# His sides are posed anew by heavy_steps.py: with the stride, the planted foot
+	# stays where it is on the ground.
 	&"heavy": {
 		"path": "res://assets/enemies/heavy/heavy_", "view": FOUR, "head": 52,
+		"stride": HEAVY_STRIDE,
 		"base": &"walk_right", "height": 80, "feet": 70, "shadow": Vector2(34.0, 9.0),
 		"anims": {
-			&"walk_right": [6, 80, 6.0, true],
+			&"walk_down": [6, 80, 6.0, true],
+			&"walk_up": [6, 80, 6.0, true],
+			&"walk_right": [8, 80, 7.0, true],
+			&"walk_left": [8, 80, 7.0, true],
+			&"idle_right": [1, 80, 1.0, true],
+			&"idle_left": [1, 80, 1.0, true],
 			&"windup_down": [1, 96, 1.0, false],
 			&"windup_up": [1, 96, 1.0, false],
 			&"windup_right": [1, 96, 1.0, false],
@@ -824,6 +832,134 @@ const TABLE: Dictionary = {
 		"path": "res://assets/props/camp_pad/camp_pad_",
 		"view": SIDE, "head": 18, "base": &"idle", "height": 40, "feet": 18,
 		"anims": {&"idle": [8, 72, 5.0, true]},
+	},
+	# Signs from tools/sprites/quay_art.py: which way a signpost's boards point, and
+	# the Briar's blank one ([Signpost]); [MapPost]; [AuditChallenge].
+	&"signpost": {
+		"path": "res://assets/props/signpost/signpost_",
+		"view": SIDE, "head": 40, "base": &"right", "height": 48, "feet": 46,
+		"anims": {&"right": [1, 64, 1.0, true], &"left": [1, 64, 1.0, true], &"both": [1, 64, 1.0, true], &"twin": [1, 64, 1.0, true], &"closed": [1, 64, 1.0, true]},
+	},
+	&"map_post": {
+		"path": "res://assets/props/map_post/map_post_",
+		"view": SIDE, "head": 50, "base": &"idle", "height": 52, "feet": 50,
+		"anims": {&"idle": [1, 56, 1.0, true]},
+	},
+	&"notice_post": {
+		"path": "res://assets/props/notice_post/notice_post_",
+		"view": SIDE, "head": 46, "base": &"idle", "height": 48, "feet": 46,
+		"anims": {&"idle": [1, 32, 1.0, true]},
+	},
+	# The arch over the road to camp ([CampGateArch]).
+	&"camp_gate_arch": {
+		"path": "res://assets/props/camp_gate_arch/camp_gate_arch_",
+		"view": SIDE, "head": 59, "base": &"idle", "height": 61, "feet": 59,
+		"anims": {&"idle": [1, 160, 1.0, true]},
+	},
+	# The drawbridge ([DrawbridgeArt]): one raised half, a gate post, the notice.
+	&"drawbridge_leaf": {
+		"path": "res://assets/props/drawbridge_leaf/drawbridge_leaf_",
+		"view": SIDE, "head": 86, "base": &"idle", "height": 88, "feet": 86,
+		"anims": {&"idle": [1, 44, 1.0, true]},
+	},
+	&"drawbridge_post": {
+		"path": "res://assets/props/drawbridge_post/drawbridge_post_",
+		"view": SIDE, "head": 70, "base": &"idle", "height": 72, "feet": 70,
+		"anims": {&"idle": [1, 60, 1.0, true]},
+	},
+	&"drawbridge_notice": {
+		"path": "res://assets/props/drawbridge_notice/drawbridge_notice_",
+		"view": SIDE, "head": 50, "base": &"idle", "height": 52, "feet": 50,
+		"anims": {&"idle": [1, 48, 1.0, true]},
+	},
+	# The Goods Hoist ([HoistArt]), shut and open, and the crate one rides in: all of
+	# it, and its front over the rider's legs.
+	&"goods_hoist": {
+		"path": "res://assets/props/goods_hoist/goods_hoist_",
+		"view": SIDE, "head": 94, "base": &"idle", "height": 96, "feet": 94,
+		"anims": {&"idle": [1, 72, 1.0, true], &"open": [1, 72, 1.0, true]},
+	},
+	&"hoist_crate": {
+		"path": "res://assets/props/hoist_crate/hoist_crate_",
+		"view": SIDE, "head": 42, "base": &"idle", "height": 44, "feet": 42,
+		"anims": {&"idle": [1, 44, 1.0, true], &"front": [1, 44, 1.0, true]},
+	},
+	# The two boats in the east river ([MooredBoat]); their "feet" are the waterline.
+	&"moored_barge": {
+		"path": "res://assets/props/moored_barge/moored_barge_",
+		"view": SIDE, "head": 62, "base": &"idle", "height": 72, "feet": 62,
+		"anims": {&"idle": [1, 176, 1.0, true]},
+	},
+	&"sunk_skiff": {
+		"path": "res://assets/props/sunk_skiff/sunk_skiff_",
+		"view": SIDE, "head": 36, "base": &"idle", "height": 44, "feet": 36,
+		"anims": {&"idle": [1, 64, 1.0, true]},
+	},
+	# Quay clutter, for looks only: recipes in tools/sprites/houses.json.
+	&"pile_hoist": {
+		"path": "res://assets/props/pile_hoist/pile_hoist_",
+		"view": SIDE, "head": 50, "base": &"idle", "height": 52, "feet": 50,
+		"anims": {&"idle": [1, 88, 1.0, true]},
+	},
+	&"pile_barrels": {
+		"path": "res://assets/props/pile_barrels/pile_barrels_",
+		"view": SIDE, "head": 42, "base": &"idle", "height": 44, "feet": 42,
+		"anims": {&"idle": [1, 60, 1.0, true]},
+	},
+	&"pile_nets": {
+		"path": "res://assets/props/pile_nets/pile_nets_",
+		"view": SIDE, "head": 50, "base": &"idle", "height": 52, "feet": 50,
+		"anims": {&"idle": [1, 100, 1.0, true]},
+	},
+	&"pile_sacks": {
+		"path": "res://assets/props/pile_sacks/pile_sacks_",
+		"view": SIDE, "head": 38, "base": &"idle", "height": 40, "feet": 38,
+		"anims": {&"idle": [1, 80, 1.0, true]},
+	},
+	&"pile_rope": {
+		"path": "res://assets/props/pile_rope/pile_rope_",
+		"view": SIDE, "head": 50, "base": &"idle", "height": 52, "feet": 50,
+		"anims": {&"idle": [1, 80, 1.0, true]},
+	},
+	&"pile_freight": {
+		"path": "res://assets/props/pile_freight/pile_freight_",
+		"view": SIDE, "head": 58, "base": &"idle", "height": 60, "feet": 58,
+		"anims": {&"idle": [1, 112, 1.0, true]},
+	},
+	&"pile_knot": {
+		"path": "res://assets/props/pile_knot/pile_knot_",
+		"view": SIDE, "head": 50, "base": &"idle", "height": 52, "feet": 50,
+		"anims": {&"idle": [1, 84, 1.0, true]},
+	},
+	&"clerk_crates": {
+		"path": "res://assets/props/clerk_crates/clerk_crates_",
+		"view": SIDE, "head": 50, "base": &"idle", "height": 52, "feet": 50,
+		"anims": {&"idle": [1, 60, 1.0, true]},
+	},
+	&"flat_planks": {
+		"path": "res://assets/props/flat_planks/flat_planks_",
+		"view": SIDE, "head": 34, "base": &"idle", "height": 36, "feet": 34,
+		"anims": {&"idle": [1, 52, 1.0, true]},
+	},
+	&"flat_net": {
+		"path": "res://assets/props/flat_net/flat_net_",
+		"view": SIDE, "head": 18, "base": &"idle", "height": 20, "feet": 18,
+		"anims": {&"idle": [1, 32, 1.0, true]},
+	},
+	&"flat_timber": {
+		"path": "res://assets/props/flat_timber/flat_timber_",
+		"view": SIDE, "head": 34, "base": &"idle", "height": 36, "feet": 34,
+		"anims": {&"idle": [1, 52, 1.0, true]},
+	},
+	&"flat_wheel": {
+		"path": "res://assets/props/flat_wheel/flat_wheel_",
+		"view": SIDE, "head": 14, "base": &"idle", "height": 16, "feet": 14,
+		"anims": {&"idle": [1, 32, 1.0, true]},
+	},
+	&"mooring_post": {
+		"path": "res://assets/props/mooring_post/mooring_post_",
+		"view": SIDE, "head": 15, "base": &"idle", "height": 16, "feet": 15,
+		"anims": {&"idle": [1, 16, 1.0, true]},
 	},
 }
 
