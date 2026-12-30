@@ -55,6 +55,9 @@ const VAMPIRE_SIDE_STRIDE: float = 102.0
 const GUNSLINGER_STRIDE: float = 74.0
 ## The Heavy: 2 * STEP / STANCE in heavy_steps.py, at the size he is drawn.
 const HEAVY_STRIDE: float = 51.0
+## The Shielded's: how far his foot on the ground moves back in a round of his
+## side walk (shielded_steps.py), so it stands still on the floor.
+const SHIELDED_STRIDE: float = 46.0
 
 ## Wired in, but not painted yet: they show their placeholder until the sheet is
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
@@ -267,12 +270,14 @@ const TABLE: Dictionary = {
 			&"stagger_left": [1, 80, 1.0, false],
 		},
 	},
-	# Left is the right side flipped. His walks and his shield are not drawn yet:
-	# until then he glides, and only the arc on the floor shows the shield.
+	# Left is the right side flipped.
 	&"shielded": {
 		"path": "res://assets/enemies/shielded/shielded_", "view": FOUR, "head": 44,
-		"base": &"idle_down",
+		"base": &"idle_down", "stride": SHIELDED_STRIDE,
 		"anims": {
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [8, 64, WALK_FPS, true],
 			&"idle_down": [1, 64, 1.0, true],
 			&"idle_up": [1, 64, 1.0, true],
 			&"idle_right": [1, 64, 1.0, true],
@@ -282,6 +287,19 @@ const TABLE: Dictionary = {
 			&"strike_down": [1, 96, 1.0, false],
 			&"strike_up": [1, 96, 1.0, false],
 			&"strike_right": [1, 96, 1.0, false],
+		},
+	},
+	# His shield: it can point another way than he does ([Shielded] holds it up).
+	&"shielded_shield": {
+		"path": "res://assets/enemies/shielded_shield/shielded_shield_", "view": FOUR,
+		"base": &"whole_down",
+		"anims": {
+			&"whole_down": [1, 32, 1.0, true],
+			&"whole_up": [1, 32, 1.0, true],
+			&"whole_right": [1, 32, 1.0, true],
+			&"broken_down": [1, 32, 1.0, true],
+			&"broken_up": [1, 32, 1.0, true],
+			&"broken_right": [1, 32, 1.0, true],
 		},
 	},
 	# The Wharf's citizens: stand, step, stand, other step, so the first picture

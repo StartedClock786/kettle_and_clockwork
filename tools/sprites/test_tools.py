@@ -23,6 +23,7 @@ import heavy_steps
 import house_kit
 import hero_poses
 import people_steps
+import shielded_steps
 import sprite_cleanup
 import vampire_steps
 import walker_f_steps
@@ -208,6 +209,13 @@ class HeavySteps(unittest.TestCase):
         for name in heavy_steps.REPAIRS:
             with Image.open(heavy_steps.SOURCE / f"{name}.png") as there:
                 np.testing.assert_array_equal(heavy_steps.made(name), np.asarray(there), name)
+
+
+class ShieldedSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name in shielded_steps.REPAIRS:
+            with Image.open(shielded_steps.SOURCE / f"{name}.png") as there:
+                np.testing.assert_array_equal(shielded_steps.made(name), np.asarray(there), name)
 
 
 class PeopleSteps(unittest.TestCase):

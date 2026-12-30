@@ -289,7 +289,53 @@ func test_the_heavy_walks_and_stands_in_every_direction() -> void:
 		assert_bool(s.is_playing()).is_false()
 
 
+func test_the_shielded_walks_in_every_direction_and_stands_when_he_stops() -> void:
+	ArtCatalog.reset()
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"shielded")
+	for to: StringName in ActorSprite.DIRECTIONS:
+		# Left is the right side flipped.
+		var drawn: StringName = &"right" if to == &"left" else to
+		s.update_pose(ActorSprite.DIRECTIONS[to] * 50.0)
+		assert_str(s.animation).is_equal("walk_%s" % drawn)
+		assert_bool(s.is_playing()).is_true()
+		assert_bool(s.flip_h).is_equal(to == &"left")
+		s.show_state(ActorSprite.DIRECTIONS[to], false)
+		assert_str(s.animation).is_equal("idle_%s" % drawn)
+
+
+func test_the_shielded_keeps_step_with_the_floor() -> void:
+	ArtCatalog.reset()
+	var s: Shielded = _enemy("shielded") as Shielded
+	for to: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+		s.facing = to
+		for share: float in [0.5, 1.0]:
+			s.velocity = to * s.stats.move_speed * share
+			s.update_sprite()
+			var sprite: ActorSprite = s.body_sprite
+			var pictures: int = sprite.sprite_frames.get_frame_count(sprite.animation)
+			var rounds: float = sprite.speed_scale * ArtCatalog.WALK_FPS / pictures
+			assert_float(rounds * ArtCatalog.SHIELDED_STRIDE).is_equal_approx(
+				s.stats.move_speed * share, 0.01)
+	# Knocked back, his legs do not whirl.
+	var walking: float = s.body_sprite.speed_scale
+	s.velocity = Vector2.DOWN * 600.0
+	s.update_sprite()
+	assert_float(s.body_sprite.speed_scale).is_equal_approx(walking, 0.001)
+
+
 # --- the shield ---
+
+func test_the_shield_is_drawn_whole_and_broken_in_every_direction() -> void:
+	ArtCatalog.reset()
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"shielded_shield")
+	assert_bool(s.is_shown()).is_true()
+	for pose: StringName in [&"whole", &"broken"]:
+		for to: StringName in ActorSprite.DIRECTIONS:
+			assert_bool(s.show_pose(pose, ActorSprite.DIRECTIONS[to])).override_failure_message(
+				"%s %s" % [pose, to]).is_true()
+
 
 func test_shield_and_body_can_point_different_ways() -> void:
 	var s: Shielded = _enemy("shielded") as Shielded

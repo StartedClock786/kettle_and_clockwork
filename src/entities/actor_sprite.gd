@@ -113,6 +113,15 @@ func update_pose(velocity: Vector2, pose: StringName = &"", pose_dir: Vector2 = 
 		speed_scale = ArtCatalog.walk_pace(art_id, animation, velocity.length())
 
 
+## Plays the walk as fast as [param speed] (px/s) needs, for a figure with a
+## "stride"; anything else at its own speed.
+func keep_pace(speed: float) -> void:
+	if not is_shown():
+		return
+	var walks: bool = is_playing() and String(animation).begins_with("walk")
+	speed_scale = ArtCatalog.walk_pace(art_id, animation, speed) if walks else 1.0
+
+
 ## Turns a standing figure to look along [param dir].
 func look_along(dir: Vector2) -> void:
 	if not is_shown():
@@ -225,7 +234,8 @@ func _start_walk(anim: StringName) -> void:
 	var step: int = 1 if ArtCatalog.walk_starts_standing(art_id) else 0
 	var progress: float = 0.0
 	if is_playing() and String(animation).begins_with("walk"):
-		step = frame
+		# The same moment of the round, also when that walk has more pictures.
+		step = frame * sprite_frames.get_frame_count(anim) / sprite_frames.get_frame_count(animation)
 		progress = frame_progress
 	play(anim)
 	if ArtCatalog.has_stride(art_id, anim):
