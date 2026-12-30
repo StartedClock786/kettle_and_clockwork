@@ -319,7 +319,8 @@ func test_things_a_hero_can_walk_behind_are_y_sorted() -> void:
 	_start("sorted")
 	_router.go_to(&"citadel", &"camp_gate")
 	var region: Region = _router.current_region()
-	for n: String in ["Doors", "Signposts", "Landmarks", "Caches", "Shortcuts", "AuditPosts", "WharfProps"]:
+	for n: String in ["Doors", "Signposts", "Landmarks", "Caches", "Shortcuts", "AuditPosts", "WharfProps",
+			"Clutter", "Boats"]:
 		var box: Node2D = region.get_node(NodePath(n)) as Node2D
 		assert_bool(box.y_sort_enabled).override_failure_message(n).is_true()
 	for s: Node in region.get_node(^"Shortcuts").get_children():

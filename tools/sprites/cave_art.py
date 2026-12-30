@@ -42,7 +42,7 @@ MOSS, STRAND, ROOTS, LIME = (42, 378, 299, 556), (422, 378, 589, 569), (769, 378
 CUSHION, SIGN, HEAP, FERN = (42, 627, 299, 705), (407, 586, 603, 715), (713, 638, 961, 711), (1087, 589, 1259, 713)
 TALLY, SEAL, CHAIN, SHELF = (44, 119, 294, 290), (396, 96, 613, 313), (820, 75, 860, 333), (1047, 175, 1304, 234)
 CHAIR, CRAVAT, CANDLE, PAPER = (103, 438, 236, 674), (452, 435, 557, 677), (777, 435, 902, 676), (1093, 443, 1256, 679)
-CUP = (1059, 173, 1088, 193)
+TABLE, CUP = (591, 472, 753, 666), (853, 504, 1027, 635)    # kit_details
 QUARTER, HUB, STAND, BRAKE = (72, 20, 345, 288), (482, 61, 670, 248), (804, 315, 1116, 573), (50, 613, 336, 831)
 
 
@@ -218,7 +218,8 @@ def small_pictures():
     gaol, mill = _open(GAOL), _open(MILL)
     return {
         "falls_chair": _piece(gaol, CHAIR, 0.50, light=0.85), "falls_candle": _piece(gaol, CANDLE, 0.20),
-        "falls_cup": _piece(gaol, CUP, 0.8),
+        "falls_table": _piece(_open("kit_details.png"), TABLE, 0.44, light=0.85),
+        "falls_cup": _piece(_open("kit_details.png"), CUP, 0.14),
         "mill_wheel": wheel(mill), "mill_hub": _piece(mill, HUB, 0.36),
         "mill_stand": _piece(mill, STAND, 0.72), **brake(mill),
         "mill_post": _piece(_open("kit_parts.png"), POST, 0.56),
@@ -226,7 +227,7 @@ def small_pictures():
 
 
 def sources():
-    return ["source/" + n for n in (CAVE, OVER, GAOL, MILL, "kit_parts.png")]
+    return ["source/" + n for n in (CAVE, OVER, GAOL, MILL, "kit_parts.png", "kit_details.png")]
 
 
 if __name__ == "__main__":

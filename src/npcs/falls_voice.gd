@@ -199,14 +199,24 @@ func _show_body() -> void:
 
 
 ## Her tiny round table, her chair and the candle, on the figure's node: around
-## her, once it is dry. The table itself waits for kit_details.
+## her, once it is dry.
 func _draw_tea() -> void:
 	if not is_painted() or not falls.is_dry():
 		return
 	var to: Node2D = falls.art.figure
+	_put(to, "chair", Vector2(-40, 0))
+	if not _put(to, "table", Vector2(38, 0)):
+		_draw_table(to)
+	var glow: float = 0.9 + 0.1 * sin(Time.get_ticks_msec() / 130.0)
+	for i: int in 5:
+		to.draw_circle(Vector2(52, -57), (8.0 + 9.0 * i) * glow, Color(1.0, 0.68, 0.3, 0.055))
+	_put(to, "candle", Vector2(52, -35))
+	_put(to, "cup", Vector2(43, -29))
+
+
+func _draw_table(to: Node2D) -> void:
 	var edge := Color(0.13, 0.09, 0.07)
 	var wood := Color(0.42, 0.27, 0.17)
-	_put(to, "chair", Vector2(-40, 0))
 	to.draw_line(Vector2(38, -30), Vector2(38, -2), edge, 7.0)
 	to.draw_line(Vector2(38, -30), Vector2(38, -3), wood.darkened(0.3), 4.0)
 	to.draw_set_transform(Vector2(38, -31), 0.0, Vector2(1.0, 0.42))
@@ -214,22 +224,19 @@ func _draw_tea() -> void:
 	to.draw_circle(Vector2.ZERO, 17.0, edge)
 	to.draw_circle(Vector2.ZERO, 15.0, wood)
 	to.draw_set_transform(Vector2.ZERO)
-	var glow: float = 0.9 + 0.1 * sin(Time.get_ticks_msec() / 130.0)
-	for i: int in 5:
-		to.draw_circle(Vector2(44, -55), (8.0 + 9.0 * i) * glow, Color(1.0, 0.68, 0.3, 0.055))
-	_put(to, "candle", Vector2(44, -31))
-	_put(to, "cup", Vector2(31, -28))
 
 
-func _put(to: Node2D, part: String, foot: Vector2) -> void:
+## Draws one of her things; false when its picture is not there.
+func _put(to: Node2D, part: String, foot: Vector2) -> bool:
 	if not _things.has(part):
 		var path: String = FallsArt.TILES % part
 		_things[part] = load(path) as Texture2D if ResourceLoader.exists(path, "Texture2D") else null
 	var tex: Texture2D = _things[part]
 	if tex == null:
-		return
+		return false
 	var size: Vector2 = tex.get_size() / FallsArt.DETAIL
 	to.draw_texture_rect(tex, Rect2(foot - Vector2(size.x / 2.0, size.y), size), false)
+	return true
 
 
 func _draw() -> void:

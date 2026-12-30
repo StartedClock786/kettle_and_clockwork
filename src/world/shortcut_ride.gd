@@ -69,7 +69,7 @@ func _physics_process(delta: float) -> void:
 	advance(delta)
 
 
-## Where the rig is now, and the funicular's car with it.
+## Where the rig is now, and the car or the crate with it.
 func _place() -> void:
 	player.global_position = shortcut.point_at(_t())
 	if shortcut.art != null:

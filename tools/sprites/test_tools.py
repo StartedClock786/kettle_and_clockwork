@@ -17,6 +17,7 @@ import cliff_art
 import eel_lady_art
 import falls_art
 import funicular_art
+import quay_art
 import ground_tiles
 import house_kit
 import hero_poses
@@ -498,6 +499,31 @@ class Funicular(unittest.TestCase):
         top = np.where((trestle[..., 3] > 127).any(1))[0][0]
         self.assertEqual((feet - top) // 2, 155)  # FunicularArt.HEIGHT
         self.assertEqual(trestle[top + 80, w // 2, 3], 0)
+
+
+class Quay(unittest.TestCase):
+    def test_the_chains_repeat(self):
+        planks = Image.open(HERE.parents[1] / "assets" / "tiles" / "wharf.png").convert("RGBA").crop(quay_art.PLANKS)
+        for name in ("tally_chain", "iron_chain"):
+            chain = np.asarray(quay_art.tiles(planks)[name]).astype(int)
+            # The step from its last row to its first is no bigger than those inside it.
+            steps = np.abs(np.diff(chain, axis=0)).mean((1, 2))
+            self.assertLess(np.abs(chain[0] - chain[-1]).mean(), steps.max() * 1.3, name)
+
+    def test_the_crates_front_hides_only_its_lower_part(self):
+        crate = quay_art.hoist_crate()
+        whole, front = (np.asarray(crate[k])[..., 3] > 127 for k in ("idle", "front"))
+        self.assertFalse((front & ~whole).any())
+        first = lambda a: np.where(a.any(1))[0][0]
+        self.assertGreater(first(front), first(whole) + 20)
+        np.testing.assert_array_equal(whole[-60:], front[-60:])
+
+    def test_every_pile_stands_whole_in_its_frame(self):
+        things = json.loads((HERE / "houses.json").read_text())["things"]
+        kit = house_kit.Kit()
+        for name in things:
+            alpha = np.asarray(kit.thing(name))[..., 3] > 60
+            self.assertFalse(alpha[0].any() or alpha[:, 0].any() or alpha[:, -1].any(), name)
 
 
 class BuildArt(unittest.TestCase):

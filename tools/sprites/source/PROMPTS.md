@@ -434,7 +434,7 @@ Reference: `wharf_props.png`, `wharf_kit.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Parts of a clockwork funicular railway and a goods lift for a game, seen from the front and slightly above. Sheet of 2 rows of 3 pictures. Row 1: a small funicular station, a timber platform with a brass-trimmed canopy and a big gear wheel; an ornate dark red and brass funicular car with windows; one straight upright section of double rail track on timber sleepers, repeating seamlessly from top to bottom. Row 2: one tall timber trestle that holds the track up; a rough timber goods hoist with ropes and pulleys, its iron gate shut; the same hoist, unchanged, with its gate open and the platform empty. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-Pictures: station, car, track; trestle, hoist shut, hoist open. In the game: the station and the track (`funicular_art.py`). The car and the trestle run diagonally and are replaced by `wharf_travel_2.png`. The two hoists are not in the game yet.
+Pictures: station, car, track; trestle, hoist shut, hoist open. In the game: the station and the track (`funicular_art.py`). The car and the trestle run diagonally and are replaced by `wharf_travel_2.png`. The two hoists are in the game too (`quay_art.py`).
 
 ## wharf_travel_2.png
 
@@ -450,7 +450,7 @@ Reference: `kit_signs.png`, `kit_parts.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single pieces to fix onto wooden posts, seen exactly straight on, flat, no perspective. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them. Row 1: one blank wooden direction board, its right end cut to a point; one framed city map, only faint shapes without letters; one blank sheet of official paper with a red wax seal, held by two nails; one tiny gabled shingle roof that sits on top of a post. Row 2: one blank rectangular wooden board hanging from two short iron chains; one long low horizontal wooden barrier bar; one iron bracket that joins a post to a beam; one straight upright length of heavy brass clockwork chain, repeating seamlessly from top to bottom. One single object in every cell. Light from the upper left. Transparent background. No posts, no people, no ground, no shadow outside the pieces, no readable text.
 
-In the game: the hanging board and the barrier bar, at the funicular's closed lower station.
+In the game: all 8 pieces. The hanging board and the barrier bar at the funicular's closed lower station; the rest, and the board again, in the signs, the camp gate and the Tally's chains (`quay_art.py`).
 
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
@@ -696,7 +696,7 @@ Reference: `kit_parts.png`, `kit_signs.png`, `wharf_props.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single small pieces that will be stacked and combined, seen exactly from the front, only slightly from above, no perspective, never turned to the side. A grid of 12 separate pieces, 4 columns and 3 rows, wide empty gaps between them. Row 1: one closed square wooden crate; one open wooden crate filled with wet straw; one upright wooden barrel; one full, tied sack. Row 2: one long weathered loose plank lying exactly horizontal; one long freshly sawn light timber beam lying exactly horizontal; one short thick mooring post; one length of slack rope hanging in a gentle curve, both its ends at the same height. Row 3: one wide rectangular piece of brown fishing net hanging straight down, its holes see-through; one small folded bundle of net with cork floats; one straight panel of rough wooden hurdle fence, its left and right edges made so that panels fit side by side; one spoked wooden cart wheel seen exactly from the side. One single object in every cell, never a pile or a group. Light from the upper left. Transparent background. No people, no fish, no ground, no ground shadow, no text.
 
-Used as painted. In the game so far: the barrel (`goods_barrel` in `houses.json`), beside the eel lady's rack and in her shop.
+Used as painted. In the game: everything but the slack rope and the hurdle, in the quay's clutter ("things" in `houses.json`), the hoist's crate and the barge's cargo; the barrel also beside the eel lady's rack and in her shop.
 
 ## eel_seller_basket_painted.png, eel_seller_basket.png
 
@@ -709,3 +709,27 @@ The prompt is in the same doc. White background made see-through by script; othe
 ## eel_net_parts.png
 
 The prompt is in the same doc. White background made see-through by script; `eel_lady_art.py` cuts it into the folded and the hanging net.
+
+## drawbridge.png
+
+Reference: `wharf_props.png`, `wharf_kit.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Parts of a large timber drawbridge that crosses a river from left to right, for a game, seen from the front and above. Sheet of 2 rows. Row 1: a straight section of the lowered bridge deck, heavy tarred planks with iron bands, repeating seamlessly from left to right; the raised deck standing upright, seen from its narrow side, tall and thin. Row 2: one massive stone and timber gate post with a brass pulley; one straight length of thick iron chain, repeating seamlessly; one blank official paper notice with a red wax seal, nailed to a small board. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+The lowered deck is not used: it does not repeat, so the game's is the quay's planks laid across, with the beam of `kit_parts.png`. The rest is used as painted (`quay_art.py`).
+
+## kit_boats.png
+
+Reference: `kit_walls_timber.png`, `wharf_kit.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: pieces of the side of a wooden river boat, seen exactly straight on from its long side, flat, no perspective. A grid of 8 separate blocks, 4 columns and 2 rows, wide empty gaps between them, all exactly the same height and width. Every block shows horizontal hull planks with one thick, straight rail along the top edge. Row 1, dark tarred planks: left end piece, its left side curving up into a blunt bow; plain middle piece; second middle piece, mended with boards of light new wood and one patch of rusty tin; right end piece, its right side curving up into a blunt stern. Row 2: middle piece of the dark tarred hull with a big ragged hole and broken planks, completely dark inside; then the same hull freshly painted dark green with one straight cream stripe: left end piece, plain middle piece, right end piece. The middle pieces are completely filled from edge to edge. The rail, the planks, the stripe and the bottom edge are at the same height in all blocks, so any piece fits seamlessly beside any other. Light from the upper left. Transparent background. No whole boat, no deck, no mast, no ropes, no people, no water, no shadow outside the blocks, no text.
+
+In the game so far: the dark left end and the plain dark piece. The dark right end has half a tin patch on it, so the two boats have the left end twice, once turned (`quay_art.py`).
+
+## kit_details.png
+
+Reference: `kit_signs.png`, `eel_seller_catch.png` (the wicker of the basket)
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single small details to place on counters, tables and posts, seen exactly from the front, only slightly from above, never turned to the side. A grid of 10 separate pieces, 5 columns and 2 rows, wide empty gaps between them. Row 1: one wide, shallow, empty wicker tray; one round brown loaf of bread; one fish sandwich, two thick slices of bread with a silver fish tail sticking out at one end; one sandwich completely wrapped in white cloth and tied with string; one small brass scale with two pans. Row 2: one small brass lantern with warm light in it, hanging from a short hook; one narrow wooden flower box with small red and white flowers; one tiny, elegant, empty round table; one porcelain teacup on a saucer; one low heap of loose straw. One single object in every cell. Bold, simple shapes, easy to recognise at a very small size. Light from the upper left. Transparent background. No people, no ground, no ground shadow, no glow around the lantern, no text.
+
+In the game so far: the lantern at the camp gate, the table and the teacup in the cave behind the falls.
