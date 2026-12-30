@@ -66,6 +66,8 @@ var body_sprite: ActorSprite
 var talk: CitizenTalk = null
 ## Its work at the river, or null (only the eel lady has any).
 var catching: CitizenCatch = null
+## Its work in the mud, or null (only the mud kid has any).
+var digging: CitizenDig = null
 
 ## The eel lady was known when the region was loaded: read once, so that nothing
 ## changes while somebody is watching.
@@ -122,6 +124,8 @@ func setup() -> void:
 	_looks = []
 	var catch_stop: int = -1
 	var rack_stops: Array[int] = []
+	var dig_stops: Array[int] = []
+	var sieve_stops: Array[int] = []
 	var visits: bool = makes_visits()
 	var visit_stop: int = -1
 	_visit_spot = Vector2.INF
@@ -151,9 +155,16 @@ func setup() -> void:
 			catch_stop = points.size() - 1
 		if stop != null and stop.rack:
 			rack_stops.append(points.size() - 1)
+		if stop != null and stop.digs:
+			dig_stops.append(points.size() - 1)
+		if stop != null and stop.sieve:
+			sieve_stops.append(points.size() - 1)
 	if catch_stop >= 0 and catching == null:
 		catching = CitizenCatch.create(self, catch_stop, rack_stops)
 		add_child(catching)
+	if not dig_stops.is_empty() and digging == null:
+		digging = CitizenDig.create(self, dig_stops, sieve_stops)
+		add_child(digging)
 	var beyond: District = District.find(get_tree(), visit_district) if visits else null
 	brain = CitizenBrain.new(area, points, spread_seed,
 		beyond.world_rect() if beyond != null else Rect2())
@@ -218,6 +229,8 @@ func _update_solid() -> void:
 
 func art() -> StringName:
 	var plain: StringName = art_id if art_id != &"" else citizen_id
+	if digging != null:
+		return digging.art(plain)
 	return catching.art(plain) if catching != null else plain
 
 
@@ -234,6 +247,12 @@ func update_sprite() -> void:
 		catching.update_view()
 		if catching.is_working() and catching.is_bareheaded():
 			catching.update_pose(talk.partner() if is_talking() else null)
+			_looked = &""
+			return
+	if digging != null:
+		digging.update_view()
+		if digging.is_shown():
+			digging.update_pose(talk.partner() if is_talking() else null)
 			_looked = &""
 			return
 	body_sprite.update_pose(velocity)
@@ -294,9 +313,13 @@ func process_tick(delta: float) -> void:
 	var was_scattering: bool = brain.is_scattering()
 	if catching != null:
 		catching.tell(brain)
+	if digging != null:
+		digging.tell(brain)
 	var motion: Vector2 = brain.step(global_position, delta, awake_enemies(get_tree()))
 	if catching != null:
 		catching.process_tick(delta)
+	if digging != null:
+		digging.process_tick(delta)
 	_report(was_scattering)
 	var from: Vector2 = global_position
 	BodyMotion.move(self, motion)
@@ -327,8 +350,11 @@ func notice_hit(at: Vector2) -> void:
 		return
 	brain.configure(Tuning.citizens)
 	var was_scattering: bool = brain.is_scattering()
-	if brain.hear_hit(global_position, at) and catching != null:
-		catching.startle()
+	if brain.hear_hit(global_position, at):
+		if catching != null:
+			catching.startle()
+		if digging != null:
+			digging.startle()
 	_report(was_scattering)
 
 

@@ -486,6 +486,50 @@ const TABLE: Dictionary = {
 			&"walk_left": [4, 64, WALK_FPS, true],
 		},
 	},
+	# Digging and shaking his sieve ([CitizenDig]), and the boat he lives in.
+	&"mudlark_dig": {
+		"path": "res://assets/people/mudlark_dig/mudlark_dig_", "view": SIDE, "head": 40,
+		"base": &"ready", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"ready": [1, 64, 1.0, true],
+			&"scoop": [1, 64, 1.0, true],
+			&"lift": [1, 64, 1.0, true],
+			&"shake_1": [1, 64, 1.0, true],
+			&"shake_2": [1, 64, 1.0, true],
+			&"find": [1, 64, 1.0, true],
+		},
+	},
+	# Taking it off his back (backwards: putting it on), him without it, and the
+	# sieve alone.
+	&"mudlark_sieve": {
+		"path": "res://assets/people/mudlark_sieve/mudlark_sieve_", "view": SIDE, "head": 40,
+		"base": &"off_1", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"off_1": [1, 64, 1.0, true],
+			&"off_2": [1, 64, 1.0, true],
+			&"off_3": [1, 64, 1.0, true],
+		},
+	},
+	&"mudlark_bare": {
+		"path": "res://assets/people/mudlark_bare/mudlark_bare_", "view": FOUR, "head": 40,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	&"sieve": {
+		"path": "res://assets/props/sieve/sieve_",
+		"view": SIDE, "head": 15, "base": &"idle", "height": 24, "feet": 22,
+		"anims": {&"idle": [1, 24, 1.0, true]},
+	},
+	&"mudlark_boat": {
+		"path": "res://assets/props/mudlark_boat/mudlark_boat_",
+		"view": SIDE, "head": 32, "base": &"idle", "height": 48, "feet": 44,
+		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
 	&"citizen_bargee": {
 		"path": "res://assets/people/citizen_bargee/citizen_bargee_", "view": FOUR, "head": 44,
 		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,

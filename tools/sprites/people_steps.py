@@ -44,6 +44,9 @@ REPAIRS = {
         FRONT: {"legs": 203}, BACK: {"legs": 203},
         RIGHT: {"far": 190, "body": 2}, LEFT: {"far": 190, "body": 2},
     },
+    "mudlark_bare": {
+        RIGHT: {"far": 190, "body": 3}, LEFT: {"far": 190, "body": 3},
+    },
     "citizen_bargee": {
         FRONT: {"legs": 196, "blend": 16}, BACK: {"legs": 196, "blend": 16},
         RIGHT: {"far": 205, "body": 3}, LEFT: {"far": 205, "body": 3},
