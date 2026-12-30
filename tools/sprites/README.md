@@ -45,10 +45,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   and wrapped arm on one side from the front, the right foot from the back, the far
   leg darker from the side. Reads `source/walker_f_walk_*_painted.png`. Run it
   **before** `build_art.py`, and only after changing it.
-- `people_steps.py`: makes the citizens' second step where the generator repeated
+- `people_steps.py`: makes the citizens', the Miller's and Agnes's second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
   leg darker (so it is the far one) from the side. Reads
-  `source/citizen_*_painted.png`. Run it **before** `build_art.py`, and only after
+  `source/<name>_painted.png`. Run it **before** `build_art.py`, and only after
   changing it. Who a citizen is: `CITIZEN_ART` in `tools/citadel/make_citadel.py`.
 - `vampire_steps.py`: repairs the Vampire's six-picture walks: from the side the
   second step gets the other leg as the far one, her arms swing a little and her hair
@@ -61,6 +61,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   `source/brute_walk_*_6.png`. Run it **before** `build_art.py`, and only after
   changing it. The older `brute_walk.png`, `brute_walk_fixed.png` and
   `brute_directions.png` are not in the game any more.
+- `dossie_art.py`: makes Dossie roll: from the side her wheel turns, from the front
+  and back she tilts from side to side; and how she stands after the tour, with a
+  black flag or winking. Reads `source/dossie.png`. Run it **before**
+  `build_art.py`, and only after changing it.
 - `whipple_wave.py`: makes two more waving pictures for Coachman Whipple by swinging
   his forearm. Reads `source/whipple_painted.png`. Run it **before** `build_art.py`,
   and only after changing it.

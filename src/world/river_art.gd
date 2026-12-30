@@ -23,7 +23,9 @@ const WOOD_SHADER: Shader = preload("res://src/world/river_wood.gdshader")
 ## [FlareBurst] looks for this group.
 const GROUP: StringName = &"river_wood"
 ## Everyone who can stir the water, by group.
-const WADERS: Array[StringName] = [&"players", &"enemies", &"citizens"]
+const WADERS: Array[StringName] = [&"players", &"enemies", &"citizens", WALKERS]
+## Named people who walk somewhere for a quest, and so may come through the river.
+const WALKERS: StringName = &"river_walkers"
 ## Only figures this close to a player do (world px, more than a screen away).
 const WAKE_REACH: float = 620.0
 ## The water's edge as in the shader, plus a little: feet on the bank stay dry.

@@ -5,6 +5,9 @@ extends Talkable
 ## ([CampShop]). The talk itself gives and takes nothing.
 
 const KNOCK: String = "Knock"
+## The door in its frame (placeholders), a little higher than she is.
+const FRAME := Rect2(-25, -100, 50, 102)
+const LEAF := Rect2(-19, -93, 38, 95)
 
 
 func is_person() -> bool:
@@ -24,6 +27,18 @@ func prompt_text() -> String:
 	return KNOCK
 
 
+## Also the player who has her shop open.
+func partner() -> Player:
+	var talks_to: Player = super.partner()
+	if talks_to != null or not is_inside_tree():
+		return talks_to
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		var p: Player = node as Player
+		if p != null and p.modal is CampShop:
+			return p
+	return null
+
+
 func open_shop(player: Player) -> CampShop:
 	var gs: Node = _game_state()
 	return CampShop.open_for(player, gs) if gs != null else null
@@ -38,6 +53,6 @@ func _on_finished(player: Player) -> void:
 
 func _draw() -> void:
 	# Placeholder: one door in its frame, perfectly straight.
-	draw_rect(Rect2(-17, -54, 34, 56), Color(0.4, 0.28, 0.16))
-	draw_rect(Rect2(-13, -50, 26, 52), Color(0.62, 0.34, 0.2))
-	draw_circle(Vector2(8, -24), 2.0, Color(0.85, 0.7, 0.3))
+	draw_rect(FRAME, Color(0.4, 0.28, 0.16))
+	draw_rect(LEAF, Color(0.62, 0.34, 0.2))
+	draw_circle(Vector2(12, -44), 2.5, Color(0.85, 0.7, 0.3))

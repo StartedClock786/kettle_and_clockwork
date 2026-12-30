@@ -135,8 +135,7 @@ func _on_talked(_npc_id: StringName, _player: Player) -> void:
 
 
 func _draw() -> void:
-	if body_sprite.is_shown():
-		draw_colored_polygon(_ellipse(Vector2.ZERO, ArtCatalog.shadow(art_id)), Color(0, 0, 0, 0.3))
+	if draw_picture_shadow():
 		return
 	# Placeholder, one per family: a figure in the family colour with a tall
 	# hat and a whip.

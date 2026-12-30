@@ -44,6 +44,11 @@ const SHADOW: Vector2 = Vector2(24.0, 7.0)
 const BRUTE_STRIDE: float = 66.0
 const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
 const PEOPLE_STRIDE: float = 64.0
+## Dossie's wheel is drawn turning from one spoke to the next in one round. Really
+## that is 9 px; at her speed the spokes would only flicker, so they turn slower.
+const DOSSIE_WHEEL_STRIDE: float = 22.0
+## From one tilt to the other and back.
+const DOSSIE_TILT_STRIDE: float = 96.0
 ## Twice the distance between the Vampire's feet when both are on the ground.
 const VAMPIRE_STRIDE: float = 68.0
 ## Her walks to the side go further in a round than her feet do. At her speed 68
@@ -602,6 +607,93 @@ const TABLE: Dictionary = {
 			&"idle_right": [1, 64, 1.0, true],
 			&"idle_left": [1, 64, 1.0, true],
 			&"wave_down": [4, 64, 7.0, true],
+		},
+	},
+	# He only ever stands.
+	&"bridge_keeper": {
+		"path": "res://assets/people/bridge_keeper/bridge_keeper_", "view": FOUR, "head": 44,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+		},
+	},
+	&"miller": {
+		"path": "res://assets/people/miller/miller_", "view": FOUR, "head": 42,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	# On the Wharf, and at camp ([AgnesResident]): resting, and at her shelf.
+	&"agnes": {
+		"path": "res://assets/people/agnes/agnes_", "view": FOUR, "head": 44,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+			&"rest_down": [1, 64, 1.0, true],
+			&"judge_down": [1, 64, 1.0, true],
+			&"nod_down": [1, 64, 1.0, true],
+			&"straighten_right": [2, 64, 1.5, true],
+			&"pleased_right": [1, 64, 1.0, true],
+		},
+	},
+	&"woolsworth": {
+		"path": "res://assets/people/woolsworth/woolsworth_", "view": FOUR, "head": 28,
+		"base": &"walk_down", "shadow": Vector2(24.0, 7.0), "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [3, 64, WALK_FPS, true],
+			&"walk_left": [3, 64, WALK_FPS, true],
+		},
+	},
+	# She rolls: from the side her wheel turns, from the front and back she tilts
+	# from side to side (dossie_art.py). Her head mark is over the flag.
+	&"dossie": {
+		"path": "res://assets/people/dossie/dossie_", "view": FOUR, "head": 43,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW, "stride": {
+			&"walk_down": DOSSIE_TILT_STRIDE, &"walk_up": DOSSIE_TILT_STRIDE,
+			&"walk_right": DOSSIE_WHEEL_STRIDE, &"walk_left": DOSSIE_WHEEL_STRIDE,
+		},
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [3, 64, WALK_FPS, true],
+			&"walk_left": [3, 64, WALK_FPS, true],
+		},
+	},
+	# How the tour leaves her: her flag black, or winking.
+	&"dossie_truth": {
+		"path": "res://assets/people/dossie_truth/dossie_truth_", "view": FOUR, "head": 43,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+		},
+	},
+	&"dossie_lies": {
+		"path": "res://assets/people/dossie_lies/dossie_lies_", "view": FOUR, "head": 43,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
 		},
 	},
 	# A wall-side front stands on the line at the top of its door's trigger and

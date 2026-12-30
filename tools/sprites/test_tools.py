@@ -21,6 +21,7 @@ import quay_art
 import ground_tiles
 import house_kit
 import hero_poses
+import dossie_art
 import people_steps
 import sprite_cleanup
 import vampire_steps
@@ -209,6 +210,33 @@ class PeopleSteps(unittest.TestCase):
             made = people_steps.repair(painted, rows)
             np.testing.assert_array_equal(
                 made, np.array(Image.open(people_steps.SOURCE / f"{name}.png")), name)
+
+
+class Dossie(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, sheet in dossie_art.sheets().items():
+            np.testing.assert_array_equal(
+                sheet, np.array(Image.open(dossie_art.SOURCE / f"{name}.png")), name)
+
+    def test_the_wheel_turns_and_nothing_else_of_her_moves(self):
+        sheet = dossie_art.sheets()["dossie_roll"].astype(int)
+        for row, (_stands, hub) in dossie_art.HUBS.items():
+            wheel = dossie_art.reach(hub) <= dossie_art.CLEAR + 1
+            pictures = [dossie_art.cell(sheet, row, i) for i in (2, 3, 4)]
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                apart = np.abs(pictures[a] - pictures[b]).mean(2)
+                self.assertGreater(apart[wheel].mean(), 8, row)
+                self.assertEqual(apart[~wheel].max(), 0, row)
+
+    def test_only_her_flag_turns_black(self):
+        made = dossie_art.sheets()
+        plain, truth = made["dossie_roll"][:, :dossie_art.CELL], made["dossie_truth"]
+        changed = (plain != truth).any(2)
+        self.assertTrue(dossie_art.reds(plain)[changed].mean() > 0.6)
+        for row in range(4):
+            cell = changed[row * dossie_art.CELL:(row + 1) * dossie_art.CELL]
+            self.assertGreater(cell.sum(), 500)
+            self.assertFalse(cell[100:].any())
 
 
 class VampireSteps(unittest.TestCase):
