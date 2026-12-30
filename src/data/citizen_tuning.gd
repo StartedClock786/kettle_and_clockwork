@@ -40,3 +40,12 @@ extends Resource
 ## Fish per throw of the net (stage 2), at least and at most.
 @export var net_min: int = 2
 @export var net_max: int = 3
+
+@export_group("Digging")
+## The mud kid's work (Mud Kid Plan, part 1): how often he fills his sieve at
+## each place he digs.
+@export var dig_scoops: int = 2
+## Of 100 sieves, this many hold a bit of brass, and this many nothing at all;
+## in the others is a bent nail or a button. For looks only.
+@export var dig_brass: float = 10.0
+@export var dig_nothing: float = 35.0

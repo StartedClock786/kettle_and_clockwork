@@ -624,7 +624,7 @@ Reference: `citizen_mudlark.png`, `eel_seller_catch.png` (style of the poses onl
 
 > The same skinny teenage boy as in the first reference, unchanged in every detail, same style and proportions: messy sandy hair, patched shirt far too big for him, trousers rolled up to the knees, bare feet, mud up to his knees. The big round sieve is no longer on his back: his back is bare and he holds the sieve in his hands. There is only one sieve in every picture. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all at the same scale, exact side view facing right, feet planted apart and on the same line in each row. Row 1: 1 standing upright, looking down at the ground in front of him, the empty sieve held flat in front of his belly with both hands; 2 bent forward at the hips, both hands pushing the front rim of the sieve down to the ground in front of his feet, scooping; 3 half upright, knees bent, lifting the sieve with effort, a heap of wet brown mud in it. Row 2: 4 standing, the sieve held level in front of his belly, tilted a little to the right, only a thin layer of mud and pebbles left in it, shaking it; 5 the same pose, the sieve tilted a little the other way and his elbows higher; 6 standing upright, the empty sieve held against his hip with one hand, the other hand raised in front of his face, thumb and finger closed as if holding up something tiny, looking at it with wide, hopeful eyes. Nothing is visible between his fingers. Pictures 4 and 5 are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No water, no splashes, no falling mud, no coins, no text, no ground shadow, no effects.
 
-Not in the game yet.
+In the game: digging (`CitizenDig`).
 
 ## mudlark_boat.png
 
@@ -632,7 +632,23 @@ Reference: `leaky_ledger_front_idle.png` (its straight view), `wharf_props.png` 
 
 > Same art style, outline, shading and level of detail as the reference images. One old wooden rowing boat lying upside down on land, used as a tiny home by two poor children. One single picture. Seen exactly from its long side, straight on, like the house front in the first reference, only slightly from above so that a narrow strip along the keel is visible. No perspective and not turned: the ends of the boat are never seen from the front, and its lower edge is exactly horizontal. A long, low, rounded hull of dark tarred planks with the keel on top, patched with pieces of light wood, rusty tin and one patch of sailcloth. In the middle of the long side some planks are missing and leave a low, wide opening, dark inside, big enough for a small child to sit in. A faded, patched cloth hangs beside the opening as a curtain, pulled to the left. A short bent tin stovepipe sticks out near the right end. A small tin cup hangs on a nail to the right of the opening. Poor, but looked after with care. About two and a half times as wide as it is tall. Light from the upper left. Transparent background, wide empty gap around the picture, nothing running off the image. No people, no smoke, no light inside, no readable text, no ground, no ground shadow.
 
-Not in the game yet.
+In the game: `mudlark_art.py`, `MudlarkBoat`.
+
+## mudlark_bare_painted.png, mudlark_bare.png
+
+Reference: `citizen_mudlark.png`, `mudlark_dig.png`
+
+> The same skinny teenage boy as in the references, unchanged in every detail, same style, same size, same proportions and the same poses as in the first reference: messy sandy hair, patched shirt far too big for him, trousers rolled up to the knees, bare feet, mud up to his knees. Only one thing is different: he has no sieve. There is nothing on his back, no rim behind his shoulders, and no ropes or straps across his chest or back. From behind, the whole back of his patched shirt is visible. Both hands are empty and he carries nothing. Sprite sheet of this one boy, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other foot visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No sieve, no ropes, no bag, no text, no ground shadow, no effects.
+
+From the side both strides had the same leg in front. Repaired by `people_steps.py`.
+
+## mudlark_sieve.png
+
+Reference: `citizen_mudlark.png`, `mudlark_dig.png`
+
+> The same skinny teenage boy as in the references, unchanged in every detail, same style and proportions: messy sandy hair, patched shirt far too big for him, trousers rolled up to the knees, bare feet, mud up to his knees, and his one big round wooden sieve. He takes the sieve off his back. Sprite sheet, exactly 2 rows, 4 separate pictures. Row 1, 3 full-body figures of this one boy, one continuous movement, all at the same scale, each at least 300 pixels tall, exact side view facing right, feet planted a little apart, in the same place and on the same line in every picture. There is only one sieve in every picture, always the same size. 1 standing, the sieve still on his back, both hands at his chest pulling the crossed ropes up over his head, head bowed; 2 the sieve swung round to his near side, held by its rim with one hand at the height of his hip, its round side facing the viewer, the ropes hanging loose, his back and chest bare; 3 standing upright, the empty sieve held flat in front of his belly with both hands, exactly as in the first picture of the second reference, no ropes on his body. Row 2, no person, 1 picture: the empty sieve alone, standing on its rim and leaning back a little, seen from the front, its mesh see-through, its two ropes hanging down loosely. Light from the upper left. Transparent background, wide empty gaps between pictures and rows, nothing touches the edge of the image. No mud in the sieve, no text, no ground shadow, no effects, no motion lines.
+
+The sieve alone is a prop (`sieve`), cut by `mudlark_art.py`.
 
 ## minnow_painted.png, minnow.png
 

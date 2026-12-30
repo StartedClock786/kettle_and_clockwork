@@ -494,6 +494,9 @@ static func _slice3_citizens() -> Array[TuningParam]:
 		TuningParam.of("citizens", "catch_wait", 0.2, 10.0, 0.1),
 		TuningParam.of("citizens", "net_min", 1.0, 10.0, 1.0, true),
 		TuningParam.of("citizens", "net_max", 1.0, 10.0, 1.0, true),
+		TuningParam.of("citizens", "dig_scoops", 1.0, 10.0, 1.0, true),
+		TuningParam.of("citizens", "dig_brass", 0.0, 100.0, 1.0),
+		TuningParam.of("citizens", "dig_nothing", 0.0, 100.0, 1.0),
 	]
 	for p: TuningParam in out:
 		p.in_group(CITIZENS)
