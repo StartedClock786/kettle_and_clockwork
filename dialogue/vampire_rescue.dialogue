@@ -18,7 +18,7 @@ if quest_stage("quest_vampire_rescue") <= 0
 	elif active_hero == "gunslinger"
 		Gunslinger: Nobody sent us, friend. Who's asking?
 	Voice: Splendid. Then you're free. I've been waiting on him for, oh, some weeks.
-	Voice: Tell him the usual: the plum frock coat, let out a quarter inch. The waistcoat is fine. I am always fine.
+	Voice: Tell him the usual: the plum gown, let out a quarter inch. The gloves are fine. I am always fine.
 	if active_hero == "brute"
 		Brute: Why don't you walk out?
 	elif active_hero == "gunslinger"
@@ -33,7 +33,7 @@ if quest_stage("quest_vampire_rescue") <= 0
 elif quest_stage("quest_vampire_rescue") <= 2
 	Voice: The mill upstream, my friend. Ask them nicely to turn the river off. Tell them I'll pay.
 elif quest_stage("quest_vampire_rescue") == 3
-	Voice: Ah, you're back. Is the coat ready?
+	Voice: Ah, you're back. Is the gown ready?
 	if active_hero == "brute"
 		Brute: It's been two hundred years.
 	elif active_hero == "gunslinger"

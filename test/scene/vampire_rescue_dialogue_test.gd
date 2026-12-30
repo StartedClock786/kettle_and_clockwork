@@ -83,7 +83,7 @@ func test_telling_him_it_has_been_two_hundred_years() -> void:
 	var lines: Dictionary = await _check_reactions("falls", 3, 3)
 	for hero: String in STARTERS:
 		var l: Array[String] = lines[hero]
-		assert_str(l[0]).is_equal("Voice: Ah, you're back. Is the coat ready?")
+		assert_str(l[0]).is_equal("Voice: Ah, you're back. Is the gown ready?")
 		assert_bool(l.has("Voice: ...Three.")).is_true()
 		assert_str(l[-1]).is_equal(hero.capitalize() + ": Taxes.")
 
