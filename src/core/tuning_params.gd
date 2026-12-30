@@ -375,7 +375,7 @@ static func _slice4_day_night() -> Array[TuningParam]:
 
 
 ## The Slice 3 values added so far (plan section 4.15): the Vampire's kit
-## (section 4.2, chunk 2) and his matchups, including the bleed multiplier
+## (section 4.2, chunk 2) and her matchups, including the bleed multiplier
 ## (key "bleed/vampire/heavy"); the Shooter (section 4.3, chunk 3: every
 ## value of shooter_stats.tres, keys "shooter/<field>", the global
 ## dash_bullet_mult and the starters' Shooter matchups); the Heavy (section
@@ -531,7 +531,7 @@ static func _slice3_garlic() -> Array[TuningParam]:
 
 
 ## Chunk 4: the Heavy's values (section 4.4) and the starters' matchups
-## against it (the Vampire's, bleed x1.5 included, are under his heading).
+## against it (the Vampire's, bleed x1.5 included, are under her heading).
 ## Knockback immunity is a yes/no, not a slider.
 static func _slice3_heavy() -> Array[TuningParam]:
 	const HEAVY := "Heavy"
@@ -557,7 +557,7 @@ static func _slice3_heavy() -> Array[TuningParam]:
 
 
 ## Chunk 3: the Shooter's values (section 4.3), the dash's bullet damage and
-## the starters' matchups against the Shooter (the Vampire's are under his
+## the starters' matchups against the Shooter (the Vampire's are under her
 ## own heading).
 static func _slice3_shooter() -> Array[TuningParam]:
 	const SHOOTER := "Shooter"

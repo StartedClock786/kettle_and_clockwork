@@ -147,7 +147,7 @@ elif active_hero == "gunslinger"
 	Flour Carter: Mind the dust. One spark and I'm a cloud.
 	Gunslinger: I'll keep it holstered.
 elif active_hero == "vampire"
-	Flour Carter: You're whiter than my flour, sir. What's your secret?
+	Flour Carter: You're whiter than my flour, ma'am. What's your secret?
 	Vampire: I avoid lunch.
 => END
 
@@ -232,7 +232,7 @@ elif active_hero == "gunslinger"
 	Market Shopper: Nobody haggles like a person with a gun. Come shopping with me!
 	Gunslinger: I pay the price on the sign. It's quicker.
 elif active_hero == "vampire"
-	Market Shopper: The tomatoes are very red today, sir. Just a suggestion.
+	Market Shopper: The tomatoes are very red today, ma'am. Just a suggestion.
 	Vampire: I have been fooled by tomatoes before.
 => END
 
@@ -653,7 +653,7 @@ elif active_hero == "gunslinger"
 	Lost Nobleman: Take my purse! Oh, you're not a robber? How awkward for us both.
 	Gunslinger: Keep the purse. Home's uphill, going by your shoes.
 elif active_hero == "vampire"
-	Lost Nobleman: A gentleman, at last! Do walk me home.
+	Lost Nobleman: A lady of breeding, at last! Do walk me home.
 	Vampire: With pleasure. Do not invite me in. It is a legal matter.
 => END
 

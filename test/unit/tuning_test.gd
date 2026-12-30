@@ -125,7 +125,7 @@ func test_matchup_table_has_all_sixteen_values() -> void:
 
 
 func test_missing_matchup_defaults_to_one() -> void:
-	# An id with no row (the Vampire had none in Slice 1; he has rows now).
+	# An id with no row (the Vampire had none in Slice 1; she has rows now).
 	assert_float(_tuning.matchups.get_dealt(&"vampire", &"runner")).is_equal(1.0)
 	assert_float(_tuning.matchups.get_taken(&"nobody", &"walker")).is_equal(1.0)
 

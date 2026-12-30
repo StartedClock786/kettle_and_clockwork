@@ -21,7 +21,7 @@ extends Node2D
 ##   ledger is there. No rematch.
 ##
 ## - **The Vampire's intro (chunk 18, Vampire Rescue Quest doc section 5):**
-##   if the Vampire is in a party when the fight starts, the Collector and he
+##   if the Vampire is in a party when the fight starts, the Collector and she
 ##   trade three lines in speech bubbles ([member intro]). Flavor only: the
 ##   fight runs meanwhile.
 ##
@@ -47,7 +47,7 @@ const BARS_COLOR: Color = Color(0.25, 0.22, 0.2)
 ## The intro exchange with the Vampire (placeholder name until the naming
 ## session): the Collector, the Vampire, the Collector.
 const INTRO_LINES: Array[String] = [
-	"The Count. Your file is marked DECEASED, PENDING.",
+	"The Countess. Your file is marked DECEASED, PENDING.",
 	"I am neither. And I believe YOUR file is marked OVERDUE.",
 	"Creditor accounts are closed for audit. Until further notice.",
 ]
@@ -163,7 +163,7 @@ func start_fight() -> void:
 
 
 ## The Collector and the Vampire trade lines when a party with the Vampire
-## starts the fight (the first such player says his line).
+## starts the fight (the first such player says her line).
 func _play_vampire_intro() -> void:
 	var vampire: Player = null
 	for p: Player in _players():

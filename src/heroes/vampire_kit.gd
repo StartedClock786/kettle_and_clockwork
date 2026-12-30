@@ -1,7 +1,7 @@
 class_name VampireKit
 extends HeroKit
 ## The Vampire: claw and bleed, life-steal bite, dash-strike. Slice 3 plan
-## section 4.2. His longer dash (130 px over 0.18 s) is just his
+## section 4.2. Her longer dash (130 px over 0.18 s) is just her
 ## [HeroStats] dash values.
 ##
 ## Claw (basic): one press = one claw (Slice 2 section 4.10, [AttackTrigger],

@@ -15,16 +15,16 @@ extends Node2D
 ##   Citadel runs (the player stepping out of the gaol) the flag is set
 ##   (saved), the cluster comes in at its home and wakes at once. From then on
 ##   it is a normal cluster that respawns on rest.
-## - **Barks while he fights them (4.8, stage 8):** first time inside a
-##   garlic ring (his partner), first time under 30% HP with the bite ready
-##   (him), first bite (his partner), first garlic bullet (him). Once each
-##   per player per visit, and only with him in that player's party.
-## - **The quay (4.9, stage 9):** when the last Keeper falls with him in a
+## - **Barks while she fights them (4.8, stage 8):** first time inside a
+##   garlic ring (her partner), first time under 30% HP with the bite ready
+##   (her), first bite (her partner), first garlic bullet (her). Once each
+##   per player per visit, and only with her in that player's party.
+## - **The quay (4.9, stage 9):** when the last Keeper falls with her in a
 ##   party, that player walks out to the quay spot ([ScriptedWalk]) and a
 ##   dialogue box plays the scene, which sets [code]vampire_quay_seen[/code]
 ##   (stage 9's FLAG: the wheel restarts, the falls come back and the ledge
-##   stays open). If he is not in a party then, it waits for the first player
-##   with him in the party within [constant QUAY_RADIUS] of the spot.
+##   stays open). If she is not in a party then, it waits for the first player
+##   with her in the party within [constant QUAY_RADIUS] of the spot.
 
 const QUEST: StringName = &"quest_vampire_rescue"
 const DIALOGUE: String = "res://dialogue/vampire_rescue.dialogue"
@@ -43,7 +43,7 @@ const WALK_SPEED: float = 120.0
 const BELL_TEXT: String = "DING! DING!"
 const BELL_OFFSET := Vector2(60, -96)
 const BARK_TIME: float = 3.0
-## Under this share of his max HP, with the bite ready, he says "Ah. Lunch."
+## Under this share of her max HP, with the bite ready, she says "Ah. Lunch."
 const LUNCH_FRACTION: float = 0.3
 const BARK_RING: StringName = &"ring"
 const BARK_LUNCH: StringName = &"lunch"
@@ -52,11 +52,11 @@ const BARK_BULLET: StringName = &"bullet"
 ## Partner lines (the hero who is not the Vampire says them).
 const PARTNER_LINES: Dictionary = {
 	BARK_RING: {&"brute": "Brute: Yellow circle bad for you!",
-		&"gunslinger": "Gunslinger: Get out of the yellow, Count!"},
+		&"gunslinger": "Gunslinger: Get out of the yellow, Countess!"},
 	BARK_BITE: {&"brute": "Brute: ...Okay.",
 		&"gunslinger": "Gunslinger: Gonna pretend I didn't see that."},
 }
-## His own lines.
+## Her own lines.
 const VAMPIRE_LINES: Dictionary = {
 	BARK_LUNCH: "Ah. Lunch.",
 	BARK_BULLET: "Garlic? Bullets? Who raised these people?",
@@ -170,7 +170,7 @@ func _on_keepers_cleared(_c: EncounterCluster) -> void:
 	_keepers_cleared_now = true
 
 
-## The player to play the quay scene with now, or null: the first with him
+## The player to play the quay scene with now, or null: the first with her
 ## in the party, right after the Keepers fall or once near the spot.
 func _quay_player() -> Player:
 	var region: Region = Region.of(self)
@@ -243,7 +243,7 @@ func _on_bit(_target: Enemy, _dealt: float, _healed: float, p: Player) -> void:
 
 
 ## Says [param kind]'s line once per player per visit (the partner's for
-## the ring and the bite, his own otherwise). True when it was said.
+## the ring and the bite, her own otherwise). True when it was said.
 func _bark(p: Player, kind: StringName) -> bool:
 	var said: Array = _barks.get(p.player_index, [])
 	if said.has(kind):

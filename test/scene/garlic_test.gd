@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 ## Slice 3 chunk 5: garlic in play (plan section 4.5). The ring zeroes the
 ## bite's life-steal inside it, follows its carrier and vanishes on death; a
 ## garlic bullet blocks the Vampire's bleed for 3 s while stacks already on
-## enemies keep ticking; a censer cloud makes him take x1.2, also under two
-## clouds; the Brute and the Gunslinger feel none of it; the icons over his
+## enemies keep ticking; a censer cloud makes her take x1.2, also under two
+## clouds; the Brute and the Gunslinger feel none of it; the icons over her
 ## head show and clear; any base can carry garlic; the Garlic-Censer Monk is
 ## a Walker with a cloud.
 ##

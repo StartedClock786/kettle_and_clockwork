@@ -14,7 +14,7 @@ district = &"wharf"
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"vampire_falls"
-short_text = "A voice behind the great falls is asking for his tailor."
+short_text = "A voice behind the great falls is asking for her tailor."
 guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_voice")])
 
 [sub_resource type="Resource" id="Goal_miller"]
@@ -53,7 +53,7 @@ district = &"wharf"
 script = ExtResource("2_stage")
 objective = 0
 target_id = &"vampire_falls"
-short_text = "Go back to the great falls and tell the man behind them what the ledger says."
+short_text = "Go back to the great falls and tell the woman behind them what the ledger says."
 guide_goals = Array[ExtResource("4_goal")]([SubResource("Goal_tell")])
 
 [sub_resource type="Resource" id="Goal_miller_again"]
@@ -120,7 +120,7 @@ district = &"wharf"
 script = ExtResource("2_stage")
 objective = 5
 target_id = &"vampire_quay_seen"
-short_text = "Walk him out onto the quay."
+short_text = "Walk her out onto the quay."
 set_flags = Array[StringName]([&"falls_ledge_open"])
 clear_flags = Array[StringName]([&"mill_wheel_stopped"])
 guide_mode = 1

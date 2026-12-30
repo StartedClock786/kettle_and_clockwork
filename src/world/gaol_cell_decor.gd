@@ -4,7 +4,7 @@ extends Node2D
 ## doc 4.7): a folded cravat on a nail, a calendar with a few dozen days
 ## crossed off and then nothing, and a little shelf of empty teacups, all
 ## neatly lined up. Cosmetic. It stays after the rescue (section 5: the
-## calendar stays on the wall); his table and teacup go with him
+## calendar stays on the wall); her table and teacup go with her
 ## ([CellVampire]).
 
 const CROSSED_DAYS: int = 37

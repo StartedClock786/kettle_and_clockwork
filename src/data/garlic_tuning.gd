@@ -10,7 +10,7 @@ extends Resource
 @export var ring_lifesteal_mult: float = 0.0
 
 @export_group("Bullets")
-## After a garlic bullet hits him, his bleed cannot be applied for this long
+## After a garlic bullet hits her, her bleed cannot be applied for this long
 ## (stacks already on enemies keep ticking).
 @export var bullet_bleed_block_time: float = 3.0
 

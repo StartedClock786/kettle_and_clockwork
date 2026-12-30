@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## that door's spawn in the Citadel. About 42 scene changes each way, so it
 ## lives in test/slow. Also here: every interior loaded through the router
 ## with the party standing in it, every NPC's dialogue (keepers, the Customs
-## Clerk, the Count) under four save states for every active hero, and a
+## Clerk, the Countess) under four save states for every active hero, and a
 ## real talk with a keeper through the interact sensor. The fast checks are
 ## in test/scene/citadel_interiors_test.gd.
 
@@ -217,7 +217,7 @@ func test_every_npcs_dialogue_runs_to_its_end_for_every_active_hero() -> void:
 							assert_bool(s == t.speaker_name or s in HERO_NAMES or s in in_room) \
 								.override_failure_message("%s, %s, %s: %s speaks" % [id, phase, HEROES[i], s]).is_true()
 						runs += 1
-	# 51 NPCs (24 keepers, the clerk, the Count; chunk 6: Ivy, the Matron,
+	# 51 NPCs (24 keepers, the clerk, the Countess; chunk 6: Ivy, the Matron,
 	# the ledger; chunk 7: Pendleworth, Mrs. Higgle and four read clues;
 	# chunk 9: the roster, the orderly, the helmet shelf, the Quartermaster;
 	# chunk 11: each interior stop's exhibit, plaque and Dossie's twin;
