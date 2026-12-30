@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Slice 3 chunk 5: the pure garlic rules (plan section 4.5). Rings zero the
-## Vampire's life-steal, a garlic bullet blocks his bleed for 3 s, a censer
-## cloud makes him take x1.2 (several clouds do not stack), and nothing
+## Vampire's life-steal, a garlic bullet blocks her bleed for 3 s, a censer
+## cloud makes her take x1.2 (several clouds do not stack), and nothing
 ## touches the Brute or the Gunslinger.
 
 const V: StringName = &"vampire"

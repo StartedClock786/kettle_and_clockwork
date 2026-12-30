@@ -374,7 +374,7 @@ func take_damage(amount: float, through_dash: bool = false) -> float:
 ##
 ## Garlic (section 4.5, the Vampire only): inside a censer cloud the hit's
 ## damage is multiplied by [member GarlicTuning.censer_damage_taken_mult];
-## a garlic bullet that lands blocks his bleed for a while.
+## a garlic bullet that lands blocks her bleed for a while.
 func receive_hit(hitbox: Hitbox) -> void:
 	var through_dash: bool = hitbox.enemy_bullet and bullet_halved_by_dash()
 	if is_invulnerable() and not through_dash:

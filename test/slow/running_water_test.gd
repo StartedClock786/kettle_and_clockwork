@@ -220,7 +220,7 @@ func test_a_partner_falling_in_the_water_leaves_the_vampire_on_the_bank() -> voi
 
 
 ## In the cell the Vampire may come out, but not leave (user, 29 Dec 2026).
-func test_in_the_cell_swap_to_the_vampire_but_do_not_leave_with_him() -> void:
+func test_in_the_cell_swap_to_the_vampire_but_do_not_leave_with_her() -> void:
 	await _load([&"brute", VAMPIRE], false, 1, &"water_gaol")
 	assert_bool(_p().request_swap()).is_true()
 	assert_str(String(_p().active_hero_id())).is_equal("vampire")

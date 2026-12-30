@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Slice 3 chunk 18 (Vampire Rescue Quest doc section 4): the rescue's
 ## dialogue, run headless through DialogueContext for every branch. Only the
 ## Brute and the Gunslinger have party reactions (nobody else can be in the
-## party before he is), each says only their own line, and the file pays
+## party before she is), each says only their own line, and the file pays
 ## nothing (the rule 2 search test covers it); the quay scene sets
 ## vampire_quay_seen.
 
@@ -83,7 +83,7 @@ func test_telling_him_it_has_been_two_hundred_years() -> void:
 	var lines: Dictionary = await _check_reactions("falls", 3, 3)
 	for hero: String in STARTERS:
 		var l: Array[String] = lines[hero]
-		assert_str(l[0]).is_equal("Voice: Ah, you're back. Is the coat ready?")
+		assert_str(l[0]).is_equal("Voice: Ah, you're back. Is the gown ready?")
 		assert_bool(l.has("Voice: ...Three.")).is_true()
 		assert_str(l[-1]).is_equal(hero.capitalize() + ": Taxes.")
 
@@ -130,8 +130,8 @@ func test_the_customs_clerk_reads_the_ledger_at_stage_three() -> void:
 	var lines: Dictionary = await _check_reactions("customs_clerk", 2)
 	for hero: String in STARTERS:
 		var l: Array[String] = lines[hero]
-		assert_bool(l.any(func(s: String) -> bool: return s.contains("Creditor: the Count"))).is_true()
-		assert_bool(l.has("Customs Clerk: ...Huh. The Crown owes him the Crown.")).is_true()
+		assert_bool(l.any(func(s: String) -> bool: return s.contains("Creditor: the Countess"))).is_true()
+		assert_bool(l.has("Customs Clerk: ...Huh. The Crown owes her the Crown.")).is_true()
 
 
 func test_the_customs_clerk_before_after_and_on_the_alarm() -> void:
@@ -150,7 +150,7 @@ func test_the_cell() -> void:
 	var lines: Dictionary = await _check_reactions("cell", 6)
 	for hero: String in STARTERS:
 		var l: Array[String] = lines[hero]
-		assert_str(l[0]).is_equal("Count: Two hundred years. And not one of you thought to bring tea.")
+		assert_str(l[0]).is_equal("Countess: Two hundred years. And not one of you thought to bring tea.")
 		assert_str(l[-1]).contains("more deserving necks")
 	assert_bool((lines["brute"] as Array).has("Brute: Lean on me.")).is_true()
 	assert_bool((lines["gunslinger"] as Array).has("Gunslinger: You're not biting me.")).is_true()

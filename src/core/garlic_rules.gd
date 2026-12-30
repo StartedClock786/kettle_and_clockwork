@@ -5,12 +5,12 @@ extends RefCounted
 ## state; the static helpers decide the rules.
 ##
 ## - Ring (garlic chasers and Heavies): a 72 px floor ring around the
-##   carrier. While the Vampire stands inside any ring his life-steal is
+##   carrier. While the Vampire stands inside any ring her life-steal is
 ##   multiplied by [member GarlicTuning.ring_lifesteal_mult] (0).
-## - Bullets (garlic Shooters): a hit blocks his bleed from being applied for
+## - Bullets (garlic Shooters): a hit blocks her bleed from being applied for
 ##   [member GarlicTuning.bullet_bleed_block_time] (3 s). Stacks already on
 ##   enemies keep ticking.
-## - Censer (Garlic-Censer Monks): a 96 px cloud. Inside it he takes
+## - Censer (Garlic-Censer Monks): a 96 px cloud. Inside it she takes
 ##   [member GarlicTuning.censer_damage_taken_mult] (x1.2) damage; several
 ##   clouds do not stack.
 ##

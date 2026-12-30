@@ -78,7 +78,7 @@ if active_hero == "brute"
 elif active_hero == "gunslinger"
 	Gunslinger: *He signs with a flourish.* Water's high today.
 elif active_hero == "vampire"
-	Vampire: *He signs in a beautiful old hand.* I am, I think, the only person here older than this form.
+	Vampire: *She signs in a beautiful old hand.* I am, I think, the only person here older than this form.
 Customs Clerk: Released. Try not to be optimistic in public.
 => END
 

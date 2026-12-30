@@ -4,12 +4,12 @@ extends GdUnitTestSuite
 ## real GameState and router. The falls block the gaol door until the wheel
 ## stops (saved) and the ledge keeps it reachable after; the voice calls once
 ## by proximity and starts the quest; the Miller walks down, the falls dry
-## and the alarm rings; the cell recruits him once and changes the party
+## and the alarm rings; the cell recruits her once and changes the party
 ## (1P inactive slot, 2P player 1, 25 HP the first time); the Garlic Keepers
-## are withheld until he steps out, counted either way; the quay plays when
+## are withheld until she steps out, counted either way; the quay plays when
 ## they fall (or later, near the spot) and ends the quest; barks; the boss
-## intro only with him in the party; the boss path does not need the quest;
-## his camp spot.
+## intro only with her in the party; the boss path does not need the quest;
+## her camp spot.
 
 const GAME_STATE: GDScript = preload("res://src/autoload/game_state.gd")
 const SCENE_ROUTER: GDScript = preload("res://src/world/scene_router.gd")
@@ -224,7 +224,7 @@ func test_the_voice_calls_once_by_proximity_and_starts_the_quest() -> void:
 	assert_int(voice.stage()).is_equal(0)
 	assert_int(_on_disk().quests[QUEST]["stage"]).is_equal(0)
 	assert_array(_gs.errand_lines()).contains(
-		["Is It Tuesday?: A voice behind the great falls is asking for his tailor."])
+		["Is It Tuesday?: A voice behind the great falls is asking for her tailor."])
 	# Not again, in this visit or the next.
 	voice.bubble.clear()
 	voice.tick(0.1)
@@ -285,7 +285,7 @@ func test_the_miller_and_the_customs_house_through_real_talks() -> void:
 	var clerk: CustomsClerk = _region().get_node("CustomsClerk") as CustomsClerk
 	_p().global_position = clerk.global_position + Vector2(0, 30)
 	lines = await _talk(clerk)
-	assert_bool(lines.has("...Huh. The Crown owes him the Crown.")).is_true()
+	assert_bool(lines.has("...Huh. The Crown owes her the Crown.")).is_true()
 	assert_int(_gs.data.quests[QUEST]["stage"]).is_equal(3)
 
 
@@ -325,7 +325,7 @@ func test_the_miller_walks_down_listens_and_pulls_the_brake() -> void:
 	assert_bool(_on_disk().flag(&"gaol_alarm_raised")).is_true()
 	assert_int(_on_disk().quests[QUEST]["stage"]).is_equal(6)
 	assert_bool(miller.should_walk()).is_false()
-	# The bell rings over the player; the falls dry and he looks up.
+	# The bell rings over the player; the falls dry and she looks up.
 	_rescue().tick(0.0)
 	assert_object(_rescue().last_bell).is_not_null()
 	assert_str(_rescue().last_bell.text).is_equal(VampireRescue.BELL_TEXT)
@@ -370,20 +370,20 @@ func test_the_cell_recruits_him_he_takes_the_inactive_slot_starved() -> void:
 	await get_tree().process_frame
 	assert_bool(_gs.data.roster.has(VAMPIRE)).is_true()
 	assert_int(_gs.data.quests[QUEST]["stage"]).is_equal(7)
-	# 1P: he takes the inactive slot and is active; the Brute is his partner.
+	# 1P: she takes the inactive slot and is active; the Brute is her partner.
 	assert_array(_p().party_ids()).is_equal([VAMPIRE, &"brute"])
 	assert_str(String(_p().active_hero_id())).is_equal("vampire")
 	assert_float(_p().slot_for(VAMPIRE).health.current).is_equal(CellVampire.STARVED_HP)
 	assert_bool(_p().slot_for(VAMPIRE).skill_cd.is_ready()).is_true()
 	assert_array(_on_disk().party).is_equal([VAMPIRE, &"brute"])
 	assert_bool(_on_disk().roster.has(VAMPIRE)).is_true()
-	# He appears on the Campfire Party page's roster.
+	# She appears on the Campfire Party page's roster.
 	assert_array(_gs.roster_state(1).recruited).contains([VAMPIRE])
-	# He is gone from the cell; the starved HP walks out with him.
+	# She is gone from the cell; the starved HP walks out with her.
 	assert_bool(cell.is_present()).is_false()
 	_router.go_to(WorldMap.CITADEL, &"water_gaol_door")
 	assert_float(_p().slot_for(VAMPIRE).health.current).is_equal(CellVampire.STARVED_HP)
-	# Only the first time: a rest heals him.
+	# Only the first time: a rest heals her.
 	_p().rest()
 	assert_float(_p().slot_for(VAMPIRE).health.current).is_equal(_p().slot_for(VAMPIRE).health.max_hp)
 
@@ -484,7 +484,7 @@ func test_barks_while_he_fights_the_keepers_once_each() -> void:
 	var rescue: VampireRescue = _rescue()
 	rescue.tick(0.0)
 	var p: Player = _p()
-	# Inside a garlic ring: his partner.
+	# Inside a garlic ring: her partner.
 	p.global_position = _keepers().members[0].global_position
 	p.refresh_garlic()
 	assert_bool(p.garlic.in_ring).is_true()
@@ -503,7 +503,7 @@ func test_barks_while_he_fights_the_keepers_once_each() -> void:
 	p.garlic.bleed_block_remaining = 3.0
 	rescue.tick(0.0)
 	assert_str(p.speech_bubble.text).is_equal("Garlic? Bullets? Who raised these people?")
-	# The first bite: his partner again.
+	# The first bite: her partner again.
 	(p.active_kit() as VampireKit).bit.emit(_keepers().members[1], 16.0, 8.0)
 	assert_str(p.speech_bubble.text).is_equal("Brute: ...Okay.")
 	assert_array(rescue.barks_said(p)).contains([&"ring", &"lunch", &"bullet", &"bite"])
@@ -573,7 +573,7 @@ func test_the_quay_waits_for_him_in_a_party_near_the_spot() -> void:
 	var rescue: VampireRescue = _rescue()
 	_p().global_position = rescue.global_position + Vector2(0, 100)
 	rescue.tick(0.0)
-	assert_bool(rescue.is_quay_playing()).is_false()  # he is not in the party
+	assert_bool(rescue.is_quay_playing()).is_false()  # she is not in the party
 	_p().change_party([VAMPIRE, &"brute"] as Array[StringName])
 	_p().global_position = rescue.global_position + Vector2(0, VampireRescue.QUAY_RADIUS + 100)
 	rescue.tick(0.0)
@@ -589,7 +589,7 @@ func test_a_wipe_during_the_keepers_keeps_him_and_a_later_clear_still_plays_the_
 	_citadel(&"water_gaol_door")
 	_rescue().tick(0.0)
 	_kill(_keepers().living_members()[0], _p())
-	# The wipe's rest resets the Keepers to their home; he stays recruited.
+	# The wipe's rest resets the Keepers to their home; she stays recruited.
 	_region().reset_encounters()
 	assert_int(_keepers().living_members().size()).is_equal(5)
 	assert_bool(_keepers().withheld).is_false()
