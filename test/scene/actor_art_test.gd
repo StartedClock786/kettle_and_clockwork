@@ -283,7 +283,9 @@ func test_the_heavy_walks_and_stands_in_every_direction() -> void:
 		assert_bool(s.is_playing()).is_true()
 		assert_bool(s.flip_h).is_false()
 		s.show_state(ActorSprite.DIRECTIONS[to], false)
-		assert_str(s.animation).is_equal("walk_%s" % to)
+		# From the front and back he stands on the first picture of the walk.
+		var side: bool = to == &"left" or to == &"right"
+		assert_str(s.animation).is_equal("%s_%s" % ["idle" if side else "walk", to])
 		assert_bool(s.is_playing()).is_false()
 
 

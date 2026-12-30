@@ -45,8 +45,9 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   and wrapped arm on one side from the front, the right foot from the back, the far
   leg darker from the side. Reads `source/walker_f_walk_*_painted.png`. Run it
   **before** `build_art.py`, and only after changing it.
-- `heavy_steps.py`: the Heavy's walks: the far leg darker to the left, the right foot
-  ahead in one picture from the back. Reads `source/heavy_walk_left_painted.png` and
+- `heavy_steps.py`: the Heavy's walks: from the side one painted leg, cut into shin and
+  boot and posed anew in 8 pictures under one body, right is left flipped; the right
+  foot ahead in one picture from the back. Reads `source/heavy_walk_left_painted.png` and
   `..._up_painted.png`. Run it **before** `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens' second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other

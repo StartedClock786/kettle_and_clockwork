@@ -196,13 +196,13 @@ Reference: `heavy_attack.png`, `heavy_attack_b.png`
 
 Edited after generating (Claude, 27 Dec 2026): frames 3 and 6 had an open helmet and brown boots; the helmet was copied from frames 2 and 5, the toe caps recoloured.
 
-## heavy_walk_left_painted.png, heavy_walk_left.png
+## heavy_walk_left_painted.png, heavy_walk_sides.png
 
 Reference: `heavy_walk_right.png`
 
 > The same armoured hammer soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the left. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. He walks slowly and heavily and carries the big hammer over his right shoulder with his right hand, the hammer head behind his shoulder, the same way in every frame. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. His helmet is fully closed in every frame, no mouth or chin visible, and he wears steel-plated boots in every frame.
 
-The bottom row repeats the top one. `heavy_steps.py` makes the far leg darker, so the legs change places.
+The bottom row repeats the top one, and the feet slide. `heavy_steps.py` poses one painted leg anew in 8 pictures and flips them for the right side, so `heavy_walk_right.png` is not used any more.
 
 ## heavy_walk_down.png
 
