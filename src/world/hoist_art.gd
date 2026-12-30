@@ -27,7 +27,7 @@ const ROPE_EDGE := Color(0.13, 0.09, 0.07)
 const LABEL_HEIGHT: float = 200.0
 const LABEL_ASIDE: float = 34.0
 const LABEL_COLOR := Color(0.95, 0.85, 0.6)
-const CLOSED_COLOR := Color(0.95, 0.5, 0.35)
+const CLOSED_COLOR := Color(0.95, 0.85, 0.7)
 
 var top_tower: ArtProp
 var bottom_tower: ArtProp
@@ -97,7 +97,7 @@ func draw_end(end: ShortcutEnd, font: Font) -> void:
 	var aside: float = LABEL_ASIDE if end.is_top == (shortcut.top_position().x > shortcut.bottom_position().x) \
 		else -LABEL_ASIDE
 	end.draw_string(font, Vector2(aside - 80, -LABEL_HEIGHT - TOWER_BEHIND), "CLOSED" if closed else shortcut.label,
-		HORIZONTAL_ALIGNMENT_CENTER, 160, 11, CLOSED_COLOR if closed else LABEL_COLOR)
+		HORIZONTAL_ALIGNMENT_CENTER, 160, 12, CLOSED_COLOR if closed else LABEL_COLOR)
 
 
 static func _gate(end: ShortcutEnd) -> StringName:

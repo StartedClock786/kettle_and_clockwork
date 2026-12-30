@@ -95,6 +95,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
 - `funicular_art.py`: the Grand Funicular's car, trestle (shortened to one storey),
   station, track and the barrier of its closed lower station.
   `src/world/funicular_art.gd` lays the track along the shortcut's path.
+- `quay_art.py`: the signs, the camp gate's arch, the Tally's chain, the drawbridge,
+  the Goods Hoist with its crate, and the two boats in the east river. The quay's
+  piles of crates and nets are recipes in `houses.json` ("things"); where they lie,
+  and the check that they are in nobody's way, is in `tools/citadel/make_citadel.py`.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
 Chunk 3's enemies are in with what is painted so far. When a missing sheet
