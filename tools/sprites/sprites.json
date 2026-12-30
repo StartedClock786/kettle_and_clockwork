@@ -1287,6 +1287,48 @@
             "walk_right",
             "walk_right"
           ]
+        },
+        {
+          "file": "source/heavy_walk_left.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.113,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_left",
+            "walk_left"
+          ]
+        },
+        {
+          "file": "source/heavy_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.101,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/heavy_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.0725,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ]
         }
       ],
       "detail": 4

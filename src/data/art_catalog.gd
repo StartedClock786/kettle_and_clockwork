@@ -238,13 +238,14 @@ const TABLE: Dictionary = {
 			&"shoot_left": [1, 96, 1.0, false],
 		},
 	},
-	# Walking left, down and up is not drawn yet: until then he is seen from the
-	# side.
 	&"heavy": {
 		"path": "res://assets/enemies/heavy/heavy_", "view": FOUR, "head": 52,
 		"base": &"walk_right", "height": 80, "feet": 70, "shadow": Vector2(34.0, 9.0),
 		"anims": {
+			&"walk_down": [6, 80, 6.0, true],
+			&"walk_up": [6, 80, 6.0, true],
 			&"walk_right": [6, 80, 6.0, true],
+			&"walk_left": [6, 80, 6.0, true],
 			&"windup_down": [1, 96, 1.0, false],
 			&"windup_up": [1, 96, 1.0, false],
 			&"windup_right": [1, 96, 1.0, false],

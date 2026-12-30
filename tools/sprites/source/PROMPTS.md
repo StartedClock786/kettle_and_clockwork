@@ -196,6 +196,30 @@ Reference: `heavy_attack.png`, `heavy_attack_b.png`
 
 Edited after generating (Claude, 27 Dec 2026): frames 3 and 6 had an open helmet and brown boots; the helmet was copied from frames 2 and 5, the toe caps recoloured.
 
+## heavy_walk_left_painted.png, heavy_walk_left.png
+
+Reference: `heavy_walk_right.png`
+
+> The same armoured hammer soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the left. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. He walks slowly and heavily and carries the big hammer over his right shoulder with his right hand, the hammer head behind his shoulder, the same way in every frame. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. His helmet is fully closed in every frame, no mouth or chin visible, and he wears steel-plated boots in every frame.
+
+The bottom row repeats the top one. `heavy_steps.py` makes the far leg darker, so the legs change places.
+
+## heavy_walk_down.png
+
+Reference: `heavy_attack_b.png`, `heavy_walk_right.png`
+
+> The same armoured hammer soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. He walks slowly and heavily and carries the big hammer over his right shoulder with his right hand, the hammer head behind his shoulder, the same way in every frame. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. His helmet is fully closed in every frame, no mouth or chin visible, and he wears steel-plated boots in every frame.
+
+No repair needed.
+
+## heavy_walk_up_painted.png, heavy_walk_up.png
+
+Reference: the back view cut out of `heavy_attack_b.png`, alone on white
+
+> The same armoured soldier as in the reference, seen from behind exactly as in the reference, same clothes, same style and proportions: steel helmet from behind, red scarf with its end hanging down his back, large scratched steel backplate, studded brown belt, short torn cloth skirt, dark trousers, brown leather boots. No apron. Now he walks straight away from the viewer. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. In every frame his back is flat to the viewer and symmetrical as in the reference, never turned to the left or right, no visor visible. His right hand holds a big hammer over his right shoulder: the hand, the shoulder and the hammer head are all on the right side of the picture, the hammer head at the upper right, the same way in every frame. His left arm hangs down on the left side of the picture. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted; 2 its knee bent, the sole of the boot facing the viewer; 3 its foot set down ahead, a little higher in the picture and smaller. Row 2, the same three steps with the leg on the right side of the picture. His feet stay side by side under his body, never a wide stride to the side. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The third try. The first two, with other prompts and references, had an apron on his back, the hammer over the wrong shoulder and a body turned to the right. Picture 6 repeats picture 3; `heavy_steps.py` gives it mirrored legs. He is painted about 10% larger than on the other sheets; `sprites.json` evens that out.
+
 ## shielded_attack.png
 
 Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)
