@@ -1138,9 +1138,79 @@
               "shoot_up"
             ]
           ]
+        },
+        {
+          "file": "source/shooter_walk_left.png",
+          "ref": [
+            0,
+            1
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_left",
+            "walk_left"
+          ]
+        },
+        {
+          "file": "source/shooter_walk_right.png",
+          "ref": [
+            0,
+            1
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_right",
+            "walk_right"
+          ]
+        },
+        {
+          "file": "source/shooter_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/shooter_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ]
         }
       ],
-      "detail": 4
+      "detail": 4,
+      "order": {
+        "walk_left": [
+          1,
+          2,
+          0,
+          4,
+          5,
+          3
+        ],
+        "walk_right": [
+          1,
+          2,
+          0,
+          4,
+          5,
+          3
+        ]
+      }
     },
     {
       "name": "heavy",

@@ -172,6 +172,30 @@ Reference: `shooter_attack.png`
 
 Aiming and firing, front and back.
 
+## shooter_walk_left_painted.png, shooter_walk_left.png, shooter_walk_right.png
+
+Reference: `shooter_attack.png`
+
+> The same musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the left. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. He carries the musket across his body with both hands, the same way in every frame, and it does not hide the feet. His long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The bottom row repeats the top one. `shooter_steps.py` makes the far leg darker, so the legs change places, and flips it for the right side (proposed). Play order by picture: 2, 3, 1, 5, 6, 4.
+
+## shooter_walk_down_painted.png, shooter_walk_down.png
+
+Reference: `shooter_attack.png`, `shooter_attack_b.png`
+
+> The same musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. He carries the musket across his body with both hands, the same way in every frame, and it does not hide the feet. His long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The musket, the pouch and the patch are on the other side than in `shooter_attack.png`; `shooter_steps.py` flips every picture.
+
+## shooter_walk_up.png
+
+Reference: `shooter_attack.png`, `shooter_attack_b.png`
+
+> The same musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, walking straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. He carries the musket across his body with both hands, the same way in every frame, and it does not hide the feet. His long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Pictures 1 and 4 stand on both feet. No repair needed.
+
 ## heavy_attack.png
 
 Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept), `brute_directions.png`
