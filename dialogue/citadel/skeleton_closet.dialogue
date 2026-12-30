@@ -21,7 +21,7 @@ elif active_hero == "gunslinger"
 	Mortimer: I've two of my own. Mostly.
 elif active_hero == "vampire"
 	Vampire: A Pompington. I would know that hat anywhere.
-	Mortimer: And I'd know that cape. You still owe me a waltz, young man.
+	Mortimer: And I'd know that cape. You still owe me a waltz, young lady.
 Mortimer: Not yet, dear. I'm waiting for someone who understands bones.
 => END
 

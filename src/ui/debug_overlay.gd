@@ -82,7 +82,7 @@ func lines() -> Array[String]:
 	var out: Array[String] = DebugReadout.lines(region.display_name(), state, curve, wallet,
 		tonics)
 	# Slice 3 (section 4.15): garlic effects on each player's Vampire, for
-	# players who have him in their party.
+	# players who have her in their party.
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
 		var player: Player = node as Player
 		if player != null and region.is_ancestor_of(player) and player.party != null \

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Slice 3 chunk 2 (plan section 4.15), pure parts: the panel's Vampire
-## values (every section 4.2 value of vampire_stats.tres and his matchups,
+## values (every section 4.2 value of vampire_stats.tres and her matchups,
 ## the bleed multiplier included) read and write the live resources and
 ## appear in Print values.
 

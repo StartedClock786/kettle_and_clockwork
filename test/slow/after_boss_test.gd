@@ -292,7 +292,7 @@ const STORY: Array = [
 	["res://dialogue/vampire_rescue.dialogue", "customs_clerk", "none", "Customs Clerk"],
 	["res://dialogue/vampire_rescue.dialogue", "customs_clerk", "done", "Customs Clerk"],
 	["res://dialogue/vampire_rescue.dialogue", "falls", "none", "Voice"],
-	["res://dialogue/vampire_rescue.dialogue", "cell", "cell", "Count"],
+	["res://dialogue/vampire_rescue.dialogue", "cell", "cell", "Countess"],
 	# Slice 4 chunk 6: Collateral's people (Edmund is a giver: his line comes
 	# first before his quest starts as well).
 	["res://dialogue/citadel/collateral.dialogue", "edmund", "none", "Edmund"],

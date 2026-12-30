@@ -10,15 +10,15 @@ const O := QuestStageDef.Objective
 const QUEST: StringName = &"quest_vampire_rescue"
 ## The doc's stages: objective, target, Errands line.
 const STAGES: Array = [
-	[O.TALK, &"vampire_falls", "A voice behind the great falls is asking for his tailor."],
+	[O.TALK, &"vampire_falls", "A voice behind the great falls is asking for her tailor."],
 	[O.TALK, &"miller", "Somebody upstream keeps the falls running. Try the mill on Baker's Row."],
 	[O.TALK, &"customs_clerk", "Ask the Customs Clerk about the Miller's contract, in the Half-Sunk Customs House on the Wharf."],
-	[O.TALK, &"vampire_falls", "Go back to the great falls and tell the man behind them what the ledger says."],
+	[O.TALK, &"vampire_falls", "Go back to the great falls and tell the woman behind them what the ledger says."],
 	[O.TALK, &"miller", "Tell the Miller, at his wheel on Baker's Row, whose debt he's been paying."],
 	[O.FLAG, &"mill_wheel_stopped", "Go to the great falls on the Wharf and watch."],
 	[O.TALK, &"vampire_cell", "Go in behind the falls and open the cell."],
 	[O.CLEAR, &"wharf_c2", "Beat the Garlic Keepers at the foot of the falls."],
-	[O.FLAG, &"vampire_quay_seen", "Walk him out onto the quay."],
+	[O.FLAG, &"vampire_quay_seen", "Walk her out onto the quay."],
 ]
 
 var _data: SaveData

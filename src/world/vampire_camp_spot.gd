@@ -1,9 +1,9 @@
 class_name VampireCampSpot
 extends Node2D
 ## The Vampire's spot at camp (Vampire Rescue Quest doc section 5, locked
-## 17a): once he is recruited, his tiny round table and the empty teacup from
-## the cell stand here, and he sits at it whenever player 1 has benched him.
-## The first time he is at camp he asks, in a bubble, "Charming. Who does one
+## 17a): once she is recruited, her tiny round table and the empty teacup from
+## the cell stand here, and she sits at it whenever player 1 has benched her.
+## The first time she is at camp she asks, in a bubble, "Charming. Who does one
 ## see about the rent?" and [constant INTRO_FLAG] is saved, so it is said
 ## once. Cosmetic otherwise (not a point of interest, nothing to talk to).
 
@@ -11,7 +11,7 @@ const VAMPIRE: StringName = &"vampire"
 const INTRO_FLAG: StringName = &"vampire_camp_intro_seen"
 const INTRO_LINE: String = "Charming. Who does one see about the rent?"
 const LINE_TIME: float = 4.0
-## Where he sits, from this node; solid for heroes.
+## Where she sits, from this node; solid for heroes.
 const SEAT := Vector2(-2, 0)
 
 var bubble: SpeechBubble
@@ -25,14 +25,14 @@ func _ready() -> void:
 		return SEAT if is_seated() else PersonBody.NOWHERE)
 
 
-## True once he has joined the roster (the table is here).
+## True once she has joined the roster (the table is here).
 func is_shown() -> bool:
 	var data: SaveData = _data()
 	return data != null and data.roster.has(VAMPIRE)
 
 
-## True while he sits here: recruited and in no player's party (2P: player
-## 2 may field him too).
+## True while she sits here: recruited and in no player's party (2P: player
+## 2 may field her too).
 func is_seated() -> bool:
 	if not is_shown():
 		return false

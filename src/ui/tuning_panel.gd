@@ -330,7 +330,7 @@ func go_to_test_field() -> void:
 		r.go_to.call_deferred(WorldMap.TEST_FIELD, WorldMap.TEST_FIELD_ENTRY_SPAWN)
 
 
-## Adds the Vampire to the roster and saves. He shows on every Campfire's
+## Adds the Vampire to the roster and saves. She shows on every Campfire's
 ## Party page; the current party does not change.
 func recruit_vampire() -> void:
 	var gs: Node = _game_state()

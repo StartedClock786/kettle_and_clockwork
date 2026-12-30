@@ -1,23 +1,23 @@
 class_name FallsVoice
 extends Talkable
-## The voice behind the great falls: the Vampire in his water gaol, before
-## anyone has seen him (Vampire Rescue Quest doc 4.1, 4.4 and 4.6). A
+## The voice behind the great falls: the Vampire in her water gaol, before
+## anyone has seen her (Vampire Rescue Quest doc 4.1, 4.4 and 4.6). A
 ## [Talkable] at the foot of the falls, speaking as "Voice".
 ##
 ## - **The call (stage 1):** the first time a player comes within
-##   [constant VOICE_RADIUS] of him, he calls out in a speech bubble ("Has my
+##   [constant VOICE_RADIUS] of her, she calls out in a speech bubble ("Has my
 ##   tailor sent you?") and the quest starts at its first stage, so the
 ##   Errands page shows it. Once only: after that the quest has started.
-## - **The hum (after stage 4):** once he has been told it has been two
+## - **The hum (after stage 4):** once she has been told it has been two
 ##   hundred years, a player who stays near the falls for
-##   [constant HUM_DELAY] s hears him hum a slow tune (Squeak's lullaby). The
-##   Miller's visit (4.5) makes him hum too ([method hum]).
-## - **The reveal (stage 6):** when the falls finish drying he looks up into
+##   [constant HUM_DELAY] s hears her hum a slow tune (Squeak's lullaby). The
+##   Miller's visit (4.5) makes her hum too ([method hum]).
+## - **The reveal (stage 6):** when the falls finish drying she looks up into
 ##   the daylight: "...Is it Tuesday?"
 ##
-## He can be talked to until the cell is opened (stage 7); then he is gone
-## from behind the falls. The painted water hides him completely; once it
-## is dry he stands at his tiny table (the plain shapes still show a silhouette).
+## She can be talked to until the cell is opened (stage 7); then she is gone
+## from behind the falls. The painted water hides her completely; once it
+## is dry she stands at her tiny table (the plain shapes still show a silhouette).
 
 const NPC_ID: StringName = &"vampire_falls"
 const QUEST: StringName = &"quest_vampire_rescue"
@@ -26,9 +26,9 @@ const DIALOGUE: String = "res://dialogue/vampire_rescue.dialogue"
 const VOICE_RADIUS: float = 300.0
 ## How long a player must stay near after stage 4 to hear the hum, in s.
 const HUM_DELAY: float = 8.0
-## The quest's stage index after which he hums (stage 5, "Tell the Miller").
+## The quest's stage index after which she hums (stage 5, "Tell the Miller").
 const HUM_STAGE: int = 4
-## The last stage index at which he is behind the falls (stage 7, the cell).
+## The last stage index at which she is behind the falls (stage 7, the cell).
 const LAST_STAGE: int = 6
 const CALL_LINE: String = "You there! Yes, you. Has my tailor sent you?"
 const HUM_LINE: String = "Hm-hm, hm-hmm... hm-hm-hmmm..."
@@ -38,19 +38,19 @@ const SHADE := Color(0.02, 0.02, 0.04, 0.85)
 ## How far in front of the water the Guide stops, in px.
 const GUIDE_GAP: float = 24.0
 
-## The [FallsCurtain] he sits behind.
+## The [FallsCurtain] she sits behind.
 @export var falls_path: NodePath = NodePath("")
 
 var bubble: SpeechBubble
 var falls: FallsCurtain
-## True once he has called out this session (also without a game).
+## True once she has called out this session (also without a game).
 var called: bool = false
-## True once he has hummed this session.
+## True once she has hummed this session.
 var hummed: bool = false
 var _near_time: float = 0.0
-## He, painted, behind the bars; the shapes below where there is no art.
+## She, painted, behind the bars; the shapes below where there is no art.
 var body: ActorSprite
-## His things' pictures: a drawing does not keep its texture alive by itself.
+## Her things' pictures: a drawing does not keep its texture alive by itself.
 var _things: Dictionary[String, Texture2D] = {}
 
 
@@ -91,13 +91,13 @@ func quest_done() -> bool:
 	return data != null and QuestState.new(data.quests).is_done(QUEST)
 
 
-## True while he sits behind the falls (until the cell is opened).
+## True while she sits behind the falls (until the cell is opened).
 func is_present() -> bool:
 	return not quest_done() and stage() <= LAST_STAGE
 
 
-## Where the Guide leads to for him: the bank in front of the falls, as he
-## himself sits behind the water.
+## Where the Guide leads to for her: the bank in front of the falls, as she
+## herself sits behind the water.
 func guide_point() -> Vector2:
 	if falls == null:
 		return global_position
@@ -174,7 +174,7 @@ func _data() -> SaveData:
 	return gs.get(&"data") as SaveData if gs != null else null
 
 
-## True while his picture stands behind the painted bars.
+## True while her picture stands behind the painted bars.
 func is_painted() -> bool:
 	return body != null and falls.art.is_painted() and body.is_shown()
 
@@ -192,14 +192,14 @@ func _make_body() -> void:
 func _show_body() -> void:
 	if body == null:
 		return
-	# A dark shape through the water, himself once it is dry.
+	# A dark shape through the water, herself once it is dry.
 	body.self_modulate = Color.WHITE if falls.is_dry() else SHADE
 	falls.art.figure.queue_redraw()
 	falls.art.set_occupant(body if is_present() else null)
 
 
-## His tiny round table, his chair and the candle, on the figure's node: around
-## him, once it is dry. The table itself waits for kit_details.
+## Her tiny round table, her chair and the candle, on the figure's node: around
+## her, once it is dry. The table itself waits for kit_details.
 func _draw_tea() -> void:
 	if not is_painted() or not falls.is_dry():
 		return
@@ -244,7 +244,7 @@ func _draw() -> void:
 			Vector2(16, -50), Vector2(-16, -50)]), shade)
 		draw_rect(Rect2(14, -84, 8, 6), shade)
 		return
-	# Dry: the gentleman at his tiny round table, teacup in hand.
+	# Dry: the lady at her tiny round table, teacup in hand.
 	draw_circle(Vector2(22, -60), 14.0, Color(0.45, 0.32, 0.2))
 	draw_rect(Rect2(19, -60, 6, 22), Color(0.35, 0.24, 0.15))
 	draw_colored_polygon(PackedVector2Array([Vector2(-14, -82), Vector2(10, -82),

@@ -3,8 +3,8 @@
 # quest_vampire_rescue: 0 the voice, 1 the Miller, 2 the Customs House,
 # 3 telling him, 4 the Miller again, 5 the falls stopping, 6 the cell,
 # 7 the Garlic Keepers, 8 the quay. Only the Brute and the Gunslinger can be
-# in the party before he is, so only they react. Names are placeholders
-# until the naming session: "the Count", the Miller, the Customs Clerk.
+# in the party before she is, so only they react. Names are placeholders
+# until the naming session: "the Countess", the Miller, the Customs Clerk.
 # Dialogue gives nothing here (plan section 3 rule 2): the Vampire joining
 # the roster is the quest's stage 7 data.
 
@@ -76,9 +76,9 @@ elif quest_stage("quest_vampire_rescue") == 1
 elif quest_stage("quest_vampire_rescue") == 4
 	Miller: The Customs House said what?
 	if active_hero == "brute"
-		Brute: The debt is his. The man behind the falls.
+		Brute: The debt is hers. The woman behind the falls.
 	elif active_hero == "gunslinger"
-		Gunslinger: Your family's been working off the Crown's debt to a man in a cell. Behind your waterfall.
+		Gunslinger: Your family's been working off the Crown's debt to a woman in a cell. Behind your waterfall.
 	Miller: ...That's daft.
 	Miller: Show me.
 elif quest_stage("quest_vampire_rescue") >= 5
@@ -98,11 +98,11 @@ elif quest_stage("quest_vampire_rescue") == 2
 	Customs Clerk: Water rights, mill contracts, river licences, drowning permits. What'll it be.
 	Customs Clerk: The Baker's Row mill? One moment.
 	Customs Clerk: WHEEL CONTRACT, BAKER'S ROW MILL. The Miller and heirs shall keep the wheel turning until the debt is settled.
-	Customs Clerk: Debtor: the Crown. Creditor: the Count. Principal: one city. Interest: compounding. Dated two hundred years ago.
+	Customs Clerk: Debtor: the Crown. Creditor: the Countess. Principal: one city. Interest: compounding. Dated two hundred years ago.
 	Customs Clerk: Two hundred years and change. Still open. Interest's been compounding the whole time.
-	Customs Clerk: ...Huh. The Crown owes him the Crown.
+	Customs Clerk: ...Huh. The Crown owes her the Crown.
 	if active_hero == "brute"
-		Brute: Two hundred years. He said weeks.
+		Brute: Two hundred years. She said weeks.
 	elif active_hero == "gunslinger"
 		Gunslinger: So the Citadel's built on a loan it never paid back. And they put the lender behind a waterfall.
 		Gunslinger: ...Sounds about right.
@@ -117,14 +117,14 @@ else
 
 ~ cell
 if boss_beaten()
-	Count: I gather the Collector has fallen. A pity. He owed me money too.
-Count: Two hundred years. And not one of you thought to bring tea.
-Count: Forgive me. I seem to be... somewhat famished.
+	Countess: I gather the Collector has fallen. A pity. He owed me money too.
+Countess: Two hundred years. And not one of you thought to bring tea.
+Countess: Forgive me. I seem to be... somewhat famished.
 if active_hero == "brute"
 	Brute: Lean on me.
 elif active_hero == "gunslinger"
 	Gunslinger: You're not biting me.
-Count: Of course not. There are bound to be more deserving necks along the way.
+Countess: Of course not. There are bound to be more deserving necks along the way.
 => END
 
 ~ quay

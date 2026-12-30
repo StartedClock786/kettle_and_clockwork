@@ -1,8 +1,8 @@
 class_name GarlicIcons
 extends Node2D
 ## The small yellow icons over the Vampire's head, one per garlic effect
-## active on him (Slice 3 plan section 4.5): world space, never the HUD.
-## Placeholder art: a ring (ring), a crossed-out drop (bullets: his bleed is
+## active on her (Slice 3 plan section 4.5): world space, never the HUD.
+## Placeholder art: a ring (ring), a crossed-out drop (bullets: her bleed is
 ## blocked), a little cloud (censer). The [Player] calls
 ## [method show_effects] whenever its garlic state may have changed.
 

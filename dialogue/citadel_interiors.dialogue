@@ -80,7 +80,7 @@ elif active_hero == "gunslinger"
 	Gunslinger: I'll keep my boots on and my minutes to myself.
 elif active_hero == "vampire"
 	Vampire: Have you anything in a coffin? Long stay.
-	Flophouse Keeper: Long stays are charged by the second, sir.
+	Flophouse Keeper: Long stays are charged by the second, ma'am.
 => END
 
 ~ knot_exactly
@@ -283,7 +283,7 @@ elif active_hero == "gunslinger"
 	Retired Sergeant: Caught every rat in the barracks. Nobody else caught one.
 elif active_hero == "vampire"
 	Vampire: Is it Tuesday?
-	Retired Sergeant: It's always Tuesday somewhere, sir.
+	Retired Sergeant: It's always Tuesday somewhere, ma'am.
 => END
 
 # --- Bureau Terrace ---
