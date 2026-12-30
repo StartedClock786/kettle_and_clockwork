@@ -53,6 +53,8 @@ const VAMPIRE_SIDE_STRIDE: float = 102.0
 ## The Gunslinger's side walks. Longer than his feet are apart (60), or he would
 ## take more than 6 steps a second.
 const GUNSLINGER_STRIDE: float = 74.0
+## The Heavy: 2 * STEP / STANCE in heavy_steps.py, at the size he is drawn.
+const HEAVY_STRIDE: float = 51.0
 
 ## Wired in, but not painted yet: they show their placeholder until the sheet is
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
@@ -238,13 +240,19 @@ const TABLE: Dictionary = {
 			&"shoot_left": [1, 96, 1.0, false],
 		},
 	},
-	# Walking left, down and up is not drawn yet: until then he is seen from the
-	# side.
+	# His sides are posed anew by heavy_steps.py: with the stride, the planted foot
+	# stays where it is on the ground.
 	&"heavy": {
 		"path": "res://assets/enemies/heavy/heavy_", "view": FOUR, "head": 52,
+		"stride": HEAVY_STRIDE,
 		"base": &"walk_right", "height": 80, "feet": 70, "shadow": Vector2(34.0, 9.0),
 		"anims": {
-			&"walk_right": [6, 80, 6.0, true],
+			&"walk_down": [6, 80, 6.0, true],
+			&"walk_up": [6, 80, 6.0, true],
+			&"walk_right": [8, 80, 7.0, true],
+			&"walk_left": [8, 80, 7.0, true],
+			&"idle_right": [1, 80, 1.0, true],
+			&"idle_left": [1, 80, 1.0, true],
 			&"windup_down": [1, 96, 1.0, false],
 			&"windup_up": [1, 96, 1.0, false],
 			&"windup_right": [1, 96, 1.0, false],
