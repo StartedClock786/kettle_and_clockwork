@@ -212,6 +212,38 @@ Reference: `shielded_attack.png`
 
 Only the front strike (row 1, frame 1) is needed; row 2 still has the mace in the wrong hand.
 
+## shielded_walk_right_painted.png, shielded_walk_right.png
+
+Reference: `shielded_attack.png`
+
+> The same mace soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the right. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the right, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the right, heel on the ground. Row 2 is not a copy of row 1. Still without a shield. The mace is in his right hand, held low; his left forearm is bent in front of his body. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The bottom row repeats the top one, and the mace swings up in pictures 3 and 6. `shielded_steps.py` poses the painted leg anew in 8 pictures, under one body. Left is right flipped (proposed).
+
+## shielded_walk_down.png
+
+Reference: `shielded_attack.png`, `shielded_attack_b.png`
+
+> The same mace soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. Still without a shield. The mace is in his right hand, held low; his left forearm is bent in front of his body. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+No repair needed.
+
+## shielded_walk_up_painted.png, shielded_walk_up.png
+
+Reference: `shielded_attack.png`, `shielded_attack_b.png`
+
+> The same mace soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, walking straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. Still without a shield. The mace is in his right hand, held low; his left forearm is bent in front of his body. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Picture 3 has the same foot behind as picture 6; `shielded_steps.py` gives it the legs of 6, mirrored.
+
+## shielded_shield.png
+
+Reference: `shielded_attack.png`
+
+> Same art style, outline and shading as the reference image. The soldier's shield alone, with no person, no hand and no arm: a tall slate grey iron shield with a thick brass rim and a round brass boss in the middle, a few dents. Sheet of 2 rows of 3 pictures, all the same size. Row 1, whole: seen from the front; seen from behind with its wooden back and two leather straps; seen from the side, narrow, its face turned to the right. Row 2, the same three views with the shield badly broken: split from the top to the middle, a large piece missing, the brass rim bent. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+From behind, the whole shield has a grey rim and the broken one a partly brass rim.
+
 ## loot_runner_run_right.png
 
 Reference: `loot_runner_stand.png`

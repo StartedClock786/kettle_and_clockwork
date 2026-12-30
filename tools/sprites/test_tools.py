@@ -21,6 +21,7 @@ import ground_tiles
 import house_kit
 import hero_poses
 import people_steps
+import shielded_steps
 import sprite_cleanup
 import vampire_steps
 import walker_f_steps
@@ -199,6 +200,13 @@ class WalkerFSteps(unittest.TestCase):
             painted = np.array(Image.open(walker_f_steps.SOURCE / f"{name}_painted.png").convert("RGBA"))
             np.testing.assert_array_equal(
                 repair(painted), np.array(Image.open(walker_f_steps.SOURCE / f"{name}.png")), name)
+
+
+class ShieldedSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name in shielded_steps.REPAIRS:
+            with Image.open(shielded_steps.SOURCE / f"{name}.png") as there:
+                np.testing.assert_array_equal(shielded_steps.made(name), np.asarray(there), name)
 
 
 class PeopleSteps(unittest.TestCase):

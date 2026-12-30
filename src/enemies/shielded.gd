@@ -9,9 +9,11 @@ extends Enemy
 ## While any player's opportunity cue covers it (that player's partner skill
 ## ready, this shield intact and in range), the shield glows.
 
-## The shield's own art, and how far in front of the body it is held (px).
+## The shield's own art, how far from the body it is held (px; less toward and
+## away from the viewer, where the floor is seen at an angle), and how high.
 const SHIELD_ART: StringName = &"shielded_shield"
-const SHIELD_HOLD: float = 10.0
+const SHIELD_HOLD: Vector2 = Vector2(18.0, 6.0)
+const SHIELD_LIFT: float = 8.0
 
 ## Where the shield faces when the enemy is created.
 @export var initial_facing: Vector2 = Vector2.LEFT
@@ -85,7 +87,7 @@ func update_sprite(delta: float = 0.0) -> void:
 		return
 	shield_sprite.modulate.a = 0.0 if is_pending() else 1.0
 	shield_sprite.show_state(shield.facing, false, &"broken" if shield.is_broken() else &"whole")
-	shield_sprite.position = shield.facing * SHIELD_HOLD
+	shield_sprite.position = shield.facing * SHIELD_HOLD + Vector2.UP * SHIELD_LIFT
 	# Held away from the viewer it is behind the body, else in front.
 	var behind: bool = shield_sprite.facing == &"up"
 	if (shield_sprite.get_index() < body_sprite.get_index()) != behind:
