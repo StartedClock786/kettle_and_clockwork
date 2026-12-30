@@ -16,6 +16,12 @@ extends Marker2D
 ## It catches fish here ([CitizenCatch]) and stays until that is done; then it
 ## stays for [member pause]. One stop of a round at most.
 @export var catches: bool = false
+## It digs in the mud here ([CitizenDig]) and stays until that is done; then it
+## stays for [member pause]. A round may have several.
+@export var digs: bool = false
+## The sieve leans against the boat beside this stop: he fetches it here, or
+## leaves it ([CitizenDig]).
+@export var sieve: bool = false
 ## Belongs to the round only while the eel lady has a net on her rack
 ## (&"net": the way to the rack and back), or only while she has none
 ## (&"no_net"); empty for always. Read when the region is loaded.
