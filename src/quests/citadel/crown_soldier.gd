@@ -16,6 +16,8 @@ const SCENES: Array[String] = ["res://scenes/digger.tscn", "res://scenes/shooter
 ## enemy of stage [param stage].
 static func place(parent: Node, kind: int, at: Vector2, stage: int, dormant: bool) -> Enemy:
 	var e: Enemy = (load(SCENES[kind]) as PackedScene).instantiate() as Enemy
+	if e is Shooter:
+		(e as Shooter).female = false  # The quest calls him "he".
 	e.quest_enemy = true
 	e.quest_id = StructurallyUnsound.QUEST
 	e.quest_stage = stage

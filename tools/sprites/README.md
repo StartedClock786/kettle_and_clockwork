@@ -49,6 +49,12 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   left flipped, and the front flipped so that the musket is on the side it is on when
   he stands and aims. Reads `source/shooter_walk_left_painted.png` and
   `..._down_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `shooter_f_steps.py`: the female Shooter's walks. Right: her painted leg, cut into
+  thigh, shin and boot, posed anew in 8 pictures, so that a planted foot moves with
+  the ground (`ROUND` there = `SHOOTER_F_SIDE_STRIDE` in `ArtCatalog`); left is right
+  flipped. Front and back: one body for all pictures, so the musket stays on one side.
+  Reads `source/shooter_f_walk_<right|down|up>_painted.png`. Run it **before**
+  `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens' second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
   leg darker (so it is the far one) from the side. Reads

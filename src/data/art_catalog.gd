@@ -53,6 +53,10 @@ const VAMPIRE_SIDE_STRIDE: float = 102.0
 ## The Gunslinger's side walks. Longer than his feet are apart (60), or he would
 ## take more than 6 steps a second.
 const GUNSLINGER_STRIDE: float = 74.0
+## The female Shooter's walks. To the side it is ROUND in
+## tools/sprites/shooter_f_steps.py: with any other number her feet slide.
+const SHOOTER_F_STRIDE: float = 70.0
+const SHOOTER_F_SIDE_STRIDE: float = 50.0
 
 ## Wired in, but not painted yet: they show their placeholder until the sheet is
 ## in tools/sprites/source/ ("waiting" in sprites.json) and the art is built.
@@ -228,6 +232,33 @@ const TABLE: Dictionary = {
 			&"walk_up": [6, 64, 5.0, true],
 			&"walk_right": [6, 64, 5.0, true],
 			&"walk_left": [6, 64, 5.0, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"aim_down": [1, 96, 1.0, false],
+			&"aim_up": [1, 96, 1.0, false],
+			&"aim_right": [1, 96, 1.0, false],
+			&"aim_left": [1, 96, 1.0, false],
+			&"shoot_down": [1, 96, 1.0, false],
+			&"shoot_up": [1, 96, 1.0, false],
+			&"shoot_right": [1, 96, 1.0, false],
+			&"shoot_left": [1, 96, 1.0, false],
+		},
+	},
+	# The same soldier as a woman, for looks only ([member Shooter.female]).
+	&"shooter_f": {
+		"path": "res://assets/enemies/shooter_f/shooter_f_", "view": FOUR, "head": 44,
+		"base": &"idle_down",
+		"stride": {
+			&"walk_down": SHOOTER_F_STRIDE, &"walk_up": SHOOTER_F_STRIDE,
+			&"walk_right": SHOOTER_F_SIDE_STRIDE, &"walk_left": SHOOTER_F_SIDE_STRIDE,
+		},
+		"anims": {
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [8, 64, WALK_FPS, true],
+			&"walk_left": [8, 64, WALK_FPS, true],
 			&"idle_down": [1, 64, 1.0, true],
 			&"idle_up": [1, 64, 1.0, true],
 			&"idle_right": [1, 64, 1.0, true],

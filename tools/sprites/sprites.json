@@ -1213,6 +1213,131 @@
       }
     },
     {
+      "name": "shooter_f",
+      "folder": "enemies",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [
+        "aim_down",
+        "aim_up",
+        "aim_right",
+        "aim_left",
+        "shoot_down",
+        "shoot_up",
+        "shoot_right",
+        "shoot_left"
+      ],
+      "sheets": [
+        {
+          "file": "source/shooter_f_attack.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_right",
+              "aim_right",
+              "shoot_right"
+            ],
+            [
+              "idle_left",
+              "aim_left",
+              "shoot_left"
+            ]
+          ]
+        },
+        {
+          "file": "source/shooter_f_attack_b.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_down",
+              "aim_down",
+              "shoot_down"
+            ],
+            [
+              "idle_up",
+              "aim_up",
+              "shoot_up"
+            ]
+          ]
+        },
+        {
+          "file": "source/shooter_f_walk_right.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 0.988,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_right",
+            "walk_right"
+          ]
+        },
+        {
+          "file": "source/shooter_f_walk_left.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 0.988,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_left",
+            "walk_left"
+          ]
+        },
+        {
+          "file": "source/shooter_f_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/shooter_f_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
       "name": "heavy",
       "folder": "enemies",
       "target_height": 52,

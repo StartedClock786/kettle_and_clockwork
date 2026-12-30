@@ -17,7 +17,19 @@ const MUZZLES: Dictionary = {
 	&"right": Vector2(58, -64), &"left": Vector2(-58, -64),
 	&"down": Vector2(24, -58), &"up": Vector2(-24, -76),
 }
+## The same for the woman, whose musket is drawn shorter.
+const MUZZLES_F: Dictionary = {
+	&"right": Vector2(50, -66), &"left": Vector2(-50, -66),
+	&"down": Vector2(33, -65), &"up": Vector2(-32, -66),
+}
 
+## Drawn as a woman. Half of them are, like the Walkers ([member Walker.female]);
+## changes nothing in play.
+var female: bool = SoldierLooks.pick_female():
+	set(value):
+		female = value
+		if body_sprite != null:
+			body_sprite.set_art(art_id())
 var brain: ShooterBrain
 
 var _drawn_glow: bool = false
@@ -104,7 +116,12 @@ func _on_fired(aim_point: Vector2) -> void:
 
 
 func art_id() -> StringName:
-	return _own_art(Shooter, &"shooter")
+	return _own_art(Shooter, &"shooter_f" if female else &"shooter")
+
+
+## Where the drawn musket ends, from the feet (px).
+func muzzle() -> Vector2:
+	return (MUZZLES_F if female else MUZZLES)[body_sprite.facing]
 
 
 func _body_color() -> Color:
@@ -143,5 +160,5 @@ func _draw_overhead(on: CanvasItem) -> void:
 	super._draw_overhead(on)
 	if shows_art() and brain != null and brain.is_glowing():
 		var t: float = brain.glow_progress()
-		on.draw_circle(MUZZLES[body_sprite.facing], 4.0 + 5.0 * t,
+		on.draw_circle(muzzle(), 4.0 + 5.0 * t,
 			Color(GLOW_COLOR, 0.5 + 0.5 * t))
