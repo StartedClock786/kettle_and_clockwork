@@ -230,7 +230,7 @@ elif active_hero == "gunslinger"
 	Gunslinger: Who wants dents knocked in?
 	Armourer: Recruits. Makes the armour look experienced.
 elif active_hero == "vampire"
-	Vampire: My armour is a waistcoat. Please keep your hammer away from it.
+	Vampire: My armour is a gown. Please keep your hammer away from it.
 if owns("one_dent")
 	Armourer: Look after that dent. It was knocked in by hand.
 else
