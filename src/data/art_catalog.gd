@@ -224,11 +224,15 @@ const TABLE: Dictionary = {
 			&"stumble_left": [1, 80, 1.0, false],
 		},
 	},
-	# His walks are not drawn yet: until then he glides, standing.
+	# His walk is slower than the Walker's: he takes his time and strafes.
 	&"shooter": {
 		"path": "res://assets/enemies/shooter/shooter_", "view": FOUR, "head": 44,
 		"base": &"idle_down",
 		"anims": {
+			&"walk_down": [6, 64, 5.0, true],
+			&"walk_up": [6, 64, 5.0, true],
+			&"walk_right": [6, 64, 5.0, true],
+			&"walk_left": [6, 64, 5.0, true],
 			&"idle_down": [1, 64, 1.0, true],
 			&"idle_up": [1, 64, 1.0, true],
 			&"idle_right": [1, 64, 1.0, true],

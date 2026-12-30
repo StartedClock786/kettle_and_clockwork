@@ -324,6 +324,19 @@ func test_the_shielded_keeps_step_with_the_floor() -> void:
 	assert_float(s.body_sprite.speed_scale).is_equal_approx(walking, 0.001)
 
 
+func test_the_shooter_walks_in_every_direction_and_stands_when_he_stops() -> void:
+	ArtCatalog.reset()
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"shooter")
+	for to: StringName in ActorSprite.DIRECTIONS:
+		s.show_state(ActorSprite.DIRECTIONS[to], true)
+		assert_str(s.animation).is_equal("walk_%s" % to)
+		assert_bool(s.is_playing()).is_true()
+		assert_bool(s.flip_h).is_false()
+		s.show_state(ActorSprite.DIRECTIONS[to], false)
+		assert_str(s.animation).is_equal("idle_%s" % to)
+
+
 # --- the shield ---
 
 func test_the_shield_is_drawn_whole_and_broken_in_every_direction() -> void:

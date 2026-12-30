@@ -54,6 +54,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   ground stands still with `SHIELDED_STRIDE` in `ArtCatalog`; from the back picture 3
   gets the other foot. Reads `source/shielded_walk_right_painted.png` and
   `..._up_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `shooter_steps.py`: the Shooter's walks: the far leg darker from the side, right is
+  left flipped, and the front flipped so that the musket is on the side it is on when
+  he stands and aims. Reads `source/shooter_walk_left_painted.png` and
+  `..._down_painted.png`. Run it **before** `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens' second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
   leg darker (so it is the far one) from the side. Reads
@@ -110,7 +114,7 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   and the check that they are in nobody's way, is in `tools/citadel/make_citadel.py`.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
-Chunk 3's enemies are all in. When another sheet arrives, add it to `sprites.json`
+Chunk 3's enemies are all in, except the female Shooter. When another sheet arrives, add it to `sprites.json`
 and its strips to `ArtCatalog`.
 
 A new animation or material also needs its line in `src/data/art_catalog.gd`. To
