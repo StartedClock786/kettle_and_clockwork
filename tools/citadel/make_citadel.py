@@ -53,6 +53,7 @@ one-reason-per-screen rule, doc section 10), then anywhere left in their
 district. It prints a report of what filled what.
 """
 
+import json
 import math
 import os
 import re
@@ -249,7 +250,7 @@ RIVER_AREAS = [(2960, 6304, 480, 336), (3080, 6640, 7720, 240), (10800, 6304, 72
 RIVER_THINGS = [(3420, 6790, 3), (3600, 6738, 0), (4330, 6775, 1), (4390, 6742, 3), (4980, 6764, 2),
                 (5400, 6786, 3), (6180, 6736, 1), (6620, 6780, 0), (7120, 6748, 3), (7580, 6776, 1),
                 (7655, 6756, 1), (8230, 6744, 2), (8760, 6782, 3), (9240, 6750, 0), (9850, 6772, 1),
-                (10330, 6748, 3), (10905, 6520, 1), (10980, 6560, 1), (11390, 6700, 0), (10900, 7080, 3),
+                (10330, 6748, 3), (11340, 6440, 1), (11410, 6500, 1), (11390, 6700, 0), (10900, 7080, 3),
                 (11200, 6960, 2), (11420, 7180, 1), (10920, 7640, 1), (11330, 7720, 3), (11090, 7930, 0)]
 
 
@@ -321,6 +322,13 @@ DOOR_STEP = 56                     # its spawn, just below the pad
 FUNICULAR_TRESTLES = [2080, 2420, 2760, 3100, 3440, 3780, 4120, 4440, 4780, 5120, 5340, 5600, 6060]
 FUNICULAR_STATIONS = [("FunicularStationTop", (4620, 1640)), ("FunicularStationWharf", (4420, 6490))]
 STATION_SOLID = (-96, -78, 188, 70)
+# The Goods Hoist's towers (HoistArt): their solid ground, around the shortcut's ends.
+HOISTS = {"LiftA"}
+HOIST_SOLID = (-56, -60, 112, 40)
+# The Tally's chains (TallyChain): painted, a little further east than the greybox's
+# lines, clear of the great gate, down to the foot of the cliff.
+TALLY_CHAINS, TALLY_CHAIN_Y = (6040, 6112), (420, 6404)
+TALLY_LINES, TALLY_LINE_END = (5960, 6040), 8000
 # --- shortcuts (doc 2.1): node, flag, kind (0 funicular, 1 lift), label, path top -> bottom ---
 SHORTCUTS = [
     ("GrandFunicular", "shortcut_funicular", 0, "Grand Funicular",
@@ -341,6 +349,11 @@ LANDMARKS = [
 LOOKS = {"FALLS": 0, "WATERWHEEL": 1, "SCAFFOLD": 2, "FOUNTAIN": 3, "DOME": 4, "GATEHOUSE": 5}
 
 # --- signposts (doc section 4): 7 landings + 10 entry points ---
+# Which way a sign's painted boards point (Signpost.points): "both" is left and
+# right, "twin" two boards to the right. The others stand right of their way: left.
+SIGN_POINTS = {"SignWharfLanding": "both", "SignBakersLanding": "twin", "SignGarrisonLanding": "both",
+               "SignBureauLanding": "both", "SignGildedLanding": "both", "SignOuterLanding": "both",
+               "SignDrawbridge": "right"}
 SIGNPOSTS = [
     ("SignWharfLanding", (5480, 7490), "Up: Baker's Row. Down: the camp gate. Mill-race Steps: west."),
     ("SignBakersLanding", (5480, 5740), "Up: Garrison Steps. Down: Floodgate Wharf. Towpath Ramp: east."),
@@ -1298,6 +1311,28 @@ FRONT_THINGS = {"eel_barrel": (6960, 6414, 32, 14),
                 # basket in her hands comes to stand (CitizenCatch.BASKET_AT, from RACK_SPOT).
                 "net_rack": (6799, 6418, 88, 14), "goods_barrel": (6862, 6444, 24, 40)}
 # In place of ArtProp's own script: a front by its interior id, a thing by its art id.
+# Quay clutter (user, 30 Dec 2026): art, x, ground line y, for looks only. The piles
+# stand right before the cliff, which is solid down to y 6400, so every hero is in
+# front of them; the flat things lie under everyone's feet; the mooring posts are
+# below knee height. check_clutter() keeps all of it out of everybody's way.
+PILE_LINE = 6406
+CLUTTER = [("pile_hoist", 500, PILE_LINE), ("pile_barrels", 2130, PILE_LINE), ("pile_nets", 3810, PILE_LINE),
+           ("pile_sacks", 6380, PILE_LINE), ("pile_rope", 8610, PILE_LINE), ("pile_freight", 9750, PILE_LINE),
+           ("pile_knot", 10370, PILE_LINE)]
+FLAT_CLUTTER = [("flat_planks", 1290, 7380), ("flat_net", 2900, 7260), ("flat_wheel", 4180, 7720),
+                ("flat_timber", 5060, 7060), ("flat_net", 6900, 7360), ("flat_planks", 7760, 7720),
+                ("flat_wheel", 9180, 7330), ("flat_timber", 2480, 6900), ("flat_planks", 6420, 7060)]
+# The last two hold the boats.
+MOORING_POSTS = [(1500, 6548), (2380, 6548), (4900, 6548), (6480, 6548), (8760, 6548), (9280, 6548), (10080, 6548),
+                 (10770, 6500), (10780, 7730)]
+# The crates the dock clerk counts, beside his stops: solid (user, 30 Dec 2026).
+CLERK_CRATES = [(3560, 7076), (4284, 7252)]
+CLERK_SOLID = (-48, -32, 104, 32)
+# The boats in the deep east river, where it is solid: art, their waterline, the
+# rope from the boat and its post. The bargee's own sunk barge comes with his story;
+# west of the Stair Bridge (BARGEE_PLACE) stays free for it (user, 30 Dec 2026).
+BOATS = [("MooredBarge", "moored_barge", (11022, 6506), (-150, -56), 7), ("SunkSkiff", "sunk_skiff", (10912, 7772), (-46, -26), 8)]
+BARGEE_PLACE = (4990, 6640, 560, 240)
 FRONT_SCRIPTS = {"eel_mongers_shack": "res://src/world/eel_shack.gd", "net_rack": "res://src/world/net_rack.gd",
                  "goods_barrel": "res://src/world/net_rack.gd"}
 # These stand free, with people walking all round them: solid for so many world
@@ -1871,7 +1906,10 @@ def solid_houses(lay):
     toll = next(d[3] for d in lay.doors if d[0] == "toll_house")
     return [front_rect(d[0], d[3]) for d in lay.doors if d[0] in FRONTS] \
         + [(toll[0] - 140, toll[1] - 170, 280, 150)] + FALLS_FLANKS \
-        + [(p[0] + STATION_SOLID[0], p[1] + STATION_SOLID[1]) + STATION_SOLID[2:] for _, p in FUNICULAR_STATIONS]  # TollHouseSite.FRONT
+        + [(p[0] + STATION_SOLID[0], p[1] + STATION_SOLID[1]) + STATION_SOLID[2:] for _, p in FUNICULAR_STATIONS] \
+        + [(p[0] + HOIST_SOLID[0], p[1] + HOIST_SOLID[1]) + HOIST_SOLID[2:]
+           for s in SHORTCUTS if s[0] in HOISTS for p in s[4]] \
+        + [(x + CLERK_SOLID[0], y + CLERK_SOLID[1]) + CLERK_SOLID[2:] for x, y in CLERK_CRATES]  # TollHouseSite.FRONT
 
 
 def solid_things():
@@ -1987,6 +2025,92 @@ def visit_legs(cid, did, lay):
         "%s waits in the doorway, or not at her house" % cid
     assert all(math.dist(waits[0][:2], q) >= 70 for q in ROUND_KEEP_CLEAR), cid
     return stops
+
+
+def clutter_ground(art, x, y):
+    """The ground a piece of clutter lies on, in world px (its picture's width)."""
+    with open(os.path.join(ROOT, "tools/sprites/houses.json")) as src:
+        thing = json.load(src)["things"][art]
+    w, h = thing["frame"][0] // 2, thing["foot"] // 2
+    if art.startswith("flat_"):
+        return (x - w // 2, y - h, w, h)
+    return (x - w // 2, y - 12, w, 12)
+
+
+def rect_path_dist(r, a, b):
+    """From a rect to the way from a to b."""
+    n = max(1, int(math.dist(a, b) // 8))
+    return min(rect_dist((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n), r) for k in range(n + 1))
+
+
+def check_clutter(lay):
+    """Clutter and the clerk's crates keep off everything one walks to and every
+    way somebody walks (Slice 5 plan section 4.6)."""
+    things = [(art, clutter_ground(art, x, y)) for art, x, y in CLUTTER + FLAT_CLUTTER] \
+        + [("mooring_post", clutter_ground("mooring_post", x, y)) for x, y in MOORING_POSTS] \
+        + [("clerk_crates", (x + CLERK_SOLID[0], y + CLERK_SOLID[1]) + CLERK_SOLID[2:]) for x, y in CLERK_CRATES]
+    spots = [(d[3], 60) for d in lay.doors] + [((d[3][0], d[3][1] + DOOR_SPAWN_OFFSET), 60) for d in lay.doors] \
+        + [(c[2], 60) for c in lay.caches + NEW_CACHES] + [(q, 60) for q in ROUND_KEEP_CLEAR] \
+        + [(q, 48) for q in CLUSTER_MEMBERS + CROWN_SOLDIERS + TIMBER + [QUAY_SPOT, WHIPPLE_ROW, AGNES, RACK_SPOT, CATCH_SPOT]] \
+        + [(p, 48) for _, p in RUNNER_SPAWNS] + [(p, 60) for _, _, p in AUDIT_POSTS] \
+        + [(p, 50) for s in SHORTCUTS for p in (s[4][0], s[4][-1])] + [(p, 90) for _, p, _ in ALL_CAMP_DOORS]
+    ways = []
+    for cid, did, *_ in lay.citizens:
+        stops = citizen_round(cid, did, lay)
+        ways.append((cid, [q[:2] for q in stops + stops[:1]], 14))
+        if cid == RACK_CITIZEN:
+            ways.append((cid, [q[:2] for q, only in rack_round(stops, did, lay) if only != "no_net"], 14))
+        if cid in CITIZEN_VISITS:
+            ways.append((cid, [q[:2] for q in visit_legs(cid, did, lay)], 14))
+    for name, (_, _, stops) in CATS.items():
+        way = []
+        for x, y, _, look, *hole in stops:
+            way += [(x, y)] + ([(x + look * MOUSE_AT, y), (x, y)] if hole else [])
+        ways.append((name, way + way[:1], 8))
+    ways += [(g.gid, g.path + (g.path[:1] if g.closed else []), 48) for g in COMBAT if g.path]
+    ways += [("the Miller", MILLER_WALK, 20), ("Dossie", [DOSSIE_GATE_WALK, CAMP_GATE_SPAWN], 20)]
+    free = [("the Grand Stair", (STAIR_X - 128, 6400, 256, 1700)), ("the landing", landing_rect("wharf")),
+            ("the bargee's place", BARGEE_PLACE), ("the eel lady's rack", (6740, 6400, 440, 110)),
+            ("the drawbridge", (10640, 7328, 176, 128)),
+            ("the river", (3080, 6680, 7740, 150))] \
+        + [("the gate at %d" % gate_x(g), (g[1] * TILE, 6400, g[2] * TILE, 160)) for g in CLIFF_GATES]
+    wrong = []
+    for i, (art, r) in enumerate(things):
+        x, y, w, h = r
+        if not all(is_floor_px(px, y + h) and district_at(px, y + h) == "wharf" for px in (x, x + w)):
+            wrong.append((art, r, "no floor"))
+        wrong += [(art, r, "too close to %r" % (q,)) for q, far in spots if rect_dist(q, r) < far]
+        wrong += [(art, r, "in %s's way" % name) for name, way, far in ways
+                  if any(rect_path_dist(r, a, b) < far for a, b in zip(way, way[1:]))]
+        areas = free + [("other clutter", o) for _, o in things[:i]] \
+            + [("a solid house", o) for o in solid_houses(lay) + solid_things() if o != r]
+        wrong += [(art, r, "on " + name) for name, (fx, fy, fw, fh) in areas
+                  if x < fx + fw and fx < x + w and y < fy + fh and fy < y + h]
+    if wrong:
+        sys.exit("clutter in the way:\n" + "\n".join("  %s at %r: %s" % each for each in wrong))
+
+
+def write_clutter(sc, E, lay):
+    """The quay's clutter, the clerk's crates and the two boats."""
+    check_clutter(lay)
+    prop = E(sc.res("Script", "res://src/world/art_prop.gd"))
+    sc.node("Clutter", "Node2D", ".", YSORT)
+    count = {}
+    for art, x, y in CLUTTER + FLAT_CLUTTER + [("mooring_post", x, y) for x, y in MOORING_POSTS]:
+        count[art] = count.get(art, 0) + 1
+        sc.node(pascal(art) + str(count[art]), "Node2D", "Clutter", [("position", vec((x, y)))]
+                + ([("z_index", "-1")] if art.startswith("flat_") else [])
+                + [("script", prop), ("art_id", '&"%s"' % art)])
+    for i, (x, y) in enumerate(CLERK_CRATES):
+        sc.node("ClerkCrates%d" % (i + 1), "Node2D", "Clutter", [("position", vec((x, y))), ("script", prop),
+                ("art_id", '&"clerk_crates"'), ("footprint", "Rect2(%d, %d, %d, %d)" % CLERK_SOLID), ("fades", "true")])
+    sc.node("Boats", "Node2D", ".", YSORT)
+    boat = E(sc.res("Script", "res://src/world/moored_boat.gd"))
+    for node, art, (x, y), tied, post in BOATS:
+        assert not is_floor_px(x, y), node
+        px, py = MOORING_POSTS[post]
+        sc.node(node, "Node2D", "Boats", [("position", vec((x, y))), ("script", boat), ("art_id", '&"%s"' % art),
+                ("rope_from", vec(tied)), ("rope_to", vec((px - x, py - y - 22)))])
 
 
 def write_cats(sc, E, lay):
@@ -2282,12 +2406,22 @@ def write_citadel(lay):
             ("gates", "PackedFloat32Array(%s)" % ", ".join(str(gate_x(g)) for g in CLIFF_GATES)),
             ("gate_kinds", "PackedStringArray(%s)" % ", ".join('"%s"' % g[3] for g in CLIFF_GATES))])
 
+    sc.node("TallyChain", "Node2D", ".", [("z_index", "-1"), ("position", vec((0, CLIFF_TOP + 8))),
+            ("script", E(R("Script", "res://src/world/tally_chain.gd"))),
+            ("chains", "PackedFloat32Array(%d, %d)" % TALLY_CHAINS), ("from_y", str(TALLY_CHAIN_Y[0])),
+            ("to_y", str(TALLY_CHAIN_Y[1])), ("line_chains", "PackedFloat32Array(%d, %d)" % TALLY_LINES),
+            ("line_to_y", str(TALLY_LINE_END))])
+
     sc.node("LootDirector", "Node2D", ".", [("y_sort_enabled", "true"), ("script", E(loot))])
 
     # Entrance, Keep, bridge.
     sc.node("CampGate", "Area2D", ".", [("position", vec(CAMP_GATE)), ("script", E(gate)),
             ("target_scene", '&"camp"'), ("target_spawn", '&"east_entry"'),
-            ("size", vec((256, 32))), ("label", '"Camp"')])
+            ("size", vec((256, 32))), ("label", '"Camp"'), ("front_art", '&"camp_gate_arch"'), ("front_names", "true")])
+    # At the very bottom, so that it is not over a hero who arrives.
+    sc.node("CampGateArch", "Node2D", ".", [("position", vec((CAMP_GATE[0], CAMP_GATE[1] + 20))),
+            ("script", E(R("Script", "res://src/world/camp_gate_arch.gd"))),
+            ("art_id", '&"camp_gate_arch"'), ("fades", "true")])
     sc.node("CampGateSpawn", "Marker2D", ".", [("position", vec(CAMP_GATE_SPAWN)),
             ("script", E(spawn)), ("spawn_id", '&"camp_gate"')])
     sc.node("TaxOfficeGate", "StaticBody2D", ".", [("position", vec(TAX_GATE)),
@@ -2306,7 +2440,7 @@ def write_citadel(lay):
     sc.node("KeepTallySpawn", "Marker2D", ".", [("position", vec(TALLY_SPAWN)),
             ("script", E(spawn)), ("spawn_id", '&"keep_tally"')])
     sc.node("Drawbridge", "StaticBody2D", ".", [("position", vec(DRAWBRIDGE)),
-            ("script", E(bridge)), ("size", vec((704, 128)))])
+            ("script", E(bridge)), ("size", vec((704, 128))), ("painted", "true")])
     sc.node("BridgeKeeper", "Area2D", ".", [("position", vec(BRIDGE_KEEPER)), ("script", E(keeper))])
     # Slice 4 chunk 4: the Whipple reveal by the bridge, and Crier Pettibone.
     sc.node("WhippleReveal", "Node2D", ".", [("position", vec(WHIPPLE_ROW)),
@@ -2317,7 +2451,7 @@ def write_citadel(lay):
             ("walk_from", vec(PETTIBONE_WALK[0])), ("walk_to", vec(PETTIBONE_WALK[1])),
             ("bench", vec(PETTIBONE_BENCH)), ("tally_path", 'NodePath("../GreatTally")')])
     sc.node("BriarSign", "Node2D", ".", [("position", vec(BRIAR_SIGN)), ("script", E(sign)),
-            ("text", gd_str("WHISPERING BRIAR — Closed for audit. Reopening soon."))])
+            ("text", gd_str("WHISPERING BRIAR — Closed for audit. Reopening soon.")), ("points", '&"closed"')])
 
     sc.node("CampDoors", "Node2D", ".", [("y_sort_enabled", "true")])
     for fid, p, _ in ALL_CAMP_DOORS:
@@ -2344,7 +2478,7 @@ def write_citadel(lay):
                 ("kind", str(kind)), ("sign_text", '"Operated from above."'),
                 ("label", gd_str(label))]
                 + ([("trestles", "PackedFloat32Array(%s)" % ", ".join(str(y) for y in FUNICULAR_TRESTLES))]
-                   if kind == 0 else []))
+                   if kind == 0 else []) + ([("hoist", "true")] if node in HOISTS else []))
         pts = ", ".join("%s, %s" % (f(x), f(y)) for x, y in path)
         sc.node("Path", "Line2D", "Shortcuts/" + node, [("points", "PackedVector2Array(%s)" % pts)])
     sc.node("Stations", "Node2D", ".", YSORT)
@@ -2374,7 +2508,7 @@ def write_citadel(lay):
     sc.node("Signposts", "Node2D", ".", YSORT)
     for node, p, text in SIGNPOSTS:
         sc.node(node, "Node2D", "Signposts", [("position", vec(p)), ("script", E(sign)),
-                ("text", gd_str(text))])
+                ("text", gd_str(text)), ("points", '&"%s"' % SIGN_POINTS.get(node, "left"))])
 
     # Slice 4 chunk 6: Edmund (Collateral), by day only.
     phase_only = R("Script", "res://src/world/phase_only.gd")
@@ -2567,6 +2701,7 @@ def write_citadel(lay):
         sc.node(pascal(cid), "Node2D", "Caches", [("position", vec(p)), ("script", E(cache)),
                 ("cache_id", '&"%s"' % cid), ("note", gd_str(note))])
 
+    write_clutter(sc, E, lay)
     write_cats(sc, E, lay)
     sc.node("Citizens", "Node2D", ".", [("y_sort_enabled", "true")])
     for cid, did, wps, lines, seed, c, ab in lay.citizens:
@@ -2721,9 +2856,6 @@ def write_scenery(sc, script):
     # The Wharf's own is painted (WallFall).
     for x, row in [(2800, 168), (9200, 168), (7200, 123), (4100, 101), (6900, 56)]:
         lines.append([(x, row * TILE - 30), (x, row * TILE + 60)]); lcols.append(water); widths.append(22)
-    # The Tally's chains beside the stair, through every tier.
-    for x in (5960, 6040):
-        lines.append([(x, 420), (x, 8000)]); lcols.append((0.5, 0.45, 0.35, 0.9)); widths.append(6)
     sc.node("Scenery", "Node2D", ".", [
         ("script", script),
         ("rects", "Array[Rect2]([%s])" % ", ".join("Rect2(%d, %d, %d, %d)" % r for r in rects)),

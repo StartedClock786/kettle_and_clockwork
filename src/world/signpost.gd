@@ -5,12 +5,18 @@ extends Node2D
 ## (inclusive). Never on the HUD. A point of interest (section 3 rule 9).
 
 const SHOW_RADIUS: float = 80.0
+const ART: StringName = &"signpost"
 
 ## What the sign says ("Baker's Row", "Funicular ->").
 @export var text: String = ""
+## Which way its painted boards point: &"right", &"left", &"both", &"twin" (two to
+## the right) or &"closed" (a blank board between two posts). Looks only.
+@export var points: StringName = &"right"
 
 ## True while a player is close enough to read it.
 var label_shown: bool = false
+## Its picture (Slice 5 plan section 4.6).
+var art: ArtProp
 
 
 func _enter_tree() -> void:
@@ -19,6 +25,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	art = ArtProp.standing(self, ART, points)
 	queue_redraw()
 
 
@@ -49,11 +56,13 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	# Placeholder: a post with a plank; the label above it when in reach.
-	draw_line(Vector2(0, 0), Vector2(0, -36), Color(0.4, 0.28, 0.16), 4.0)
-	draw_rect(Rect2(-18, -40, 36, 12), Color(0.6, 0.45, 0.28))
+	if not ArtCatalog.shown(ART):
+		draw_line(Vector2(0, 0), Vector2(0, -36), Color(0.4, 0.28, 0.16), 4.0)
+		draw_rect(Rect2(-18, -40, 36, 12), Color(0.6, 0.45, 0.28))
 	if label_shown:
 		var font: Font = ThemeDB.fallback_font
 		var w: float = maxf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12.0, 40.0)
-		draw_rect(Rect2(-w * 0.5, -66, w, 20), Color(0.12, 0.1, 0.08, 0.85))
-		draw_string(font, Vector2(-w * 0.5, -51), text, HORIZONTAL_ALIGNMENT_CENTER,
+		var up: float = ArtCatalog.mark_height(ART, 46.0, 4.0)
+		draw_rect(Rect2(-w * 0.5, -up - 20.0, w, 20), Color(0.12, 0.1, 0.08, 0.85))
+		draw_string(font, Vector2(-w * 0.5, -up - 5.0), text, HORIZONTAL_ALIGNMENT_CENTER,
 			w, 12, Color(0.98, 0.9, 0.7))

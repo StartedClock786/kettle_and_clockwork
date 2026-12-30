@@ -44,14 +44,18 @@ const RAIL_COLOR: Color = Color(0.45, 0.35, 0.22)
 ## down. Looks only.
 @export var trestles: PackedFloat32Array = PackedFloat32Array()
 
+## A goods hoist: a painted tower at each end and a crate on a rope ([HoistArt]).
+## Its towers are solid, with or without their pictures.
+@export var hoist: bool = false
+
 ## The path in world space, top (distance 0) to bottom.
 var path: PatrolPath = PatrolPath.new()
 var top_end: ShortcutEnd
 var bottom_end: ShortcutEnd
 ## The rides running now (one per rig).
 var rides: Array[ShortcutRide] = []
-## The funicular's pictures; null for a lift.
-var art: FunicularArt
+## Its pictures; null for a plain lift.
+var art: ShortcutArt
 
 var _local_points: PackedVector2Array = PackedVector2Array()
 var _unlocked_local: bool = false
@@ -71,8 +75,8 @@ func _ready() -> void:
 	path = PatrolPath.new(world, false)
 	top_end = _make_end(true, world[0])
 	bottom_end = _make_end(false, world[world.size() - 1])
-	if kind == Kind.FUNICULAR:
-		art = FunicularArt.new()
+	if kind == Kind.FUNICULAR or hoist:
+		art = FunicularArt.new() if kind == Kind.FUNICULAR else HoistArt.new()
 		art.name = "Art"
 		art.shortcut = self
 		add_child(art)
@@ -132,7 +136,7 @@ func use(end: ShortcutEnd, player: Player) -> ShortcutRide:
 	return start_ride(player, end.is_top)
 
 
-## True while the painted funicular replaces the drawn placeholder.
+## True while its pictures replace the drawn placeholder.
 func is_painted() -> bool:
 	return art != null and art.is_painted()
 
