@@ -816,6 +816,8 @@ func update_sprite(_delta: float = 0.0) -> void:
 	body_sprite.position = Vector2.ZERO
 	body_sprite.modulate = Color.WHITE
 	body_sprite.show_state(facing, velocity.length() > ActorSprite.MOVING_SPEED, _sprite_pose())
+	# A knockback is faster than any step: the legs do not keep up with it.
+	body_sprite.keep_pace(minf(velocity.length(), stats.move_speed))
 	body_sprite.set_flash(WINDUP_COLOR, _windup_share() * WINDUP_FLASH)
 
 
