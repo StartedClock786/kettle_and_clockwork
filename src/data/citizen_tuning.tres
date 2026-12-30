@@ -20,3 +20,6 @@ catch_count = 5
 catch_wait = 1.8
 net_min = 2
 net_max = 3
+dig_scoops = 2
+dig_brass = 10.0
+dig_nothing = 35.0

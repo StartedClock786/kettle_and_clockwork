@@ -798,6 +798,16 @@ def at_door(iid, secs):
 # Plan, part 1): her feet in the water where the bank comes close behind
 # her, so that the basket stands dry (CitizenCatch.BASKET_AT).
 CATCH_SPOT = (6920, 6732)
+# The upturned boat of the mud kid and his sister (Mud Kid Plan, part 1): its
+# ground line, on the mud just below the quay; the width and depth of its solid
+# ground; and where he crawls in. And where he digs: in the mud between the boat
+# and the Mudlark Dig, out of earshot of the patrol and both clusters (dig_ok()).
+BOAT = (2350, 6680)
+BOAT_SOLID = (236, 34)
+BOAT_HOME = (BOAT[0], BOAT[1] + 11)
+# Beside his sieve, which leans against the hull (MudlarkBoat.SIEVE_AT).
+SIEVE_SPOT = (BOAT[0] + 34, BOAT[1] + 18)
+DIG_SPOTS = [(2560, 6980), (2320, 7140), (1960, 7060)]
 # Where she stands at her rack (Eel Lady Plan, section 13), and the ways there:
 # stops of her round only while she has a net, put in behind her step and behind
 # her breather on the quay. RACK_INSTEAD are the corners they replace.
@@ -816,8 +826,12 @@ RACK_INSTEAD = [(7024, 6530)]
 # They are laid over the layout's own waypoints, which stay its input
 # (plan()), so no door or cache moves.
 CITIZEN_ROUNDS = {
-    # The Wharf. The mudlark digs in three places and shows his finds outside the Ledger.
-    "citadel_citizen_01": [(1000, 6860, 5, "down"), (1000, 7060, 4, "down"), (1560, 7060, 6, "down"), (1800, 6470, 6, "up")],
+    # The Wharf. The mud kid: the boat he lives in, his doorstep, three places
+    # where he digs (Mud Kid Plan, part 1), the Ledger, where he sells, home.
+    # He fetches his sieve before he digs, and leaves it there before he sells.
+    "citadel_citizen_01": [BOAT_HOME + (12, "", True), SIEVE_SPOT + (0.3, "right"), (BOAT[0], BOAT[1] + 40, 4, "down")]
+                          + [spot + (0.5, "right") for spot in DIG_SPOTS]
+                          + [SIEVE_SPOT + (0.3, "right"), at_door("leaky_ledger", 8)],
     # The dock clerk counts crates west and south of the Customs House.
     "citadel_citizen_02": [at_door("customs_house", 8), (3900, 7060, 3, "down"), (3640, 7060, 5, "left"), (3640, 7240, 4, "down"), (4200, 7240, 5, "right")],
     # The eel-monger: her shop, her step, the river, where she catches fish by
@@ -1914,7 +1928,16 @@ def solid_houses(lay):
 
 def solid_things():
     """The solid ground of the things before the fronts, there or not (NetRack)."""
-    return [(x - w // 2, y - h, w, h) for x, y, w, h in FRONT_THINGS.values()]
+    return [(x - w // 2, y - h, w, h) for x, y, w, h in FRONT_THINGS.values()] \
+        + [(BOAT[0] - BOAT_SOLID[0] // 2, BOAT[1] - BOAT_SOLID[1]) + BOAT_SOLID]
+
+
+def dig_ok(p):
+    """Nobody who frightens him stands or walks near a place where he digs, and
+    he does not dig on anybody's toes."""
+    return all(math.dist(p, q) >= 300 for q in CLUSTER_MEMBERS) \
+        and all(not g.path or path_dist(p, g.path, g.closed) >= 250 for g in COMBAT) \
+        and all(math.dist(p, q) >= 70 for q in ROUND_KEEP_CLEAR)
 
 
 # People and things a hero stands before: no citizen stops next to them.
@@ -1956,7 +1979,9 @@ def citizen_round(cid, did, lay):
     houses = solid_houses(lay) + solid_things()
     stops = []
     for a, b, secs, look, *indoors in CITIZEN_ROUNDS[cid]:
-        if indoors:
+        if indoors and a not in doors:
+            stops.append((a, b, secs, look, True))  # the boat
+        elif indoors:
             # A little below the door's middle where a front stands behind it.
             x, y = doors[a]
             stops.append((x, y + 8 if a in FRONTS else y, secs, look, True))
@@ -2168,6 +2193,8 @@ def write_citizen(sc, E, lay, cid, did, stops, lines, after, seed, colour, visit
                 + ([("look", '&"%s"' % look)] if look else [])
                 + ([("indoors", "true")] if indoors else [])
                 + ([("catches", "true")] if (x, y) == CATCH_SPOT else [])
+                + ([("sieve", "true")] if (x, y) == SIEVE_SPOT and secs else [])
+                + ([("digs", "true")] if (x, y) in DIG_SPOTS and secs else [])
                 + ([("only", '&"%s"' % only)] if only else [])
                 + ([("rack", "true")] if (x, y) == RACK_SPOT else []))
 
@@ -2684,6 +2711,12 @@ def write_citadel(lay):
             ("position", vec((x, y))),
             ("script", E(R("Script", FRONT_SCRIPTS[art])) if art in FRONT_SCRIPTS else prop), ("art_id", '&"%s"' % art),
             ("footprint", "Rect2(%d, %d, %d, %d)" % (-w // 2, -h, w, h))])
+
+    # The mud kid's boat, with his sister's cough.
+    assert all(dig_ok(p) for p in DIG_SPOTS)
+    sc.node("MudlarkBoat", "Node2D", ".", [("position", vec(BOAT)),
+            ("script", E(R("Script", "res://src/world/mudlark_boat.gd"))), ("art_id", '&"mudlark_boat"'),
+            ("footprint", "Rect2(%d, %d, %d, %d)" % (-BOAT_SOLID[0] // 2, -BOAT_SOLID[1], *BOAT_SOLID))])
 
     sc.node("Doors", "Node2D", ".", YSORT)
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):

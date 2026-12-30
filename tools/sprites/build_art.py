@@ -9,7 +9,7 @@ Figures: sprites.json (sprite_cleanup.py). Ground: wharf_ground.json
 (ground_tiles.py). Houses: houses.json (house_kit.py). Camps: camp_art.py. The eel lady's
 fish and basket: eel_lady_art.py. The street cats and the caches: cat_art.py. The Great Falls: falls_art.py, with cave_art.py. The cliff and
 its gates: cliff_art.py. The funicular: funicular_art.py. The signs, the
-drawbridge, the hoist and the boats: quay_art.py. Previews and the report
+drawbridge, the hoist and the boats: quay_art.py. The mud kid's boat: mudlark_art.py. Previews and the report
 stay in the work folder (default: tools/sprites/out). Import the project in
 Godot afterwards (opening the editor does it).
 """
@@ -29,6 +29,7 @@ import funicular_art
 import ground_tiles
 import house_kit
 import quay_art
+import mudlark_art
 import sprite_cleanup
 
 HERE = Path(__file__).resolve().parent
@@ -83,7 +84,8 @@ def build(here, assets, out):
     if houses.exists():
         needed += [here / f for f in house_kit.sources(houses)]
     needed += [here / "source" / n for n in ("wharf_stairs.png",)]
-    needed += [here / f for f in eel_lady_art.sources() + cat_art.sources() + falls_art.sources() + cliff_art.sources() + funicular_art.sources() + quay_art.sources()]
+    needed += [here / f for f in eel_lady_art.sources() + cat_art.sources() + falls_art.sources() + cliff_art.sources() + funicular_art.sources()
+               + mudlark_art.sources() + quay_art.sources()]
     missing = [p.name for p in needed if not p.exists()]
     if missing:
         sys.exit("Missing in %s: %s" % (here / "source", ", ".join(missing)))
@@ -102,6 +104,7 @@ def build(here, assets, out):
     rivers.update(faces)
     rivers.update(water)
     pictures.update(funicular_art.props())
+    pictures.update(mudlark_art.props())
     rivers["funicular_track"] = funicular_art.track()
 
     atlas = Image.open(out / "wharf.png").convert("RGBA")
