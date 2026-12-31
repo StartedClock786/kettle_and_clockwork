@@ -68,6 +68,12 @@ REPAIRS = {
     "citizen_market_shopper": {
         RIGHT: {"far": 236, "body": 2}, LEFT: {"far": 236, "body": 2},
     },
+    "miller": {
+        RIGHT: {"far": 224, "body": 2}, LEFT: {"far": 224, "body": 3},
+    },
+    "agnes": {
+        RIGHT: {"far": 226, "body": 2}, LEFT: {"far": 226, "body": 3},
+    },
     "minnow": {
         FRONT: {"legs": 228, "blend": 14}, BACK: {"legs": 234, "blend": 14},
         RIGHT: {"far": 226, "body": 2}, LEFT: {"far": 226, "body": 2},
