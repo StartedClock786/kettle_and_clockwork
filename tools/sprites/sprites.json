@@ -3705,6 +3705,83 @@
         }
       ],
       "detail": 4
+    },
+    {
+      "name": "gull",
+      "folder": "animals",
+      "target_height": 15,
+      "frame": [
+        24,
+        32
+      ],
+      "attack_frame": [
+        24,
+        32
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 24,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/mouse_gull.png",
+          "ref": [
+            1,
+            0
+          ],
+          "remove_shadow": false,
+          "cuts": [
+            [
+              340,
+              843
+            ],
+            [
+              330,
+              670,
+              990
+            ]
+          ],
+          "rows": [
+            [
+              "x_mouse_idle",
+              "x_mouse_walk",
+              "x_mouse_walk"
+            ],
+            [
+              "idle",
+              "cry",
+              "fly",
+              "fly"
+            ]
+          ],
+          "anchor": [
+            [
+              [],
+              [],
+              []
+            ],
+            [
+              [
+                217
+              ],
+              [
+                519
+              ],
+              [
+                850,
+                643
+              ],
+              [
+                1182,
+                568
+              ]
+            ]
+          ]
+        }
+      ],
+      "detail": 4
     }
   ]
 }

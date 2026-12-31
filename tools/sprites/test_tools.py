@@ -532,6 +532,28 @@ class CatArt(unittest.TestCase):
             self.assertGreater(np.abs(cat - grey)[fur].max(1).mean(), 25, name)
 
 
+class GullArt(unittest.TestCase):
+    def test_its_body_stays_where_it_is_while_the_wings_beat(self):
+        gull = HERE.parents[1] / "assets" / "animals" / "gull"
+        fly = np.asarray(Image.open(gull / "gull_fly.png")).astype(int)
+
+        def beak(img):
+            """The middle of the beak: the yellow on the right."""
+            yellow = (img[..., 3] > 200) & (img[..., 0] - img[..., 2] > 90)
+            yellow[:, :60] = False
+            ys, xs = np.where(yellow)
+            return xs.mean(), ys.mean()
+        one, two = beak(fly[:, :96]), beak(fly[:, 96:])
+        self.assertAlmostEqual(one[0], two[0], delta=2)
+        self.assertAlmostEqual(one[1], two[1], delta=2)
+        # Nothing is cut off at the edge of a picture.
+        for name in ("idle", "cry", "fly"):
+            strip = np.asarray(Image.open(gull / f"gull_{name}.png"))[..., 3]
+            for x in range(0, strip.shape[1], 96):
+                cell = strip[:, x:x + 96] > 127
+                self.assertFalse(cell[[0, -1]].any() or cell[:, [0, -1]].any(), name)
+
+
 class Funicular(unittest.TestCase):
     def test_the_track_repeats_and_the_wheels_stand_on_its_rails(self):
         track = np.asarray(funicular_art.track()).astype(int)
