@@ -24,6 +24,7 @@ import heavy_steps
 import house_kit
 import hero_poses
 import people_steps
+import shooter_f_steps
 import shielded_steps
 import shooter_steps
 import sprite_cleanup
@@ -206,6 +207,26 @@ class WalkerFSteps(unittest.TestCase):
                 repair(painted), np.array(Image.open(walker_f_steps.SOURCE / f"{name}.png")), name)
 
 
+class ShooterSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name in shooter_steps.REPAIRS:
+            with Image.open(shooter_steps.SOURCE / f"{name}.png") as there:
+                np.testing.assert_array_equal(shooter_steps.made(name), np.asarray(there), name)
+
+
+class ShooterFSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, made in shooter_f_steps.walks().items():
+            with Image.open(shooter_f_steps.SOURCE / f"{name}.png") as there:
+                np.testing.assert_allclose(made.astype(int), np.asarray(there).astype(int), atol=1, err_msg=name)
+
+    def test_a_foot_on_the_ground_moves_back_as_fast_as_the_ground(self):
+        steps = [i / 100 for i in range(8, 36)]
+        for a, b in zip(steps, steps[1:]):
+            self.assertAlmostEqual(shooter_f_steps.ankle(a)[0] - shooter_f_steps.ankle(b)[0],
+                                   shooter_f_steps.TRAVEL * (b - a), 6)
+
+
 class HeavySteps(unittest.TestCase):
     def test_the_sheets_in_source_are_what_the_script_makes(self):
         for name in heavy_steps.REPAIRS:
@@ -225,13 +246,6 @@ class ShieldedSteps(unittest.TestCase):
         for name in shielded_steps.REPAIRS:
             with Image.open(shielded_steps.SOURCE / f"{name}.png") as there:
                 np.testing.assert_array_equal(shielded_steps.made(name), np.asarray(there), name)
-
-
-class ShooterSteps(unittest.TestCase):
-    def test_the_sheets_in_source_are_what_the_script_makes(self):
-        for name in shooter_steps.REPAIRS:
-            with Image.open(shooter_steps.SOURCE / f"{name}.png") as there:
-                np.testing.assert_array_equal(shooter_steps.made(name), np.asarray(there), name)
 
 
 class PeopleSteps(unittest.TestCase):

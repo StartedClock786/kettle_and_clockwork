@@ -29,6 +29,8 @@ func _enemy(scene: String) -> Enemy:
 	var e: Enemy = auto_free((load("res://scenes/%s.tscn" % scene) as PackedScene).instantiate())
 	if e is Walker:
 		(e as Walker).female = false
+	if e is Shooter:
+		(e as Shooter).female = false
 	add_child(e)
 	e.set_physics_process(false)
 	return e
@@ -60,6 +62,42 @@ func test_a_walker_can_be_a_woman_for_looks_only() -> void:
 	assert_str(w.body_sprite.art_id).is_equal("walker_f")
 	assert_bool(w.shows_art()).is_true()
 	assert_array([w.mark_height(24.0, 26.0), ArtCatalog.shadow(w.art_id()), w.stats, w.enemy_id]).is_equal(man)
+
+
+func test_a_shooter_can_be_a_woman_for_looks_only() -> void:
+	ArtCatalog.reset()
+	var s: Shooter = _enemy("shooter") as Shooter
+	var man: Array = [s.mark_height(24.0, 26.0), ArtCatalog.shadow(s.art_id()), s.stats, s.enemy_id]
+	s.female = true
+	assert_str(s.art_id()).is_equal("shooter_f")
+	assert_str(s.body_sprite.art_id).is_equal("shooter_f")
+	assert_bool(s.shows_art()).is_true()
+	assert_array([s.mark_height(24.0, 26.0), ArtCatalog.shadow(s.art_id()), s.stats, s.enemy_id]).is_equal(man)
+
+
+func test_the_glow_is_on_the_drawn_muskets_muzzle() -> void:
+	ArtCatalog.reset()
+	var s: Shooter = _enemy("shooter") as Shooter
+	for woman: bool in [false, true]:
+		s.female = woman
+		for to: StringName in ActorSprite.DIRECTIONS:
+			assert_bool(s.body_sprite.show_pose(&"aim", ActorSprite.DIRECTIONS[to])).is_true()
+			var picture: Image = s.body_sprite.sprite_frames.get_frame_texture(s.body_sprite.animation, 0).get_image()
+			var px: float = ArtCatalog.draw_scale(s.art_id())
+			var at: Vector2i = Vector2i(s.muzzle() / px) + Vector2i(picture.get_width() / 2, ArtCatalog.feet(s.art_id()) * ArtCatalog.detail(s.art_id()))
+			var near: Image = picture.get_region(Rect2i(at - Vector2i(6, 6), Vector2i(12, 12)))
+			assert_bool(near.is_invisible()).override_failure_message("%s %s" % [s.art_id(), to]).is_false()
+
+
+func test_shooters_are_men_and_women_and_the_quests_one_is_a_man() -> void:
+	var women: int = 0
+	for i: int in 200:
+		women += int((auto_free(Shooter.new()) as Shooter).female)
+	assert_int(women).is_between(50, 150)
+	var root: Node2D = auto_free(Node2D.new())
+	add_child(root)
+	for i: int in 10:
+		assert_bool((CrownSoldier.place(root, 1, Vector2.ZERO, 1, true) as Shooter).female).is_false()
 
 
 func test_walkers_are_men_and_women_and_the_pick_leaves_the_games_numbers_alone() -> void:
@@ -305,12 +343,52 @@ func test_every_attack_pose_is_drawn_in_every_direction() -> void:
 	var s: ActorSprite = auto_free(ActorSprite.new())
 	for figure: Array in [[&"shooter", [&"aim", &"shoot"]], [&"heavy", [&"windup", &"slam", &"stagger"]],
 			[&"shielded", [&"windup", &"strike"]], [&"walker", [&"windup", &"strike"]],
-			[&"walker_f", [&"windup", &"strike"]]]:
+			[&"walker_f", [&"windup", &"strike"]], [&"shooter_f", [&"aim", &"shoot"]]]:
 		s.set_art(figure[0])
 		for pose: StringName in figure[1]:
 			for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
 				assert_bool(s.show_pose(pose, dir)).override_failure_message(
 					"%s %s %s" % [figure[0], pose, dir]).is_true()
+
+
+func test_the_shooters_walk_in_every_direction_and_stand_when_they_stop() -> void:
+	ArtCatalog.reset()
+	for id: StringName in [&"shooter", &"shooter_f"]:
+		var s: ActorSprite = auto_free(ActorSprite.new())
+		s.set_art(id)
+		for to: StringName in ActorSprite.DIRECTIONS:
+			s.show_state(ActorSprite.DIRECTIONS[to], true)
+			assert_str(s.animation).is_equal("walk_%s" % to)
+			assert_bool(s.is_playing()).is_true()
+			assert_bool(s.flip_h).is_false()
+			s.show_state(ActorSprite.DIRECTIONS[to], false)
+			assert_str(s.animation).is_equal("idle_%s" % to)
+
+
+func test_an_enemys_steps_keep_pace_with_its_speed() -> void:
+	ArtCatalog.reset()
+	var s: Shooter = _enemy("shooter") as Shooter
+	s.female = true
+	s.facing = Vector2.RIGHT
+	# 8 pictures for 50 px: at 50 px/s a round takes one second. Backing off, she
+	# walks backwards.
+	for speed: float in [50.0, 25.0, -50.0]:
+		s.velocity = Vector2(speed, 0.0)
+		s.update_sprite()
+		assert_str(s.body_sprite.animation).is_equal("walk_right")
+		var fps: float = ArtCatalog.entry(&"shooter_f")["anims"][&"walk_right"][2]
+		assert_float(s.body_sprite.speed_scale * fps).is_equal_approx(8.0 * speed / 50.0, 0.001)
+	# The man's walk has no stride: it plays as before.
+	s.female = false
+	s.update_sprite()
+	assert_float(s.body_sprite.speed_scale).is_equal(1.0)
+	# The Heavy's has.
+	var h: Enemy = _enemy("heavy")
+	h.velocity = Vector2(25.5, 0.0)
+	h.facing = Vector2.RIGHT
+	h.update_sprite()
+	var heavy_fps: float = ArtCatalog.entry(&"heavy")["anims"][&"walk_right"][2]
+	assert_float(h.body_sprite.speed_scale * heavy_fps).is_equal_approx(8.0 / 2.0, 0.001)
 
 
 func test_the_heavy_walks_and_stands_in_every_direction() -> void:
@@ -362,19 +440,6 @@ func test_the_shielded_keeps_step_with_the_floor() -> void:
 	s.velocity = Vector2.DOWN * 600.0
 	s.update_sprite()
 	assert_float(s.body_sprite.speed_scale).is_equal_approx(walking, 0.001)
-
-
-func test_the_shooter_walks_in_every_direction_and_stands_when_he_stops() -> void:
-	ArtCatalog.reset()
-	var s: ActorSprite = auto_free(ActorSprite.new())
-	s.set_art(&"shooter")
-	for to: StringName in ActorSprite.DIRECTIONS:
-		s.show_state(ActorSprite.DIRECTIONS[to], true)
-		assert_str(s.animation).is_equal("walk_%s" % to)
-		assert_bool(s.is_playing()).is_true()
-		assert_bool(s.flip_h).is_false()
-		s.show_state(ActorSprite.DIRECTIONS[to], false)
-		assert_str(s.animation).is_equal("idle_%s" % to)
 
 
 # --- the shield ---
