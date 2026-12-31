@@ -172,6 +172,30 @@ Reference: `shooter_attack.png`
 
 Aiming and firing, front and back.
 
+## shooter_walk_left_painted.png, shooter_walk_left.png, shooter_walk_right.png
+
+Reference: `shooter_attack.png`
+
+> The same musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the left. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. He carries the musket across his body with both hands, the same way in every frame, and it does not hide the feet. His long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The bottom row repeats the top one. `shooter_steps.py` makes the far leg darker, so the legs change places, and flips it for the right side (proposed). Play order by picture: 2, 3, 1, 5, 6, 4.
+
+## shooter_walk_down_painted.png, shooter_walk_down.png
+
+Reference: `shooter_attack.png`, `shooter_attack_b.png`
+
+> The same musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. He carries the musket across his body with both hands, the same way in every frame, and it does not hide the feet. His long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The musket, the pouch and the patch are on the other side than in `shooter_attack.png`; `shooter_steps.py` flips every picture.
+
+## shooter_walk_up.png
+
+Reference: `shooter_attack.png`, `shooter_attack_b.png`
+
+> The same musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, walking straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. He carries the musket across his body with both hands, the same way in every frame, and it does not hide the feet. His long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Pictures 1 and 4 stand on both feet. No repair needed.
+
 ## heavy_attack.png
 
 Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept), `brute_directions.png`
@@ -196,6 +220,30 @@ Reference: `heavy_attack.png`, `heavy_attack_b.png`
 
 Edited after generating (Claude, 27 Dec 2026): frames 3 and 6 had an open helmet and brown boots; the helmet was copied from frames 2 and 5, the toe caps recoloured.
 
+## heavy_walk_left_painted.png, heavy_walk_sides.png
+
+Reference: `heavy_walk_right.png`
+
+> The same armoured hammer soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the left. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. He walks slowly and heavily and carries the big hammer over his right shoulder with his right hand, the hammer head behind his shoulder, the same way in every frame. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. His helmet is fully closed in every frame, no mouth or chin visible, and he wears steel-plated boots in every frame.
+
+The bottom row repeats the top one, and the feet slide. `heavy_steps.py` poses one painted leg anew in 8 pictures and flips them for the right side, so `heavy_walk_right.png` is not used any more.
+
+## heavy_walk_down.png
+
+Reference: `heavy_attack_b.png`, `heavy_walk_right.png`
+
+> The same armoured hammer soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. He walks slowly and heavily and carries the big hammer over his right shoulder with his right hand, the hammer head behind his shoulder, the same way in every frame. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. His helmet is fully closed in every frame, no mouth or chin visible, and he wears steel-plated boots in every frame.
+
+No repair needed.
+
+## heavy_walk_up_painted.png, heavy_walk_up.png
+
+Reference: the back view cut out of `heavy_attack_b.png`, alone on white
+
+> The same armoured soldier as in the reference, seen from behind exactly as in the reference, same clothes, same style and proportions: steel helmet from behind, red scarf with its end hanging down his back, large scratched steel backplate, studded brown belt, short torn cloth skirt, dark trousers, brown leather boots. No apron. Now he walks straight away from the viewer. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. In every frame his back is flat to the viewer and symmetrical as in the reference, never turned to the left or right, no visor visible. His right hand holds a big hammer over his right shoulder: the hand, the shoulder and the hammer head are all on the right side of the picture, the hammer head at the upper right, the same way in every frame. His left arm hangs down on the left side of the picture. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted; 2 its knee bent, the sole of the boot facing the viewer; 3 its foot set down ahead, a little higher in the picture and smaller. Row 2, the same three steps with the leg on the right side of the picture. His feet stay side by side under his body, never a wide stride to the side. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The third try. The first two, with other prompts and references, had an apron on his back, the hammer over the wrong shoulder and a body turned to the right. Picture 6 repeats picture 3; `heavy_steps.py` gives it mirrored legs. He is painted about 10% larger than on the other sheets; `sprites.json` evens that out.
+
 ## shielded_attack.png
 
 Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)
@@ -211,6 +259,38 @@ Reference: `shielded_attack.png`
 > The same mace soldier as in the reference, unchanged in every detail, same style and proportions, still without a shield. Sprite sheet, exactly 2 rows of 2 full-body frames, 4 figures, all the same size. Row 1: exact front view, the mace swung straight down toward the viewer, the mace head large and low in the middle of the picture; exact back view, no face visible, the mace swung straight ahead away from the viewer, arm stretched forward and up, the mace head showing above his right shoulder. Row 2, both exact side views facing left, so we see his left side and his left arm is the near one, bent in front of his body: standing still, the mace held low in his right hand on the far side, partly hidden behind his body; the mace raised high behind his head in his right hand, that arm on the far side, partly hidden behind his helmet. His left hand is always empty. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
 
 Only the front strike (row 1, frame 1) is needed; row 2 still has the mace in the wrong hand.
+
+## shielded_walk_right_painted.png, shielded_walk_right.png
+
+Reference: `shielded_attack.png`
+
+> The same mace soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the right. Row 1, he stands on the near leg: 1 near leg under the body, far foot just lifted behind him; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the right, heel on the ground. Row 2, the legs are swapped, he stands on the far leg: 4 far leg under the body, near foot just lifted behind him; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the right, heel on the ground. Row 2 is not a copy of row 1. Still without a shield. The mace is in his right hand, held low; his left forearm is bent in front of his body. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The bottom row repeats the top one, and the mace swings up in pictures 3 and 6. `shielded_steps.py` poses the painted leg anew in 8 pictures, under one body. Left is right flipped (proposed).
+
+## shielded_walk_down.png
+
+Reference: `shielded_attack.png`, `shielded_attack_b.png`
+
+> The same mace soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. Still without a shield. The mace is in his right hand, held low; his left forearm is bent in front of his body. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+No repair needed.
+
+## shielded_walk_up_painted.png, shielded_walk_up.png
+
+Reference: `shielded_attack.png`, `shielded_attack_b.png`
+
+> The same mace soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, walking straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. Still without a shield. The mace is in his right hand, held low; his left forearm is bent in front of his body. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Picture 3 has the same foot behind as picture 6; `shielded_steps.py` gives it the legs of 6, mirrored.
+
+## shielded_shield.png
+
+Reference: `shielded_attack.png`
+
+> Same art style, outline and shading as the reference image. The soldier's shield alone, with no person, no hand and no arm: a tall slate grey iron shield with a thick brass rim and a round brass boss in the middle, a few dents. Sheet of 2 rows of 3 pictures, all the same size. Row 1, whole: seen from the front; seen from behind with its wooden back and two leather straps; seen from the side, narrow, its face turned to the right. Row 2, the same three views with the shield badly broken: split from the top to the middle, a large piece missing, the brass rim bent. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
+
+From behind, the whole shield has a grey rim and the broken one a partly brass rim.
 
 ## loot_runner_run_right.png
 

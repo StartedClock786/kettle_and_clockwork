@@ -45,6 +45,19 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   and wrapped arm on one side from the front, the right foot from the back, the far
   leg darker from the side. Reads `source/walker_f_walk_*_painted.png`. Run it
   **before** `build_art.py`, and only after changing it.
+- `heavy_steps.py`: the Heavy's walks: from the side one painted leg, cut into shin and
+  boot and posed anew in 8 pictures under one body, right is left flipped; the right
+  foot ahead in one picture from the back. Reads `source/heavy_walk_left_painted.png` and
+  `..._up_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `shielded_steps.py`: the Shielded's walks: from the side the painted leg is cut
+  into trousers, shin and boot and posed anew in 8 pictures, so the foot on the
+  ground stands still with `SHIELDED_STRIDE` in `ArtCatalog`; from the back picture 3
+  gets the other foot. Reads `source/shielded_walk_right_painted.png` and
+  `..._up_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `shooter_steps.py`: the Shooter's walks: the far leg darker from the side, right is
+  left flipped, and the front flipped so that the musket is on the side it is on when
+  he stands and aims. Reads `source/shooter_walk_left_painted.png` and
+  `..._down_painted.png`. Run it **before** `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens' second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
   leg darker (so it is the far one) from the side. Reads
@@ -101,10 +114,8 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   and the check that they are in nobody's way, is in `tools/citadel/make_citadel.py`.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
-Chunk 3's enemies are in with what is painted so far. When a missing sheet
-arrives, add it to `sprites.json` and its strips to `ArtCatalog`: the Shooter's
-and Shielded's walks, the Heavy's walks left, down and up, the Shielded's shield
-(`shielded_shield`).
+Chunk 3's enemies are all in, except the female Shooter. When another sheet arrives, add it to `sprites.json`
+and its strips to `ArtCatalog`.
 
 A new animation or material also needs its line in `src/data/art_catalog.gd`. To
 check sizes, open `scenes/debug/sprite_preview.tscn` and press F6.

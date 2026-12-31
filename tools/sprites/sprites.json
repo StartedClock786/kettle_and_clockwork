@@ -1138,9 +1138,79 @@
               "shoot_up"
             ]
           ]
+        },
+        {
+          "file": "source/shooter_walk_left.png",
+          "ref": [
+            0,
+            1
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_left",
+            "walk_left"
+          ]
+        },
+        {
+          "file": "source/shooter_walk_right.png",
+          "ref": [
+            0,
+            1
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_right",
+            "walk_right"
+          ]
+        },
+        {
+          "file": "source/shooter_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/shooter_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ]
         }
       ],
-      "detail": 4
+      "detail": 4,
+      "order": {
+        "walk_left": [
+          1,
+          2,
+          0,
+          4,
+          5,
+          3
+        ],
+        "walk_right": [
+          1,
+          2,
+          0,
+          4,
+          5,
+          3
+        ]
+      }
     },
     {
       "name": "heavy",
@@ -1275,17 +1345,115 @@
           ]
         },
         {
-          "file": "source/heavy_walk_right.png",
+          "file": "source/heavy_walk_sides.png",
+          "ref": [
+            2,
+            0
+          ],
+          "ref_pose_factor": 1.113,
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 396,
+          "anchor": [
+            [
+              [
+                210
+              ],
+              [
+                626
+              ],
+              [
+                1042
+              ],
+              [
+                1458
+              ],
+              [
+                1874
+              ],
+              [
+                2290
+              ],
+              [
+                2706
+              ],
+              [
+                3122
+              ]
+            ],
+            [
+              [
+                205
+              ],
+              [
+                621
+              ],
+              [
+                1037
+              ],
+              [
+                1453
+              ],
+              [
+                1869
+              ],
+              [
+                2285
+              ],
+              [
+                2701
+              ],
+              [
+                3117
+              ]
+            ],
+            [
+              [
+                210
+              ],
+              [
+                621
+              ]
+            ]
+          ],
+          "rows": [
+            "walk_left",
+            "walk_right",
+            [
+              "idle_left",
+              "idle_right"
+            ]
+          ]
+        },
+        {
+          "file": "source/heavy_walk_down.png",
           "ref": [
             0,
             0
           ],
-          "ref_pose_factor": 1.113,
+          "ref_pose_factor": 1.101,
           "align": true,
           "remove_shadow": false,
           "rows": [
-            "walk_right",
-            "walk_right"
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/heavy_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.0725,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_up",
+            "walk_up"
           ]
         }
       ],
@@ -1362,6 +1530,121 @@
             [
               "x_i",
               "x_w"
+            ]
+          ]
+        },
+        {
+          "file": "source/shielded_walk_right.png",
+          "ref": [
+            0,
+            2
+          ],
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 372,
+          "anchor": [
+            [
+              [
+                206
+              ],
+              [
+                622
+              ],
+              [
+                1038
+              ],
+              [
+                1454
+              ]
+            ],
+            [
+              [
+                206
+              ],
+              [
+                622
+              ],
+              [
+                1038
+              ],
+              [
+                1454
+              ]
+            ]
+          ],
+          "remove_shadow": false,
+          "rows": [
+            "walk_right",
+            "walk_right"
+          ]
+        },
+        {
+          "file": "source/shielded_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/shielded_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
+      "name": "shielded_shield",
+      "folder": "enemies",
+      "target_height": 30,
+      "frame": [
+        32,
+        64
+      ],
+      "attack_frame": [
+        32,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/shielded_shield.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "whole_down",
+              "whole_up",
+              "whole_right"
+            ],
+            [
+              "broken_down",
+              "broken_up",
+              "broken_right"
             ]
           ]
         }
