@@ -1543,6 +1543,136 @@
       "detail": 4
     },
     {
+      "name": "shooter_rich",
+      "folder": "enemies",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [
+        "aim_down",
+        "aim_up",
+        "aim_right",
+        "shoot_down",
+        "shoot_up",
+        "shoot_right",
+        "shock_right",
+        "scold_right",
+        "huff_right"
+      ],
+      "sheets": [
+        {
+          "file": "source/shooter_rich_attack.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.0299,
+          "anchor": [
+            [
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [
+                637
+              ],
+              []
+            ]
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_right",
+              "aim_right",
+              "shoot_right"
+            ],
+            [
+              "shock_right",
+              "scold_right",
+              "huff_right"
+            ]
+          ]
+        },
+        {
+          "file": "source/shooter_rich_attack_b.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.0328,
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_down",
+              "aim_down",
+              "shoot_down"
+            ],
+            [
+              "idle_up",
+              "aim_up",
+              "shoot_up"
+            ]
+          ]
+        },
+        {
+          "file": "source/shooter_rich_walk_right.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.0149,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_right",
+            "walk_right"
+          ]
+        },
+        {
+          "file": "source/shooter_rich_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.0239,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/shooter_rich_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.0209,
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
       "name": "heavy",
       "folder": "enemies",
       "target_height": 52,

@@ -27,6 +27,7 @@ import hero_poses
 import dossie_art
 import people_steps
 import shooter_f_steps
+import shooter_rich_steps
 import shielded_steps
 import shooter_steps
 import sprite_cleanup
@@ -214,6 +215,13 @@ class ShooterSteps(unittest.TestCase):
         for name in shooter_steps.REPAIRS:
             with Image.open(shooter_steps.SOURCE / f"{name}.png") as there:
                 np.testing.assert_array_equal(shooter_steps.made(name), np.asarray(there), name)
+
+
+class ShooterRichSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, made in shooter_rich_steps.walks().items():
+            with Image.open(shooter_rich_steps.SOURCE / f"{name}.png") as there:
+                np.testing.assert_array_equal(made, np.asarray(there), name)
 
 
 class ShooterFSteps(unittest.TestCase):

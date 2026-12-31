@@ -55,6 +55,12 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   flipped. Front and back: one body for all pictures, so the musket stays on one side.
   Reads `source/shooter_f_walk_<right|down|up>_painted.png`. Run it **before**
   `build_art.py`, and only after changing it.
+- `shooter_rich_steps.py`: the rich Shooter's walks. Right: one painted boot posed anew
+  in 8 pictures under one body, with new breeches (`ROUND` there =
+  `SHOOTER_RICH_SIDE_STRIDE` in `ArtCatalog`); the game flips it for left. Front and
+  back: one body for all pictures, the front's steps in the right order, the back's last
+  step mirrored. Reads `source/shooter_rich_walk_<right|down|up>_painted.png`. Run it
+  **before** `build_art.py`, and only after changing it.
 - `heavy_steps.py`: the Heavy's walks: from the side one painted leg, cut into shin and
   boot and posed anew in 8 pictures under one body, right is left flipped; the right
   foot ahead in one picture from the back. Reads `source/heavy_walk_left_painted.png` and

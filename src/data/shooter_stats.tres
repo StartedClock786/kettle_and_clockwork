@@ -15,3 +15,4 @@ keep_max = 240.0
 strafe_speed = 30.0
 bullet_speed = 180.0
 bullet_range = 400.0
+miss_time = 1.0

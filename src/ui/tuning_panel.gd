@@ -84,6 +84,8 @@ var give_formula_button: Button
 var buy_gunsmith_button: Button
 ## Slice 3 chunk 3: drops an awake Shooter next to player 1 (Lab testing).
 var spawn_shooter_button: Button
+## The same with the wealthy one ([member Shooter.rich]).
+var spawn_rich_shooter_button: Button
 ## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
 var spawn_heavy_button: Button
 ## The same with the wealthy one ([member Heavy.rich]).
@@ -554,6 +556,14 @@ func spawn_shooter() -> Shooter:
 	return _spawn_enemy(SHOOTER_SCENE) as Shooter
 
 
+## Drops an awake wealthy Shooter ([member Shooter.rich]) there.
+func spawn_rich_shooter() -> Shooter:
+	var s: Shooter = spawn_shooter()
+	if s != null:
+		s.rich = true
+	return s
+
+
 ## Drops an awake Heavy like [method spawn_shooter] does a Shooter.
 func spawn_heavy() -> Heavy:
 	return _spawn_enemy(HEAVY_SCENE) as Heavy
@@ -788,6 +798,8 @@ func _build() -> void:
 	list.add_child(buy_gunsmith_button)
 	spawn_shooter_button = _button("Spawn Shooter", func() -> void: spawn_shooter())
 	list.add_child(spawn_shooter_button)
+	spawn_rich_shooter_button = _button("Spawn Rich Shooter", func() -> void: spawn_rich_shooter())
+	list.add_child(spawn_rich_shooter_button)
 	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())
 	list.add_child(spawn_heavy_button)
 	spawn_rich_heavy_button = _button("Spawn Rich Heavy", func() -> void: spawn_rich_heavy())

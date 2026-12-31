@@ -126,3 +126,24 @@ func test_bullet_passes_through_enemies() -> void:
 	await _frames(20)
 	assert_bool(b.is_done()).is_false()
 	assert_float(w.health.current).is_equal(w.health.max_hp)
+
+
+# --- the rich one, with real bullets ---
+
+func test_the_rich_shooter_blames_her_gun_for_a_dodged_bullet_and_not_for_a_hit() -> void:
+	for dodges: bool in [true, false]:
+		var p: Player = _rig()
+		var s: Shooter = _shooter(Vector2(200, 0))
+		s.rich = true
+		var full: float = _hp(p)
+		_tick(s, 32)  # The glow, then the shot.
+		if dodges:
+			p.global_position = ORIGIN + Vector2(0, 80)
+		var blamed: bool = false
+		for i: int in 110:
+			await get_tree().physics_frame
+			s.step(DT)
+			blamed = blamed or s.is_blaming()
+		assert_bool(blamed).is_equal(dodges)
+		assert_bool(_hp(p) < full).is_equal(not dodges)
+		s.free()

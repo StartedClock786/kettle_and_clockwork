@@ -1019,7 +1019,7 @@ ENEMY_SCENES = {
     "Sh": "res://scenes/shooter.tscn", "H": "res://scenes/heavy.tscn",
     "M": "res://scenes/garlic_censer_monk.tscn",
 }
-# Here a Heavy is the wealthy one (Heavy.rich): looks only.
+# Here a Shooter and a Heavy are the wealthy ones (Shooter.rich, Heavy.rich).
 RICH_DISTRICTS = ("gilded_heights", "outer_ward")
 GARLIC_KIND = {"W": 1, "H": 1, "Sh": 2}   # GarlicRules.Kind: RING 1, BULLETS 2
 SPACING = 400          # member to member between groups, and to patrol paths
@@ -2835,7 +2835,7 @@ def write_combat(sc, E):
             props = [("position", vec((p[0] - origin[0], p[1] - origin[1])))]
             if code.startswith("g"):
                 props.append(("garlic", str(GARLIC_KIND[base])))
-            if base == "H" and did in RICH_DISTRICTS:
+            if base in ("Sh", "H") and did in RICH_DISTRICTS:
                 props.append(("rich", "true"))
             if base == "S":
                 props.append(("initial_facing", vec(facing_for(origin, on_stair))))

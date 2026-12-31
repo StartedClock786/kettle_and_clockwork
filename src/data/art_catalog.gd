@@ -62,6 +62,9 @@ const GUNSLINGER_STRIDE: float = 74.0
 ## tools/sprites/shooter_f_steps.py: with any other number her feet slide.
 const SHOOTER_F_STRIDE: float = 70.0
 const SHOOTER_F_SIDE_STRIDE: float = 50.0
+## The rich Shooter's: ROUND in shooter_rich_steps.py to the side.
+const SHOOTER_RICH_STRIDE: float = 70.0
+const SHOOTER_RICH_SIDE_STRIDE: float = 50.0
 ## The Heavy: 2 * STEP / STANCE in heavy_steps.py, at the size he is drawn.
 const HEAVY_STRIDE: float = 51.0
 ## The same for the rich one (STRIDE in heavy_rich_steps.py).
@@ -307,6 +310,33 @@ const TABLE: Dictionary = {
 			&"shoot_up": [1, 96, 1.0, false],
 			&"shoot_right": [1, 96, 1.0, false],
 			&"shoot_left": [1, 96, 1.0, false],
+		},
+	},
+	# The wealthy one of the upper districts ([member Shooter.rich]). Left is the
+	# right side flipped. After a miss she is seen from the side.
+	&"shooter_rich": {
+		"path": "res://assets/enemies/shooter_rich/shooter_rich_", "view": FOUR, "head": 44,
+		"base": &"idle_down",
+		"stride": {
+			&"walk_down": SHOOTER_RICH_STRIDE, &"walk_up": SHOOTER_RICH_STRIDE,
+			&"walk_right": SHOOTER_RICH_SIDE_STRIDE,
+		},
+		"anims": {
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [8, 64, WALK_FPS, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"aim_down": [1, 96, 1.0, false],
+			&"aim_up": [1, 96, 1.0, false],
+			&"aim_right": [1, 96, 1.0, false],
+			&"shoot_down": [1, 96, 1.0, false],
+			&"shoot_up": [1, 96, 1.0, false],
+			&"shoot_right": [1, 96, 1.0, false],
+			&"shock_right": [1, 96, 1.0, false],
+			&"scold_right": [1, 96, 1.0, false],
+			&"huff_right": [1, 96, 1.0, false],
 		},
 	},
 	# His sides are posed anew by heavy_steps.py: with the stride, the planted foot
