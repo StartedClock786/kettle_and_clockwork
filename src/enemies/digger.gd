@@ -12,6 +12,19 @@ extends Enemy
 ## values are read from the live tuning every tick, so the F1 panel applies at
 ## once.
 
+## How long the rich one shows his shock after a hit, and how long before he
+## burrows he starts to sink. Pictures only: the timing in play is the same.
+const HIT_SHOW: float = 0.35
+const SINK_SHOW: float = 0.35
+
+## The Rich Digger of Gilded Heights, in top hat and monocle: for looks only.
+## Set by his patrol and by the Croquet Club's audition.
+@export var rich: bool = false:
+	set(value):
+		rich = value
+		if body_sprite != null:
+			body_sprite.set_art(art_id())
+
 var burrow: BurrowCycle
 
 ## Slice 4.5 (*Structurally Unsound*): true while he only follows and does not
@@ -19,6 +32,7 @@ var burrow: BurrowCycle
 var hold_burst: bool = false
 
 var _anim: float = 0.0
+var _hit_left: float = 0.0
 
 
 func _init() -> void:
@@ -47,6 +61,7 @@ func step(delta: float) -> void:
 		_to_target = target.global_position - global_position
 		in_reach = not hold_burst \
 				and _to_target.length() <= stats.surface_trigger_distance
+	_hit_left = maxf(_hit_left - delta, 0.0)
 	burrow.tick(delta, in_reach)
 
 	var motion := Vector2.ZERO
@@ -75,6 +90,7 @@ func receive_hit(hitbox: Hitbox) -> void:
 	if not is_targetable():
 		return
 	super.receive_hit(hitbox)
+	_hit_left = HIT_SHOW
 
 
 func _die() -> void:
@@ -99,21 +115,29 @@ func _on_strike_ended() -> void:
 
 
 func _on_burrowed() -> void:
+	_hit_left = 0.0
 	_hitbox.deactivate()
 
 
 func art_id() -> StringName:
-	return _own_art(Digger, &"digger")
+	return _own_art(Digger, &"digger_rich" if rich else &"digger")
 
 
 func _body_color() -> Color:
 	return Color(0.62, 0.45, 0.28)
 
 
-## The mound until he is up; the strike while it lasts.
+## The mound until he is up; the strike while it lasts. The rich one also tips
+## his hat before he bursts out, is shocked by a hit and sinks back offended.
 func _sprite_pose() -> StringName:
 	if burrow == null or not burrow.is_exposed():
+		if rich and burrow != null and burrow.state == BurrowCycle.State.TELEGRAPH:
+			return &"telegraph"
 		return &"mound"
+	if rich and _hit_left > 0.0:
+		return &"hit"
+	if rich and burrow.remaining() <= SINK_SHOW:
+		return &"sink"
 	return &"strike" if burrow.is_striking() else &"surfaced"
 
 

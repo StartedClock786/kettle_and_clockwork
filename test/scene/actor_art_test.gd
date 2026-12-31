@@ -228,6 +228,46 @@ func test_the_digger_shows_mound_strike_and_rest_in_every_direction() -> void:
 	assert_str(sprite.animation).is_equal("idle_up")
 
 
+func test_the_rich_digger_tips_his_hat_is_shocked_and_sinks_back() -> void:
+	ArtCatalog.reset()
+	var d: Digger = _enemy("digger") as Digger
+	var plain: Array = [d.stats, d.enemy_id]
+	d.rich = true
+	assert_str(d.body_sprite.art_id).is_equal("digger_rich")
+	assert_array([d.stats, d.enemy_id]).is_equal(plain)
+	d.update_sprite()
+	assert_str(d.body_sprite.animation).is_equal("mound")
+	d.burrow.tick(0.001, true)
+	d.update_sprite()
+	assert_str(d.body_sprite.animation).is_equal("telegraph")
+	d.burrow.tick(d.stats.telegraph_time + 0.001, true)
+	var hit: Hitbox = auto_free(Hitbox.new())
+	hit.damage = 1.0
+	hit.source_id = &"brute"
+	for dir: Array in [[Vector2.DOWN, "down", false], [Vector2.UP, "up", false],
+			[Vector2.LEFT, "right", true], [Vector2.RIGHT, "right", false]]:
+		d.facing = dir[0]
+		d._hit_left = 0.0
+		d.update_sprite()
+		assert_str(d.body_sprite.animation).starts_with("strike_")
+		d.receive_hit(hit)
+		d.update_sprite()
+		assert_str(d.body_sprite.animation).is_equal("hit_" + dir[1])
+		assert_bool(d.body_sprite.flip_h).is_equal(dir[2])
+	d.step(Digger.HIT_SHOW + 0.001)
+	d.facing = Vector2.LEFT
+	d.update_sprite()
+	assert_str(d.body_sprite.animation).is_equal("idle_left")
+	assert_bool(d.body_sprite.flip_h).is_false()
+	d.burrow.tick(d.burrow.remaining() - Digger.SINK_SHOW + 0.001, false)
+	d.update_sprite()
+	assert_str(d.body_sprite.animation).is_equal("sink_right")
+	assert_bool(d.body_sprite.flip_h).is_true()
+	d.burrow.tick(Digger.SINK_SHOW, false)
+	d.update_sprite()
+	assert_str(d.body_sprite.animation).is_equal("mound")
+
+
 func test_a_pending_digger_stays_upright_in_his_hole() -> void:
 	ArtCatalog.reset()
 	var d: Digger = _enemy("digger") as Digger

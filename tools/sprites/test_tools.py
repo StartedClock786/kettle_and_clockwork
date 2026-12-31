@@ -14,6 +14,7 @@ from PIL import Image
 import build_art
 import cat_art
 import cliff_art
+import digger_rich_steps
 import eel_lady_art
 import falls_art
 import funicular_art
@@ -231,6 +232,13 @@ class HeavySteps(unittest.TestCase):
         for name in heavy_steps.REPAIRS:
             with Image.open(heavy_steps.SOURCE / f"{name}.png") as there:
                 np.testing.assert_array_equal(heavy_steps.made(name), np.asarray(there), name)
+
+
+class DiggerRichSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name in digger_rich_steps.REPAIRS:
+            with Image.open(digger_rich_steps.SOURCE / f"{name}.png") as there:
+                np.testing.assert_array_equal(digger_rich_steps.made(name), np.asarray(there), name)
 
 
 class ShieldedSteps(unittest.TestCase):

@@ -4745,6 +4745,7 @@ closed = true
 
 [node name="Digger" parent="Encounters/GildedP1" instance=ExtResource("80")]
 position = Vector2(0, 0)
+rich = true
 
 [node name="GildedP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true

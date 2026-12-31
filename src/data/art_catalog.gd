@@ -210,6 +210,30 @@ const TABLE: Dictionary = {
 			&"strike_left": [1, 96, 1.0, false],
 		},
 	},
+	# In Gilded Heights. Only his hat shows while he digs; it tips before he bursts
+	# out. Hit and sinking back to the left are the right ones, flipped.
+	&"digger_rich": {
+		"path": "res://assets/enemies/digger_rich/digger_rich_", "view": FOUR, "head": 36,
+		"base": &"mound", "feet": 52,
+		"anims": {
+			&"mound": [6, 64, 9.0, true],
+			&"telegraph": [1, 64, 1.0, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"strike_down": [1, 96, 1.0, false],
+			&"strike_up": [1, 96, 1.0, false],
+			&"strike_right": [1, 96, 1.0, false],
+			&"strike_left": [1, 96, 1.0, false],
+			&"hit_down": [1, 64, 1.0, false],
+			&"hit_up": [1, 64, 1.0, false],
+			&"hit_right": [1, 64, 1.0, false],
+			&"sink_down": [1, 64, 1.0, false],
+			&"sink_up": [1, 64, 1.0, false],
+			&"sink_right": [1, 64, 1.0, false],
+		},
+	},
 	&"loot_runner": {
 		"path": "res://assets/enemies/loot_runner/loot_runner_", "view": FOUR, "head": 42,
 		"base": &"walk_down",
