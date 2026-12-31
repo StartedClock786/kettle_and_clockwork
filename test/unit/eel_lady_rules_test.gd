@@ -139,7 +139,7 @@ func test_the_save_keeps_everything_about_her() -> void:
 	data.set_flag(EelLady.NET_TOLD, true)
 	data.set_flag(EelLady.HOUSE_TOLD, true)
 	var r: SaveDecodeResult = SaveCodec.decode(SaveCodec.encode(data))
-	assert_int(r.file_version).is_equal(5)
+	assert_int(r.file_version).is_equal(6)
 	var her: EelLady = r.data.eel_lady
 	assert_array([her.stage, her.points, her.rests, her.bought, her.purchases, her.licence]) \
 		.is_equal([3, 4, 1, true, 1, true])
@@ -151,6 +151,7 @@ func test_the_save_keeps_everything_about_her() -> void:
 func test_old_saves_load_and_start_at_stage_1() -> void:
 	var v4: Dictionary = SaveCodec.to_dict(SaveFixture.full_save())
 	v4.erase("eel_lady")
+	v4.erase("mud_kid")
 	v4["version"] = 4
 	var texts: Array[String] = [JSON.stringify(v4)]
 	for path: String in ["res://test/fixtures/slice2_save_v1.json",
@@ -166,6 +167,7 @@ func test_old_saves_load_and_start_at_stage_1() -> void:
 	# Nothing else of a version 4 save changes.
 	var back: Dictionary = SaveCodec.to_dict(SaveCodec.decode(texts[0]).data)
 	back.erase("eel_lady")
+	back.erase("mud_kid")
 	back["version"] = 4
 	assert_dict(back).is_equal(v4)
 

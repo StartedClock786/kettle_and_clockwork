@@ -23,6 +23,8 @@ const PLAN: Dictionary = {
 	"eels_price": 2, "eels_heal": 0.1, "eel_licence_price": 3,
 	"eel_stage_points": 6, "eel_rest_points": 2, "eel_bought_points": 1,
 	"eel_licence_points": 2, "eel_min_rests": 2,
+	"mud_iou_price": 3, "mud_stage_points": 6, "mud_rest_points": 2,
+	"mud_glint_points": 1, "mud_iou_points": 2, "mud_min_rests": 2,
 	"gag_eel_price": 5, "gag_hat_price": 10, "gag_shoe_price": 15,
 	"gag_dent_price": 1, "gag_stamp_price": 10, "gag_wig_price": 15,
 	"build_1_price": 30, "build_2_price": 50,

@@ -159,9 +159,14 @@ func interact(player: Player) -> DialogueBox:
 	return super.interact(player)
 
 
-## What this keeper sells: his interior's goods, or nothing.
+## What this keeper sells: his interior's goods, or nothing. The Barber-Dentist has
+## only the mud kid's IOU, so he opens no shop unless it is there to be paid.
 func goods() -> Array[StringName]:
-	return BrassGoods.for_shop(_shop_id())
+	var out: Array[StringName] = BrassGoods.for_shop(_shop_id())
+	var gs: Node = _game_state()
+	if gs != null and not (gs.get(&"data") as SaveData).mud_kid.owes():
+		out.erase(BrassGoods.MUD_IOU)
+	return out
 
 
 ## Opens this keeper's shop on [param player]; null when he sells nothing.
