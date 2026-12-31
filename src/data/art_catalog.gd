@@ -1045,16 +1045,11 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 59, "base": &"idle", "height": 61, "feet": 59,
 		"anims": {&"idle": [1, 160, 1.0, true]},
 	},
-	# The drawbridge ([DrawbridgeArt]): one raised half, a gate post, the notice.
-	&"drawbridge_leaf": {
-		"path": "res://assets/props/drawbridge_leaf/drawbridge_leaf_",
-		"view": SIDE, "head": 86, "base": &"idle", "height": 88, "feet": 86,
-		"anims": {&"idle": [1, 44, 1.0, true]},
-	},
+	# The drawbridge ([DrawbridgeArt]): a tower with its wheel, the notice.
 	&"drawbridge_post": {
 		"path": "res://assets/props/drawbridge_post/drawbridge_post_",
-		"view": SIDE, "head": 70, "base": &"idle", "height": 72, "feet": 70,
-		"anims": {&"idle": [1, 60, 1.0, true]},
+		"view": SIDE, "head": 62, "base": &"idle", "height": 64, "feet": 62,
+		"anims": {&"idle": [1, 48, 1.0, true]},
 	},
 	&"drawbridge_notice": {
 		"path": "res://assets/props/drawbridge_notice/drawbridge_notice_",

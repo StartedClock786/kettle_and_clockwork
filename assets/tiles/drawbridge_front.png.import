@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dy271nupr5xlo"
-path="res://.godot/imported/drawbridge_leaf_idle.png-534448b06eee94cc5229e0850d4bda94.ctex"
+uid="uid://bt8kldbrv0bmo"
+path="res://.godot/imported/drawbridge_front.png-e19112abdae2642def1cf0ce1fce5096.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/drawbridge_leaf/drawbridge_leaf_idle.png"
-dest_files=["res://.godot/imported/drawbridge_leaf_idle.png-534448b06eee94cc5229e0850d4bda94.ctex"]
+source_file="res://assets/tiles/drawbridge_front.png"
+dest_files=["res://.godot/imported/drawbridge_front.png-e19112abdae2642def1cf0ce1fce5096.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
