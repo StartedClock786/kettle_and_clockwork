@@ -1,6 +1,6 @@
 class_name SaveMigration
 extends RefCounted
-## Brings an older save up to version 5 after [SaveCodec] has read it.
+## Brings an older save up to version 6 after [SaveCodec] has read it.
 ## Slice 4 plan section 4.12 and Slice 4.5 plan section 4.9. Nothing a player
 ## earned is lost.
 ##
@@ -23,6 +23,9 @@ extends RefCounted
 ## Version 4 (or older) to 5: nothing to do. The eel lady starts at stage 1
 ## (the codec's defaults).
 ##
+## Version 5 (or older) to 6: nothing to do. The mud kid starts at stage 1, however
+## far the eel lady is.
+##
 ## Pure logic (src/core).
 
 ## The quests of the three stand-in notaries (Slice 3), dropped on migration.
@@ -41,7 +44,7 @@ const V3_GUNSMITH_TIERS: Dictionary = {
 
 
 ## Migrates [param data], read from a file of [param file_version], in
-## place. A version 4 or 5 save is left as it is.
+## place. A version 4, 5 or 6 save is left as it is.
 static func migrate(data: SaveData, file_version: int) -> void:
 	if file_version < 3:
 		_to_v3(data)

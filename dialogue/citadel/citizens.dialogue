@@ -5,6 +5,20 @@
 # active hero, and that hero's answer. These lines set nothing and call nothing.
 
 ~ citadel_citizen_01
+# The mud kid's news (Mud Kid Plan section 3). All of it is a draft, open to veto.
+if mud_news("medicine")
+	Mudlark: Proper medicine this time. From the tooth man, up on the Row.
+	if mud_owes()
+		Mudlark: I only had to sign. It's a very long paper.
+	do set_flag("mud_medicine_told")
+	do set_flag("mud_tonic_told")
+if mud_news("tonic")
+	Mudlark: I bought Minnow medicine. With money.
+	Mudlark: Landlord says it's good roof.
+	do set_flag("mud_tonic_told")
+if mud_news("iou")
+	Mudlark: The tooth man gave me my paper back. He looked sad about it.
+	do set_flag("mud_iou_told")
 if boss_beaten()
 	Mudlark: Collector's gone? Mud's still taxed, mind. Just less.
 else
@@ -18,6 +32,16 @@ elif active_hero == "gunslinger"
 elif active_hero == "vampire"
 	Mudlark: You've got no reflection in the puddles. I checked twice.
 	Vampire: Then the puddles have taste.
+=> END
+
+~ citadel_citizen_01_glint
+# A glint is given to him (CitizenTalk): nothing is asked and nothing is paid.
+if mud_stage() >= 3
+	Mudlark: Brass! Minnow, look! She's waving at it.
+elif mud_stage() == 2
+	Mudlark: Brass! That's half a bottle of roof!
+else
+	Mudlark: That's brass. Real brass. I walked past that. Twice.
 => END
 
 ~ citadel_citizen_02

@@ -252,7 +252,8 @@ func test_a_citizen_says_its_after_boss_line_to_a_passing_player() -> void:
 	_beat_boss()
 	var c: Citizen = null
 	for node: Node in get_tree().get_nodes_in_group(&"citizens"):
-		if _region().is_ancestor_of(node):
+		# Not one whose day begins behind a door.
+		if _region().is_ancestor_of(node) and not (node as Citizen).is_indoors():
 			c = node as Citizen
 			break
 	var said: Array[String] = []

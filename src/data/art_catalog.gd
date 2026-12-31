@@ -530,6 +530,34 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 32, "base": &"idle", "height": 48, "feet": 44,
 		"anims": {&"idle": [1, 128, 1.0, true]},
 	},
+	# His sister in front of the boat ([Minnow]), and the small things that tell
+	# how the two are doing. All of it is seen from the front only.
+	&"minnow_sick": {
+		"path": "res://assets/people/minnow_sick/minnow_sick_", "view": SIDE, "head": 23,
+		"base": &"look", "shadow": Vector2(16.0, 5.0),
+		"anims": {
+			&"look": [1, 64, 1.0, true],
+			&"cough": [1, 64, 1.0, true],
+			&"droop": [1, 64, 1.0, true],
+			&"calm": [1, 64, 1.0, true],
+			&"wave_1": [1, 64, 1.0, true],
+			&"wave_2": [1, 64, 1.0, true],
+		},
+	},
+	&"mudlark_things": {
+		"path": "res://assets/props/mudlark_things/mudlark_things_",
+		"view": SIDE, "head": 15, "base": &"tonic", "height": 20, "feet": 18,
+		"anims": {
+			&"tonic": [1, 16, 1.0, true],
+			&"tonic_empty": [1, 16, 1.0, true],
+			&"medicine": [1, 16, 1.0, true],
+			&"medicine_half": [1, 16, 1.0, true],
+			&"iou": [1, 16, 1.0, true],
+			&"iou_rolled": [1, 16, 1.0, true],
+			&"spoon": [1, 16, 1.0, true],
+			&"soup": [1, 16, 1.0, true],
+		},
+	},
 	&"citizen_bargee": {
 		"path": "res://assets/people/citizen_bargee/citizen_bargee_", "view": FOUR, "head": 44,
 		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,

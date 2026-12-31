@@ -968,6 +968,31 @@ func raise_eel_lady() -> bool:
 	return true
 
 
+## Debug (F1 panel): the mud kid's next stage at once. Saves. False at the last
+## one that is built.
+func raise_mud_kid() -> bool:
+	if not data.mud_kid.raise_stage():
+		return false
+	save()
+	return true
+
+
+## The shining spot in the mud was dug up. Saves. False when none shines.
+func dig_glint() -> bool:
+	if not data.mud_kid.dig_up():
+		return false
+	save()
+	return true
+
+
+## The mud kid gets the glint. Saves. False when none is carried.
+func give_glint() -> bool:
+	if not data.mud_kid.give_glint():
+		return false
+	save()
+	return true
+
+
 ## The eel lady's citizen id.
 const EEL_LADY: StringName = &"citadel_citizen_03"
 
@@ -991,11 +1016,13 @@ func discover_campfire(campfire_id: StringName) -> bool:
 ## level 3 an empty tonic belt gets one. Soup and candle end (section 4.6).
 ## A rest in camp counts for every region: they have no Campfire of their own
 ## (user, 26 Dec 2026).
-## The eel lady gets on with her life in every rest, but not in the one after a
-## wipe ([param after_wipe]).
+## The eel lady and the mud kid get on with their lives in every rest, but not in
+## the one after a wipe ([param after_wipe]).
 func rest_at(campfire_id: StringName, region_id: StringName, after_wipe: bool = false) -> void:
 	if not after_wipe and data.eel_lady.rest(economy()):
 		trips.erase(EEL_LADY)  # a new stage begins with a new day
+	if not after_wipe:
+		data.mud_kid.rest(economy())
 	data.discover_campfire(campfire_id)
 	data.respawn_campfire = campfire_id
 	party_hp.clear()

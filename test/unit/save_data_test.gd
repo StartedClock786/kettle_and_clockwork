@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 func test_new_save_defaults() -> void:
 	var d := SaveData.new()
 	# Version 5 since the eel lady stages (save_v4_test.gd has version 4).
-	assert_int(d.version).is_equal(5)
+	assert_int(d.version).is_equal(6)
 	assert_int(d.wallet.shards).is_equal(0)
 	assert_int(d.wallet.cores).is_equal(0)
 	assert_array(d.upgrades_owned).is_empty()

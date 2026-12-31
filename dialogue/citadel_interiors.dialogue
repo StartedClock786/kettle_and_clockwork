@@ -192,6 +192,8 @@ elif active_hero == "gunslinger"
 elif active_hero == "vampire"
 	Vampire: Touch my teeth and you will be the collateral.
 	Barber-Dentist: ...Next customer!
+if mud_owes()
+	Barber-Dentist: Oh, and the mud boy's paper is in my drawer. Three brass. He signed every page. He read the ribbon.
 => END
 
 # --- Garrison Steps ---

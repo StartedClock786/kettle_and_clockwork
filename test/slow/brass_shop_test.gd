@@ -121,7 +121,7 @@ func _down(p: Player = null) -> void:
 func test_every_selling_keepers_talk_ends_and_then_opens_his_shop() -> void:
 	_start(1)
 	var runs: int = 0
-	for shop_id: StringName in BrassGoods.SHOPS[C]:
+	for shop_id: StringName in _always_open():
 		_go(shop_id)
 		var goods: Array[StringName] = BrassGoods.for_shop(shop_id)
 		for hero: StringName in HEROES:
@@ -150,6 +150,30 @@ func test_every_selling_keepers_talk_ends_and_then_opens_his_shop() -> void:
 	assert_int(runs).is_equal(12 * 3 * 2 * 2 * 2)
 
 
+## Every selling keeper but the Barber-Dentist, who has only the mud kid's IOU.
+func _always_open() -> Array:
+	return (BrassGoods.SHOPS[C] as Dictionary).keys().filter(
+		func(id: StringName) -> bool: return id != &"teeth_pulled")
+
+
+## Mud Kid Plan, part 2: his talk ends in the shop only while the IOU is open.
+func test_the_barber_dentist_opens_only_for_an_open_iou() -> void:
+	_start(100)
+	_go(&"teeth_pulled")
+	for hero: StringName in HEROES:
+		_p().change_party([hero])
+		for state: Array in [[2, false], [3, false], [3, true]]:
+			_gs.data.mud_kid.stage = state[0]
+			_gs.data.mud_kid.iou_paid = state[1]
+			var lines: Array[String] = await _talk(_keeper())
+			var open: bool = _gs.data.mud_kid.owes()
+			assert_bool(lines[-1].contains("mud boy's paper")).is_equal(open)
+			assert_bool(_p().modal is BrassShop).is_equal(open)
+			if open:
+				assert_array((_p().modal as BrassShop).row_ids()).is_equal([BrassGoods.MUD_IOU])
+				_p().modal.call(&"close")
+
+
 func _own_everything(on: bool) -> void:
 	for list: Array[StringName] in [_gs.data.health_certificates, _gs.data.purse_extensions,
 			_gs.data.soup_pots, _gs.data.gags_owned]:
@@ -163,7 +187,7 @@ func _own_everything(on: bool) -> void:
 
 func test_a_one_offs_sales_line_changes_once_it_is_bought() -> void:
 	_start()
-	for shop_id: StringName in BrassGoods.SHOPS[C]:
+	for shop_id: StringName in _always_open():
 		var good: StringName = BrassGoods.for_shop(shop_id)[0]
 		_go(shop_id)
 		_own_everything(false)
@@ -215,6 +239,7 @@ func test_the_press_that_ended_the_talk_never_buys() -> void:
 
 func test_the_panel_is_on_the_screen() -> void:
 	_start(100)
+	_gs.data.mud_kid.stage = MudKid.MEDICINE
 	for shop_id: StringName in BrassGoods.SHOPS[C]:
 		var shop: BrassShop = _shop(shop_id)
 		await get_tree().process_frame
@@ -471,7 +496,7 @@ func test_each_gag_is_bought_once_and_the_shelf_shows_exactly_those() -> void:
 	assert_dict(_shelf().items).is_empty()
 	var owned: Array[StringName] = []
 	var spent: int = 0
-	for shop_id: StringName in BrassGoods.SHOPS[C]:
+	for shop_id: StringName in _always_open():
 		var good: StringName = BrassGoods.for_shop(shop_id)[0]
 		if not GagItems.IDS.has(good):
 			continue

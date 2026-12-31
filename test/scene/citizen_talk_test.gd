@@ -169,7 +169,7 @@ func test_it_can_be_talked_to_from_wherever_the_prompt_shows() -> void:
 
 func test_everybody_says_another_line_to_each_hero() -> void:
 	var res: DialogueResource = load(CitizenTalk.DIALOGUE) as DialogueResource
-	var people: Array = res.titles.keys().filter(func(t: String) -> bool: return not t.ends_with(CitizenTalk.VISIT))
+	var people: Array = res.titles.keys().filter(func(t: String) -> bool: return not t.ends_with(CitizenTalk.VISIT) and not t.ends_with(CitizenTalk.GLINT))
 	assert_int(people.size()).is_equal(45)
 	var greetings: Dictionary = {}
 	for title: String in people:
@@ -204,6 +204,23 @@ func test_the_eel_ladys_customers_have_a_line_for_her_door() -> void:
 			var said: Array[DialogueLine] = await _run(res, title, DialogueContext.make(hero, SaveData.new()))
 			assert_int(said.size()).is_equal(1)
 			assert_str(said[0].text).is_equal(lines[title])
+
+
+## The mud kid thanks for a glint in his own way at each stage (Mud Kid Plan, part
+## 2), and tells his news before his usual lines.
+func test_the_mud_kids_lines() -> void:
+	var res: DialogueResource = load(CitizenTalk.DIALOGUE) as DialogueResource
+	var data := SaveData.new()
+	var thanks: Dictionary = {}
+	for stage: int in [1, 2, 3]:
+		data.mud_kid.stage = stage
+		var ctx := DialogueContext.make("brute", data)
+		var said: Array[DialogueLine] = await _run(res, "citadel_citizen_01" + CitizenTalk.GLINT, ctx)
+		assert_int(said.size()).is_equal(1)
+		thanks[said[0].text] = true
+		assert_int((await _run(res, "citadel_citizen_01", ctx)).size()).is_equal([3, 5, 5][stage - 1])
+		assert_int((await _run(res, "citadel_citizen_01", ctx)).size()).is_equal(3)
+	assert_int(thanks.size()).is_equal(3)
 
 
 func _run(res: DialogueResource, title: String, ctx: DialogueContext) -> Array[DialogueLine]:

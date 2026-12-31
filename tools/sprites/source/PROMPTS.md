@@ -640,7 +640,13 @@ Reference: `minnow.png`
 
 > The same small girl as in the reference, unchanged in every detail, same style and proportions, with her two crooked sandy plaits and the patched shirt that is far too big for her. Here she is ill, but not in pain: a little pale, with tired eyes and a red nose. Sprite sheet, exactly 2 rows of 3 full-body figures, 6 figures, all at the same scale, each at least 280 pixels tall, exact front view, always sitting on the ground in exactly the same place in every picture of a row. Row 1, sitting with her knees pulled up and her arms around them, no blanket: 1 looking at the viewer, tired and curious; 2 coughing, eyes squeezed shut, one fist in front of her mouth, shoulders pulled up; 3 just after the cough, head resting on her knees, eyes half open. Row 2, looking a little better and wrapped up to her chin in a thick, patched, faded blue blanket, only her head and bare toes showing: 4 sitting calmly with a small smile; 5 one arm out of the blanket, the hand raised beside her head, waving, a happy smile; 6 the same pose, the waving hand tilted to the other side. Pictures 5 and 6 are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between figures and rows. No other objects, no text, no ground shadow, no effects.
 
-She is painted larger than in `minnow.png`, so she needs a scale of her own. Not in the game yet.
+She is painted larger than in `minnow.png`, so she has a scale of her own. In the game: `Minnow`, in front of the boat.
+
+## mudlark_things.png
+
+Reference: `mudlark_sieve.png`, `minnow_sick.png`
+
+The prompt is in the project doc "Mud Kid Plan", section 7. The half-full blue bottle was painted without its label; `mudlark_art.py` takes it from the full one, and cuts the eight things apart (`mudlark_things`). In the game: in front of the boat (`MudlarkBoat`), and the tonic in his hand (`CitizenDig`).
 
 ## cache.png
 

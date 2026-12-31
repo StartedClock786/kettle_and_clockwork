@@ -53,6 +53,8 @@ var add_tonic_button: Button
 var own_gags_button: Button
 ## Eel Lady Plan.
 var raise_eel_lady_button: Button
+## Mud Kid Plan.
+var raise_mud_kid_button: Button
 ## Slice 4.5 chunk 4: until the shops sell them (chunk 5).
 var give_certificate_button: Button
 var eat_soup_button: Button
@@ -291,6 +293,13 @@ func eat_soup() -> bool:
 func raise_eel_lady() -> bool:
 	var gs: Node = _game_state()
 	return gs != null and bool(gs.raise_eel_lady())
+
+
+## Mud Kid Plan: his next stage at once. False at the last one built. It shows when
+## the region is loaded again.
+func raise_mud_kid() -> bool:
+	var gs: Node = _game_state()
+	return gs != null and bool(gs.raise_mud_kid())
 
 
 ## Slice 4.5: owns every gag item. Returns how many were new.
@@ -730,10 +739,11 @@ func _build() -> void:
 	give_certificate_button = _button("+1 Certificate of Health", func() -> void:
 		give_certificate())
 	raise_eel_lady_button = _button("Eel lady stage +1", func() -> void: raise_eel_lady())
+	raise_mud_kid_button = _button("Mud kid stage +1", func() -> void: raise_mud_kid())
 	eat_soup_button = _button("Eat Regulation Soup", func() -> void: eat_soup())
 	for b: Button in [add_coins_button, raise_stall_button, raise_campfire_button,
 			add_tonic_button, give_certificate_button, eat_soup_button, own_gags_button,
-			raise_eel_lady_button]:
+			raise_eel_lady_button, raise_mud_kid_button]:
 		list.add_child(b)
 	go_to_lab_button = _button("Go to Lab", go_to_lab)
 	list.add_child(go_to_lab_button)
