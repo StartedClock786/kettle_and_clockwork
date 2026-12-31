@@ -3710,6 +3710,403 @@
       }
     },
     {
+      "name": "bridge_keeper",
+      "folder": "people",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/bridge_keeper.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_down",
+              "idle_up"
+            ],
+            [
+              "idle_right",
+              "idle_left"
+            ]
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
+      "name": "miller",
+      "folder": "people",
+      "target_height": 42,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/miller.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "agnes",
+      "folder": "people",
+      "target_height": 44,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/agnes.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ]
+        },
+        {
+          "file": "source/agnes_idle.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "rest_down",
+              "judge_down",
+              "nod_down"
+            ],
+            [
+              "straighten_right",
+              "straighten_right",
+              "pleased_right"
+            ]
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_right": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_left": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "woolsworth",
+      "folder": "people",
+      "target_height": 28,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/woolsworth.png",
+          "ref": [
+            0,
+            0
+          ],
+          "align": true,
+          "remove_shadow": false,
+          "rows": [
+            "walk_down",
+            "walk_up",
+            "walk_right",
+            "walk_left"
+          ],
+          "cuts": [
+            [
+              288,
+              576
+            ],
+            [
+              288,
+              576
+            ],
+            [
+              288,
+              576
+            ],
+            [
+              288,
+              576
+            ]
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "walk_up": [
+          0,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "dossie",
+      "folder": "people",
+      "target_height": 43,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/dossie_roll.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "idle_down",
+              "walk_down",
+              "walk_down",
+              "walk_down"
+            ],
+            [
+              "idle_up",
+              "walk_up",
+              "walk_up",
+              "walk_up"
+            ],
+            [
+              "idle_right",
+              "walk_right",
+              "walk_right",
+              "walk_right"
+            ],
+            [
+              "idle_left",
+              "walk_left",
+              "walk_left",
+              "walk_left"
+            ]
+          ]
+        }
+      ],
+      "detail": 4,
+      "order": {
+        "walk_down": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "walk_up": [
+          1,
+          0,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "name": "dossie_truth",
+      "folder": "people",
+      "target_height": 43,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/dossie_truth.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            "idle_down",
+            "idle_up",
+            "idle_right",
+            "idle_left"
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
+      "name": "dossie_lies",
+      "folder": "people",
+      "target_height": 43,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/dossie_lies.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            "idle_down",
+            "idle_up",
+            "idle_right",
+            "idle_left"
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
       "name": "citadel_coach",
       "folder": "props",
       "target_height": 62,

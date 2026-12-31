@@ -25,6 +25,11 @@ extends Talkable
 ## She has no hurtbox and is on the [code]npcs[/code] layer: nothing can
 ## hurt her. Time is injected through [method tick].
 
+const ART: StringName = &"dossie"
+## How she stands once the tour is over: her flag black, or winking.
+const END_ART: Dictionary[StringName, StringName] = {
+	HeritageTour.TRUTH: &"dossie_truth", HeritageTour.LIES: &"dossie_lies",
+}
 ## Over her while she waits for the party to catch up.
 const WAITING_TEXT: String = "This way!"
 
@@ -43,6 +48,7 @@ var route: TourRoute = null
 var route_stop: int = -1
 ## A twin's spot in its interior (where it was placed).
 var home: Vector2 = Vector2.INF
+var _motion: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -55,8 +61,10 @@ func _ready() -> void:
 		dialogue_file = HeritageTour.DIALOGUE
 	start_title = "dossie"
 	draw_body = false
+	art_id = art()
 	super._ready()
 	add_to_group(&"tour_guides")
+	add_to_group(RiverArt.WALKERS)
 	home = global_position
 	if is_twin():
 		_set_shown(HeritageTour.current_stop(_data()) == stop)
@@ -87,25 +95,54 @@ func has_arrived() -> bool:
 
 ## One tick (every physics tick; tests call it).
 func tick(delta: float) -> void:
+	_motion = Vector2.ZERO
 	if is_twin():
 		_tick_twin(delta)
 	elif not is_talking():
 		_place_city(false)
 		if route != null:
+			var from: Vector2 = global_position
 			global_position = route.step(delta, nearest_player_distance(),
 				Tuning.quest_minigames.follow_speed, Tuning.quest_minigames.follow_wait_distance)
+			if delta > 0.0:
+				_motion = (global_position - from) / delta
+	art_id = art()
+	body_sprite.set_art(art_id)
 	queue_redraw()
+
+
+## Her picture now: after the tour, what the party chose shows on her.
+func art() -> StringName:
+	var data: SaveData = _data()
+	var end: StringName = END_ART.get(HeritageTour.choice(data), &"") if HeritageTour.is_done(data) else &""
+	return end if ArtCatalog.has_art(end) else ART
+
+
+func motion() -> Vector2:
+	return _motion
+
+
+## Waiting, she looks back for the party; at a stop and at her post she faces us.
+func resting_look() -> Vector2:
+	var p: Player = _nearest_player() if is_waiting() else null
+	return p.global_position - global_position if p != null else Vector2.DOWN
 
 
 ## The distance to the nearest player in this scene (INF with none).
 func nearest_player_distance() -> float:
-	var best: float = INF
+	var p: Player = _nearest_player()
+	return p.global_position.distance_to(global_position) if p != null else INF
+
+
+func _nearest_player() -> Player:
+	var best: Player = null
 	if not is_inside_tree():
 		return best
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
-		var p: Node2D = node as Node2D
-		if p != null:
-			best = minf(best, p.global_position.distance_to(global_position))
+		var p: Player = node as Player
+		if p != null and (best == null or p.global_position.distance_to(global_position)
+				< best.global_position.distance_to(global_position)):
+			best = p
 	return best
 
 
@@ -169,8 +206,11 @@ func _tick_twin(delta: float) -> void:
 				_set_talkable(false)
 				state = State.LEAVING
 		State.LEAVING:
+			var from: Vector2 = global_position
 			global_position = global_position.move_toward(exit_at,
 				Tuning.quest_minigames.follow_speed * delta)
+			if delta > 0.0:
+				_motion = (global_position - from) / delta
 			if global_position.is_equal_approx(exit_at):
 				_set_shown(false)
 				state = State.HIDDEN
@@ -205,10 +245,23 @@ func _draw() -> void:
 	if state == State.HIDDEN:
 		return
 	var data: SaveData = _data()
+	# "This way!" over her while she waits for the party (a "?" means a quest to
+	# give, [QuestMark]).
+	if not draw_picture_shadow():
+		_draw_placeholder(data)
+	if is_waiting():
+		draw_string(ThemeDB.fallback_font, Vector2(-40, -mark_height(52.0, 6.0)), WAITING_TEXT,
+			HORIZONTAL_ALIGNMENT_CENTER, 80, 12, Color(1, 1, 1))
+	if not is_twin() and HeritageTour.is_done(data) and HeritageTour.choice(data) == HeritageTour.TRUTH:
+		# The Citadel Atrocities Walk: a crowd of three.
+		for at: Vector2 in [Vector2(-40, 18), Vector2(0, 30), Vector2(40, 18)]:
+			draw_circle(at + Vector2(0, -10), 8.0, Color(0.5, 0.55, 0.45))
+			draw_rect(Rect2(at.x - 7, at.y - 24, 14, 5), Color(0.3, 0.32, 0.28))
+
+
+func _draw_placeholder(data: SaveData) -> void:
 	var brass := Color(0.82, 0.66, 0.3)
-	# Placeholder: a small brass automaton on a round base, a little flag on
-	# a stick held high; "This way!" over her while she waits for the party
-	# (a "?" means a quest to give, [QuestMark]).
+	# A small brass automaton on a round base, a little flag on a stick held high.
 	draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(11, 5)), Color(0, 0, 0, 0.3))
 	draw_rect(Rect2(-8, -24, 16, 24), brass)
 	draw_circle(Vector2(0, -30), 7.0, brass.lightened(0.15))
@@ -223,11 +276,3 @@ func _draw() -> void:
 		else Color(0.85, 0.15, 0.15)
 	draw_colored_polygon(PackedVector2Array([Vector2(12, -46), Vector2(24, -42), Vector2(12, -38)]),
 		flag)
-	if is_waiting():
-		draw_string(ThemeDB.fallback_font, Vector2(-40, -52), WAITING_TEXT, HORIZONTAL_ALIGNMENT_CENTER, 80, 12,
-			Color(1, 1, 1))
-	if not is_twin() and HeritageTour.is_done(data) and HeritageTour.choice(data) == HeritageTour.TRUTH:
-		# The Citadel Atrocities Walk: a crowd of three.
-		for at: Vector2 in [Vector2(-40, 18), Vector2(0, 30), Vector2(40, 18)]:
-			draw_circle(at + Vector2(0, -10), 8.0, Color(0.5, 0.55, 0.45))
-			draw_rect(Rect2(at.x - 7, at.y - 24, 14, 5), Color(0.3, 0.32, 0.28))

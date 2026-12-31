@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpqcdv343s5i7"
-path="res://.godot/imported/drawbridge_beam.png-555a2608194d6d017f74757c94d2f672.ctex"
+uid="uid://dfpyxgepymo1"
+path="res://.godot/imported/agnes_walk_up.png-217f1ae48ec41067e19700050ddaeceb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/drawbridge_beam.png"
-dest_files=["res://.godot/imported/drawbridge_beam.png-555a2608194d6d017f74757c94d2f672.ctex"]
+source_file="res://assets/people/agnes/agnes_walk_up.png"
+dest_files=["res://.godot/imported/agnes_walk_up.png-217f1ae48ec41067e19700050ddaeceb.ctex"]
 
 [params]
 
