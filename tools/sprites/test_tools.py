@@ -20,6 +20,7 @@ import falls_art
 import funicular_art
 import quay_art
 import ground_tiles
+import heavy_rich_steps
 import heavy_steps
 import house_kit
 import hero_poses
@@ -232,6 +233,13 @@ class HeavySteps(unittest.TestCase):
         for name in heavy_steps.REPAIRS:
             with Image.open(heavy_steps.SOURCE / f"{name}.png") as there:
                 np.testing.assert_array_equal(heavy_steps.made(name), np.asarray(there), name)
+
+
+class HeavyRichSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name in heavy_rich_steps.REPAIRS:
+            with Image.open(heavy_rich_steps.SOURCE / f"{name}.png") as there:
+                np.testing.assert_array_equal(heavy_rich_steps.made(name), np.asarray(there), name)
 
 
 class DiggerRichSteps(unittest.TestCase):

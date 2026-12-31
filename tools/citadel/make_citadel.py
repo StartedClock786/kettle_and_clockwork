@@ -1019,6 +1019,8 @@ ENEMY_SCENES = {
     "Sh": "res://scenes/shooter.tscn", "H": "res://scenes/heavy.tscn",
     "M": "res://scenes/garlic_censer_monk.tscn",
 }
+# Here a Heavy is the wealthy one (Heavy.rich): looks only.
+RICH_DISTRICTS = ("gilded_heights", "outer_ward")
 GARLIC_KIND = {"W": 1, "H": 1, "Sh": 2}   # GarlicRules.Kind: RING 1, BULLETS 2
 SPACING = 400          # member to member between groups, and to patrol paths
 STAIR_CLEAR = 400      # patrol paths from the Grand Stair and every landing
@@ -2821,7 +2823,7 @@ def write_combat(sc, E):
     runner = E(sc.res("Script", "res://src/economy/runner_spawner.gd"))
     scenes = {c: sc.res("PackedScene", path) for c, path in ENEMY_SCENES.items()}
 
-    def members(parent, origin, ms, on_stair=False, rich=False):
+    def members(parent, origin, ms, did, on_stair=False, rich=False):
         counts = {}
         for code, p in ms:
             base = code[1:] if code.startswith("g") else code
@@ -2833,6 +2835,8 @@ def write_combat(sc, E):
             props = [("position", vec((p[0] - origin[0], p[1] - origin[1])))]
             if code.startswith("g"):
                 props.append(("garlic", str(GARLIC_KIND[base])))
+            if base == "H" and did in RICH_DISTRICTS:
+                props.append(("rich", "true"))
             if base == "S":
                 props.append(("initial_facing", vec(facing_for(origin, on_stair))))
             if base == "D" and rich:
@@ -2858,9 +2862,9 @@ def write_combat(sc, E):
             for sid, sc_, ms, link in g.subs:
                 sc.node(sid, "Node2D", parent, [("position", vec((sc_[0] - g.centre[0], sc_[1] - g.centre[1]))),
                         ("script", sub), ("group_id", '&"%s"' % sid), ("wake_link", '&"%s"' % link)])
-                members(parent + "/" + sid, sc_, ms, on_stair=(sc_[0] == STAIR_X))
+                members(parent + "/" + sid, sc_, ms, g.did, on_stair=(sc_[0] == STAIR_X))
         else:
-            members(parent, g.centre, g.members, rich=(g.gid == RICH_DIGGER))
+            members(parent, g.centre, g.members, g.did, rich=(g.gid == RICH_DIGGER))
 
     sc.node("AuditPosts", "Node2D", ".", YSORT)
     for name, ch, p in AUDIT_POSTS:

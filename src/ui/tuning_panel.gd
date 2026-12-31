@@ -86,6 +86,8 @@ var buy_gunsmith_button: Button
 var spawn_shooter_button: Button
 ## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
 var spawn_heavy_button: Button
+## The same with the wealthy one ([member Heavy.rich]).
+var spawn_rich_heavy_button: Button
 ## Slice 3 chunk 5: drops an awake mixed garlic group next to player 1 (a
 ## ring Walker, a garlic Shooter and a Garlic-Censer Monk).
 var spawn_garlic_group_button: Button
@@ -557,6 +559,14 @@ func spawn_heavy() -> Heavy:
 	return _spawn_enemy(HEAVY_SCENE) as Heavy
 
 
+## Drops an awake wealthy Heavy ([member Heavy.rich]) there.
+func spawn_rich_heavy() -> Heavy:
+	var h: Heavy = spawn_heavy()
+	if h != null:
+		h.rich = true
+	return h
+
+
 ## Drops an awake mixed garlic group around [constant SPAWN_OFFSET] from the
 ## first player: a ring Walker, a garlic Shooter and a Garlic-Censer Monk
 ## (for feeling garlic with the Vampire, then with a starter). They count for
@@ -780,6 +790,8 @@ func _build() -> void:
 	list.add_child(spawn_shooter_button)
 	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())
 	list.add_child(spawn_heavy_button)
+	spawn_rich_heavy_button = _button("Spawn Rich Heavy", func() -> void: spawn_rich_heavy())
+	list.add_child(spawn_rich_heavy_button)
 	spawn_garlic_group_button = _button("Spawn Garlic Group", func() -> void:
 		spawn_garlic_group())
 	list.add_child(spawn_garlic_group_button)
