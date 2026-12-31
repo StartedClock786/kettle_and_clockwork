@@ -58,6 +58,10 @@ const VAMPIRE_SIDE_STRIDE: float = 102.0
 ## The Gunslinger's side walks. Longer than his feet are apart (60), or he would
 ## take more than 6 steps a second.
 const GUNSLINGER_STRIDE: float = 74.0
+## The female Shooter's walks. To the side it is ROUND in
+## tools/sprites/shooter_f_steps.py: with any other number her feet slide.
+const SHOOTER_F_STRIDE: float = 70.0
+const SHOOTER_F_SIDE_STRIDE: float = 50.0
 ## The Heavy: 2 * STEP / STANCE in heavy_steps.py, at the size he is drawn.
 const HEAVY_STRIDE: float = 51.0
 ## The Shielded's: how far his foot on the ground moves back in a round of his
@@ -211,6 +215,30 @@ const TABLE: Dictionary = {
 			&"strike_left": [1, 96, 1.0, false],
 		},
 	},
+	# In Gilded Heights. Only his hat shows while he digs; it tips before he bursts
+	# out. Hit and sinking back to the left are the right ones, flipped.
+	&"digger_rich": {
+		"path": "res://assets/enemies/digger_rich/digger_rich_", "view": FOUR, "head": 36,
+		"base": &"mound", "feet": 52,
+		"anims": {
+			&"mound": [6, 64, 9.0, true],
+			&"telegraph": [1, 64, 1.0, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"strike_down": [1, 96, 1.0, false],
+			&"strike_up": [1, 96, 1.0, false],
+			&"strike_right": [1, 96, 1.0, false],
+			&"strike_left": [1, 96, 1.0, false],
+			&"hit_down": [1, 64, 1.0, false],
+			&"hit_up": [1, 64, 1.0, false],
+			&"hit_right": [1, 64, 1.0, false],
+			&"sink_down": [1, 64, 1.0, false],
+			&"sink_up": [1, 64, 1.0, false],
+			&"sink_right": [1, 64, 1.0, false],
+		},
+	},
 	&"loot_runner": {
 		"path": "res://assets/enemies/loot_runner/loot_runner_", "view": FOUR, "head": 42,
 		"base": &"walk_down",
@@ -238,6 +266,33 @@ const TABLE: Dictionary = {
 			&"walk_up": [6, 64, 5.0, true],
 			&"walk_right": [6, 64, 5.0, true],
 			&"walk_left": [6, 64, 5.0, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"aim_down": [1, 96, 1.0, false],
+			&"aim_up": [1, 96, 1.0, false],
+			&"aim_right": [1, 96, 1.0, false],
+			&"aim_left": [1, 96, 1.0, false],
+			&"shoot_down": [1, 96, 1.0, false],
+			&"shoot_up": [1, 96, 1.0, false],
+			&"shoot_right": [1, 96, 1.0, false],
+			&"shoot_left": [1, 96, 1.0, false],
+		},
+	},
+	# The same soldier as a woman, for looks only ([member Shooter.female]).
+	&"shooter_f": {
+		"path": "res://assets/enemies/shooter_f/shooter_f_", "view": FOUR, "head": 44,
+		"base": &"idle_down",
+		"stride": {
+			&"walk_down": SHOOTER_F_STRIDE, &"walk_up": SHOOTER_F_STRIDE,
+			&"walk_right": SHOOTER_F_SIDE_STRIDE, &"walk_left": SHOOTER_F_SIDE_STRIDE,
+		},
+		"anims": {
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [8, 64, WALK_FPS, true],
+			&"walk_left": [8, 64, WALK_FPS, true],
 			&"idle_down": [1, 64, 1.0, true],
 			&"idle_up": [1, 64, 1.0, true],
 			&"idle_right": [1, 64, 1.0, true],

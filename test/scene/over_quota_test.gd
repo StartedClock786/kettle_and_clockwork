@@ -229,6 +229,7 @@ func test_each_pen_places_its_guards_as_quest_enemies_of_the_stage() -> void:
 		assert_int(guards.size()).is_equal(expect[kind][1])
 		for e: Enemy in guards:
 			assert_bool(e.quest_enemy).is_true()
+			assert_bool(e is Digger and (e as Digger).rich).is_equal(kind == OverQuota.MOLE)
 			assert_bool(e.counts_for_loot).is_false()
 			assert_str(String(e.quest_id)).is_equal(String(OverQuota.QUEST))
 			assert_int(e.quest_stage).is_equal(OverQuota.AUDITIONS_STAGE)

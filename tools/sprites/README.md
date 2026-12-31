@@ -45,6 +45,16 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   and wrapped arm on one side from the front, the right foot from the back, the far
   leg darker from the side. Reads `source/walker_f_walk_*_painted.png`. Run it
   **before** `build_art.py`, and only after changing it.
+- `shooter_steps.py`: the Shooter's walks: the far leg darker from the side, right is
+  left flipped, and the front flipped so that the musket is on the side it is on when
+  he stands and aims. Reads `source/shooter_walk_left_painted.png` and
+  `..._down_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `shooter_f_steps.py`: the female Shooter's walks. Right: her painted leg, cut into
+  thigh, shin and boot, posed anew in 8 pictures, so that a planted foot moves with
+  the ground (`ROUND` there = `SHOOTER_F_SIDE_STRIDE` in `ArtCatalog`); left is right
+  flipped. Front and back: one body for all pictures, so the musket stays on one side.
+  Reads `source/shooter_f_walk_<right|down|up>_painted.png`. Run it **before**
+  `build_art.py`, and only after changing it.
 - `heavy_steps.py`: the Heavy's walks: from the side one painted leg, cut into shin and
   boot and posed anew in 8 pictures under one body, right is left flipped; the right
   foot ahead in one picture from the back. Reads `source/heavy_walk_left_painted.png` and
@@ -54,10 +64,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   ground stands still with `SHIELDED_STRIDE` in `ArtCatalog`; from the back picture 3
   gets the other foot. Reads `source/shielded_walk_right_painted.png` and
   `..._up_painted.png`. Run it **before** `build_art.py`, and only after changing it.
-- `shooter_steps.py`: the Shooter's walks: the far leg darker from the side, right is
-  left flipped, and the front flipped so that the musket is on the side it is on when
-  he stands and aims. Reads `source/shooter_walk_left_painted.png` and
-  `..._down_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `digger_rich_steps.py`: the Rich Digger: the monocle on the right eye when he bursts
+  out to the right, and his top hat gliding along on the mound (6 pictures). Reads
+  `source/digger_rich_painted.png` and `source/digger.png`. Run it **before**
+  `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens', the Miller's and Agnes's second step where
   the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
@@ -119,7 +129,7 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   and the check that they are in nobody's way, is in `tools/citadel/make_citadel.py`.
 - `camp_art.py`: paints the camp's fire and the flat kettle pad that leads to camp.
 
-Chunk 3's enemies are all in, except the female Shooter. When another sheet arrives, add it to `sprites.json`
+Chunk 3's enemies are all in. When another sheet arrives, add it to `sprites.json`
 and its strips to `ArtCatalog`.
 
 A new animation or material also needs its line in `src/data/art_catalog.gd`. To

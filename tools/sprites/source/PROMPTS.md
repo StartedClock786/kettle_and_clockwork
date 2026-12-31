@@ -150,6 +150,18 @@ Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)
 
 Loose clods are separate pieces: the cleanup must keep them with their picture.
 
+## digger_rich_painted.png
+
+Reference: `digger.png`. `digger_rich_steps.py` makes `digger_rich.png` and `digger_rich_mound.png` from it (31 Dec 2026).
+
+> Same art style, outline, shading, level of detail and proportions as the reference image. A very rich cousin of the mole in the reference: the same kind of stocky, human-sized mole with a pink nose and tiny squinting eyes, but his dark brown fur is glossy and neatly combed, and he is spotless and snobbish. He wears a tall, shiny black silk top hat with a dark red band instead of the miner's helmet, a gold-rimmed monocle on the eye nearest to us with a thin gold chain to his waistcoat, a dark red silk cravat, a slate grey velvet waistcoat with gold buttons, and big polished golden digging claws strapped over both paws. No helmet, no lamp, no scarf. Sprite sheet, exactly 5 rows of 2 pictures, the same layout, views and poses as the reference, all at the same scale. The earth is fresh and brown, with torn pieces of neat, short green lawn and a few tiny white daisies on it. Row 1, no creature visible: a low mound of earth and lawn pushed up from below, only his top hat sitting upright on top of it; the same mound wider and higher, clods rolling off, the top hat lifted a little and tilted. Rows 2 to 5 show the mole in a hole with a ring of earth and lawn around him, all the same size. Row 2: front view, the monocle on the eye on the right side of the picture. Row 3: back view, no face and no monocle visible. Row 4: exact side view facing right. Row 5: exact side view facing left. In each of these rows: first waist-deep, claws lowered, nose in the air, looking down on everybody; then bursting up out of the hole, both golden claws swinging in the direction he is facing, hat and monocle firmly in place. The top hat is the same hat in the same size in all ten pictures and is never cut off. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No text, no ground shadow, no effects.
+
+## digger_rich_hit.png
+
+Reference: `digger_rich_painted.png`. He is painted larger here; `sprites.json` shows this sheet at 0.88 times the other's scale.
+
+> The same rich mole as in the reference, unchanged in every detail, same style, same size and same proportions: black silk top hat with a dark red band, gold-rimmed monocle on a thin gold chain, dark red silk cravat, slate grey velvet waistcoat, golden digging claws, in the same hole with the same ring of brown earth and green lawn around him. Sprite sheet, exactly 3 rows of 2 pictures, 6 pictures, all at the same scale. Row 1: exact front view. Row 2: exact back view, no face and no monocle visible. Row 3: exact side view facing right. In each row: first just hit, waist-deep in the hole, head jerked back, both claws thrown up in shock; then sinking back into the hole, only his head and shoulders still above the earth, one claw pulling his hat down firmly by the brim, deeply offended. In the first picture of rows 1 and 3 his eyes are wide open, his mouth is open in outrage, and the monocle has popped out of his eye and dangles in front of his waistcoat on its gold chain. In the second picture of rows 1 and 3 the monocle is back in his eye, the same eye as in the reference, and he glares. There is only one monocle in every picture. The top hat stays on his head, the same hat in the same size in all six pictures, and is never cut off. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No text, no ground shadow, no effects, no stars, no motion lines.
+
 ## loot_runner_stand.png
 
 Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept)
@@ -195,6 +207,54 @@ Reference: `shooter_attack.png`, `shooter_attack_b.png`
 > The same musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, walking straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. He carries the musket across his body with both hands, the same way in every frame, and it does not hide the feet. His long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
 
 Pictures 1 and 4 stand on both feet. No repair needed.
+
+## shooter_f_attack.png
+
+Reference: `shooter_attack.png`, `vampire_directions.png` (style only)
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A female Shooter of the same poor city militia, with the same uniform and the same musket as the man in the first reference, but clearly a different person: a thin, nervous woman in her thirties with a narrow face, freckles and a long, untidy auburn braid hanging down her back from under the tall battered slate grey cap. Dark red scarf, patched brown long coat with a brass number tag without readable digits, a powder pouch, and the long clumsy musket with a brass clockwork lock. Same height as the man. Practical clothes, no make-up. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Row 1: exact side view facing right. Row 2: exact side view facing left. In each row: frame 1 standing still, musket carried across the body with both hands; frame 2 feet planted, musket at the shoulder, aiming level in the direction she is facing; frame 3 the same pose just after firing, pushed back a little by the recoil. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. No muzzle flash, no bullet, no smoke.
+
+The female Shooter, for looks only. Standing, aiming and firing to the sides.
+
+## shooter_f_attack_b.png
+
+Reference: `shooter_f_attack.png`, `shooter_attack_b.png` (poses)
+
+> The same female musket soldier as in the first reference, unchanged in every detail, same style and proportions, in the poses of the second reference. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Row 1: exact front view. Row 2: exact back view, no face visible. In each row: frame 1 standing still, musket carried across the body with both hands; frame 2 aiming; frame 3 the same pose just after firing, shoulders pushed back. In row 1, frames 2 and 3, she aims the musket straight at the viewer and slightly down, strongly foreshortened, the round muzzle pointing at us in front of her chest, the barrel looking very short. In row 2, frames 2 and 3, she aims straight away from the viewer, the musket mostly hidden by her body, only the end of the barrel showing above her right shoulder. The musket never points to the left or right in frames 2 and 3. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects. No muzzle flash, no bullet, no smoke.
+
+The same to the front and back. As on the man's sheet, the musket points partly to the side.
+
+## shooter_f_walk_right_painted.png, shooter_f_walk_right.png, shooter_f_walk_left.png
+
+Reference: `shooter_f_attack.png`
+
+> The same female musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the right. Row 1, she stands on the near leg: 1 near leg under the body, far foot just lifted behind her; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the right, heel on the ground. Row 2, the legs are swapped, she stands on the far leg: 4 far leg under the body, near foot just lifted behind her; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the right, heel on the ground. Row 2 is not a copy of row 1. She carries the musket across her body with both hands, the same way in every frame, and it does not hide the feet. Her long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+The bottom row repeats the top one. `shooter_f_steps.py` cuts her leg into parts and poses it anew in 8 pictures, played 1 to 8, and flips them for the left side (proposed).
+
+## shooter_f_walk_left_painted.png
+
+Reference: `shooter_f_attack.png`
+
+> The same female musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the left. Row 1, she stands on the near leg: 1 near leg under the body, far foot just lifted behind her; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the left, heel on the ground. Row 2, the legs are swapped, she stands on the far leg: 4 far leg under the body, near foot just lifted behind her; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the left, heel on the ground. Row 2 is not a copy of row 1. She carries the musket across her body with both hands, the same way in every frame, and it does not hide the feet. Her long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Not used: left is the right side flipped.
+
+## shooter_f_walk_down_painted.png, shooter_f_walk_down.png
+
+Reference: `shooter_f_attack_b.png`
+
+> The same female musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised high toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised high toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. She carries the musket across her body with both hands, the same way in every frame, and it does not hide the feet. Her long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+In pictures 4 to 6 the musket points to the other side. `shooter_f_steps.py` gives every picture the body of picture 1.
+
+## shooter_f_walk_up_painted.png, shooter_f_walk_up.png
+
+Reference: `shooter_f_attack_b.png`
+
+> The same female musket soldier as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact back view, walking straight away from the viewer, no face visible. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the shoe visible; 3 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the shoe visible; 6 its foot set down ahead, higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. She carries the musket across her body with both hands, the same way in every frame, and it does not hide the feet. Her long coat is open at the front so both legs are visible. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+In pictures 1 to 3 the musket points to the other side and lies across her back. `shooter_f_steps.py` gives every picture the body of picture 4.
 
 ## heavy_attack.png
 
