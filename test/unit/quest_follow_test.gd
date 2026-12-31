@@ -123,7 +123,7 @@ func test_a_version_4_save_without_the_key_loads_and_follows_the_main_quest() ->
 	for id: StringName in [&"side_a", &"main_a", &"side_b"]:
 		_start(id)
 	var root: Dictionary = SaveCodec.to_dict(_data)
-	assert_int(root["version"]).is_equal(5)
+	assert_int(root["version"]).is_equal(6)
 	root.erase("quest_followed")
 	var loaded: SaveData = SaveCodec.from_dict(root)
 	assert_str(String(loaded.quest_followed)).is_empty()

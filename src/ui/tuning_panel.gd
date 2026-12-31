@@ -53,6 +53,8 @@ var add_tonic_button: Button
 var own_gags_button: Button
 ## Eel Lady Plan.
 var raise_eel_lady_button: Button
+## Mud Kid Plan.
+var raise_mud_kid_button: Button
 ## Slice 4.5 chunk 4: until the shops sell them (chunk 5).
 var give_certificate_button: Button
 var eat_soup_button: Button
@@ -86,6 +88,8 @@ var spawn_shooter_button: Button
 var spawn_rich_shooter_button: Button
 ## Slice 3 chunk 4: drops an awake Heavy next to player 1 (Lab testing).
 var spawn_heavy_button: Button
+## The same with the wealthy one ([member Heavy.rich]).
+var spawn_rich_heavy_button: Button
 ## Slice 3 chunk 5: drops an awake mixed garlic group next to player 1 (a
 ## ring Walker, a garlic Shooter and a Garlic-Censer Monk).
 var spawn_garlic_group_button: Button
@@ -293,6 +297,13 @@ func eat_soup() -> bool:
 func raise_eel_lady() -> bool:
 	var gs: Node = _game_state()
 	return gs != null and bool(gs.raise_eel_lady())
+
+
+## Mud Kid Plan: his next stage at once. False at the last one built. It shows when
+## the region is loaded again.
+func raise_mud_kid() -> bool:
+	var gs: Node = _game_state()
+	return gs != null and bool(gs.raise_mud_kid())
 
 
 ## Slice 4.5: owns every gag item. Returns how many were new.
@@ -558,6 +569,14 @@ func spawn_heavy() -> Heavy:
 	return _spawn_enemy(HEAVY_SCENE) as Heavy
 
 
+## Drops an awake wealthy Heavy ([member Heavy.rich]) there.
+func spawn_rich_heavy() -> Heavy:
+	var h: Heavy = spawn_heavy()
+	if h != null:
+		h.rich = true
+	return h
+
+
 ## Drops an awake mixed garlic group around [constant SPAWN_OFFSET] from the
 ## first player: a ring Walker, a garlic Shooter and a Garlic-Censer Monk
 ## (for feeling garlic with the Vampire, then with a starter). They count for
@@ -740,10 +759,11 @@ func _build() -> void:
 	give_certificate_button = _button("+1 Certificate of Health", func() -> void:
 		give_certificate())
 	raise_eel_lady_button = _button("Eel lady stage +1", func() -> void: raise_eel_lady())
+	raise_mud_kid_button = _button("Mud kid stage +1", func() -> void: raise_mud_kid())
 	eat_soup_button = _button("Eat Regulation Soup", func() -> void: eat_soup())
 	for b: Button in [add_coins_button, raise_stall_button, raise_campfire_button,
 			add_tonic_button, give_certificate_button, eat_soup_button, own_gags_button,
-			raise_eel_lady_button]:
+			raise_eel_lady_button, raise_mud_kid_button]:
 		list.add_child(b)
 	go_to_lab_button = _button("Go to Lab", go_to_lab)
 	list.add_child(go_to_lab_button)
@@ -782,6 +802,8 @@ func _build() -> void:
 	list.add_child(spawn_rich_shooter_button)
 	spawn_heavy_button = _button("Spawn Heavy", func() -> void: spawn_heavy())
 	list.add_child(spawn_heavy_button)
+	spawn_rich_heavy_button = _button("Spawn Rich Heavy", func() -> void: spawn_rich_heavy())
+	list.add_child(spawn_rich_heavy_button)
 	spawn_garlic_group_button = _button("Spawn Garlic Group", func() -> void:
 		spawn_garlic_group())
 	list.add_child(spawn_garlic_group_button)

@@ -14,6 +14,8 @@ extends RefCounted
 ## are clamped and unknown merchants, regions and items dropped.
 ## Version 5 (Eel Lady Plan) adds the eel lady's progress; an older save starts
 ## her at stage 1.
+## Version 6 (Mud Kid Plan) adds the mud kid's; an older save starts him at stage
+## 1, with a glint in the mud.
 ## Flags are an open dictionary: every flag with a true/false value is kept.
 ## Only two things refuse to load: text that is not a JSON object (CORRUPT)
 ## and a version newer than [constant SaveData.VERSION] (TOO_NEW).
@@ -85,6 +87,15 @@ static func to_dict(data: SaveData) -> Dictionary:
 			"bought": data.eel_lady.bought,
 			"purchases": data.eel_lady.purchases,
 			"licence": data.eel_lady.licence,
+		},
+		"mud_kid": {
+			"stage": data.mud_kid.stage,
+			"points": data.mud_kid.points,
+			"rests": data.mud_kid.rests,
+			"glint": int(data.mud_kid.glint),
+			"glint_spot": data.mud_kid.glint_spot,
+			"glints_given": data.mud_kid.glints_given,
+			"iou_paid": data.mud_kid.iou_paid,
 		},
 	}
 
@@ -174,6 +185,7 @@ static func _read(root: Dictionary) -> SaveData:
 	_read_slice4(data, root)
 	_read_slice4_5(data, root)
 	_read_eel_lady(data.eel_lady, _dict(root.get("eel_lady")))
+	_read_mud_kid(data.mud_kid, _dict(root.get("mud_kid")))
 	var followed: Variant = root.get("quest_followed")
 	if followed is String or followed is StringName:
 		data.quest_followed = StringName(followed)
@@ -255,6 +267,17 @@ static func _read_eel_lady(her: EelLady, d: Dictionary) -> void:
 	her.bought = _bool(d.get("bought"), false)
 	her.purchases = _count(d.get("purchases"), 0)
 	her.licence = _bool(d.get("licence"), false)
+
+
+## The version 6 key.
+static func _read_mud_kid(him: MudKid, d: Dictionary) -> void:
+	him.stage = clampi(_count(d.get("stage"), MudKid.FIRST), MudKid.FIRST, MudKid.LAST)
+	him.points = _count(d.get("points"), 0)
+	him.rests = _count(d.get("rests"), 0)
+	him.glint = mini(_count(d.get("glint"), 0), MudKid.Glint.GIVEN) as MudKid.Glint
+	him.glint_spot = _count(d.get("glint_spot"), 0)
+	him.glints_given = _count(d.get("glints_given"), 0)
+	him.iou_paid = him.has_medicine() and _bool(d.get("iou_paid"), false)
 
 
 ## The names of the list [param v] that are in [param known].

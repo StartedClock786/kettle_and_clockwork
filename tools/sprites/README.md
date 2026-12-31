@@ -65,6 +65,11 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   boot and posed anew in 8 pictures under one body, right is left flipped; the right
   foot ahead in one picture from the back. Reads `source/heavy_walk_left_painted.png` and
   `..._up_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `heavy_rich_steps.py`: the rich Heavy's walks, like the Heavy's: from the side one
+  painted leg posed anew in 8 pictures (`STRIDE` there, at the size he is drawn, is
+  `HEAVY_RICH_STRIDE` in `ArtCatalog`); front and back one body for all pictures, and
+  the right foot in picture 1. Reads `source/heavy_rich_walk_<right|down|up>_painted.png`.
+  Run it **before** `build_art.py`, and only after changing it.
 - `shielded_steps.py`: the Shielded's walks: from the side the painted leg is cut
   into trousers, shin and boot and posed anew in 8 pictures, so the foot on the
   ground stands still with `SHIELDED_STRIDE` in `ArtCatalog`; from the back picture 3

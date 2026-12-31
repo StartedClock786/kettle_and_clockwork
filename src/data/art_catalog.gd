@@ -62,6 +62,8 @@ const SHOOTER_RICH_STRIDE: float = 70.0
 const SHOOTER_RICH_SIDE_STRIDE: float = 50.0
 ## The Heavy: 2 * STEP / STANCE in heavy_steps.py, at the size he is drawn.
 const HEAVY_STRIDE: float = 51.0
+## The same for the rich one (STRIDE in heavy_rich_steps.py).
+const HEAVY_RICH_STRIDE: float = 48.0
 ## The Shielded's: how far his foot on the ground moves back in a round of his
 ## side walk (shielded_steps.py), so it stands still on the floor.
 const SHIELDED_STRIDE: float = 46.0
@@ -359,6 +361,31 @@ const TABLE: Dictionary = {
 			&"stagger_left": [1, 80, 1.0, false],
 		},
 	},
+	# The Heavy of the rich districts, for looks only ([member Heavy.rich]). Left is
+	# the right side flipped. Staggered, he is seen from the side from everywhere:
+	# his strongbox springs open, then he gathers up his coins.
+	&"heavy_rich": {
+		"path": "res://assets/enemies/heavy_rich/heavy_rich_", "view": FOUR, "head": 52,
+		"stride": HEAVY_RICH_STRIDE,
+		"base": &"walk_right", "height": 80, "feet": 70, "shadow": Vector2(34.0, 9.0),
+		"anims": {
+			&"walk_down": [6, 80, 6.0, true],
+			&"walk_up": [6, 80, 6.0, true],
+			&"walk_right": [8, 80, 7.0, true],
+			&"idle_down": [1, 80, 1.0, true],
+			&"idle_up": [1, 80, 1.0, true],
+			&"idle_right": [1, 80, 1.0, true],
+			&"windup_down": [1, 96, 1.0, false],
+			&"windup_up": [1, 96, 1.0, false],
+			&"windup_right": [1, 96, 1.0, false],
+			&"slam_down": [1, 96, 1.0, false],
+			&"slam_up": [1, 96, 1.0, false],
+			&"slam_right": [1, 96, 1.0, false],
+			&"stagger_down": [2, 96, 2.5, false],
+			&"stagger_up": [2, 96, 2.5, false],
+			&"stagger_right": [2, 96, 2.5, false],
+		},
+	},
 	# Left is the right side flipped.
 	&"shielded": {
 		"path": "res://assets/enemies/shielded/shielded_", "view": FOUR, "head": 44,
@@ -644,6 +671,34 @@ const TABLE: Dictionary = {
 		"path": "res://assets/props/mudlark_boat/mudlark_boat_",
 		"view": SIDE, "head": 32, "base": &"idle", "height": 48, "feet": 44,
 		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	# His sister in front of the boat ([Minnow]), and the small things that tell
+	# how the two are doing. All of it is seen from the front only.
+	&"minnow_sick": {
+		"path": "res://assets/people/minnow_sick/minnow_sick_", "view": SIDE, "head": 23,
+		"base": &"look", "shadow": Vector2(16.0, 5.0),
+		"anims": {
+			&"look": [1, 64, 1.0, true],
+			&"cough": [1, 64, 1.0, true],
+			&"droop": [1, 64, 1.0, true],
+			&"calm": [1, 64, 1.0, true],
+			&"wave_1": [1, 64, 1.0, true],
+			&"wave_2": [1, 64, 1.0, true],
+		},
+	},
+	&"mudlark_things": {
+		"path": "res://assets/props/mudlark_things/mudlark_things_",
+		"view": SIDE, "head": 15, "base": &"tonic", "height": 20, "feet": 18,
+		"anims": {
+			&"tonic": [1, 16, 1.0, true],
+			&"tonic_empty": [1, 16, 1.0, true],
+			&"medicine": [1, 16, 1.0, true],
+			&"medicine_half": [1, 16, 1.0, true],
+			&"iou": [1, 16, 1.0, true],
+			&"iou_rolled": [1, 16, 1.0, true],
+			&"spoon": [1, 16, 1.0, true],
+			&"soup": [1, 16, 1.0, true],
+		},
 	},
 	&"citizen_bargee": {
 		"path": "res://assets/people/citizen_bargee/citizen_bargee_", "view": FOUR, "head": 44,

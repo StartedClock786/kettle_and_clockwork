@@ -76,6 +76,17 @@ extends Resource
 ## Never a new stage in fewer rests than this.
 @export var eel_min_rests: int = 2
 
+@export_group("The mud kid")
+## His IOU at the barber-dentist's.
+@export var mud_iou_price: int = 3
+## The points he needs for his next stage, and what earns them ([MudKid]).
+@export var mud_stage_points: int = 6
+@export var mud_rest_points: int = 2
+@export var mud_glint_points: int = 1
+@export var mud_iou_points: int = 2
+## Never a new stage in fewer rests than this.
+@export var mud_min_rests: int = 2
+
 @export_group("Gag items")
 @export var gag_eel_price: int = 5
 @export var gag_hat_price: int = 10
@@ -162,6 +173,8 @@ func good_price(id: StringName) -> int:
 			return eels_price
 		BrassGoods.EEL_LICENCE:
 			return eel_licence_price
+		BrassGoods.MUD_IOU:
+			return mud_iou_price
 	return gag_price(id)
 
 
@@ -187,4 +200,6 @@ func good_effect(id: StringName) -> String:
 			return "Eaten on the spot: heals %d%% of max HP." % roundi(eels_heal * 100.0)
 		BrassGoods.EEL_LICENCE:
 			return "Hers, not yours. It does nothing for you."
+		BrassGoods.MUD_IOU:
+			return "His, not yours. It does nothing for you."
 	return "Does nothing. Stands on the shelf at camp."

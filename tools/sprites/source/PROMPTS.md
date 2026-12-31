@@ -818,7 +818,13 @@ Reference: `minnow.png`
 
 > The same small girl as in the reference, unchanged in every detail, same style and proportions, with her two crooked sandy plaits and the patched shirt that is far too big for her. Here she is ill, but not in pain: a little pale, with tired eyes and a red nose. Sprite sheet, exactly 2 rows of 3 full-body figures, 6 figures, all at the same scale, each at least 280 pixels tall, exact front view, always sitting on the ground in exactly the same place in every picture of a row. Row 1, sitting with her knees pulled up and her arms around them, no blanket: 1 looking at the viewer, tired and curious; 2 coughing, eyes squeezed shut, one fist in front of her mouth, shoulders pulled up; 3 just after the cough, head resting on her knees, eyes half open. Row 2, looking a little better and wrapped up to her chin in a thick, patched, faded blue blanket, only her head and bare toes showing: 4 sitting calmly with a small smile; 5 one arm out of the blanket, the hand raised beside her head, waving, a happy smile; 6 the same pose, the waving hand tilted to the other side. Pictures 5 and 6 are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between figures and rows. No other objects, no text, no ground shadow, no effects.
 
-She is painted larger than in `minnow.png`, so she needs a scale of her own. Not in the game yet.
+She is painted larger than in `minnow.png`, so she has a scale of her own. In the game: `Minnow`, in front of the boat.
+
+## mudlark_things.png
+
+Reference: `mudlark_sieve.png`, `minnow_sick.png`
+
+The prompt is in the project doc "Mud Kid Plan", section 7. The half-full blue bottle was painted without its label; `mudlark_art.py` takes it from the full one, and cuts the eight things apart (`mudlark_things`). In the game: in front of the boat (`MudlarkBoat`), and the tonic in his hand (`CitizenDig`).
 
 ## cache.png
 
@@ -911,3 +917,7 @@ Reference: `kit_signs.png`, `eel_seller_catch.png` (the wicker of the basket)
 > Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: single small details to place on counters, tables and posts, seen exactly from the front, only slightly from above, never turned to the side. A grid of 10 separate pieces, 5 columns and 2 rows, wide empty gaps between them. Row 1: one wide, shallow, empty wicker tray; one round brown loaf of bread; one fish sandwich, two thick slices of bread with a silver fish tail sticking out at one end; one sandwich completely wrapped in white cloth and tied with string; one small brass scale with two pans. Row 2: one small brass lantern with warm light in it, hanging from a short hook; one narrow wooden flower box with small red and white flowers; one tiny, elegant, empty round table; one porcelain teacup on a saucer; one low heap of loose straw. One single object in every cell. Bold, simple shapes, easy to recognise at a very small size. Light from the upper left. Transparent background. No people, no ground, no ground shadow, no glow around the lantern, no text.
 
 In the game so far: the lantern at the camp gate, the table and the teacup in the cave behind the falls.
+
+## heavy_rich_attack.png, heavy_rich_attack_b.png, heavy_rich_walk_right / down / up
+
+The rich Heavy, the Heirloom Knight of Gilded Heights and the Outer Ward. The prompts are in the project doc "Slice 5 Missing Art and Prompts", section "The Rich Heavy". The painted walks are `heavy_rich_walk_*_painted.png`; `heavy_rich_steps.py` repairs them. In `heavy_rich_attack_b.png` picture 4 was flipped by script. Not used: picture 6 of `heavy_rich_attack.png` (the strongbox has become a chest) and pictures 1 and 4 of `heavy_rich_attack_b.png`; from the front and back he stands on pictures of his walks.
