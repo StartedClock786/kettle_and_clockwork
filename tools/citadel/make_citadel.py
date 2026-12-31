@@ -1083,6 +1083,8 @@ PATROLS = [
     ("bakers_p1", "bakers_row", "Market Watch", [(6800, 6000), (9600, 6000)], False, ["W", "W"]),
     ("bureau_p1", "bureau_terrace", "Beadles", [(7000, 3700), (8800, 3700)], False, ["S", "W"]),
 ]
+# The patrol whose Digger wears a top hat and a monocle.
+RICH_DIGGER = "gilded_p1"
 # The Loot Runner's spawn points (doc 5.1 to 5.3). The Wharf's moved 120 px
 # north (the doc's y 7900 is on the sea wall).
 RUNNER_SPAWNS = [("SpawnWharf", (6900, 7780)), ("SpawnGarrison", (6400, 4100)),
@@ -2809,7 +2811,7 @@ def write_combat(sc, E):
     runner = E(sc.res("Script", "res://src/economy/runner_spawner.gd"))
     scenes = {c: sc.res("PackedScene", path) for c, path in ENEMY_SCENES.items()}
 
-    def members(parent, origin, ms, did, on_stair=False):
+    def members(parent, origin, ms, did, on_stair=False, rich=False):
         counts = {}
         for code, p in ms:
             base = code[1:] if code.startswith("g") else code
@@ -2825,6 +2827,8 @@ def write_combat(sc, E):
                 props.append(("rich", "true"))
             if base == "S":
                 props.append(("initial_facing", vec(facing_for(origin, on_stair))))
+            if base == "D" and rich:
+                props.append(("rich", "true"))
             sc.node(name, None, parent, props, instance=scenes[base])
 
     sc.node("Encounters", "Node2D", ".", [("y_sort_enabled", "true")])
@@ -2848,7 +2852,7 @@ def write_combat(sc, E):
                         ("script", sub), ("group_id", '&"%s"' % sid), ("wake_link", '&"%s"' % link)])
                 members(parent + "/" + sid, sc_, ms, g.did, on_stair=(sc_[0] == STAIR_X))
         else:
-            members(parent, g.centre, g.members, g.did)
+            members(parent, g.centre, g.members, g.did, rich=(g.gid == RICH_DIGGER))
 
     sc.node("AuditPosts", "Node2D", ".", YSORT)
     for name, ch, p in AUDIT_POSTS:

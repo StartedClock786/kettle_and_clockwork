@@ -249,6 +249,14 @@ func test_the_heavies_of_the_rich_districts_are_wealthy_also_after_a_reset() -> 
 		assert_int(rich).is_equal(3)
 
 
+func test_only_the_digger_on_the_manors_lawn_is_rich() -> void:
+	var rich: Array[String] = []
+	for d: Node in _citadel().find_children("Digger*", "CharacterBody2D", true, false):
+		if (d as Digger).rich:
+			rich.append(String(d.get_parent().name))
+	assert_array(rich).contains_exactly(["GildedP1"])
+
+
 func test_counted_enemies_are_the_docs_91_inside_80_to_100() -> void:
 	var r: Region = _shared
 	var n: int = 0

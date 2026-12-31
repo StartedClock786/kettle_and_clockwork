@@ -33,7 +33,7 @@ var last_stamp: WorldStamp = null
 var _spawners: Array[QuestEnemySpawner] = []
 
 
-## The guards of [param p_kind]: [scene path, offset from the pen].
+## The guards of [param p_kind]: [scene path, offset from the pen, properties].
 static func guards(p_kind: int) -> Array:
 	match p_kind:
 		OverQuota.SHEEP:
@@ -41,7 +41,7 @@ static func guards(p_kind: int) -> Array:
 		OverQuota.MULE:
 			return [[SENTRY, Vector2.ZERO]]
 		OverQuota.MOLE:
-			return [[DIGGER, Vector2.ZERO]]
+			return [[DIGGER, Vector2.ZERO, {"rich": true}]]
 	return []
 
 
@@ -111,6 +111,8 @@ func _place_guards() -> void:
 		s.quest_id = OverQuota.QUEST
 		s.stage = OverQuota.AUDITIONS_STAGE
 		s.position = g[1]
+		if g.size() > 2:
+			s.enemy_props = g[2]
 		add_child(s)
 		_spawners.append(s)
 		i += 1

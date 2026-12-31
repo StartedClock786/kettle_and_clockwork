@@ -69,6 +69,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   ground stands still with `SHIELDED_STRIDE` in `ArtCatalog`; from the back picture 3
   gets the other foot. Reads `source/shielded_walk_right_painted.png` and
   `..._up_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `digger_rich_steps.py`: the Rich Digger: the monocle on the right eye when he bursts
+  out to the right, and his top hat gliding along on the mound (6 pictures). Reads
+  `source/digger_rich_painted.png` and `source/digger.png`. Run it **before**
+  `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens' second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
   leg darker (so it is the far one) from the side. Reads

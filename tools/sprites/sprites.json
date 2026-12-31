@@ -963,6 +963,211 @@
       "detail": 4
     },
     {
+      "name": "digger_rich",
+      "folder": "enemies",
+      "target_height": 36,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 52,
+      "attack_anims": [
+        "strike_down",
+        "strike_up",
+        "strike_right",
+        "strike_left"
+      ],
+      "sheets": [
+        {
+          "file": "source/digger_rich_mound.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 0.6907,
+          "remove_shadow": false,
+          "rows": [
+            "mound"
+          ],
+          "anchor": [
+            [
+              [
+                207,
+                127
+              ],
+              [
+                623,
+                127
+              ],
+              [
+                1039,
+                127
+              ],
+              [
+                1455,
+                127
+              ],
+              [
+                1871,
+                127
+              ],
+              [
+                2287,
+                127
+              ]
+            ]
+          ]
+        },
+        {
+          "file": "source/digger_rich.png",
+          "ref": [
+            1,
+            0
+          ],
+          "ref_pose_factor": 1.0876,
+          "remove_shadow": false,
+          "rows": [
+            [
+              "x_mound",
+              "telegraph"
+            ],
+            [
+              "idle_down",
+              "strike_down"
+            ],
+            [
+              "idle_up",
+              "strike_up"
+            ],
+            [
+              "idle_right",
+              "strike_right"
+            ],
+            [
+              "idle_left",
+              "strike_left"
+            ]
+          ],
+          "anchor": [
+            [
+              [
+                207,
+                187
+              ],
+              [
+                623,
+                187
+              ]
+            ],
+            [
+              [
+                207,
+                447
+              ],
+              [
+                623,
+                447
+              ]
+            ],
+            [
+              [
+                207,
+                696
+              ],
+              [
+                623,
+                696
+              ]
+            ],
+            [
+              [
+                207,
+                947
+              ],
+              [
+                623,
+                947
+              ]
+            ],
+            [
+              [
+                207,
+                1196
+              ],
+              [
+                623,
+                1196
+              ]
+            ]
+          ]
+        },
+        {
+          "file": "source/digger_rich_hit.png",
+          "ref": [
+            1,
+            1
+          ],
+          "ref_pose_factor": 1.0614,
+          "remove_shadow": false,
+          "rows": [
+            [
+              "hit_down",
+              "sink_down"
+            ],
+            [
+              "hit_up",
+              "sink_up"
+            ],
+            [
+              "hit_right",
+              "sink_right"
+            ]
+          ],
+          "anchor": [
+            [
+              [
+                207,
+                365
+              ],
+              [
+                623,
+                365
+              ]
+            ],
+            [
+              [
+                207,
+                783
+              ],
+              [
+                623,
+                783
+              ]
+            ],
+            [
+              [
+                207,
+                1196
+              ],
+              [
+                623,
+                1196
+              ]
+            ]
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
       "name": "loot_runner",
       "folder": "enemies",
       "target_height": 42,
