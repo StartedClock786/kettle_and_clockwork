@@ -1585,6 +1585,457 @@
       "detail": 4
     },
     {
+      "name": "heavy_rich",
+      "folder": "enemies",
+      "target_height": 52,
+      "frame": [
+        80,
+        80
+      ],
+      "attack_frame": [
+        96,
+        80
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 70,
+      "attack_anims": [
+        "windup_down",
+        "windup_up",
+        "windup_right",
+        "slam_down",
+        "slam_up",
+        "slam_right",
+        "stagger_down",
+        "stagger_up",
+        "stagger_right"
+      ],
+      "sheets": [
+        {
+          "file": "source/heavy_rich_attack.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.157,
+          "remove_shadow": false,
+          "anchor": [
+            [
+              [
+                215
+              ],
+              [
+                642
+              ],
+              [
+                979
+              ]
+            ],
+            [
+              [
+                197,
+                809
+              ],
+              [
+                575,
+                802
+              ],
+              [
+                1050
+              ]
+            ]
+          ],
+          "rows": [
+            [
+              "idle_right",
+              "windup_right",
+              "slam_right"
+            ],
+            [
+              "stagger_right",
+              "stagger_right",
+              "x_s"
+            ]
+          ]
+        },
+        {
+          "file": "source/heavy_rich_attack.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.157,
+          "remove_shadow": false,
+          "anchor": [
+            [
+              [
+                215
+              ],
+              [
+                642
+              ],
+              [
+                979
+              ]
+            ],
+            [
+              [
+                197,
+                809
+              ],
+              [
+                575,
+                802
+              ],
+              [
+                1050
+              ]
+            ]
+          ],
+          "rows": [
+            [
+              "x_s",
+              "x_s",
+              "x_s"
+            ],
+            [
+              "stagger_down",
+              "stagger_down",
+              "x_s"
+            ]
+          ]
+        },
+        {
+          "file": "source/heavy_rich_attack.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.157,
+          "remove_shadow": false,
+          "anchor": [
+            [
+              [
+                215
+              ],
+              [
+                642
+              ],
+              [
+                979
+              ]
+            ],
+            [
+              [
+                197,
+                809
+              ],
+              [
+                575,
+                802
+              ],
+              [
+                1050
+              ]
+            ]
+          ],
+          "rows": [
+            [
+              "x_s",
+              "x_s",
+              "x_s"
+            ],
+            [
+              "stagger_up",
+              "stagger_up",
+              "x_s"
+            ]
+          ]
+        },
+        {
+          "file": "source/heavy_rich_attack_b.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.157,
+          "remove_shadow": false,
+          "anchor": [
+            [
+              [
+                215
+              ],
+              [
+                642
+              ],
+              [
+                1041,
+                399
+              ]
+            ],
+            [
+              [
+                215
+              ],
+              [
+                622
+              ],
+              [
+                1040
+              ]
+            ]
+          ],
+          "rows": [
+            [
+              "x_s",
+              "windup_down",
+              "slam_down"
+            ],
+            [
+              "x_s",
+              "windup_up",
+              "slam_up"
+            ]
+          ]
+        },
+        {
+          "file": "source/heavy_rich_walk_right.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.139,
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 403,
+          "anchor": [
+            [
+              [
+                215
+              ],
+              [
+                631
+              ],
+              [
+                1047
+              ],
+              [
+                1463
+              ]
+            ],
+            [
+              [
+                215
+              ],
+              [
+                631
+              ],
+              [
+                1047
+              ],
+              [
+                1463
+              ]
+            ]
+          ],
+          "rows": [
+            "walk_right",
+            "walk_right"
+          ]
+        },
+        {
+          "file": "source/heavy_rich_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.145,
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 404,
+          "anchor": [
+            [
+              [
+                210
+              ],
+              [
+                626
+              ],
+              [
+                1042
+              ]
+            ],
+            [
+              [
+                210
+              ],
+              [
+                626
+              ],
+              [
+                1042
+              ]
+            ]
+          ],
+          "rows": [
+            "walk_down",
+            "walk_down"
+          ]
+        },
+        {
+          "file": "source/heavy_rich_walk_down.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.145,
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 404,
+          "anchor": [
+            [
+              [
+                210
+              ],
+              [
+                626
+              ],
+              [
+                1042
+              ]
+            ],
+            [
+              [
+                210
+              ],
+              [
+                626
+              ],
+              [
+                1042
+              ]
+            ]
+          ],
+          "rows": [
+            [
+              "x_s",
+              "x_s",
+              "idle_down"
+            ],
+            [
+              "x_s",
+              "x_s",
+              "x_s"
+            ]
+          ]
+        },
+        {
+          "file": "source/heavy_rich_walk_up.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.133,
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 401,
+          "anchor": [
+            [
+              [
+                208.5
+              ],
+              [
+                624.5
+              ],
+              [
+                1040.5
+              ]
+            ],
+            [
+              [
+                208.5
+              ],
+              [
+                624.5
+              ],
+              [
+                1040.5
+              ]
+            ]
+          ],
+          "rows": [
+            "walk_up",
+            "walk_up"
+          ]
+        },
+        {
+          "file": "source/heavy_rich_walk_up_painted.png",
+          "ref": [
+            0,
+            0
+          ],
+          "ref_pose_factor": 1.139,
+          "remove_shadow": false,
+          "cell": [
+            416,
+            416
+          ],
+          "ground": 401,
+          "anchor": [
+            [
+              [
+                208.5
+              ],
+              [
+                624.5
+              ],
+              [
+                1040.5
+              ]
+            ],
+            [
+              [
+                208.5
+              ],
+              [
+                624.5
+              ],
+              [
+                1040.5
+              ]
+            ]
+          ],
+          "rows": [
+            [
+              "idle_up",
+              "x_s",
+              "x_s"
+            ],
+            [
+              "x_s",
+              "x_s",
+              "x_s"
+            ]
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
       "name": "shielded",
       "folder": "enemies",
       "target_height": 44,

@@ -234,6 +234,21 @@ func test_twelve_clusters_and_ten_patrols_as_the_area_doc_places_them() -> void:
 		assert_array(n).is_equal([3, 2])
 
 
+func test_the_heavies_of_the_rich_districts_are_wealthy_also_after_a_reset() -> void:
+	var r: Region = _citadel()
+	for again: bool in [false, true]:
+		var rich: int = 0
+		for c: EncounterCluster in r.clusters():
+			if again:
+				c.reset()
+			for e: Enemy in c.living_members():
+				if e is Heavy:
+					var upper: bool = GROUPS[c.cluster_id()][0] in [&"gilded_heights", &"outer_ward"]
+					assert_bool((e as Heavy).rich).override_failure_message(String(c.cluster_id())).is_equal(upper)
+					rich += int(upper)
+		assert_int(rich).is_equal(3)
+
+
 func test_counted_enemies_are_the_docs_91_inside_80_to_100() -> void:
 	var r: Region = _shared
 	var n: int = 0

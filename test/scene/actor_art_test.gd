@@ -75,6 +75,51 @@ func test_a_shooter_can_be_a_woman_for_looks_only() -> void:
 	assert_array([s.mark_height(24.0, 26.0), ArtCatalog.shadow(s.art_id()), s.stats, s.enemy_id]).is_equal(man)
 
 
+func test_a_heavy_can_be_rich_for_looks_only() -> void:
+	ArtCatalog.reset()
+	var h: Heavy = _enemy("heavy") as Heavy
+	var poor: Array = [h.mark_height(40.0, 24.0), ArtCatalog.shadow(h.art_id()), h.stats, h.enemy_id]
+	assert_str(h.art_id()).is_equal("heavy")
+	h.rich = true
+	assert_str(h.art_id()).is_equal("heavy_rich")
+	assert_str(h.body_sprite.art_id).is_equal("heavy_rich")
+	assert_bool(h.shows_art()).is_true()
+	assert_array([h.mark_height(40.0, 24.0), ArtCatalog.shadow(h.art_id()), h.stats, h.enemy_id]).is_equal(poor)
+
+
+func test_the_rich_heavy_gathers_his_coins_before_his_stagger_ends() -> void:
+	ArtCatalog.reset()
+	var h: Heavy = _enemy("heavy") as Heavy
+	h.rich = true
+	for to: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		h.facing = to
+		h.stagger()
+		h.update_sprite()
+		var s: ActorSprite = h.body_sprite
+		assert_str(s.animation).starts_with("stagger_")
+		assert_int(s.frame).is_equal(0)
+		var spill: float = 1.0 / s.sprite_frames.get_animation_speed(s.animation)
+		assert_float(spill).is_less(h.stats.stagger_time / 2.0)
+		assert_int(s.sprite_frames.get_frame_count(s.animation)).is_equal(2)
+		h.heavy.reset()
+		h.update_sprite()
+		assert_str(s.animation).starts_with("idle_")
+
+
+func test_the_rich_heavy_walks_and_stands_in_every_direction() -> void:
+	ArtCatalog.reset()
+	var s: ActorSprite = auto_free(ActorSprite.new())
+	s.set_art(&"heavy_rich")
+	for to: StringName in ActorSprite.DIRECTIONS:
+		# Left is the right side flipped.
+		var drawn: StringName = &"right" if to == &"left" else to
+		s.show_state(ActorSprite.DIRECTIONS[to], true)
+		assert_str(s.animation).is_equal("walk_%s" % drawn)
+		assert_bool(s.flip_h).is_equal(to == &"left")
+		s.show_state(ActorSprite.DIRECTIONS[to], false)
+		assert_str(s.animation).is_equal("idle_%s" % drawn)
+
+
 func test_the_glow_is_on_the_drawn_muskets_muzzle() -> void:
 	ArtCatalog.reset()
 	var s: Shooter = _enemy("shooter") as Shooter
@@ -302,6 +347,7 @@ func test_every_attack_pose_is_drawn_in_every_direction() -> void:
 	ArtCatalog.reset()
 	var s: ActorSprite = auto_free(ActorSprite.new())
 	for figure: Array in [[&"shooter", [&"aim", &"shoot"]], [&"heavy", [&"windup", &"slam", &"stagger"]],
+			[&"heavy_rich", [&"windup", &"slam", &"stagger"]],
 			[&"shielded", [&"windup", &"strike"]], [&"walker", [&"windup", &"strike"]],
 			[&"walker_f", [&"windup", &"strike"]], [&"shooter_f", [&"aim", &"shoot"]]]:
 		s.set_art(figure[0])

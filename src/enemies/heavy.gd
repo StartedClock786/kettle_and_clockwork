@@ -21,6 +21,13 @@ const STAGGER_TEXT: String = "STAGGER"
 const STAGGER_COLOR: Color = Color(0.75, 0.85, 1.0)
 const BODY_RADIUS: float = 16.0
 
+## Drawn as the Heirloom Knight, the wealthy Heavy of the upper districts: his
+## hammer is the family strongbox, and a stagger spills its coins. Looks only.
+@export var rich: bool = false:
+	set(value):
+		rich = value
+		if body_sprite != null:
+			body_sprite.set_art(art_id())
 var heavy: HeavyCycle
 
 var _drawn_heavy_state: int = -1
@@ -130,7 +137,7 @@ func _on_stagger_started(interrupted: bool) -> void:
 
 
 func art_id() -> StringName:
-	return _own_art(Heavy, &"heavy")
+	return _own_art(Heavy, &"heavy_rich" if rich else &"heavy")
 
 
 func _body_color() -> Color:
