@@ -29,10 +29,20 @@ BRACKET = ("kit_posts", 732, 461, 225, 227)
 POST = ("kit_parts", 463, 418, 83, 299)
 BEAM = ("kit_parts", 20, 155, 296, 71)
 LANTERN = ("kit_details", 86, 442, 97, 222)
-LEAF = ("drawbridge", 1071, 24, 159, 340)
-GATE_POST = ("drawbridge", 45, 398, 279, 340)
 IRON = ("drawbridge", 394, 547, 556, 43)
 NOTICE = ("drawbridge", 1058, 464, 190, 210)
+# The bridge's own blocks. The floor's and the front's are cut inside their
+# outlines, so that no dark line shows at a joint.
+TOWER = ("kit_bridge_posts", 61, 41, 328, 418)
+PIER = ("kit_bridge_posts", 481, 88, 382, 372)
+WHEEL = ("kit_bridge_posts", 955, 97, 331, 331)
+FLOORS = [("kit_bridge_deck", x, 74, 256, 260) for x in (42, 377, 711, 1046)]
+FRONTS = [("kit_bridge_deck", x, 517, 256, 80) for x in (42, 377, 711, 1046)]
+LANDING = ("kit_bridge_bank", 95, 54, 280, 455)
+RING = ("kit_bridge_posts", 122, 556, 206, 161)
+PAVING = ("kit_bridge_bank", 196, 60, 142, 440)
+HINGE = ("kit_bridge_bank", 633, 55, 78, 452)
+TRODDEN = ("kit_bridge_bank", 963, 50, 282, 464)
 HOIST = {"idle": ("wharf_travel", 490, 442, 270, 373), "open": ("wharf_travel", 906, 442, 270, 373)}
 STRAW = ("kit_goods", 326, 46, 212, 211)
 CRATE = ("kit_goods", 39, 40, 210, 218)
@@ -45,7 +55,7 @@ HULL = ("kit_boats", 364, 153, 281, 196)
 BOW_UP = 262 - 196
 # Frame width, height and ground line, in art px (ArtCatalog).
 SIGN_FRAME, MAP_FRAME, NOTICE_FRAME, GATE_FRAME = (64, 48, 46), (56, 52, 50), (32, 48, 46), (160, 61, 59)
-LEAF_FRAME, POST_FRAME, BOARD_FRAME, HOIST_FRAME = (44, 88, 86), (60, 72, 70), (48, 52, 50), (72, 96, 94)
+POST_FRAME, BOARD_FRAME, HOIST_FRAME = (48, 64, 62), (48, 52, 50), (72, 96, 94)
 CRATE_FRAME, BARGE_FRAME, SKIFF_FRAME = (44, 44, 42), (176, 72, 62), (64, 44, 36)
 # One turn of the chain's pattern (two gear wheels), and of the iron chain's.
 CHAIN_REPEAT = (6, 291)
@@ -139,12 +149,100 @@ def camp_gate():
     return out.put(piece(HANGING, 170), 0, high - 44 - 146).img
 
 
-def leaf():
-    return Picture(LEAF_FRAME).put(piece(LEAF, 152), 0).img
-
-
 def gate_post():
-    return Picture(POST_FRAME).put(piece(GATE_POST, 222), 0).img
+    """A tower with its wheel, which the chain runs over. It stands on [pier]."""
+    out = Picture(POST_FRAME).put(piece(TOWER, 164, 212), 0)
+    return out.put(piece(WHEEL, 84), 0, 130).img
+
+
+def _soft_sides(img, by, sides):
+    """[img] fading out over [by] px at its "l", "r", "t" or "b" side."""
+    a = np.array(img).astype(np.float32)
+    h, w = a.shape[:2]
+    x, y = np.arange(w)[None, :], np.arange(h)[:, None]
+    for side in sides:
+        far = {"l": x, "r": w - 1 - x, "t": y, "b": h - 1 - y}[side]
+        a[..., 3] *= np.clip(far / by, 0, 1)
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def _weathered(box, boards):
+    """The mended floor block with its new [boards] (from, to) darkened a little."""
+    a = np.array(piece(box, box[3], box[4])).astype(np.float32)
+    for x, to in boards:
+        a[:, x:to, :3] *= np.float32([0.60, 0.62, 0.66])
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def bridge_floor():
+    """The whole lowered floor, 1408 px: the joint in the middle, two and a
+    quarter blocks on each side."""
+    one, two, _, joint = [piece(b, b[3], b[4]) for b in FLOORS]
+    row = [two.crop((192, 0, 256, 260)), one, two, joint, two.transpose(Image.FLIP_LEFT_RIGHT),
+           _weathered(FLOORS[2], ((64, 95), (161, 192))), one.crop((0, 0, 64, 260))]
+    return _row(row, (20, 14, 12, 255))
+
+
+def bridge_front():
+    """The front side under it, with a ring for the chain in each half."""
+    one, _, ring, joint = [piece(b, b[3], b[4]) for b in FRONTS]
+    return _row([one.crop((192, 0, 256, 80)), one, ring, joint, ring, one, one.crop((0, 0, 64, 80))], (14, 10, 10, 255), 46)
+
+
+def _row(row, gap, down=None):
+    """Blocks side by side; what shows between them, and in the joint, is [gap], as
+    far [down] as they reach or as told (the water shows between the timbers)."""
+    out = Image.new("RGBA", (sum(b.width for b in row), row[0].height))
+    x = 0
+    for block in row:
+        out.paste(block, (x, 0))
+        x += block.width
+    a = np.array(out)
+    solid = a[..., 3] > 127
+    rows = np.arange(a.shape[0])[:, None]
+    ends = [int(np.median(one.argmax(0))) + 4 for one in (solid, solid[::-1])]
+    inside = (rows >= ends[0]) & (rows < (down or a.shape[0] - ends[1]))
+    back = Image.new("RGBA", out.size, gap)
+    back.putalpha(Image.fromarray((inside * np.uint8(255)) * np.ones(solid.shape, np.uint8)))
+    back.alpha_composite(out)
+    return back
+
+
+def _old_stone(img):
+    """The new stone, as dark and brown as the river and the mud round it."""
+    a = np.array(img).astype(np.float32)
+    a[..., :3] *= np.float32([0.76, 0.73, 0.66])
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def pier():
+    """A tower's stone pier in the river: paving on top, its wall going down into
+    the water."""
+    wide, top, tall = 206, 44, 150
+    out = Image.new("RGBA", (wide, top + tall))
+    # Paving laid on its side, squeezed as seen from the front.
+    paving = piece(PAVING, 142, light=0.92).rotate(90, expand=True).crop((60, 0, 380, 142))
+    out.paste(paving.resize((wide - 12, top + 6), Image.LANCZOS), (6, 0))
+    wall = piece(PIER, wide).crop((0, 0, wide, tall))
+    out.alpha_composite(wall, (0, top))
+    return _in_water(_old_stone(out), top + 98, 46, 21)
+
+
+def landing():
+    """The stone end of the way on the left bank, with the hinge at its edge."""
+    out = _soft_sides(_old_stone(piece(LANDING, 158, 256)), 40, "l")
+    a = np.array(out).astype(np.float32)
+    # Mud over its upper and lower edge, in a ragged line.
+    for n, rows in enumerate((np.arange(256), np.arange(256)[::-1])):
+        a[..., 3] *= np.clip((rows[:, None] - 5 - 16 * _noise(158, 8, 31 + n)[None, :]) / 7, 0, 1)
+    out = Image.fromarray(a.astype(np.uint8))
+    out.alpha_composite(piece(HINGE, 30, 256), (128, 0))
+    return out
+
+
+def trodden():
+    """The mud carried over the end of the stones."""
+    return _soft_sides(piece(TRODDEN, 150, 250), 22, "lrtb")
 
 
 def notice():
@@ -284,22 +382,24 @@ def repeating(box, cut, wide, along):
     return three.crop((0, high, wide, 2 * high))
 
 
-def tiles(planks):
-    """What repeats, for assets/tiles. [planks] is the quay's band of planks."""
-    boards = planks.rotate(90, expand=True).crop((0, 0, planks.height, planks.width))
+def tiles():
+    """What repeats, and the drawbridge's flat parts, for assets/tiles."""
     return {"tally_chain": repeating(CHAIN, CHAIN_REPEAT, 40, "y"),
             "iron_chain": repeating(IRON, IRON_REPEAT, 20, "x"),
-            "drawbridge_deck": boards, "drawbridge_beam": piece(BEAM, 176, 42)}
+            "drawbridge_deck": bridge_floor(), "drawbridge_front": bridge_front(),
+            "drawbridge_pier": pier(), "drawbridge_landing": landing(), "drawbridge_mud": trodden(),
+            "drawbridge_ring": piece(RING, 48)}
 
 
 def build(planks):
     """(name -> picture, name -> state -> picture) for assets/props."""
     pictures = {"map_post": map_post(), "notice_post": notice_post(), "camp_gate_arch": camp_gate(),
-                "drawbridge_leaf": leaf(), "drawbridge_post": gate_post(), "drawbridge_notice": notice()}
+                "drawbridge_post": gate_post(), "drawbridge_notice": notice()}
     pictures.update(boats(planks))
     return pictures, {"signpost": signposts(), "goods_hoist": hoist(), "hoist_crate": hoist_crate()}
 
 
 def sources():
     return ["source/%s.png" % n for n in ("kit_posts", "kit_parts", "kit_details", "kit_goods", "kit_boats",
-                                          "drawbridge", "wharf_travel")]
+                                          "drawbridge", "wharf_travel", "kit_bridge_posts", "kit_bridge_deck",
+                                          "kit_bridge_bank")]

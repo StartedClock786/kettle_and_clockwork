@@ -557,12 +557,18 @@ class Funicular(unittest.TestCase):
 
 class Quay(unittest.TestCase):
     def test_the_chains_repeat(self):
-        planks = Image.open(HERE.parents[1] / "assets" / "tiles" / "wharf.png").convert("RGBA").crop(quay_art.PLANKS)
         for name in ("tally_chain", "iron_chain"):
-            chain = np.asarray(quay_art.tiles(planks)[name]).astype(int)
+            chain = np.asarray(quay_art.tiles()[name]).astype(int)
             # The step from its last row to its first is no bigger than those inside it.
             steps = np.abs(np.diff(chain, axis=0)).mean((1, 2))
             self.assertLess(np.abs(chain[0] - chain[-1]).mean(), steps.max() * 1.3, name)
+
+    def test_the_drawbridges_floor_and_front_have_no_gaps_and_the_same_length(self):
+        tiles = quay_art.tiles()
+        for name, rows in (("drawbridge_deck", slice(20, 240)), ("drawbridge_front", slice(12, 44))):
+            alpha = np.asarray(tiles[name])[..., 3]
+            self.assertEqual(alpha.shape[1], 2 * 704, name)  # Drawbridge.size, 2 px to a world px
+            self.assertTrue((alpha[rows] > 200).all(), name)
 
     def test_the_crates_front_hides_only_its_lower_part(self):
         crate = quay_art.hoist_crate()

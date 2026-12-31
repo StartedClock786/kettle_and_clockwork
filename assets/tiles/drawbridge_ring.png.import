@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpqcdv343s5i7"
-path="res://.godot/imported/drawbridge_beam.png-555a2608194d6d017f74757c94d2f672.ctex"
+uid="uid://mxh7ag3q2xqq"
+path="res://.godot/imported/drawbridge_ring.png-758270c5ca0804d23913ae81ee6f9001.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/drawbridge_beam.png"
-dest_files=["res://.godot/imported/drawbridge_beam.png-555a2608194d6d017f74757c94d2f672.ctex"]
+source_file="res://assets/tiles/drawbridge_ring.png"
+dest_files=["res://.godot/imported/drawbridge_ring.png-758270c5ca0804d23913ae81ee6f9001.ctex"]
 
 [params]
 
