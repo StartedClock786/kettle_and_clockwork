@@ -64,6 +64,8 @@ const SHOOTER_F_STRIDE: float = 70.0
 const SHOOTER_F_SIDE_STRIDE: float = 50.0
 ## The Heavy: 2 * STEP / STANCE in heavy_steps.py, at the size he is drawn.
 const HEAVY_STRIDE: float = 51.0
+## The same for the rich one (STRIDE in heavy_rich_steps.py).
+const HEAVY_RICH_STRIDE: float = 48.0
 ## The Shielded's: how far his foot on the ground moves back in a round of his
 ## side walk (shielded_steps.py), so it stands still on the floor.
 const SHIELDED_STRIDE: float = 46.0
@@ -332,6 +334,31 @@ const TABLE: Dictionary = {
 			&"stagger_up": [1, 80, 1.0, false],
 			&"stagger_right": [1, 80, 1.0, false],
 			&"stagger_left": [1, 80, 1.0, false],
+		},
+	},
+	# The Heavy of the rich districts, for looks only ([member Heavy.rich]). Left is
+	# the right side flipped. Staggered, he is seen from the side from everywhere:
+	# his strongbox springs open, then he gathers up his coins.
+	&"heavy_rich": {
+		"path": "res://assets/enemies/heavy_rich/heavy_rich_", "view": FOUR, "head": 52,
+		"stride": HEAVY_RICH_STRIDE,
+		"base": &"walk_right", "height": 80, "feet": 70, "shadow": Vector2(34.0, 9.0),
+		"anims": {
+			&"walk_down": [6, 80, 6.0, true],
+			&"walk_up": [6, 80, 6.0, true],
+			&"walk_right": [8, 80, 7.0, true],
+			&"idle_down": [1, 80, 1.0, true],
+			&"idle_up": [1, 80, 1.0, true],
+			&"idle_right": [1, 80, 1.0, true],
+			&"windup_down": [1, 96, 1.0, false],
+			&"windup_up": [1, 96, 1.0, false],
+			&"windup_right": [1, 96, 1.0, false],
+			&"slam_down": [1, 96, 1.0, false],
+			&"slam_up": [1, 96, 1.0, false],
+			&"slam_right": [1, 96, 1.0, false],
+			&"stagger_down": [2, 96, 2.5, false],
+			&"stagger_up": [2, 96, 2.5, false],
+			&"stagger_right": [2, 96, 2.5, false],
 		},
 	},
 	# Left is the right side flipped.
