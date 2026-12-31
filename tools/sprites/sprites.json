@@ -3083,6 +3083,72 @@
       }
     },
     {
+      "name": "minnow_sick",
+      "folder": "people",
+      "target_height": 23,
+      "frame": [
+        64,
+        64
+      ],
+      "attack_frame": [
+        96,
+        64
+      ],
+      "fx_frame": [
+        16,
+        16
+      ],
+      "anchor_y": 60,
+      "attack_anims": [],
+      "sheets": [
+        {
+          "file": "source/minnow_sick.png",
+          "ref": [
+            0,
+            0
+          ],
+          "remove_shadow": false,
+          "rows": [
+            [
+              "look",
+              "cough",
+              "droop"
+            ],
+            [
+              "calm",
+              "wave_1",
+              "wave_2"
+            ]
+          ],
+          "anchor": [
+            [
+              [
+                209
+              ],
+              [
+                624
+              ],
+              [
+                1035
+              ]
+            ],
+            [
+              [
+                208
+              ],
+              [
+                625
+              ],
+              [
+                1041
+              ]
+            ]
+          ]
+        }
+      ],
+      "detail": 4
+    },
+    {
       "name": "citizen_bargee",
       "folder": "people",
       "target_height": 44,

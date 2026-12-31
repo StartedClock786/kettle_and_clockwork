@@ -807,7 +807,13 @@ BOAT_SOLID = (236, 34)
 BOAT_HOME = (BOAT[0], BOAT[1] + 11)
 # Beside his sieve, which leans against the hull (MudlarkBoat.SIEVE_AT).
 SIEVE_SPOT = (BOAT[0] + 34, BOAT[1] + 18)
+# His way to the Ledger and back passes in front of his sister, who sits left of
+# the opening from his stage 2 on (Minnow).
+PAST_MINNOW = BOAT[1] + 48
 DIG_SPOTS = [(2560, 6980), (2320, 7140), (1960, 7060)]
+# Where a bit of brass shines in the mud after a rest, in turn (MudGlint; the plan's
+# section 5): near his places, as safe as they are, but never on them.
+GLINT_SPOTS = [(2160, 6920), (2700, 7100), (1840, 6920), (2440, 7260), (2740, 6860), (2160, 7240)]
 # Where she stands at her rack (Eel Lady Plan, section 13), and the ways there:
 # stops of her round only while she has a net, put in behind her step and behind
 # her breather on the quay. RACK_INSTEAD are the corners they replace.
@@ -831,7 +837,8 @@ CITIZEN_ROUNDS = {
     # He fetches his sieve before he digs, and leaves it there before he sells.
     "citadel_citizen_01": [BOAT_HOME + (12, "", True), SIEVE_SPOT + (0.3, "right"), (BOAT[0], BOAT[1] + 40, 4, "down")]
                           + [spot + (0.5, "right") for spot in DIG_SPOTS]
-                          + [SIEVE_SPOT + (0.3, "right"), at_door("leaky_ledger", 8)],
+                          + [SIEVE_SPOT + (0.3, "right"), (SIEVE_SPOT[0], PAST_MINNOW, 0, ""), at_door("leaky_ledger", 8),
+                             (BOAT[0], PAST_MINNOW, 0, "")],
     # The dock clerk counts crates west and south of the Customs House.
     "citadel_citizen_02": [at_door("customs_house", 8), (3900, 7060, 3, "down"), (3640, 7060, 5, "left"), (3640, 7240, 4, "down"), (4200, 7240, 5, "right")],
     # The eel-monger: her shop, her step, the river, where she catches fish by
@@ -2721,6 +2728,11 @@ def write_citadel(lay):
     sc.node("MudlarkBoat", "Node2D", ".", [("position", vec(BOAT)),
             ("script", E(R("Script", "res://src/world/mudlark_boat.gd"))), ("art_id", '&"mudlark_boat"'),
             ("footprint", "Rect2(%d, %d, %d, %d)" % (-BOAT_SOLID[0] // 2, -BOAT_SOLID[1], *BOAT_SOLID))])
+
+    assert all(dig_ok(p) and all(math.dist(p, q) >= 90 for q in DIG_SPOTS + [BOAT]) for p in GLINT_SPOTS)
+    sc.node("MudGlint", "Area2D", ".", [("position", vec(GLINT_SPOTS[0])),
+            ("script", E(R("Script", "res://src/world/mud_glint.gd"))),
+            ("spots", "PackedVector2Array(%s)" % ", ".join("%d, %d" % p for p in GLINT_SPOTS))])
 
     sc.node("Doors", "Node2D", ".", YSORT)
     for iid, name, did, p in sorted(lay.doors, key=lambda d: (DISTRICT_IDS.index(d[2]), d[0])):
