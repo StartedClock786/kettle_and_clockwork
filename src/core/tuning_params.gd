@@ -576,6 +576,7 @@ static func _slice3_shooter() -> Array[TuningParam]:
 		TuningParam.enemy("shooter", "attack_interval", 0.1, 10.0, 0.1),
 		TuningParam.enemy("shooter", "bullet_speed", 10.0, 800.0, 10.0),
 		TuningParam.enemy("shooter", "bullet_range", 10.0, 1200.0, 10.0),
+		TuningParam.enemy("shooter", "miss_time", 0.0, 3.0, 0.1),
 		TuningParam.new("dash_bullet_mult", "dash_bullet_mult", 0.0, 1.0, 0.05),
 	]
 	for p: TuningParam in out:

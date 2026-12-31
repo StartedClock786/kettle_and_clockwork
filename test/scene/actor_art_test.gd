@@ -75,14 +75,55 @@ func test_a_shooter_can_be_a_woman_for_looks_only() -> void:
 	assert_array([s.mark_height(24.0, 26.0), ArtCatalog.shadow(s.art_id()), s.stats, s.enemy_id]).is_equal(man)
 
 
+func test_the_rich_shooter_has_her_own_art_and_the_shooters_stats() -> void:
+	ArtCatalog.reset()
+	var s: Shooter = _enemy("shooter") as Shooter
+	var poor: Array = [s.mark_height(24.0, 26.0), ArtCatalog.shadow(s.art_id()), s.stats, s.enemy_id]
+	s.rich = true
+	for woman: bool in [false, true]:
+		s.female = woman
+		assert_str(s.body_sprite.art_id).is_equal("shooter_rich")
+	assert_bool(s.shows_art()).is_true()
+	assert_array([s.mark_height(24.0, 26.0), ArtCatalog.shadow(s.art_id()), s.stats, s.enemy_id]).is_equal(poor)
+	for to: StringName in ActorSprite.DIRECTIONS:
+		# Left is the right side flipped.
+		var drawn: StringName = &"right" if to == &"left" else to
+		s.body_sprite.show_state(ActorSprite.DIRECTIONS[to], true)
+		assert_str(s.body_sprite.animation).is_equal("walk_%s" % drawn)
+		assert_bool(s.body_sprite.flip_h).is_equal(to == &"left")
+		s.body_sprite.show_state(ActorSprite.DIRECTIONS[to], false)
+		assert_str(s.body_sprite.animation).is_equal("idle_%s" % drawn)
+
+
+func test_the_rich_shooter_stares_scolds_and_is_offended_after_a_miss() -> void:
+	ArtCatalog.reset()
+	var s: Shooter = _enemy("shooter") as Shooter
+	s.rich = true
+	for to: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		s.facing = to
+		s._on_missed()
+		for pose: Array in [["shock", Shooter.STARE_SHARE], ["scold", Shooter.SCOLD_SHARE - Shooter.STARE_SHARE],
+				["huff", 1.0 - Shooter.SCOLD_SHARE]]:
+			s._step_blaming(0.001)
+			s.update_sprite()
+			assert_str(s.body_sprite.animation).is_equal("%s_right" % pose[0])
+			assert_bool(s.body_sprite.flip_h).is_equal(to == Vector2.LEFT)
+			s._step_blaming(pose[1] * s.stats.miss_time)
+		s.update_sprite()
+		assert_str(s.body_sprite.animation).is_equal("idle_right")
+
+
 func test_the_glow_is_on_the_drawn_muskets_muzzle() -> void:
 	ArtCatalog.reset()
 	var s: Shooter = _enemy("shooter") as Shooter
-	for woman: bool in [false, true]:
-		s.female = woman
+	for who: Array in [[false, false], [true, false], [true, true]]:
+		s.female = who[0]
+		s.rich = who[1]
 		for to: StringName in ActorSprite.DIRECTIONS:
 			assert_bool(s.body_sprite.show_pose(&"aim", ActorSprite.DIRECTIONS[to])).is_true()
 			var picture: Image = s.body_sprite.sprite_frames.get_frame_texture(s.body_sprite.animation, 0).get_image()
+			if s.body_sprite.flip_h:
+				picture.flip_x()
 			var px: float = ArtCatalog.draw_scale(s.art_id())
 			var at: Vector2i = Vector2i(s.muzzle() / px) + Vector2i(picture.get_width() / 2, ArtCatalog.feet(s.art_id()) * ArtCatalog.detail(s.art_id()))
 			var near: Image = picture.get_region(Rect2i(at - Vector2i(6, 6), Vector2i(12, 12)))
@@ -343,7 +384,8 @@ func test_every_attack_pose_is_drawn_in_every_direction() -> void:
 	var s: ActorSprite = auto_free(ActorSprite.new())
 	for figure: Array in [[&"shooter", [&"aim", &"shoot"]], [&"heavy", [&"windup", &"slam", &"stagger"]],
 			[&"shielded", [&"windup", &"strike"]], [&"walker", [&"windup", &"strike"]],
-			[&"walker_f", [&"windup", &"strike"]], [&"shooter_f", [&"aim", &"shoot"]]]:
+			[&"walker_f", [&"windup", &"strike"]], [&"shooter_f", [&"aim", &"shoot"]],
+			[&"shooter_rich", [&"aim", &"shoot"]]]:
 		s.set_art(figure[0])
 		for pose: StringName in figure[1]:
 			for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:

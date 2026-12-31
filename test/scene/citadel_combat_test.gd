@@ -242,6 +242,23 @@ func test_only_the_digger_on_the_manors_lawn_is_rich() -> void:
 	assert_array(rich).contains_exactly(["GildedP1"])
 
 
+func test_the_shooters_of_the_rich_districts_are_wealthy_also_after_a_reset() -> void:
+	var r: Region = _citadel()
+	for again: bool in [false, true]:
+		var rich: int = 0
+		var garlic: int = 0
+		for c: EncounterCluster in r.clusters():
+			if again:
+				c.reset()
+			for e: Enemy in c.living_members():
+				if e is Shooter:
+					var upper: bool = GROUPS[c.cluster_id()][0] in [&"gilded_heights", &"outer_ward"]
+					assert_bool((e as Shooter).rich).override_failure_message(String(c.cluster_id())).is_equal(upper)
+					rich += int(upper)
+					garlic += int(upper and e.garlic == GarlicRules.Kind.BULLETS)
+		assert_array([rich, garlic]).is_equal([10, 6])
+
+
 func test_counted_enemies_are_the_docs_91_inside_80_to_100() -> void:
 	var r: Region = _shared
 	var n: int = 0
