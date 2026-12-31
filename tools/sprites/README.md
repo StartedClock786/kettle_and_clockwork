@@ -58,6 +58,10 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   left flipped, and the front flipped so that the musket is on the side it is on when
   he stands and aims. Reads `source/shooter_walk_left_painted.png` and
   `..._down_painted.png`. Run it **before** `build_art.py`, and only after changing it.
+- `digger_rich_steps.py`: the Rich Digger: the monocle on the right eye when he bursts
+  out to the right, and his top hat gliding along on the mound (6 pictures). Reads
+  `source/digger_rich_painted.png` and `source/digger.png`. Run it **before**
+  `build_art.py`, and only after changing it.
 - `people_steps.py`: makes the citizens' second step where the generator repeated
   the first or turned the figure: mirrored legs from the front and back, the other
   leg darker (so it is the far one) from the side. Reads
