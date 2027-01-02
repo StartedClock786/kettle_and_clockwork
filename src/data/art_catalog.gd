@@ -642,6 +642,24 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 32, "base": &"idle", "height": 48, "feet": 44,
 		"anims": {&"idle": [1, 128, 1.0, true]},
 	},
+	# The small house in the boat's place, from his stage 4 on: free-standing, its foot on
+	# the ground line (tools/sprites/houses.json).
+	&"mud_kids_house_front": {
+		"path": "res://assets/props/mud_kids_house_front/mud_kids_house_front_",
+		"view": SIDE, "head": 80, "base": &"idle", "height": 80, "feet": 80,
+		"anims": {&"idle": [1, 80, 1.0, true]},
+	},
+	# His sister once she is well, on her walks ([MinnowOut]).
+	&"minnow": {
+		"path": "res://assets/people/minnow/minnow_", "view": FOUR, "head": 30,
+		"base": &"walk_down", "shadow": Vector2(13.0, 5.0), "stride": PEOPLE_STRIDE * 0.75,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
 	# His sister in front of the boat ([Minnow]), and the small things that tell
 	# how the two are doing. All of it is seen from the front only.
 	&"minnow_sick": {
@@ -762,7 +780,8 @@ const TABLE: Dictionary = {
 	&"eel_mongers_shack_front": {
 		"path": "res://assets/props/eel_mongers_shack_front/eel_mongers_shack_front_",
 		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
-		"anims": {&"idle": [1, 144, 1.0, true], &"mended": [1, 144, 1.0, true]},
+		"anims": {&"idle": [1, 144, 1.0, true], &"mended": [1, 144, 1.0, true],
+			&"nice": [1, 144, 1.0, true]},
 	},
 	&"knot_exactly_front": {
 		"path": "res://assets/props/knot_exactly_front/knot_exactly_front_",

@@ -11,12 +11,18 @@ extends ArtProp
 ## His IOU hangs on the hull until the player pays it; then it lies rolled up
 ## beside her.
 ##
+## From stage 4 on a small house stands in its place, on the same ground (part 3).
+## Nobody coughs there any more: Minnow walks the Wharf ([MinnowOut]).
+##
 ## How far the two are is read once, when the region is loaded, like [EelShack]:
 ## he moves up only in a rest, and the IOU is paid indoors. For looks only: nothing
 ## here gives anything or is saved.
 
 const GROUP: StringName = &"mudlark_boat"
 const SIEVE: StringName = &"sieve"
+const HOUSE: StringName = &"mud_kids_house_front"
+## Its solid ground: narrower than the boat's, as deep.
+const HOUSE_GROUND := Rect2(-74, -34, 148, 34)
 ## Where it stands, from the middle of the boat's ground line.
 const SIEVE_AT := Vector2(66, 5)
 ## A hero this close hears her.
@@ -80,6 +86,12 @@ var _bottle: ActorSprite = null
 
 
 func _ready() -> void:
+	var him: MudKid = _him()
+	if him != null and him.has_house():
+		stage = him.stage
+		art_id = HOUSE
+		footprint = HOUSE_GROUND
+		fades = true  # higher than the boat: a hero on the quay is behind it
 	super._ready()
 	add_to_group(GROUP)
 	y_sort_enabled = true  # a hero can stand between the boat and her
@@ -92,8 +104,7 @@ func _ready() -> void:
 	bubble = SpeechBubble.new()
 	add_child(bubble)
 	bubble.position = OPENING
-	var him: MudKid = _him()
-	if him != null and him.has_tonic():
+	if him != null and him.has_tonic() and not him.has_house():
 		_put_out(him)
 
 
@@ -144,6 +155,8 @@ func _physics_process(delta: float) -> void:
 
 
 func process_tick(delta: float) -> void:
+	if stage >= MudKid.JOB:
+		return
 	if minnow != null:
 		minnow.tick(delta)
 	if answer_in > 0.0:
@@ -182,6 +195,8 @@ func answer() -> String:
 			return ANSWER
 		MudKid.TONIC:
 			return ANSWER_TONIC
+	if stage >= MudKid.JOB:
+		return ""
 	var him: MudKid = _him()
 	return ANSWER_IOU if him != null and him.owes() else ""
 

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Mud Kid Plan part 2: the pure rules of [MudKid], his key in the save (version 6),
+## Mud Kid Plan parts 2 and 3: the pure rules of [MudKid], his key in the save (version 6),
 ## his IOU among the goods, and his news in the dialogue.
 
 const C: StringName = &"citadel"
@@ -21,7 +21,7 @@ func _rest(him: MudKid, helps: bool) -> void:
 func _reached(helps: bool) -> Array[int]:
 	var him := MudKid.new()
 	var out: Array[int] = []
-	for n: int in range(1, 12):
+	for n: int in range(1, 7 if not helps else 5):
 		var was: int = him.stage
 		_rest(him, helps)
 		if him.stage != was:
@@ -30,8 +30,7 @@ func _reached(helps: bool) -> Array[int]:
 	return out
 
 
-## Section 4's table: stage 4 at rest 9 alone and at rest 6 with help is 3 and 2
-## rests per stage.
+## 3 and 2 rests per stage. The rest of section 4's table: mud_kid_job_test.
 func test_three_rests_a_stage_alone_and_two_with_glints() -> void:
 	assert_array(_reached(false)).is_equal([3, 6])
 	assert_array(_reached(true)).is_equal([2, 4])
@@ -45,6 +44,11 @@ func test_never_a_stage_in_one_rest() -> void:
 	assert_bool(him.rest(e)).is_false()
 	assert_bool(him.rest(e)).is_true()
 	assert_int(him.stage).is_equal(3)
+	for next: int in [4, 5]:  # nor with the job
+		assert_bool(him.rest(e, true)).is_false()
+		assert_bool(him.rest(e, true)).is_true()
+		assert_int(him.stage).is_equal(next)
+	assert_bool(him.rest(e, true)).is_false()
 
 
 func test_a_glint_counts_once_a_rest() -> void:
@@ -92,7 +96,6 @@ func test_the_iou_is_there_from_stage_3_and_paid_once() -> void:
 		assert_bool(him.pay_iou(e)).is_false()
 		assert_bool(him.owes()).is_false()
 		him.raise_stage()
-	assert_bool(him.raise_stage()).is_false()
 	assert_bool(him.owes()).is_true()
 	assert_bool(him.was_helped()).is_false()
 	assert_bool(him.pay_iou(e)).is_true()
@@ -103,7 +106,7 @@ func test_the_iou_is_there_from_stage_3_and_paid_once() -> void:
 	assert_bool(him.was_helped()).is_true()
 
 
-## Until stage 4 is built he keeps no more than one stage's worth.
+## At the last stage he keeps no more than one stage's worth.
 func test_at_the_last_stage_points_are_held() -> void:
 	var him := MudKid.new()
 	for i: int in 20:
@@ -150,7 +153,7 @@ func test_a_version_5_save_starts_him_at_the_beginning_and_loses_nothing() -> vo
 func test_bad_values_are_clamped() -> void:
 	var him: MudKid = SaveCodec.decode(JSON.stringify({"version": 6, "mud_kid": {"stage": 9,
 		"points": -3, "rests": "x", "glint": 12, "iou_paid": 1}})).data.mud_kid
-	assert_array([him.stage, him.points, him.rests, him.glint, him.iou_paid]).is_equal([3, 0, 0, G.GIVEN, false])
+	assert_array([him.stage, him.points, him.rests, him.glint, him.iou_paid]).is_equal([5, 0, 0, G.GIVEN, false])
 	assert_int(SaveCodec.decode("{\"version\": 6, \"mud_kid\": 7}").data.mud_kid.stage).is_equal(1)
 	# Nobody can have paid what was never signed.
 	assert_bool(SaveCodec.decode("{\"version\": 6, \"mud_kid\": {\"stage\": 2, \"iou_paid\": true}}") \

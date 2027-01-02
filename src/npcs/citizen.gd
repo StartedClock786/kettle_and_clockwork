@@ -31,6 +31,11 @@ const BUBBLE_OFFSET := Vector2(0, -38)
 const DOOR_TIME: float = 0.3
 ## This close to the stop of its visit it is there.
 const VISIT_REACH: float = 48.0
+## Marks the stops at the eel lady's stall ([member RoundStop.only]): her customers
+## stop there too, by day, once the mud kid runs it.
+const QUEUE: StringName = &"queue"
+## The mud kid without his sieve: at work, and at home.
+const BARE: StringName = &"mudlark_bare"
 const ALARM_COLOR: Color = Color(1.0, 0.85, 0.2)
 
 @export var citizen_id: StringName = &""
@@ -72,8 +77,11 @@ var digging: CitizenDig = null
 ## The eel lady was known when the region was loaded: read once, so that nothing
 ## changes while somebody is watching.
 var _known: bool = false
-## She had a net then: it hangs on her rack ([NetRack]), and her round leads there.
-var _has_net: bool = false
+## What its stops may be marked with now ([member RoundStop.only]): whether she had a
+## net then ([NetRack]), where the mud kid spends the day, and [constant QUEUE].
+var _marks: Array[StringName] = []
+## Where the mud kid spends the day ([method MudKid.place]); empty for the others.
+var _place: StringName = &""
 ## Where its visit leads to; [constant Vector2.INF] while it makes none.
 var _visit_spot: Vector2 = Vector2.INF
 ## Where it looks at each stop of its round.
@@ -108,7 +116,7 @@ func _ready() -> void:
 	body_sprite.set_art(art())
 	_place_marks()
 	_watch_the_day()
-	_has_net = _read_net()
+	_read_marks()
 	setup()
 
 
@@ -129,6 +137,7 @@ func setup() -> void:
 	var visits: bool = makes_visits()
 	var visit_stop: int = -1
 	_visit_spot = Vector2.INF
+	var first: int = -1
 	for child: Node in get_children():
 		var marker: Marker2D = child as Marker2D
 		if marker == null:
@@ -137,7 +146,7 @@ func setup() -> void:
 		marker.top_level = true
 		marker.global_position = at
 		var stop: RoundStop = marker as RoundStop
-		if stop != null and stop.only != &"" and (stop.only == &"net") != _has_net:
+		if stop != null and stop.only != &"" and not _marks.has(stop.only):
 			continue
 		if stop != null and stop.visit:
 			if not visits:
@@ -151,6 +160,8 @@ func setup() -> void:
 		pauses.append(stop.pause if stop != null else -1.0)
 		shelters.append(stop != null and stop.indoors)
 		_looks.append(stop.look if stop != null else &"")
+		if stop != null and stop.starts:
+			first = points.size() - 1
 		if stop != null and stop.catches:
 			catch_stop = points.size() - 1
 		if stop != null and stop.rack:
@@ -162,6 +173,9 @@ func setup() -> void:
 	if catch_stop >= 0 and catching == null:
 		catching = CitizenCatch.create(self, catch_stop, rack_stops)
 		add_child(catching)
+	if dig_stops.is_empty() and digging != null:
+		digging.put_away()
+		digging = null
 	if not dig_stops.is_empty() and digging == null:
 		digging = CitizenDig.create(self, dig_stops, sieve_stops)
 		add_child(digging)
@@ -174,10 +188,15 @@ func setup() -> void:
 	brain.configure(Tuning.citizens)
 	# A round that starts behind a door starts out of sight. Every load of the
 	# region begins here, also when a hero has just left that house.
-	brain.start_at(global_position)
+	if first >= 0:
+		global_position = points[first]
+		brain.resume(first, true, pauses[first])
+	else:
+		brain.start_at(global_position)
 	if catching != null:
 		catching.resume()
 		catching.tell(brain)
+	body_sprite.set_art(art())  # the mud kid leaves his sieve at home on some days
 	modulate.a = 0.0 if is_indoors() else 1.0
 	_update_solid()
 	if talk != null:
@@ -185,23 +204,38 @@ func setup() -> void:
 
 
 ## Whether its round leads to the eel lady's shack now: by day, once she is
-## known.
+## known. The mud kid's leads to her stall, on the days he works there.
 func makes_visits() -> bool:
+	if _place != &"":
+		return _place == MudKid.STALL
 	if not _known or visit_district == &"":
 		return false
 	return Region.of(self).phase() == DayPhase.DAY
 
 
-## Beside the eel lady's door, waiting.
+## Beside the eel lady's door, waiting; the mud kid: behind the counter.
 func is_visiting() -> bool:
 	return _visit_spot.is_finite() and not is_scattering() \
 		and global_position.distance_to(_visit_spot) <= VISIT_REACH
 
 
-func _read_net() -> bool:
+func _read_marks() -> void:
 	var region: Region = Region.of(self)
-	return region != null and region.game_state != null \
-		and (region.game_state.get(&"data") as SaveData).eel_lady.has_net()
+	var data: SaveData = region.game_state.get(&"data") as SaveData \
+		if region != null and region.game_state != null else null
+	_marks = [&"net" if data != null and data.eel_lady.has_net() else &"no_net"]
+	_place = &""
+	var night: bool = region != null and DayPhase.is_night(region.phase())
+	if citizen_id == MudlarkBoat.BROTHER:
+		_place = MudKid.MUD if data == null else data.mud_kid.place(data.eel_lady.has_market(), night)
+		_marks.append(_place)
+	if data != null and not night and data.eel_lady.has_market() and data.mud_kid.stage >= MudKid.CHIEF:
+		_marks.append(QUEUE)
+
+
+## Where the mud kid spends the day; empty for everybody else.
+func place() -> StringName:
+	return _place
 
 
 func _watch_the_day() -> void:
@@ -219,6 +253,7 @@ func _watch_the_day() -> void:
 ## is left on the Wharf at night.
 func _on_phase_changed(_phase: StringName) -> void:
 	global_position = brain.waypoints[0]
+	_read_marks()
 	setup()
 
 
@@ -231,6 +266,8 @@ func art() -> StringName:
 	var plain: StringName = art_id if art_id != &"" else citizen_id
 	if digging != null:
 		return digging.art(plain)
+	if _place != &"" and _place != MudKid.MUD and ArtCatalog.shown(BARE):
+		return BARE
 	return catching.art(plain) if catching != null else plain
 
 

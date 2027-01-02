@@ -175,7 +175,7 @@ func test_old_saves_load_and_start_at_stage_1() -> void:
 func test_bad_values_are_clamped() -> void:
 	var her: EelLady = SaveCodec.decode(JSON.stringify({"version": 5,
 		"eel_lady": {"stage": 9, "points": -3, "rests": "x", "licence": 1}})).data.eel_lady
-	assert_array([her.stage, her.points, her.rests, her.licence]).is_equal([3, 0, 0, false])
+	assert_array([her.stage, her.points, her.rests, her.licence]).is_equal([5, 0, 0, false])
 	assert_int(SaveCodec.decode("{\"version\": 5, \"eel_lady\": 7}").data.eel_lady.stage).is_equal(1)
 
 

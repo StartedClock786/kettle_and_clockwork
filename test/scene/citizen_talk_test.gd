@@ -170,7 +170,7 @@ func test_it_can_be_talked_to_from_wherever_the_prompt_shows() -> void:
 func test_everybody_says_another_line_to_each_hero() -> void:
 	var res: DialogueResource = load(CitizenTalk.DIALOGUE) as DialogueResource
 	var people: Array = res.titles.keys().filter(func(t: String) -> bool: return not t.ends_with(CitizenTalk.VISIT) and not t.ends_with(CitizenTalk.GLINT))
-	assert_int(people.size()).is_equal(45)
+	assert_int(people.size()).is_equal(46)
 	var greetings: Dictionary = {}
 	for title: String in people:
 		var seen: Array[String] = []
@@ -187,18 +187,20 @@ func test_everybody_says_another_line_to_each_hero() -> void:
 					assert_array(seen).override_failure_message(what).not_contains([said[1].text])
 					seen.append(said[1].text)
 				greetings[said[0].text] = true
-	assert_int(greetings.size()).is_equal(90)
+	# Minnow's first words are the same before and after the Collector.
+	assert_int(greetings.size()).is_equal(91)
 
 
 ## Beside the eel lady's door the two customers say one line, the same to every
 ## hero (Eel Lady Plan, part 3).
 func test_the_eel_ladys_customers_have_a_line_for_her_door() -> void:
 	var res: DialogueResource = load(CitizenTalk.DIALOGUE) as DialogueResource
+	# The mud kid's, behind the stall's counter, has a test of its own.
+	var visits: Array = res.titles.keys().filter(func(t: String) -> bool: return t.ends_with(CitizenTalk.VISIT) and not t.begins_with("citadel_citizen_01"))
 	var lines: Dictionary = {
 		"citadel_citizen_10_visit": "It's a real queue. I'm in it. I could cry.",
 		"citadel_citizen_11_visit": "I came for eels. I have eels. I don't know what to do with my face."}
-	assert_array(res.titles.keys().filter(func(t: String) -> bool: return t.ends_with(CitizenTalk.VISIT))) \
-		.contains_exactly_in_any_order(lines.keys())
+	assert_array(visits).contains_exactly_in_any_order(lines.keys())
 	for title: String in lines:
 		for hero: String in HEROES:
 			var said: Array[DialogueLine] = await _run(res, title, DialogueContext.make(hero, SaveData.new()))
@@ -221,6 +223,31 @@ func test_the_mud_kids_lines() -> void:
 		assert_int((await _run(res, "citadel_citizen_01", ctx)).size()).is_equal([3, 5, 5][stage - 1])
 		assert_int((await _run(res, "citadel_citizen_01", ctx)).size()).is_equal(3)
 	assert_int(thanks.size()).is_equal(3)
+
+
+## At work (part 3): thanks of their own, his news once, the line the user chose for
+## stage 5 behind the counter, and who paid the IOU.
+func test_the_mud_kids_lines_at_work() -> void:
+	var res: DialogueResource = load(CitizenTalk.DIALOGUE) as DialogueResource
+	var stall: String = "citadel_citizen_01" + CitizenTalk.VISIT
+	var texts := func(title: String, data: SaveData) -> Array:
+		return (await _run(res, title, DialogueContext.make("brute", data))).map(func(l: DialogueLine) -> String: return l.text)
+	for paid: bool in [false, true]:
+		var data := SaveData.new()
+		data.eel_lady.stage = 4
+		data.mud_kid.stage = 3
+		assert_array(await texts.call(stall, data)).contains(["She asked if I can count. I can count eels."])
+		assert_array(await texts.call("citadel_citizen_01" + CitizenTalk.GLINT, data)).has_size(1)
+		data.mud_kid.iou_paid = paid
+		data.mud_kid.stage = 4
+		var said: Array = await texts.call(stall, data)
+		assert_bool(said.has("Paid it. All of it. I kept the paper.")).is_equal(not paid)
+		assert_bool(said.has("We've got a house. It's got a door. Minnow keeps opening it.")).is_true()
+		assert_array(await texts.call(stall, data)).has_size(3)
+		assert_array(await texts.call("citadel_citizen_01" + CitizenTalk.GLINT, data)) \
+			.is_equal(["Brass! I don't dig any more. I still look, though."])
+		data.mud_kid.stage = 5
+		assert_str((await texts.call(stall, data))[0]).is_equal("I'm in charge up here. She checks twice a day.")
 
 
 func _run(res: DialogueResource, title: String, ctx: DialogueContext) -> Array[DialogueLine]:

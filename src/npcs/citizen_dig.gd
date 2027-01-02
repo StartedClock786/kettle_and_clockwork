@@ -131,6 +131,16 @@ func startle() -> void:
 	rules.startle()
 
 
+## He digs no more today: his sieve leans at home, and nothing of this is left.
+func put_away() -> void:
+	rules.sieve_at = MudDig.Sieve.BOAT
+	rules.trip_done = false
+	_tell_boat()
+	_mud.queue_free()
+	_top.queue_free()
+	queue_free()
+
+
 func is_working() -> bool:
 	return rules.is_working()
 

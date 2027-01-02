@@ -14,16 +14,22 @@ extends RefCounted
 ## before it still count, and stay sold out, until the next real rest.
 
 const FIRST: int = 1
-const LAST: int = 3
+const LAST: int = 5
 ## The stage at which she fishes with a net.
 const NET: int = 2
 ## The stage at which her house is mended and customers come down from Baker's
 ## Row.
 const KNOWN: int = 3
+## The stage at which the mud kid sells her fish at a stall on Baker's Row, by day.
+const MARKET: int = 4
+## The stage at which her house is properly nice.
+const BOSS: int = 5
 
 ## Flags, raised by her dialogue: this news has been told.
 const NET_TOLD: StringName = &"eel_net_told"
 const HOUSE_TOLD: StringName = &"eel_house_told"
+const MARKET_TOLD: StringName = &"eel_market_told"
+const BOSS_TOLD: StringName = &"eel_boss_told"
 const LICENCE_TOLD: StringName = &"eel_licence_told"
 
 var stage: int = FIRST
@@ -45,6 +51,15 @@ func has_net() -> bool:
 ## Her roof is mended and her eels are known up on Baker's Row.
 func is_known() -> bool:
 	return stage >= KNOWN
+
+
+## Her stall on Baker's Row is there.
+func has_market() -> bool:
+	return stage >= MARKET
+
+
+func is_boss() -> bool:
+	return stage >= BOSS
 
 
 ## The player had a hand in it.
