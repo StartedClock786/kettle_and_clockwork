@@ -630,6 +630,14 @@ Reference: `kit_signs.png`, `kit_parts.png`
 
 In the game: all 8 pieces. The hanging board and the barrier bar at the funicular's closed lower station; the rest, and the board again, in the signs, the camp gate and the Tally's chains (`quay_art.py`).
 
+## kit_track_end.png
+
+Reference: `wharf_travel_2.png`, `kit_parts.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: one low, heavy railway buffer stop that stands across the end of a track and stops a funicular car, shown in two views side by side. Both are seen exactly straight on, only slightly from above, so that a narrow strip of the top is visible. No perspective and not turned: the left and right side faces are never visible, all posts are exactly vertical, all beams are exactly horizontal, and both pictures are symmetrical. The buffer stop: one thick horizontal beam of dark timber, painted dark red and worn, with brass bands at both ends, bolted to two short, thick, dark timber posts with iron plates and big bolts, standing on one long, low sill of slate grey stone blocks with a straight lower edge. Low and wide: about two and a half times as wide as it is tall. Picture 1, the back, the side away from the car: the plain back of the beam with a row of iron bolts, and behind each post a short, thick timber support coming straight toward the viewer, ending in an iron shoe on the stone sill. No buffers visible. Picture 2, the front, the side that faces the car: two large round iron buffers with brass rims on short thick springs, fixed to the beam, one on the left and one on the right, as far apart as the two round buffers of the car in the first reference. Both pictures show the same object, exactly the same size, standing on the same line. Light from the upper left. Transparent background, wide empty gap between the pictures, not touching each other or running off the image. No car, no rails, no sleepers, no lamp, no sign, no people, no readable text, no ground, no ground shadow.
+
+In the game: both (`funicular_art.py`). The painted original is `kit_track_end_painted.png`; Claude took away its stone base and slanted supports, shortened its legs and made the red beam brown, a version the user chose (31 Dec 2026).
+
 ## wharf_kit.png, wharf_props.png, wharf_water.png
 
 The user's own sheets: building and quay pieces, props, water. Prompts not

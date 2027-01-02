@@ -132,7 +132,8 @@ in the configs and in `ArtCatalog` is in art px (1 art px = 2 world px).
   with their stairs, and the rocks on its brink. `src/world/cliff_face.gd` lays the
   stretches; `make_citadel.py` (`raise_cliff`, `CLIFF_GATES`) decides what is solid.
 - `funicular_art.py`: the Grand Funicular's car, trestle (shortened to one storey),
-  station, track and the barrier of its closed lower station.
+  station, track, the stop block at both ends of it and the barrier of its closed
+  lower station.
   `src/world/funicular_art.gd` lays the track along the shortcut's path.
 - `quay_art.py`: the signs, the camp gate's arch, the Tally's chain, the drawbridge,
   the Goods Hoist with its crate, and the two boats in the east river. The quay's

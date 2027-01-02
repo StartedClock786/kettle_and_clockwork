@@ -117,6 +117,7 @@ def build(here, assets, out):
     states = eel_lady_art.build(out / "people")
     states.update(moving)
     states.update(mudlark_art.things())
+    states.update(funicular_art.states())
     states.update(house_kit.states(here / "houses.json"))
     states.update(cat_art.props(out / "animals"))
     painted_over = cat_art.coats(out / "animals")

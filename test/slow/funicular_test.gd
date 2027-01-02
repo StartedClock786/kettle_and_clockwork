@@ -89,6 +89,21 @@ func test_closed_below_there_is_a_barrier_and_no_car() -> void:
 	assert_bool(_art.top_car.visible).is_true()
 
 
+func test_a_stop_block_stands_at_both_ends_of_the_track() -> void:
+	var top: ArtProp = _art.top_stop
+	var bottom: ArtProp = _art.bottom_stop
+	for stop: ArtProp in [top, bottom]:
+		assert_bool(stop.picture.is_shown()).is_true()
+		assert_object(stop.body).is_null()
+		assert_float(stop.position.x).is_equal_approx(_art.x_at(stop.position.y), 1.0)
+	assert_str(String(top.state)).is_equal("front")
+	# The lower one: before the car and the barrier, behind a hero at the end.
+	assert_float(bottom.position.y).is_between(_art.bottom_car.position.y + 1.0, _sc.bottom_position().y - 1.0)
+	assert_float(bottom.position.y).is_greater(_art.barrier.position.y)
+	# The upper one shows over the roof of the waiting car.
+	assert_float(top.picture_rect().position.y).is_less(_art.top_car.picture_rect().position.y - 10.0)
+
+
 func test_the_rider_sits_in_the_car_and_gets_out_as_before() -> void:
 	var p: Player = _p()
 	var ride: ShortcutRide = _sc.use(_sc.top_end, p)

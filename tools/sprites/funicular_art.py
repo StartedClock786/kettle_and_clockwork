@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""The Grand Funicular: its red car, its trestle, its station and its track.
+"""The Grand Funicular: its red car, its trestle, its station, its track and the
+stop block at both ends of it.
 
 The car and the trestle are from `wharf_travel_2.png` (seen straight from the
 front), the station and the track from `wharf_travel.png`, the barrier of the closed
-lower station from `kit_parts.png` and `kit_posts.png`. Sizes are chosen so
+lower station from `kit_parts.png` and `kit_posts.png`, the stop block from
+`kit_track_end.png`. Sizes are chosen so
 that the car's wheels stand on the track's rails ([CAR_WIDE], [TRACK_WIDE]).
 
 The painted trestle has two storeys and would lift the track half a screen up,
@@ -31,10 +33,13 @@ POST = (463, 418, 83, 299)        # kit_parts.png
 BAR = (357, 540, 294, 61)         # kit_posts.png
 BOARD = (44, 448, 249, 234)       # kit_posts.png
 TRACK = (954, 30, 172, 361)
+# kit_track_end.png: seen from behind, and from the car (with its buffers).
+STOPS = {"idle": (67, 348, 539, 190), "front": (738, 348, 538, 190)}
 # Widths in the game, in picture px (2 to a world px).
-CAR_WIDE, TRESTLE_WIDE, STATION_WIDE, TRACK_WIDE = 240, 400, 440, 214
+CAR_WIDE, TRESTLE_WIDE, STATION_WIDE, TRACK_WIDE, STOP_WIDE = 240, 400, 440, 214, 228
 # Frame width, height and ground line, in art px.
 CAR_FRAME, TRESTLE_FRAME, STATION_FRAME = (64, 92, 90), (104, 82, 80), (116, 118, 115)
+STOP_FRAME = (64, 24, 22)
 # The barrier: its frame, and the height of a post, the width of the bar and of
 # the board, and how far the bar's top and the board's are under the posts'.
 BARRIER_FRAME = (84, 48, 46)
@@ -121,5 +126,11 @@ def props():
             "funicular_barrier": barrier()}
 
 
+def states():
+    """name -> state -> picture for assets/props."""
+    return {"funicular_stop": {state: framed(cut("kit_track_end.png", box), STOP_WIDE, STOP_FRAME)
+                               for state, box in STOPS.items()}}
+
+
 def sources():
-    return ["source/%s.png" % n for n in ("wharf_travel", "wharf_travel_2", "kit_posts", "kit_parts")]
+    return ["source/%s.png" % n for n in ("wharf_travel", "wharf_travel_2", "kit_posts", "kit_parts", "kit_track_end")]

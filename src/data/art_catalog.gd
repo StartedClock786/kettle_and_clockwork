@@ -975,6 +975,12 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 42, "base": &"idle", "height": 48, "feet": 46,
 		"anims": {&"idle": [1, 84, 1.0, true]},
 	},
+	# The stop block from behind, and from the car ("front").
+	&"funicular_stop": {
+		"path": "res://assets/props/funicular_stop/funicular_stop_",
+		"view": SIDE, "head": 20, "base": &"idle", "height": 24, "feet": 22,
+		"anims": {&"idle": [1, 64, 1.0, true], &"front": [1, 64, 1.0, true]},
+	},
 	# The Great Falls' rock with the water gaol ([FallsArt]), from
 	# tools/sprites/falls_art.py: the face, and what is in front of someone in the
 	# alcove. All three are the same frame; each stands on its own ground line.

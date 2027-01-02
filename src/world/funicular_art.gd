@@ -2,7 +2,8 @@ class_name FunicularArt
 extends ShortcutArt
 ## The Grand Funicular's pictures (Slice 5 plan section 4.6), made by its
 ## [TravelShortcut]: the red car, the track high on its trestles from station to
-## station, and the barrier of the closed lower station. Looks only: the ride,
+## station, a stop block at both ends of it, and the barrier of the closed lower
+## station. Looks only: the ride,
 ## its path and its time are the shortcut's, and nothing here is solid.
 ##
 ## The path is a line on the ground. The track lies [method lift_at] over it:
@@ -18,6 +19,7 @@ extends ShortcutArt
 const CAR: StringName = &"funicular_car"
 const TRESTLE: StringName = &"funicular_trestle"
 const BARRIER: StringName = &"funicular_barrier"
+const STOP: StringName = &"funicular_stop"
 const TRACK: String = "res://assets/tiles/funicular_track.png"
 ## The trestle's upper edge over its ground line, in world px.
 const HEIGHT: float = 155.0
@@ -27,13 +29,20 @@ const TRACK_SIZE := Vector2(107.0, 145.0)
 const FLAT: float = 40.0
 const TOP_CLIMB: float = 380.0
 const BOTTOM_CLIMB: float = 250.0
-## The rails begin this far behind the top end and stop this far before the
+## The rails begin this far behind the top end, so that their end shows over the
+## waiting car, and stop this far before the
 ## bottom one.
-const TRACK_BEHIND: float = 150.0
+const TRACK_BEHIND: float = 205.0
 const TRACK_SHORT: float = 14.0
 ## The car stops this far behind an end, so that a hero stands in front of it.
 const CAR_BEHIND: float = 30.0
-const BARRIER_BEHIND: float = 14.0
+## The barrier stands behind the lower stop block, its board clear over it.
+const BARRIER_BEHIND: float = 50.0
+## The stop blocks stand this far behind the ends: the lower one before the car
+## and behind a hero at the end, the upper one behind the car.
+const BOTTOM_STOP_BEHIND: float = 5.0
+const TOP_STOP_BEHIND: float = 200.0
+const STOP_SHADE := Color(0.03, 0.03, 0.05, 0.3)
 ## Track higher than this passes over people.
 const OVER_PEOPLE: float = 48.0
 ## A car higher than this is drawn over the high track.
@@ -46,12 +55,16 @@ const SHADE := Color(0.03, 0.03, 0.05, 0.16)
 const UNDER: float = 76.0
 const FIGURE_HEIGHT: float = 90.0
 const LABEL_HEIGHT: float = 184.0
+## The upper station's label hangs over the stop block, not the car.
+const TOP_LABEL_HEIGHT: float = 216.0
 const LABEL_COLOR := Color(0.95, 0.85, 0.6)
 const CLOSED_COLOR := Color(0.95, 0.85, 0.7)
 
 var top_car: ArtProp
 var bottom_car: ArtProp
 var barrier: ArtProp
+var top_stop: ArtProp
+var bottom_stop: ArtProp
 var trestles: Array[ArtProp] = []
 ## The stretches of high track, from top to bottom, and the ground (y from, y to)
 ## under each.
@@ -78,6 +91,9 @@ func _ready() -> void:
 	top_car = _prop(CAR, shortcut.top_position() - Vector2(0, CAR_BEHIND))
 	bottom_car = _prop(CAR, shortcut.bottom_position() - Vector2(0, CAR_BEHIND))
 	barrier = _prop(BARRIER, shortcut.bottom_position() - Vector2(0, BARRIER_BEHIND))
+	var behind: float = shortcut.top_position().y - TOP_STOP_BEHIND
+	top_stop = _stop(Vector2(x_at(behind), behind), &"front")
+	bottom_stop = _stop(shortcut.bottom_position() - Vector2(0, BOTTOM_STOP_BEHIND), &"idle")
 	refresh()
 
 
@@ -212,11 +228,12 @@ func _mark_under(at: Vector2, under: Array[bool]) -> void:
 ## The mark at one of the shortcut's ends, drawn by the end itself.
 func draw_end(end: ShortcutEnd, font: Font) -> void:
 	if end.is_closed_gate():
-		end.draw_string(font, Vector2(-60, -39), "CLOSED", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, CLOSED_COLOR)
+		end.draw_string(font, Vector2(-60, -25 - BARRIER_BEHIND), "CLOSED", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, CLOSED_COLOR)
 		return
 	if not (top_car if end.is_top else bottom_car).visible:
 		return
-	end.draw_string(font, Vector2(-80, -LABEL_HEIGHT - CAR_BEHIND), shortcut.label,
+	var high: float = TOP_LABEL_HEIGHT if end.is_top else LABEL_HEIGHT
+	end.draw_string(font, Vector2(-80, -high - CAR_BEHIND), shortcut.label,
 		HORIZONTAL_ALIGNMENT_CENTER, 160, 10, LABEL_COLOR)
 
 
@@ -227,6 +244,21 @@ func _prop(id: StringName, at: Vector2) -> ArtProp:
 	prop.position = at
 	add_child(prop)
 	return prop
+
+
+## A stop block across the track, with a soft shadow on the ground.
+func _stop(at: Vector2, state: StringName) -> ArtProp:
+	var shade := Node2D.new()
+	shade.position = at
+	shade.z_index = -1
+	shade.draw.connect(func() -> void:
+		for wide: float in [54.0, 60.0]:
+			shade.draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.1))
+			shade.draw_circle(Vector2.ZERO, wide, STOP_SHADE))
+	add_child(shade)
+	var stop: ArtProp = _prop(STOP, at)
+	stop.state = state
+	return stop
 
 
 ## The ground pieces lie under everyone; the high track is cut at the trestles, so

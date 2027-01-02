@@ -590,6 +590,15 @@ class Funicular(unittest.TestCase):
         self.assertEqual((feet - top) // 2, 155)  # FunicularArt.HEIGHT
         self.assertEqual(trestle[top + 80, w // 2, 3], 0)
 
+    def test_the_stop_block_covers_the_track_from_both_sides(self):
+        feet = funicular_art.STOP_FRAME[2] * 4
+        for state, picture in funicular_art.states()["funicular_stop"].items():
+            solid = np.asarray(picture)[..., 3] > 127
+            across = np.where(solid.any(0))[0]
+            self.assertGreaterEqual(np.ptp(across), funicular_art.TRACK_WIDE, state)
+            self.assertAlmostEqual(across.mean(), solid.shape[1] / 2, delta=3, msg=state)
+            self.assertAlmostEqual(np.where(solid.any(1))[0][-1], feet, delta=3, msg=state)
+
 
 class Quay(unittest.TestCase):
     def test_the_chains_repeat(self):
