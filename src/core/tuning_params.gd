@@ -163,6 +163,12 @@ static func slice4_5() -> Array[TuningParam]:
 			["eel_bought_points", 0.0, 50.0, 1.0, true],
 			["eel_licence_points", 0.0, 50.0, 1.0, true],
 			["eel_min_rests", 1.0, 20.0, 1.0, true],
+			["mud_iou_price", 0.0, 500.0, 1.0, true],
+			["mud_stage_points", 1.0, 50.0, 1.0, true],
+			["mud_rest_points", 0.0, 50.0, 1.0, true],
+			["mud_glint_points", 0.0, 50.0, 1.0, true],
+			["mud_iou_points", 0.0, 50.0, 1.0, true],
+			["mud_min_rests", 1.0, 20.0, 1.0, true],
 			["gag_eel_price", 0.0, 500.0, 1.0, true],
 			["gag_hat_price", 0.0, 500.0, 1.0, true],
 			["gag_shoe_price", 0.0, 500.0, 1.0, true],
@@ -576,6 +582,7 @@ static func _slice3_shooter() -> Array[TuningParam]:
 		TuningParam.enemy("shooter", "attack_interval", 0.1, 10.0, 0.1),
 		TuningParam.enemy("shooter", "bullet_speed", 10.0, 800.0, 10.0),
 		TuningParam.enemy("shooter", "bullet_range", 10.0, 1200.0, 10.0),
+		TuningParam.enemy("shooter", "miss_time", 0.0, 3.0, 0.1),
 		TuningParam.new("dash_bullet_mult", "dash_bullet_mult", 0.0, 1.0, 0.05),
 	]
 	for p: TuningParam in out:

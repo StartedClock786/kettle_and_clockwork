@@ -144,6 +144,8 @@ func show_state(look: Vector2, moving: bool, pose: StringName = &"") -> void:
 ## Shows [param pose] facing [param dir]. Returns false when there is no art
 ## for it.
 func show_pose(pose: StringName, dir: Vector2) -> bool:
+	if not is_shown():
+		return false
 	var to: StringName = turned(dir)
 	var anim: StringName = _strip_for(pose, to)
 	if anim == &"":

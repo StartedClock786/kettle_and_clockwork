@@ -13,6 +13,7 @@ extends Talkable
 
 const NPC_ID: StringName = &"bridge_keeper"
 const QUEST: StringName = &"quest_bridge_seal"
+const ART: StringName = &"bridge_keeper"
 const DIALOGUE: String = "res://dialogue/bridge_keeper.dialogue"
 
 
@@ -24,12 +25,15 @@ func _ready() -> void:
 	if dialogue_file == "":
 		dialogue_file = DIALOGUE
 	draw_body = false
+	art_id = ART
 	super._ready()
 	add_to_group(&"bridge_keepers")
 	queue_redraw()
 
 
 func _draw() -> void:
+	if draw_picture_shadow():
+		return
 	# Placeholder: a stout figure in an oilskin hat with a big iron key.
 	draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(13, 5)), Color(0, 0, 0, 0.3))
 	draw_circle(Vector2(0, -10), 11.0, Color(0.35, 0.45, 0.4))

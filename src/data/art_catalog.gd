@@ -44,6 +44,11 @@ const SHADOW: Vector2 = Vector2(24.0, 7.0)
 const BRUTE_STRIDE: float = 66.0
 const PEOPLE_SHADOW: Vector2 = Vector2(18.0, 6.0)
 const PEOPLE_STRIDE: float = 64.0
+## Dossie's wheel is drawn turning from one spoke to the next in one round. Really
+## that is 9 px; at her speed the spokes would only flicker, so they turn slower.
+const DOSSIE_WHEEL_STRIDE: float = 22.0
+## From one tilt to the other and back.
+const DOSSIE_TILT_STRIDE: float = 96.0
 ## Twice the distance between the Vampire's feet when both are on the ground.
 const VAMPIRE_STRIDE: float = 68.0
 ## Her walks to the side go further in a round than her feet do. At her speed 68
@@ -57,6 +62,9 @@ const GUNSLINGER_STRIDE: float = 74.0
 ## tools/sprites/shooter_f_steps.py: with any other number her feet slide.
 const SHOOTER_F_STRIDE: float = 70.0
 const SHOOTER_F_SIDE_STRIDE: float = 50.0
+## The rich Shooter's: ROUND in shooter_rich_steps.py to the side.
+const SHOOTER_RICH_STRIDE: float = 70.0
+const SHOOTER_RICH_SIDE_STRIDE: float = 50.0
 ## The Heavy: 2 * STEP / STANCE in heavy_steps.py, at the size he is drawn.
 const HEAVY_STRIDE: float = 51.0
 ## The same for the rich one (STRIDE in heavy_rich_steps.py).
@@ -302,6 +310,33 @@ const TABLE: Dictionary = {
 			&"shoot_up": [1, 96, 1.0, false],
 			&"shoot_right": [1, 96, 1.0, false],
 			&"shoot_left": [1, 96, 1.0, false],
+		},
+	},
+	# The wealthy one of the upper districts ([member Shooter.rich]). Left is the
+	# right side flipped. After a miss she is seen from the side.
+	&"shooter_rich": {
+		"path": "res://assets/enemies/shooter_rich/shooter_rich_", "view": FOUR, "head": 44,
+		"base": &"idle_down",
+		"stride": {
+			&"walk_down": SHOOTER_RICH_STRIDE, &"walk_up": SHOOTER_RICH_STRIDE,
+			&"walk_right": SHOOTER_RICH_SIDE_STRIDE,
+		},
+		"anims": {
+			&"walk_down": [6, 64, WALK_FPS, true],
+			&"walk_up": [6, 64, WALK_FPS, true],
+			&"walk_right": [8, 64, WALK_FPS, true],
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"aim_down": [1, 96, 1.0, false],
+			&"aim_up": [1, 96, 1.0, false],
+			&"aim_right": [1, 96, 1.0, false],
+			&"shoot_down": [1, 96, 1.0, false],
+			&"shoot_up": [1, 96, 1.0, false],
+			&"shoot_right": [1, 96, 1.0, false],
+			&"shock_right": [1, 96, 1.0, false],
+			&"scold_right": [1, 96, 1.0, false],
+			&"huff_right": [1, 96, 1.0, false],
 		},
 	},
 	# His sides are posed anew by heavy_steps.py: with the stride, the planted foot
@@ -649,6 +684,34 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 32, "base": &"idle", "height": 48, "feet": 44,
 		"anims": {&"idle": [1, 128, 1.0, true]},
 	},
+	# His sister in front of the boat ([Minnow]), and the small things that tell
+	# how the two are doing. All of it is seen from the front only.
+	&"minnow_sick": {
+		"path": "res://assets/people/minnow_sick/minnow_sick_", "view": SIDE, "head": 23,
+		"base": &"look", "shadow": Vector2(16.0, 5.0),
+		"anims": {
+			&"look": [1, 64, 1.0, true],
+			&"cough": [1, 64, 1.0, true],
+			&"droop": [1, 64, 1.0, true],
+			&"calm": [1, 64, 1.0, true],
+			&"wave_1": [1, 64, 1.0, true],
+			&"wave_2": [1, 64, 1.0, true],
+		},
+	},
+	&"mudlark_things": {
+		"path": "res://assets/props/mudlark_things/mudlark_things_",
+		"view": SIDE, "head": 15, "base": &"tonic", "height": 20, "feet": 18,
+		"anims": {
+			&"tonic": [1, 16, 1.0, true],
+			&"tonic_empty": [1, 16, 1.0, true],
+			&"medicine": [1, 16, 1.0, true],
+			&"medicine_half": [1, 16, 1.0, true],
+			&"iou": [1, 16, 1.0, true],
+			&"iou_rolled": [1, 16, 1.0, true],
+			&"spoon": [1, 16, 1.0, true],
+			&"soup": [1, 16, 1.0, true],
+		},
+	},
 	&"citizen_bargee": {
 		"path": "res://assets/people/citizen_bargee/citizen_bargee_", "view": FOUR, "head": 44,
 		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
@@ -721,6 +784,93 @@ const TABLE: Dictionary = {
 			&"idle_right": [1, 64, 1.0, true],
 			&"idle_left": [1, 64, 1.0, true],
 			&"wave_down": [4, 64, 7.0, true],
+		},
+	},
+	# He only ever stands.
+	&"bridge_keeper": {
+		"path": "res://assets/people/bridge_keeper/bridge_keeper_", "view": FOUR, "head": 44,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+		},
+	},
+	&"miller": {
+		"path": "res://assets/people/miller/miller_", "view": FOUR, "head": 42,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
+	},
+	# On the Wharf, and at camp ([AgnesResident]): resting, and at her shelf.
+	&"agnes": {
+		"path": "res://assets/people/agnes/agnes_", "view": FOUR, "head": 44,
+		"base": &"walk_down", "shadow": PEOPLE_SHADOW, "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+			&"rest_down": [1, 64, 1.0, true],
+			&"judge_down": [1, 64, 1.0, true],
+			&"nod_down": [1, 64, 1.0, true],
+			&"straighten_right": [2, 64, 1.5, true],
+			&"pleased_right": [1, 64, 1.0, true],
+		},
+	},
+	&"woolsworth": {
+		"path": "res://assets/people/woolsworth/woolsworth_", "view": FOUR, "head": 28,
+		"base": &"walk_down", "shadow": Vector2(24.0, 7.0), "stride": PEOPLE_STRIDE,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [3, 64, WALK_FPS, true],
+			&"walk_left": [3, 64, WALK_FPS, true],
+		},
+	},
+	# She rolls: from the side her wheel turns, from the front and back she tilts
+	# from side to side (dossie_art.py). Her head mark is over the flag.
+	&"dossie": {
+		"path": "res://assets/people/dossie/dossie_", "view": FOUR, "head": 43,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW, "stride": {
+			&"walk_down": DOSSIE_TILT_STRIDE, &"walk_up": DOSSIE_TILT_STRIDE,
+			&"walk_right": DOSSIE_WHEEL_STRIDE, &"walk_left": DOSSIE_WHEEL_STRIDE,
+		},
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [3, 64, WALK_FPS, true],
+			&"walk_left": [3, 64, WALK_FPS, true],
+		},
+	},
+	# How the tour leaves her: her flag black, or winking.
+	&"dossie_truth": {
+		"path": "res://assets/people/dossie_truth/dossie_truth_", "view": FOUR, "head": 43,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
+		},
+	},
+	&"dossie_lies": {
+		"path": "res://assets/people/dossie_lies/dossie_lies_", "view": FOUR, "head": 43,
+		"base": &"idle_down", "shadow": PEOPLE_SHADOW,
+		"anims": {
+			&"idle_down": [1, 64, 1.0, true],
+			&"idle_up": [1, 64, 1.0, true],
+			&"idle_right": [1, 64, 1.0, true],
+			&"idle_left": [1, 64, 1.0, true],
 		},
 	},
 	# A wall-side front stands on the line at the top of its door's trigger and
@@ -932,16 +1082,11 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 59, "base": &"idle", "height": 61, "feet": 59,
 		"anims": {&"idle": [1, 160, 1.0, true]},
 	},
-	# The drawbridge ([DrawbridgeArt]): one raised half, a gate post, the notice.
-	&"drawbridge_leaf": {
-		"path": "res://assets/props/drawbridge_leaf/drawbridge_leaf_",
-		"view": SIDE, "head": 86, "base": &"idle", "height": 88, "feet": 86,
-		"anims": {&"idle": [1, 44, 1.0, true]},
-	},
+	# The drawbridge ([DrawbridgeArt]): a tower with its wheel, the notice.
 	&"drawbridge_post": {
 		"path": "res://assets/props/drawbridge_post/drawbridge_post_",
-		"view": SIDE, "head": 70, "base": &"idle", "height": 72, "feet": 70,
-		"anims": {&"idle": [1, 60, 1.0, true]},
+		"view": SIDE, "head": 62, "base": &"idle", "height": 64, "feet": 62,
+		"anims": {&"idle": [1, 48, 1.0, true]},
 	},
 	&"drawbridge_notice": {
 		"path": "res://assets/props/drawbridge_notice/drawbridge_notice_",

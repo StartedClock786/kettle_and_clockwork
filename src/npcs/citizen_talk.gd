@@ -3,7 +3,8 @@ extends Talkable
 ## The talk with a [Citizen]: the usual prompt and dialogue box, on an area the
 ## citizen carries along. It draws nothing itself. The lines are in
 ## [constant DIALOGUE], one title per citizen id, with another line for each
-## hero. A talk gives and takes nothing.
+## hero. A talk gives and takes nothing, but for the glint a player carries for the
+## mud kid ([MudKid]): he gets it as the talk begins.
 ##
 ## Interact picks a citizen only when nothing else is in reach
 ## ([method Player.try_interact]), so a passer-by never gets between a player
@@ -15,6 +16,10 @@ const DIALOGUE: String = "res://dialogue/citadel/citizens.dialogue"
 const REACH: float = 32.0
 ## Its title beside the eel lady's door ends in this.
 const VISIT: String = "_visit"
+## The mud kid's title when he is given a glint ends in this; and what the prompt
+## says then.
+const GLINT: String = "_glint"
+const GIVE_PROMPT: String = "Give"
 
 var citizen: Citizen
 
@@ -36,7 +41,21 @@ func is_person() -> bool:
 	return false
 
 
+## A player carries a glint for this one.
+func gets_glint() -> bool:
+	if citizen.citizen_id != MudlarkBoat.BROTHER:
+		return false
+	var gs: Node = _game_state()
+	return gs != null and (gs.get(&"data") as SaveData).mud_kid.glint == MudKid.Glint.CARRIED
+
+
+func prompt_text() -> String:
+	return GIVE_PROMPT if gets_glint() else super.prompt_text()
+
+
 func title_for(ctx: DialogueContext) -> String:
+	if gets_glint():
+		return start_title + GLINT
 	if citizen.visit_line != "" and citizen.is_visiting():
 		return start_title + VISIT
 	return super.title_for(ctx)
@@ -76,4 +95,8 @@ func update_prompt() -> void:
 func interact(player: Player) -> DialogueBox:
 	if not is_in_group(&"interactables"):
 		return null
-	return super.interact(player)
+	var given: bool = gets_glint()
+	var opened: DialogueBox = super.interact(player)
+	if given and opened != null:
+		_game_state().call(&"give_glint")
+	return opened

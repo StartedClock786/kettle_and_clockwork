@@ -19,6 +19,9 @@ const CANDLE: StringName = ConsumableRules.CANDLE
 ## ([EelLady]).
 const EELS: StringName = &"eels"
 const EEL_LICENCE: StringName = &"eel_licence"
+## The Barber-Dentist's: the mud kid's IOU ([MudKid]), once per game. It is there
+## from the day he signed it, and nothing else is sold there.
+const MUD_IOU: StringName = &"mud_iou"
 
 ## The one of each a region sells, in the Ledger's order.
 const LASTING: Array[StringName] = [CERTIFICATE, PURSE, POT]
@@ -31,6 +34,7 @@ const SHOPS: Dictionary = {
 		&"knot_exactly": [PURSE],
 		&"confiscated_hats": [GagItems.HAT],
 		&"wick_and_wax": [CANDLE],
+		&"teeth_pulled": [MUD_IOU],
 		&"one_shoe_cobbler": [GagItems.SHOE],
 		&"mess_hall": [POT],
 		&"dents_in_and_out": [GagItems.DENT],
@@ -53,6 +57,7 @@ const NAMES: Dictionary = {
 	CANDLE: "Untaxed Candle",
 	EELS: "Three Eels",
 	EEL_LICENCE: "Her Eel Licence",
+	MUD_IOU: "The Mud Boy's IOU",
 	GagItems.EEL: "An Eel, Licensed",
 	GagItems.HAT: "Exhibit 14B",
 	GagItems.SHOE: "The Left Shoe",
@@ -106,14 +111,19 @@ static func is_sold_out(data: SaveData, id: StringName, region: StringName,
 			return data.eel_lady.bought
 		EEL_LICENCE:
 			return data.eel_lady.licence
+		MUD_IOU:
+			return data.mud_kid.iou_paid
 	return data.gags_owned.has(id)
 
 
 ## True if [param region] sells [param id] at all: a known good; a lasting
-## upgrade only where there is one; soup only once the pot is set up.
+## upgrade only where there is one; soup only once the pot is set up; the mud kid's
+## IOU only once he has signed it.
 static func is_offered(data: SaveData, id: StringName, region: StringName) -> bool:
 	if id == SOUP:
 		return data.soup_pots.has(region)
+	if id == MUD_IOU:
+		return data.mud_kid.has_medicine()
 	if LASTING.has(id):
 		return SaveData.UPGRADE_REGIONS.has(region)
 	return NAMES.has(id)
@@ -144,7 +154,7 @@ static func sold_out_text(id: StringName) -> String:
 			return "one per rest"
 		EELS:
 			return "sold out until you rest"
-		EEL_LICENCE:
+		EEL_LICENCE, MUD_IOU:
 			return "paid"
 		POT:
 			return "set up outside"
@@ -153,7 +163,7 @@ static func sold_out_text(id: StringName) -> String:
 
 ## Hands over one [param id], unpaid. False (and nothing changes) when the
 ## region does not offer it or it is sold out. [param e] holds what a licence
-## is worth to the eel lady (the defaults without it).
+## is worth to the eel lady, and an IOU to the mud kid (the defaults without it).
 static func give(data: SaveData, id: StringName, region: StringName, tonic_cap: int,
 		e: EconomyTuning = null) -> bool:
 	if not is_offered(data, id, region) or is_sold_out(data, id, region, tonic_cap):
@@ -175,6 +185,8 @@ static func give(data: SaveData, id: StringName, region: StringName, tonic_cap: 
 			data.eel_lady.buy_eels()
 		EEL_LICENCE:
 			data.eel_lady.pay_licence(e if e != null else EconomyTuning.new())
+		MUD_IOU:
+			data.mud_kid.pay_iou(e if e != null else EconomyTuning.new())
 		_:
 			data.gags_owned.append(id)
 	return true

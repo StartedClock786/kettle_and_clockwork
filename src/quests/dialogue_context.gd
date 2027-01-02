@@ -149,6 +149,37 @@ func eel_helped() -> bool:
 	return data.eel_lady.was_helped()
 
 
+## News of the mud kid's ([MudKid]) that he has not told yet: "tonic" (he bought
+## the Leaky Ledger's), "medicine" (the real one, on an IOU) or "iou" (it was paid
+## for him). His line raises the flag that goes with it, so he says it once. Of the
+## tonic and the medicine he tells only the newest.
+func mud_news(what: String) -> bool:
+	match what:
+		"tonic":
+			return data.mud_kid.has_tonic() and not data.mud_kid.has_medicine() \
+					and not data.flag(MudKid.TONIC_TOLD)
+		"medicine":
+			return data.mud_kid.has_medicine() and not data.flag(MudKid.MEDICINE_TOLD)
+		"iou":
+			return data.mud_kid.iou_paid and not data.flag(MudKid.IOU_TOLD)
+	return false
+
+
+## How far the mud kid is, 1 to 3.
+func mud_stage() -> int:
+	return data.mud_kid.stage
+
+
+## True while his IOU waits to be paid.
+func mud_owes() -> bool:
+	return data.mud_kid.owes()
+
+
+## True when a player ever gave him a glint or paid his IOU.
+func mud_helped() -> bool:
+	return data.mud_kid.was_helped()
+
+
 ## Stamps on the Appointment Slip.
 func stamps() -> int:
 	return data.stamps.size()

@@ -7,6 +7,10 @@ extends Enemy
 ## (read live every tick); the behaviour is the pure [ShooterBrain].
 ##
 ## It has no melee: the base class's Hitbox is never switched on.
+##
+## The rich one ([member rich]) is certain she never misses: when her bullet can
+## hit nobody any more, she stops for [member EnemyStats.miss_time] and blames
+## the gun, and a glow she had begun is dropped.
 
 ## A bullet left the gun (it is already in the tree, flying).
 signal shot(bullet: EnemyBullet)
@@ -22,7 +26,25 @@ const MUZZLES_F: Dictionary = {
 	&"right": Vector2(50, -66), &"left": Vector2(-50, -66),
 	&"down": Vector2(33, -65), &"up": Vector2(-32, -66),
 }
+## The same for the rich one, whose left is her right side flipped.
+const MUZZLES_RICH: Dictionary = {
+	&"right": Vector2(59, -64), &"left": Vector2(-59, -64),
+	&"down": Vector2(0, -64), &"up": Vector2(-6, -70),
+}
+## A bullet this far past a player (px, along its flight) can not hit them.
+const PAST: float = 24.0
+## The shares of [member EnemyStats.miss_time] she stares at the gun, and stares
+## or scolds it; for the rest her nose is in the air.
+const STARE_SHARE: float = 0.4
+const SCOLD_SHARE: float = 0.8
 
+## The Lady of the Hunt, the wealthy Shooter of the upper districts. She fights
+## like any Shooter, but blames her gun after a miss.
+@export var rich: bool = false:
+	set(value):
+		rich = value
+		if body_sprite != null:
+			body_sprite.set_art(art_id())
 ## Drawn as a woman. Half of them are, like the Walkers ([member Walker.female]);
 ## changes nothing in play.
 var female: bool = SoldierLooks.pick_female():
@@ -35,6 +57,10 @@ var brain: ShooterBrain
 var _drawn_glow: bool = false
 ## Seconds the shooting pose is still held (looks only).
 var _shoot_pose_left: float = 0.0
+## Seconds she still blames her gun.
+var _blame_left: float = 0.0
+## Her last bullet, while it may still hit somebody.
+var _watched: EnemyBullet = null
 
 
 func _init() -> void:
@@ -55,6 +81,11 @@ func step(delta: float) -> void:
 	if shield != null:
 		shield.tick(delta)
 	brain.configure(stats)
+	if _watched != null and _is_past_everybody(_watched):
+		_on_missed()
+	if is_blaming():
+		_step_blaming(delta)
+		return
 	target = _pick_target()
 	var target_pos: Vector2 = target.global_position if target != null else Vector2.ZERO
 	var velocity_wanted: Vector2 = brain.tick(delta, global_position, target_pos, target != null)
@@ -84,13 +115,67 @@ func fire_at(aim_point: Vector2) -> EnemyBullet:
 	var parent: Node = get_parent() if get_parent() != null else self
 	parent.add_child(bullet)
 	bullet.global_position = global_position
+	if rich:
+		_watch(bullet)
 	shot.emit(bullet)
 	return bullet
+
+
+## True while the rich one stands and blames her gun for a miss.
+func is_blaming() -> bool:
+	return _blame_left > 0.0
+
+
+func _watch(bullet: EnemyBullet) -> void:
+	_watched = bullet
+	bullet.hit.connect(func(_hurtbox: Hurtbox) -> void:
+		if _watched == bullet:
+			_watched = null)
+	bullet.expired.connect(func(_b: EnemyBullet) -> void:
+		if _watched == bullet:
+			_on_missed())
+
+
+## True when [param bullet] has flown past every player.
+func _is_past_everybody(bullet: EnemyBullet) -> bool:
+	var players: Array[Vector2] = _player_positions()
+	for at: Vector2 in players:
+		if (at - bullet.global_position).dot(bullet.flight.direction) > -PAST:
+			return false
+	return not players.is_empty()
+
+
+func _on_missed() -> void:
+	_watched = null
+	if not alive or dormant or is_returning() or is_scared() or is_pending():
+		return
+	_blame_left = stats.miss_time
+	if brain.is_glowing():
+		brain.reset()
+	_shoot_pose_left = 0.0
+	# Drawn from the side only.
+	facing = Vector2.LEFT if facing.x < 0.0 else Vector2.RIGHT
+	queue_redraw()
+
+
+## She stands still, but a hit still pushes her, and her next shot comes nearer.
+func _step_blaming(delta: float) -> void:
+	_blame_left = maxf(_blame_left - delta, 0.0)
+	brain.interval.tick(delta)
+	var motion: Vector2 = _knockback_motion(delta)
+	BodyMotion.move(self, motion)
+	velocity = motion / delta if delta > 0.0 else Vector2.ZERO
+
+
+func _forget_miss() -> void:
+	_blame_left = 0.0
+	_watched = null
 
 
 func _die() -> void:
 	if brain != null:
 		brain.reset()
+	_forget_miss()
 	super._die()
 
 
@@ -98,6 +183,7 @@ func _die() -> void:
 func _cancel_actions() -> void:
 	if brain != null:
 		brain.reset()
+	_forget_miss()
 	super._cancel_actions()
 
 
@@ -116,11 +202,15 @@ func _on_fired(aim_point: Vector2) -> void:
 
 
 func art_id() -> StringName:
+	if rich:
+		return _own_art(Shooter, &"shooter_rich")
 	return _own_art(Shooter, &"shooter_f" if female else &"shooter")
 
 
 ## Where the drawn musket ends, from the feet (px).
 func muzzle() -> Vector2:
+	if rich:
+		return MUZZLES_RICH[body_sprite.facing]
 	return (MUZZLES_F if female else MUZZLES)[body_sprite.facing]
 
 
@@ -128,8 +218,12 @@ func _body_color() -> Color:
 	return Color(0.8, 0.6, 0.3)
 
 
-## Aiming while he glows, then the shot for a moment.
+## Aiming while he glows, then the shot for a moment. After a miss the rich one
+## stares at her gun, scolds it and is offended.
 func _sprite_pose() -> StringName:
+	if is_blaming():
+		var gone: float = 1.0 - _blame_left / maxf(stats.miss_time, _blame_left)
+		return &"shock" if gone < STARE_SHARE else &"scold" if gone < SCOLD_SHARE else &"huff"
 	if brain != null and brain.is_glowing():
 		return &"aim"
 	return &"shoot" if _shoot_pose_left > 0.0 else &""

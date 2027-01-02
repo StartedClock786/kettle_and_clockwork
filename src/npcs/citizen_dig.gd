@@ -8,6 +8,9 @@ extends Node2D
 ## There is one sieve ([member MudDig.sieve_at]): it leans against the boat
 ## ([MudlarkBoat]) until he fetches it, is on his back while he walks and in his
 ## hands while he digs. He sells without it.
+##
+## At his stage 2 ([MudKid]) he comes home from the Leaky Ledger with a bottle of
+## tonic in his hand.
 
 const DIG: StringName = &"mudlark_dig"
 ## Taking the sieve off his back, 3 pictures; backwards for putting it on.
@@ -31,12 +34,24 @@ const DRIPS: int = 7
 ## How wide the mud closes round his feet, and where its middle is.
 const PUDDLE := Vector2(40, 10)
 const PUDDLE_AT := Vector2(-2, -3)
+## The hand that holds the tonic, for each picture of his walk: his right one, but
+## the near one when he walks left. From behind, the bottle is before him.
+const HAND: Dictionary[StringName, Array] = {
+	&"walk_down": [Vector2(-23, -62), Vector2(-25, -62), Vector2(-23, -62), Vector2(-15, -64)],
+	&"walk_right": [Vector2(-1, -62), Vector2(-29, -61), Vector2(-1, -62), Vector2(24, -69)],
+	&"walk_left": [Vector2(2, -62), Vector2(29, -61), Vector2(2, -62), Vector2(-23, -69)],
+}
+## From the bottle's neck, which he holds, down to its foot.
+const NECK: float = 23.0
 
 var citizen: Citizen
 var stops: Array[int] = []
 ## The stops at the boat where he fetches his sieve and leaves it, or none.
 var sieve_stops: Array[int] = []
 var rules := MudDig.new()
+## He buys the tonic each time he sells, and has one in his hand now.
+var buys_tonic: bool = false
+var has_tonic: bool = false
 
 var _mud: Node2D
 var _top: Node2D
@@ -57,6 +72,9 @@ static func create(p_citizen: Citizen, p_stops: Array[int],
 
 
 func _ready() -> void:
+	var region: Region = Region.of(citizen)
+	if region != null and region.game_state != null:
+		buys_tonic = (region.game_state.get(&"data") as SaveData).mud_kid.stage == MudKid.TONIC
 	# Children of his picture, so they share its px and its fading.
 	_mud = _layer("Mud", _draw_mud)
 	_top = _layer("Finds", _draw_finds)
@@ -94,6 +112,7 @@ func process_tick(delta: float) -> void:
 		startle()
 	elif citizen.is_indoors():
 		rules.sell()
+		has_tonic = buys_tonic and brain.target_index != 0
 		if brain.target_index == 0:
 			rules.trip_done = false
 	elif _at_stop() and brain.target_index == _stop and not rules.done:
@@ -186,6 +205,7 @@ func _tell_boat() -> void:
 	for node: Node in get_tree().get_nodes_in_group(MudlarkBoat.GROUP):
 		if region != null and region.is_ancestor_of(node):
 			(node as MudlarkBoat).sieve_leans = rules.sieve_at == MudDig.Sieve.BOAT
+			(node as MudlarkBoat).tonic_left = not rules.trip_done
 
 
 # --- drawing ---
@@ -214,7 +234,21 @@ func _draw_mud() -> void:
 			PackedColorArray([thick, none, thick]), PackedVector2Array())
 
 
+## The bottle hangs from his hand.
+func _draw_tonic() -> void:
+	var body: ActorSprite = citizen.body_sprite
+	if not has_tonic or body.art_id != BARE or not body.is_shown() \
+			or not HAND.has(body.animation) or not ArtCatalog.shown(MudlarkBoat.THINGS):
+		return
+	var hands: Array = HAND[body.animation]
+	var tex: Texture2D = ArtCatalog.frames_for(MudlarkBoat.THINGS).get_frame_texture(&"tonic", 0)
+	var foot := Vector2(tex.get_width() / 2.0,
+		ArtCatalog.feet(MudlarkBoat.THINGS) * ArtCatalog.detail(MudlarkBoat.THINGS))
+	_top.draw_texture(tex, (hands[body.frame % hands.size()] as Vector2) + Vector2(0, NECK) - foot)
+
+
 func _draw_finds() -> void:
+	_draw_tonic()
 	if not is_shown():
 		return
 	match rules.phase:

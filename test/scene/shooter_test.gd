@@ -379,3 +379,76 @@ func test_a_charged_shockwave_and_a_player_bullet_pass_through_an_enemy_bullet()
 	assert_bool(shot.is_done()).is_false()
 	assert_float(shot.global_position.x).is_greater(b.global_position.x)
 	shot.free()
+
+
+# --- the rich one blames her gun after a miss ---
+
+## A rich Shooter 200 px right of the rig, and her frozen bullet at it.
+func _rich_shot() -> Array:
+	var p: Player = _rig()
+	var s: Shooter = _shooter(Vector2(200, 0))
+	s.rich = true
+	var b: EnemyBullet = s.fire_at(p.global_position)
+	b.set_physics_process(false)
+	return [p, s, b]
+
+
+func test_the_rich_shooter_stops_to_blame_her_gun_once_the_bullet_is_past() -> void:
+	var made: Array = _rich_shot()
+	var s: Shooter = made[1]
+	var b: EnemyBullet = made[2]
+	b.global_position = ORIGIN + Vector2(-Shooter.PAST + 1.0, 60.0)
+	_tick(s, 1)
+	assert_bool(s.is_blaming()).is_false()
+	b.global_position.x -= 2.0
+	s.brain.reset()
+	_tick(s, 1)
+	assert_bool(s.is_blaming()).is_true()
+	assert_bool(s.brain.is_glowing()).is_false()
+	var at: Vector2 = s.global_position
+	_tick(s, 58)
+	assert_bool(s.is_blaming()).is_true()
+	assert_vector(s.global_position).is_equal(at)
+	assert_bool(s.brain.is_glowing()).is_false()
+	_tick(s, 3)
+	assert_bool(s.is_blaming()).is_false()
+	assert_bool(s.brain.is_glowing()).is_true()
+
+
+func test_a_bullet_in_a_wall_is_a_miss_and_one_in_a_hero_is_not() -> void:
+	var made: Array = _rich_shot()
+	var s: Shooter = made[1]
+	var b: EnemyBullet = made[2]
+	b.hit.emit(null)
+	b._finish()
+	_tick(s, 1)
+	assert_bool(s.is_blaming()).is_false()
+	b = s.fire_at(ORIGIN)
+	b._finish()
+	assert_bool(s.is_blaming()).is_true()
+
+
+func test_a_miss_drops_a_glow_and_only_the_rich_one_minds() -> void:
+	var made: Array = _rich_shot()
+	var s: Shooter = made[1]
+	_tick(s, 1)
+	assert_bool(s.brain.is_glowing()).is_true()
+	(made[2] as EnemyBullet)._finish()
+	assert_bool(s.brain.is_glowing()).is_false()
+	var poor: Shooter = _shooter(Vector2(0, 200))
+	poor.fire_at(ORIGIN)._finish()
+	assert_bool(poor.is_blaming()).is_false()
+
+
+func test_a_leash_and_death_end_the_blaming() -> void:
+	var s: Shooter = _rich_shot()[1]
+	s._on_missed()
+	s.start_leash()
+	assert_bool(s.is_blaming()).is_false()
+	s._on_missed()
+	assert_bool(s.is_blaming()).is_false()
+	var other: Shooter = _shooter(Vector2(0, 200))
+	other.rich = true
+	other._on_missed()
+	other._die()
+	assert_bool(other.is_blaming()).is_false()
