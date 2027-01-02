@@ -4910,6 +4910,7 @@ position = Vector2(-48, 0)
 [node name="Shooter" parent="Encounters/GildedC1" instance=ExtResource("84")]
 position = Vector2(-48, -48)
 garlic = 2
+rich = true
 
 [node name="Walker" parent="Encounters/GildedC1" instance=ExtResource("80")]
 position = Vector2(48, -48)
@@ -4939,6 +4940,7 @@ position = Vector2(0, 48)
 
 [node name="Shooter" parent="Encounters/GildedC2" instance=ExtResource("84")]
 position = Vector2(-48, 0)
+rich = true
 
 [node name="GildedC3" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
@@ -4963,6 +4965,7 @@ garlic = 1
 [node name="Shooter" parent="Encounters/GildedC3" instance=ExtResource("84")]
 position = Vector2(-48, 0)
 garlic = 2
+rich = true
 
 [node name="OuterWardC1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
@@ -4996,14 +4999,17 @@ wake_link = &"A"
 
 [node name="Shooter" parent="Encounters/OuterWardC1/B" instance=ExtResource("84")]
 position = Vector2(0, 0)
+rich = true
 
 [node name="Shooter2" parent="Encounters/OuterWardC1/B" instance=ExtResource("84")]
 position = Vector2(0, -48)
 garlic = 2
+rich = true
 
 [node name="Shooter3" parent="Encounters/OuterWardC1/B" instance=ExtResource("84")]
 position = Vector2(48, 0)
 garlic = 2
+rich = true
 
 [node name="C" type="Node2D" parent="Encounters/OuterWardC1"]
 position = Vector2(1240, 270)
@@ -5065,10 +5071,12 @@ initial_facing = Vector2(1, 0)
 
 [node name="Shooter" parent="Encounters/OuterWardC3" instance=ExtResource("84")]
 position = Vector2(0, 48)
+rich = true
 
 [node name="Shooter2" parent="Encounters/OuterWardC3" instance=ExtResource("84")]
 position = Vector2(-48, 0)
 garlic = 2
+rich = true
 
 [node name="WharfP1" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
@@ -5191,9 +5199,11 @@ points = PackedVector2Array(0, 0, 0, 500)
 [node name="Shooter" parent="Encounters/OuterWardP1" instance=ExtResource("84")]
 position = Vector2(0, 0)
 garlic = 2
+rich = true
 
 [node name="Shooter2" parent="Encounters/OuterWardP1" instance=ExtResource("84")]
 position = Vector2(0, 48)
+rich = true
 
 [node name="OuterWardP2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true

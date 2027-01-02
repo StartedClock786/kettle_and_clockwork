@@ -24,8 +24,10 @@ import heavy_rich_steps
 import heavy_steps
 import house_kit
 import hero_poses
+import dossie_art
 import people_steps
 import shooter_f_steps
+import shooter_rich_steps
 import shielded_steps
 import shooter_steps
 import sprite_cleanup
@@ -215,6 +217,13 @@ class ShooterSteps(unittest.TestCase):
                 np.testing.assert_array_equal(shooter_steps.made(name), np.asarray(there), name)
 
 
+class ShooterRichSteps(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, made in shooter_rich_steps.walks().items():
+            with Image.open(shooter_rich_steps.SOURCE / f"{name}.png") as there:
+                np.testing.assert_array_equal(made, np.asarray(there), name)
+
+
 class ShooterFSteps(unittest.TestCase):
     def test_the_sheets_in_source_are_what_the_script_makes(self):
         for name, made in shooter_f_steps.walks().items():
@@ -263,6 +272,33 @@ class PeopleSteps(unittest.TestCase):
             made = people_steps.repair(painted, rows)
             np.testing.assert_array_equal(
                 made, np.array(Image.open(people_steps.SOURCE / f"{name}.png")), name)
+
+
+class Dossie(unittest.TestCase):
+    def test_the_sheets_in_source_are_what_the_script_makes(self):
+        for name, sheet in dossie_art.sheets().items():
+            np.testing.assert_array_equal(
+                sheet, np.array(Image.open(dossie_art.SOURCE / f"{name}.png")), name)
+
+    def test_the_wheel_turns_and_nothing_else_of_her_moves(self):
+        sheet = dossie_art.sheets()["dossie_roll"].astype(int)
+        for row, (_stands, hub) in dossie_art.HUBS.items():
+            wheel = dossie_art.reach(hub) <= dossie_art.CLEAR + 1
+            pictures = [dossie_art.cell(sheet, row, i) for i in (2, 3, 4)]
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                apart = np.abs(pictures[a] - pictures[b]).mean(2)
+                self.assertGreater(apart[wheel].mean(), 8, row)
+                self.assertEqual(apart[~wheel].max(), 0, row)
+
+    def test_only_her_flag_turns_black(self):
+        made = dossie_art.sheets()
+        plain, truth = made["dossie_roll"][:, :dossie_art.CELL], made["dossie_truth"]
+        changed = (plain != truth).any(2)
+        self.assertTrue(dossie_art.reds(plain)[changed].mean() > 0.6)
+        for row in range(4):
+            cell = changed[row * dossie_art.CELL:(row + 1) * dossie_art.CELL]
+            self.assertGreater(cell.sum(), 500)
+            self.assertFalse(cell[100:].any())
 
 
 class VampireSteps(unittest.TestCase):
@@ -557,12 +593,18 @@ class Funicular(unittest.TestCase):
 
 class Quay(unittest.TestCase):
     def test_the_chains_repeat(self):
-        planks = Image.open(HERE.parents[1] / "assets" / "tiles" / "wharf.png").convert("RGBA").crop(quay_art.PLANKS)
         for name in ("tally_chain", "iron_chain"):
-            chain = np.asarray(quay_art.tiles(planks)[name]).astype(int)
+            chain = np.asarray(quay_art.tiles()[name]).astype(int)
             # The step from its last row to its first is no bigger than those inside it.
             steps = np.abs(np.diff(chain, axis=0)).mean((1, 2))
             self.assertLess(np.abs(chain[0] - chain[-1]).mean(), steps.max() * 1.3, name)
+
+    def test_the_drawbridges_floor_and_front_have_no_gaps_and_the_same_length(self):
+        tiles = quay_art.tiles()
+        for name, rows in (("drawbridge_deck", slice(20, 240)), ("drawbridge_front", slice(12, 44))):
+            alpha = np.asarray(tiles[name])[..., 3]
+            self.assertEqual(alpha.shape[1], 2 * 704, name)  # Drawbridge.size, 2 px to a world px
+            self.assertTrue((alpha[rows] > 200).all(), name)
 
     def test_the_crates_front_hides_only_its_lower_part(self):
         crate = quay_art.hoist_crate()

@@ -256,6 +256,44 @@ Reference: `shooter_f_attack_b.png`
 
 In pictures 1 to 3 the musket points to the other side and lies across her back. `shooter_f_steps.py` gives every picture the body of picture 4.
 
+## shooter_rich_attack.png
+
+Reference: the first two pictures of `shooter_f_attack.png`, on white
+
+> Same art style, outline, shading, level of detail and proportions as the reference image. A new character, clearly a different person from the poor soldier in the reference, who only shows the style, the size and how the gun is held: a rich, haughty noblewoman in her fifties, out hunting for sport. A long, proud face with a pointed nose, thin raised eyebrows, and silver-grey hair pinned up in a neat, elaborate bun at the back of her head. A small dark red three-cornered hat with a gold edge, worn straight, with one tall white feather standing up from the middle of its back. A spotless, fitted, dark red velvet hunting coat with gold buttons and gold braid, ending just above the knees and open at the front below the belt so both legs are visible, a white lace cravat, a narrow gold belt, white gloves, cream riding breeches and high, polished black boots. Her clothes are the same on the left and right side. Her weapon is a very long, slim, absurdly precious hunting gun: polished dark wood inlaid with ivory and gold, a golden clockwork lock and a long, bright steel barrel with gold rings. No bag, no pouch, no strap, no scarf, no patches, no cape. Sprite sheet of this one woman, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall, every frame an exact side view facing right. Row 1: 1 standing very upright, chin raised, the gun carried across her body with both hands, the barrel pointing to the upper right; 2 feet planted, the gun at her shoulder, aiming level to the right, one eye closed, a confident little smile; 3 the same pose just after firing, pushed back a little by the recoil. Row 2, after a miss: 4 the gun lowered and held level in front of her belly with both hands, she looks down at it in utter disbelief, eyes wide, mouth open; 5 the gun held upright beside her in one hand, its wooden end on the ground, she turns to it and scolds it with one raised finger of the other hand, eyebrows drawn together; 6 standing very upright again, eyes closed, nose high in the air, deeply offended, the gun carried across her body as in picture 1. The gun is the same gun in the same length in every picture and never points at her own face. The hat stays on her head in every picture. Light from the upper left. Transparent background, wide empty gaps between frames and rows, nothing cut off. No text, no ground shadow, no effects. No muzzle flash, no bullet, no smoke.
+
+The wealthy Shooter of the upper districts (31 Dec 2026). The bottom row is for after a miss.
+
+## shooter_rich_attack_b.png
+
+Reference: the first two pictures of `shooter_rich_attack.png`, and the two standing ones of `shooter_f_attack_b.png`, on white
+
+> The same rich noblewoman as in the first reference, unchanged in every detail, same style and proportions, now seen from the front and from behind. The second reference shows another woman; use it only for the two views and for how the gun is held when standing, not for her clothes, hat, hair or gun. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Row 1: exact front view. Row 2: exact back view, no face visible, the silver-grey bun below the hat, the white feather in the middle. In each row: frame 1 standing very upright, the gun carried across her body with both hands; frame 2 aiming; frame 3 the same pose just after firing, shoulders pushed back. In row 1, frame 1, the barrel points to the upper right of the picture; in row 2, frame 1, to the upper left. In row 1, frames 2 and 3, she aims the gun straight at the viewer and slightly down: both hands in front of the middle of her chest, one behind the other, the round muzzle pointing at us, the barrel strongly foreshortened and looking very short. In row 2, frames 2 and 3, she aims straight away from the viewer, the gun mostly hidden by her body, only the end of the barrel showing above her right shoulder. The gun never points to the left or right in frames 2 and 3. Her clothes are the same on the left and right side. No bag, no pouch, no strap, no cape. Light from the upper left. Transparent background, wide empty gaps between frames and rows, nothing cut off. No text, no ground shadow, no effects. No muzzle flash, no bullet, no smoke.
+
+## shooter_rich_walk_right_painted.png, shooter_rich_walk_right.png
+
+Reference: picture 1 of `shooter_rich_attack.png`, on white
+
+> The same rich noblewoman as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact side view, walking to the right with calm, elegant steps, back straight, chin raised. Row 1, she stands on the near leg: 1 near leg under the body, far foot just lifted behind her; 2 far knee bent, far foot in the air passing the near leg; 3 long stride, far leg stretched forward to the right, heel on the ground. Row 2, the legs are swapped, she stands on the far leg: 4 far leg under the body, near foot just lifted behind her; 5 near knee bent, near foot in the air passing in front of the far leg; 6 long stride, near leg stretched forward to the right, heel on the ground. Row 2 is not a copy of row 1. The far leg is a little darker than the near leg. She carries the gun across her body with both hands exactly as in the reference, the barrel pointing to the upper right, the same way in every frame, and it does not hide the feet. Her coat is open at the front so both legs are visible. The hat with its white feather stays straight on her head. No bag, no strap, no cape. Light from the upper left. Transparent background, wide empty gaps between frames and rows, nothing cut off. No text, no ground shadow, no effects.
+
+The bottom row repeats the top one. `shooter_rich_steps.py` poses one boot anew in 8 pictures, played 1 to 8; the game flips them for the left side.
+
+## shooter_rich_walk_down_painted.png, shooter_rich_walk_down.png
+
+Reference: picture 1 of `shooter_rich_attack_b.png`, on white
+
+> The same rich noblewoman as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. Every frame is an exact front view, walking straight toward the viewer with calm, elegant steps, chin raised. Row 1, the leg on the left side of the picture steps: 1 its foot just lifted off the ground; 2 its knee raised toward the viewer, foot clearly in the air; 3 its foot set down in front, lower in the picture and larger than the other foot. Row 2, the leg on the right side of the picture steps: 4 its foot just lifted off the ground; 5 its knee raised toward the viewer, foot clearly in the air; 6 its foot set down in front, lower in the picture and larger than the other foot. Row 2 is not a copy of row 1. She carries the gun across her body with both hands exactly as in the reference, the barrel pointing to the upper right of the picture in all six frames, never to the upper left, and it does not hide the feet. The body and the face look straight toward us and are never turned to the side. Her coat is open at the front so both legs are visible. The hat with its white feather stays straight on her head. No bag, no strap, no cape. Light from the upper left. Transparent background, wide empty gaps between frames and rows, nothing cut off. No text, no ground shadow, no effects.
+
+`shooter_rich_steps.py` puts the steps in order (2, 1, 3, 5, 4, 6) and gives every picture the body of picture 1.
+
+## shooter_rich_walk_up_painted.png, shooter_rich_walk_up.png
+
+Reference: picture 4 of `shooter_rich_attack_b.png`, on white
+
+> The same rich noblewoman as in the reference, seen from behind exactly as in the reference, same clothes, same style and proportions. Now she walks straight away from the viewer with calm, elegant steps. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall. In every frame her back is flat to the viewer, never turned to the left or right, no face visible. She carries the gun in front of her body with both hands exactly as in the reference: the barrel shows at the upper left of the picture, the wooden end at the lower right, the same way in all six frames, and the gun never lies across her back. Row 1, the leg on the left side of the picture steps: 1 its heel just lifted off the ground; 2 its knee bent, foot clearly in the air, the sole of the boot visible; 3 its foot set down ahead, a little higher in the picture and smaller than the other foot. Row 2, the leg on the right side of the picture steps: 4 its heel just lifted off the ground; 5 its knee bent, foot clearly in the air, the sole of the boot visible; 6 its foot set down ahead, a little higher in the picture and smaller than the other foot. Row 2 is not a copy of row 1. Her feet stay side by side under her body, never a wide stride to the side. The hat with its white feather stays straight on her head. No bag, no strap, no cape. Light from the upper left. Transparent background, wide empty gaps between frames and rows, nothing cut off. No text, no ground shadow, no effects.
+
+Picture 6 repeats picture 3. `shooter_rich_steps.py` mirrors its legs and gives every picture the body of picture 1.
+
 ## heavy_attack.png
 
 Reference: `walker.png`, a first Walker sheet with 24 small figures (not kept), `brute_directions.png`
@@ -558,7 +596,7 @@ Reference: `walker.png`, `brute_directions.png`
 
 > Same art style, outline, shading, level of detail and proportions as the reference images. A cheerful, small tour-guide automaton made of brass: round head with a painted smile, barrel-shaped body with a dark red sash, two thin arms spread in welcome, and one single wheel instead of legs. A small plain red flag on a thin pole is fixed upright to the middle of her back. Sprite sheet of this one automaton, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, rolling toward the viewer: 1 standing still, upright; 2 rolling, leaning into the movement; 3 rolling, leaning, the spokes of the wheel turned further. Row 2: exact back view, no face visible, rolling away: the same three poses. Row 3: exact side view facing right: 1 standing still, upright; 2 rolling, leaning forward; 3 rolling, leaning forward, the spokes of the wheel turned further. Row 4: exact side view facing left, the same three poses. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
 
-Not in the game yet. Rows: down, up, right, left. In the front and back rows picture 2 looks like picture 1, and picture 3 turns the wheel to the side, as if she steered: judge it in the game, or leave picture 3 out there. She is to be 150 px tall without the flag; `target_height` counts the flag, so that is about 43 art px.
+In the game through `dossie_art.py`, which writes `dossie_roll.png`, `dossie_truth.png` and `dossie_lies.png`. The wheel is the same in all three pictures from the side, so the script turns it. From the front and back picture 3 turns the wheel to the side, as if she steered; it is not used, and she tilts from side to side instead. After the tour her flag is black, or she winks. `target_height` counts the flag.
 
 ## miller_painted.png
 
@@ -566,7 +604,7 @@ Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
 
 > Same art style, outline, shading, level of detail and proportions as the reference images. A stooped old miller: flat cap, floury white beard, flour-white apron over a brown shirt, heavy shoes, flour dust all over him. Both hands are empty. Sprite sheet of this one man, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
 
-Not in the game yet. The steps from the front and back are good. From the side both strides have the same leg in front: add `miller` to `people_steps.py` (`"far"` for RIGHT and LEFT only), which then writes `miller.png`.
+In the game. From the side both strides had the same leg in front: repaired by `people_steps.py`, which writes `miller.png`.
 
 ## wharf_travel.png
 
@@ -862,7 +900,7 @@ Reference: `wharf_props.png`, `wharf_kit.png`
 
 > Same art style, outline, shading and level of detail as the reference images. Parts of a large timber drawbridge that crosses a river from left to right, for a game, seen from the front and above. Sheet of 2 rows. Row 1: a straight section of the lowered bridge deck, heavy tarred planks with iron bands, repeating seamlessly from left to right; the raised deck standing upright, seen from its narrow side, tall and thin. Row 2: one massive stone and timber gate post with a brass pulley; one straight length of thick iron chain, repeating seamlessly; one blank official paper notice with a red wax seal, nailed to a small board. Light from the upper left. Transparent background, wide empty gaps around every picture, no picture touching another or running off the image. No people, no readable text, no ground shadow.
 
-The lowered deck is not used: it does not repeat, so the game's is the quay's planks laid across, with the beam of `kit_parts.png`. The rest is used as painted (`quay_art.py`).
+In the game: only the iron chain and the notice. The deck, the raised deck and the gate post were replaced by the three `kit_bridge_*` sheets (31 Dec 2026).
 
 ## kit_boats.png
 
@@ -880,6 +918,62 @@ Reference: `kit_signs.png`, `eel_seller_catch.png` (the wicker of the basket)
 
 In the game so far: the lantern at the camp gate, the table and the teacup in the cave behind the falls.
 
+## bridge_keeper.png
+
+Reference: `walker.png`, `walker_attack_b.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A stout old bridge-keeper: white beard, yellow oilskin hat, long grey-green oilskin coat, rubber boots, and one huge iron key that hangs on a cord on his chest. Sprite sheet of this one man, unchanged in every picture, exactly 2 rows of 2 full-body figures, 4 figures, all the same size, each at least 400 pixels tall, always standing still, feet together, arms relaxed, hands empty. Row 1: exact front view; exact back view, no face visible. Row 2: exact side view facing right; exact side view facing left. Light from the upper left. Transparent background, wide empty gaps between figures and rows. No text, no ground shadow, no effects.
+
+Used as painted.
+
+## agnes_painted.png, agnes.png
+
+Reference: `walker.png`, `walker_attack_b.png`, `citizen_eel_seller.png`
+
+> Same art style, outline, shading, level of detail and proportions as the reference images. A broad, calm woman carpenter in her fifties: short grey-brown hair, a pencil behind each ear, sawdust in her eyebrows, rolled-up sleeves, brown trousers, sturdy boots, a leather apron with a folded wooden ruler in the middle of its chest pocket. Both hands are empty. She walks without any hurry. Sprite sheet of this one woman, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 280 pixels tall. Row 1: exact front view, walking toward the viewer: 1 standing still, both feet together; 2 a clear step, the leg on the left side of the picture in front, its foot lower and larger; 3 the same step with the other leg, the one on the right side of the picture in front. Row 2: exact back view, no face visible, walking away: 1 standing still, both feet together; 2 a clear step away from us, the leg on the left side of the picture ahead, the sole of the other shoe visible; 3 the same step with the other leg ahead. Row 3: exact side view facing right: 1 standing still, both feet together; 2 a long stride, the near leg stretched forward, the far leg back; 3 a long stride, the far leg stretched forward, the near leg back. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+From the side both strides had the same leg in front: repaired by `people_steps.py`.
+
+## agnes_idle.png
+
+Reference: `agnes.png`
+
+> The same woman carpenter as in the reference, unchanged in every detail, same style and proportions. Sprite sheet, exactly 2 rows of 3 full-body frames, 6 figures, all the same size, each at least 300 pixels tall, feet planted on the ground. Row 1, exact front view, resting: 1 standing calmly, both hands on her hips; 2 the same pose, head tilted to one side, one eye squeezed shut, judging whether something is level; 3 the same pose, head upright, eyes closed, a small satisfied nod. Row 2, exact side view facing right, straightening something in front of her that is not in the picture: 1 leaning forward a little, both hands stretched out in front of her at chest height, palms facing each other, as if holding the two sides of a small box; 2 the same pose, both hands moved a tiny bit higher, eyes narrowed in concentration; 3 standing upright again, arms folded, looking pleased at where her hands were. No object in her hands and nothing in front of her. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Used as painted, at camp. She is painted larger than on `agnes.png`; `sprites.json` evens that out.
+
+## woolsworth.png
+
+Reference: `walker.png`, `brute_directions.png`
+
+> Same art style, outline, shading and level of detail as the reference images. A round, fluffy white sheep with a black face, thin black legs and a worried look. No bell, no collar. Sprite sheet of this one sheep, exactly 4 rows of 3 full-body frames, 12 figures, all the same size, each at least 150 pixels tall. Row 1: exact front view, trotting toward the viewer: 1 standing still on all four legs; 2 one front leg lifted; 3 the other front leg lifted. Row 2: exact back view, no face visible, trotting away: 1 standing still on all four legs; 2 one hind leg lifted; 3 the other hind leg lifted. Row 3: exact side view facing right: 1 standing still on all four legs; 2 trotting, the legs stretched apart; 3 trotting, the legs gathered under the body. Row 4: exact side view facing left, the same three poses. Frames 2 and 3 of a row are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between frames and rows. No text, no ground shadow, no effects.
+
+Used as painted, 112 picture px tall (56 world px).
+
 ## heavy_rich_attack.png, heavy_rich_attack_b.png, heavy_rich_walk_right / down / up
 
 The rich Heavy, the Heirloom Knight of Gilded Heights and the Outer Ward. The prompts are in the project doc "Slice 5 Missing Art and Prompts", section "The Rich Heavy". The painted walks are `heavy_rich_walk_*_painted.png`; `heavy_rich_steps.py` repairs them. In `heavy_rich_attack_b.png` picture 4 was flipped by script. Not used: picture 6 of `heavy_rich_attack.png` (the strongbox has become a chest) and pictures 1 and 4 of `heavy_rich_attack_b.png`; from the front and back he stands on pictures of his walks.
+
+## kit_bridge_posts.png
+
+Reference: `kit_parts.png`, `kit_walls_stone.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: parts of a drawbridge tower, seen exactly straight on from the front, only slightly from above, no perspective, never turned to the side: no left or right side faces visible, all posts exactly vertical, all beams exactly horizontal. 6 separate pieces in 2 rows, wide empty gaps between them. Row 1, 3 pieces: one tall, sturdy, symmetrical drawbridge tower of dark tarred timber, two thick upright posts close together joined by a heavy beam at the top and one in the middle, iron bands and bolts, the gap between the posts empty and transparent, about twice as tall as wide, its foot cut off in a straight horizontal line; one square stone pier for that tower to stand on, a little wider than the tower, a narrow strip of its flat top visible, its front a flat wall of old slate grey cut stones, darker and wet towards the bottom with green algae, its lower edge straight; one large round brass pulley wheel with spokes, seen exactly from its round side. Row 2, 3 small pieces: one heavy iron plate with a thick iron ring, bolted flat, for a chain to hook into; one iron bracket that holds the axle of the pulley wheel; one short iron hook with two chain links hanging straight down. Soft, even light from above, the same on the left and right side, so every piece can be mirrored. Transparent background. No chains on the tower, no diagonal braces, no bridge deck, no water, no people, no ground, no ground shadow, no text.
+
+In the game: tower, pier, wheel and ring plate. Not used: the axle bracket and the hook.
+
+## kit_bridge_deck.png
+
+Reference: `wharf_ground.png`, `kit_parts.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: pieces of a heavy timber drawbridge that crosses a river from left to right. A grid of 8 separate pieces, 4 columns and 2 rows, wide empty gaps between them, no perspective, all edges exactly horizontal or vertical. Row 1, four equal square blocks of the bridge floor, seen from straight above, completely filled from edge to edge: thick, dark, tarred planks lying side by side, each plank running from the top edge to the bottom edge of the block, slightly different in width and brown tone, with thin dark gaps and a few iron nails. A broad, paler, worn track from feet and cart wheels runs from left to right through the middle of all four blocks at the same height, and the planks get darker and damper towards the top and bottom edges. Block 1: plain; block 2: plain, with different planks; block 3: two planks replaced with lighter new wood; block 4: the place where two bridge halves meet, a narrow dark gap from top to bottom in the middle, an iron edge on both sides of it and two flat iron locking plates across it. Row 2, four low, wide pieces, each as wide as a block and about one third as tall, the front side of the same bridge, seen straight on: a thick dark timber beam with iron straps along the top, below it the square sawn ends of the cross timbers, and deep shadow between them. Piece 1: plain; piece 2: plain, a little moss; piece 3: with one heavy iron ring bolted to the beam; piece 4: the place where the two bridge halves meet, with a narrow gap and an iron lock in the middle. Blocks 1 to 3 and pieces 1 to 3 fit seamlessly beside each other in any order. Low contrast, so characters stand out on top. Soft, even light from above. Transparent background. No railing, no chains, no water, no people, no shadow outside the pieces, no text.
+
+The second of two versions; the first had wider planks and moss at every corner. `quay_art.py` joins the blocks to one floor and one front side.
+
+## kit_bridge_bank.png
+
+Reference: `wharf_ground.png`, `kit_walls_stone.png`, `wharf_water_2.png`
+
+> Same art style, outline, shading and level of detail as the reference images. Building blocks for a game: pieces that join a timber drawbridge to a muddy river bank. 6 separate pieces in 2 rows, wide empty gaps between them, no perspective. Row 1, 3 pieces, seen from straight above: one upright rectangular stone landing, twice as tall as wide, large worn slate grey slabs with muddy joints, its left edge ragged and half covered by brown mud, its right edge a straight, clean row of heavy edge stones; one tall, narrow iron hinge strip running from top to bottom, with three big hinges and bolts, straight on both sides; one tall patch of brown trodden mud with a few small stones and faint cart tracks, twice as tall as wide, all its edges ragged and fading out into transparency, to lie over the end of a floor. Row 2, 3 pieces, seen straight on from slightly above: one wide piece of river wall, old slate grey cut stones, dark and wet with green algae towards the bottom, both sides straight, repeating seamlessly from left to right; one long, low, thin line of pale foam and small ripples, curving up a little at both ends, to lie where still water meets the foot of a stone pier; one low heap of wet stones and river weed, to hide the corner between a wall and the bank. Colours of the mud, stone and foam exactly as in the references. Soft, even light from above, the same on the left and right side, so every piece can be mirrored. Transparent background. No bridge, no planks, no posts, no chains, no people, no shadow outside the pieces, no text.
+
+In the game: landing, hinge and mud. Not used: the river wall, the foam and the wet stones.

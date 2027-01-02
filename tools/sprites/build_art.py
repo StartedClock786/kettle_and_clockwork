@@ -112,7 +112,7 @@ def build(here, assets, out):
     planks = atlas.crop(quay_art.PLANKS)
     signs, moving = quay_art.build(planks)
     pictures.update(signs)
-    rivers.update(quay_art.tiles(planks))
+    rivers.update(quay_art.tiles())
 
     states = eel_lady_art.build(out / "people")
     states.update(moving)

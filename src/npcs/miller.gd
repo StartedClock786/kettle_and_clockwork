@@ -17,6 +17,7 @@ extends Talkable
 
 const NPC_ID: StringName = &"miller"
 const QUEST: StringName = &"quest_vampire_rescue"
+const ART: StringName = &"miller"
 const DIALOGUE: String = "res://dialogue/vampire_rescue.dialogue"
 const STOPPED_FLAG: StringName = &"mill_wheel_stopped"
 ## The quest stage index at which he walks (stage 6, "Watch the falls").
@@ -26,6 +27,8 @@ const WALK_SPEED: float = 90.0
 ## How long he listens, then how long he stands after his line, in s.
 const LISTEN_TIME: float = 3.0
 const LINE_TIME: float = 3.0
+## How long he looks at the brake's lever, left of him, when he pulls it, in s.
+const PULL_TIME: float = 1.5
 const LINE: String = "...Granddad wasn't daft."
 
 enum Walk { NONE, DOWN, LISTEN, SPEAK, UP }
@@ -41,6 +44,8 @@ var bubble: SpeechBubble
 ## The point of [member walk_path] he is heading for.
 var _leg: int = 0
 var _timer: float = 0.0
+var _motion: Vector2 = Vector2.ZERO
+var _pulling: float = 0.0
 
 
 func _ready() -> void:
@@ -52,11 +57,19 @@ func _ready() -> void:
 		dialogue_file = DIALOGUE
 	start_title = "miller"
 	draw_body = false
+	art_id = ART
 	super._ready()
 	add_to_group(&"millers")
+	add_to_group(RiverArt.WALKERS)
 	home = global_position
 	bubble = SpeechBubble.new()
 	add_child(bubble)
+	place_bubble(bubble)
+
+
+func _place_marks() -> void:
+	super._place_marks()
+	place_bubble(bubble)
 
 
 func is_walking() -> bool:
@@ -72,6 +85,26 @@ func should_walk() -> bool:
 
 ## One tick (every physics tick; tests call it).
 func tick(delta: float) -> void:
+	var from: Vector2 = global_position
+	_pulling = maxf(_pulling - delta, 0.0)
+	_step(delta)
+	_motion = (global_position - from) / delta if delta > 0.0 else Vector2.ZERO
+
+
+func motion() -> Vector2:
+	return _motion
+
+
+## Down at the falls he looks at them; when he pulls the brake, at its lever.
+## Otherwise he faces us.
+func resting_look() -> Vector2:
+	if walk == Walk.LISTEN or walk == Walk.SPEAK:
+		var voice: FallsVoice = _voice()
+		return voice.global_position - global_position if voice != null else Vector2.UP
+	return Vector2.LEFT if _pulling > 0.0 else Vector2.DOWN
+
+
+func _step(delta: float) -> void:
 	match walk:
 		Walk.NONE:
 			if should_walk() and walk_path.size() >= 2:
@@ -139,6 +172,7 @@ func _move(delta: float, dir: int) -> bool:
 
 
 func _pull_brake() -> void:
+	_pulling = PULL_TIME
 	var gs: Node = _game_state()
 	if gs != null:
 		gs.call(&"set_flag", STOPPED_FLAG)
@@ -156,6 +190,8 @@ func _data() -> SaveData:
 
 
 func _draw() -> void:
+	if draw_picture_shadow():
+		return
 	# Placeholder: a stooped figure in a flour-white apron and a flat cap.
 	draw_colored_polygon(_ellipse(Vector2(0, 2), Vector2(12, 5)), Color(0, 0, 0, 0.3))
 	draw_circle(Vector2(0, -10), 11.0, Color(0.5, 0.42, 0.32))

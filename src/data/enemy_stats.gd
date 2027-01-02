@@ -33,6 +33,8 @@ extends Resource
 @export var strafe_speed: float = 0.0
 @export var bullet_speed: float = 0.0
 @export var bullet_range: float = 0.0
+## How long the rich one ([member Shooter.rich]) blames her gun after a miss (s).
+@export var miss_time: float = 0.0
 
 @export_group("Heavy")
 ## Slice 3 section 4.4. [member windup] is the slam wind-up, [member damage]

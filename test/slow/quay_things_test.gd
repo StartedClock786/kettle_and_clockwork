@@ -122,23 +122,23 @@ func test_the_raised_bridge_stands_on_both_banks_and_blocks() -> void:
 	_enter()
 	var art: DrawbridgeArt = _bridge().art
 	assert_bool(art.visible).is_true()
-	assert_int(art.leaves.size()).is_equal(4)
+	assert_int(art.leaves.size()).is_equal(2)
 	assert_bool(_bridge().is_blocking()).is_true()
 	assert_float(art.reach()).is_equal(0.0)
 	var near: float = 0.0
-	for leaf: ArtProp in art.leaves:
-		assert_bool(leaf.visible).is_true()
+	assert_float(art.steepness()).is_greater(1.0)
+	for leaf: Node2D in art.leaves:
+		assert_int(leaf.z_index).is_equal(0)
 		near += 1.0 if leaf.global_position.x < _bridge().global_position.x else 0.0
-	assert_float(near).is_equal(2.0)
-	# Nobody can walk where they stand: the posts are in the river, the panels on the
-	# ground the bridge itself blocks while it is up.
-	for prop: ArtProp in art.posts + art.leaves:
-		assert_object(prop.body).is_null()
-		var at: Vector2 = prop.global_position
-		var way := Rect2(_bridge().global_position - _bridge().size / 2.0, _bridge().size)
-		assert_bool(_region.is_floor(_region.ground.local_to_map(at))).override_failure_message(str(at)).is_equal(
-			prop in art.leaves)
-		assert_bool(way.has_point(at)).override_failure_message(str(at)).is_equal(prop in art.leaves)
+	assert_float(near).is_equal(1.0)
+	# Nobody can walk where the towers stand: in the river, beside the way.
+	assert_int(art.posts.size()).is_equal(4)
+	var way := Rect2(_bridge().global_position - _bridge().size / 2.0, _bridge().size)
+	for post: ArtProp in art.posts:
+		assert_object(post.body).is_null()
+		var at: Vector2 = post.global_position
+		assert_bool(_region.is_floor(_region.ground.local_to_map(at))).override_failure_message(str(at)).is_false()
+		assert_bool(way.has_point(at)).override_failure_message(str(at)).is_false()
 
 
 func test_both_halves_come_down_and_meet_and_the_deck_is_dry() -> void:
@@ -158,8 +158,10 @@ func test_both_halves_come_down_and_meet_and_the_deck_is_dry() -> void:
 	bridge.art.refresh()
 	assert_float(bridge.art.reach()).is_equal_approx(bridge.size.x / 2.0, 0.01)
 	assert_bool(bridge.is_blocking()).is_false()
-	for leaf: ArtProp in bridge.art.leaves:
-		assert_bool(leaf.visible).is_false()
+	assert_float(bridge.art.steepness()).is_equal(0.0)
+	# Now it is ground: always under the heroes.
+	for leaf: Node2D in bridge.art.leaves:
+		assert_int(leaf.z_index).is_equal(-1)
 	assert_bool(river.is_wet(middle)).is_false()
 	assert_bool(river.is_wet(middle + Vector2(0, 100))).is_true()
 	await get_tree().physics_frame
@@ -173,7 +175,24 @@ func test_a_bridge_saved_lowered_is_down_at_once() -> void:
 	_gs.set_flag(Drawbridge.CITADEL_FLAG, true)
 	_enter()
 	assert_float(_bridge().art.reach()).is_equal_approx(352.0, 0.01)
-	assert_bool(_bridge().art.leaves[0].visible).is_false()
+	assert_float(_bridge().art.steepness()).is_equal(0.0)
+
+
+func test_a_hero_walks_between_the_back_and_the_front_chains() -> void:
+	_gs.set_flag(Drawbridge.CITADEL_FLAG, true)
+	_enter()
+	var art: DrawbridgeArt = _bridge().art
+	assert_bool(_bridge().y_sort_enabled and art.y_sort_enabled).is_true()
+	var half: float = _bridge().size.y / 2.0
+	for i: int in art.posts.size():
+		assert_float(absf(art.chains[i].position.y)).is_greater(half)
+	# Behind a front chain it goes see-through, and only that one.
+	_region.player(2).global_position = _bridge().global_position + Vector2(-600, 0)
+	_region.player(1).global_position = _bridge().global_position + Vector2(-210, 40)
+	art._process(0.0)
+	for i: int in art.posts.size():
+		var behind: bool = art.posts[i].position.x < 0.0 and art.posts[i].position.y > 0.0
+		assert_float(art.chains[i].modulate.a).is_equal_approx(Tuning.art.behind_alpha if behind else 1.0, 0.001)
 
 
 # --- the hoist ---

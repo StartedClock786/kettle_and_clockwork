@@ -62,6 +62,7 @@ var body_sprite: ActorSprite
 var _prompt: Label
 ## Where it looked before it turned to a player; empty when it has not turned.
 var _looked: StringName = &""
+var _walked: bool = false
 
 
 func _ready() -> void:
@@ -121,6 +122,12 @@ func _place_marks() -> void:
 	talk_bubble.position.y = -mark_height(-TalkBubble.OFFSET.y, 18.0)
 	quest_mark.height = mark_height(quest_mark_height, QuestMark.HEAD_GAP)
 	queue_redraw()
+
+
+## Puts a speech bubble of its own over its head (or where it always was).
+func place_bubble(b: SpeechBubble) -> void:
+	if b != null:
+		b.position.y = -mark_height(-SpeechBubble.OFFSET.y, 16.0)
 
 
 ## True while a conversation with this NPC runs.
@@ -221,8 +228,20 @@ func partner() -> Player:
 	return box.player if is_talking() else null
 
 
+## How it moves now, in px/s: someone who walks for a quest says so, and its
+## picture walks with it.
+func motion() -> Vector2:
+	return Vector2.ZERO
+
+
+## Where it looks while it stands and nobody talks to it; zero leaves it as it is.
+func resting_look() -> Vector2:
+	return Vector2.ZERO
+
+
 ## With art, it turns to its [method partner] and, once that is over, back to
-## where it looked before (Slice 5 plan section 2 row 29).
+## where it looked before (Slice 5 plan section 2 row 29). Otherwise it walks
+## with its [method motion].
 func update_look() -> void:
 	if not body_sprite.is_shown():
 		return
@@ -231,9 +250,16 @@ func update_look() -> void:
 		if _looked == &"":
 			_looked = body_sprite.facing
 		body_sprite.look_along(with.global_position - global_position)
-	elif _looked != &"":
+		return
+	if _looked != &"":
 		body_sprite.look_along(ActorSprite.DIRECTIONS[_looked])
 		_looked = &""
+	var moves: bool = not motion().is_zero_approx()
+	if moves or _walked:
+		body_sprite.update_pose(motion())
+	_walked = moves
+	if not moves and not resting_look().is_zero_approx():
+		body_sprite.look_along(resting_look())
 
 
 func _process(_delta: float) -> void:
@@ -273,6 +299,15 @@ func _draw() -> void:
 	if not body_sprite.is_shown():
 		draw_circle(Vector2(0, -10), 10.0, body_color)
 		draw_rect(Rect2(-9, -26, 18, 6), body_color.darkened(0.4))
+
+
+## Draws the shadow under its picture. False while it has none: then the caller
+## draws the placeholder, shadow and all.
+func draw_picture_shadow() -> bool:
+	if not body_sprite.is_shown():
+		return false
+	draw_colored_polygon(_ellipse(Vector2.ZERO, ArtCatalog.shadow(art_id)), Color(0, 0, 0, 0.3))
+	return true
 
 
 static func _ellipse(center: Vector2, radii: Vector2) -> PackedVector2Array:

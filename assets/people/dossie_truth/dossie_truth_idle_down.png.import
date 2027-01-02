@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dy271nupr5xlo"
-path="res://.godot/imported/drawbridge_leaf_idle.png-534448b06eee94cc5229e0850d4bda94.ctex"
+uid="uid://cye0iwef0b7x4"
+path="res://.godot/imported/dossie_truth_idle_down.png-c48e32ee85b9995cd9f99805735eb084.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/drawbridge_leaf/drawbridge_leaf_idle.png"
-dest_files=["res://.godot/imported/drawbridge_leaf_idle.png-534448b06eee94cc5229e0850d4bda94.ctex"]
+source_file="res://assets/people/dossie_truth/dossie_truth_idle_down.png"
+dest_files=["res://.godot/imported/dossie_truth_idle_down.png-c48e32ee85b9995cd9f99805735eb084.ctex"]
 
 [params]
 
