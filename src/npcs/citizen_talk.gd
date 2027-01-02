@@ -6,6 +6,9 @@ extends Talkable
 ## hero. A talk gives and takes nothing, but for the glint a player carries for the
 ## mud kid ([MudKid]): he gets it as the talk begins.
 ##
+## Behind the eel lady's market stall he sells: her shop's eels, when his own talk
+## has run to its end, as with a [ShopKeeper].
+##
 ## Interact picks a citizen only when nothing else is in reach
 ## ([method Player.try_interact]), so a passer-by never gets between a player
 ## and a quest.
@@ -59,6 +62,26 @@ func title_for(ctx: DialogueContext) -> String:
 	if citizen.visit_line != "" and citizen.is_visiting():
 		return start_title + VISIT
 	return super.title_for(ctx)
+
+
+## The mud kid behind the counter, on Baker's Row.
+func sells() -> bool:
+	return citizen.place() == MudKid.STALL and citizen.is_visiting()
+
+
+## Opens the stall's shop on [param player]; null where there is none.
+func open_shop(player: Player) -> BrassShop:
+	var gs: Node = _game_state()
+	if gs == null or not sells():
+		return null
+	return BrassShop.open_for(player, BrassGoods.STALL_NAME, BrassGoods.STALL_GOODS, WorldMap.CITADEL, gs)
+
+
+func _on_finished(player: Player) -> void:
+	var to_the_end: bool = box != null and box.ran_out
+	super._on_finished(player)
+	if to_the_end and is_instance_valid(player) and player.is_inside_tree():
+		open_shop(player)
 
 
 func _ready() -> void:

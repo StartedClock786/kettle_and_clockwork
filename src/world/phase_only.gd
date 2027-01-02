@@ -20,7 +20,7 @@ func _enter_tree() -> void:
 
 ## Shows or hides the parent for [param phase].
 func apply(phase: StringName) -> void:
-	shown = DayPhase.shows(when, phase)
+	shown = shows(phase)
 	var target: Node = get_parent()
 	if target == null:
 		return
@@ -29,6 +29,11 @@ func apply(phase: StringName) -> void:
 	target.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED
 	# This component keeps running so a later apply still reaches it.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## Whether the parent is there in [param phase].
+func shows(phase: StringName) -> bool:
+	return DayPhase.shows(when, phase)
 
 
 ## The PhaseOnly child of [param node], or null.

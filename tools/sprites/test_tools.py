@@ -19,6 +19,7 @@ import eel_lady_art
 import falls_art
 import funicular_art
 import quay_art
+import stall_art
 import ground_tiles
 import heavy_rich_steps
 import heavy_steps
@@ -362,6 +363,21 @@ class Strips(unittest.TestCase):
                 self.assertLess(joint, inside.max() * 1.5, name)
 
 
+class Stall(unittest.TestCase):
+    def test_the_stall_in_its_three_states(self):
+        made = stall_art.states()["eel_stall"]
+        self.assertEqual(list(made), ["open", "rich", "shut"])
+        mid, head = stall_art.FRAME[0] // 2, stall_art.FOOT - 2 * 108  # the mud kid behind it
+        for state, picture in made.items():
+            art = np.asarray(picture)
+            self.assertEqual(picture.size, stall_art.FRAME)
+            self.assertFalse(art[stall_art.FOOT:, :, 3].any(), state)  # it stands on its foot
+            # The counter has no gap, and between it and the awning one sees him.
+            counter = art[stall_art.FOOT - 60:stall_art.FOOT - 6, mid - 130:mid + 130, 3]
+            self.assertGreater(counter.min(), 240, state)
+            self.assertEqual(art[head:head + 90, mid - 30:mid + 30, 3].max(), 0, state)
+
+
 class Houses(unittest.TestCase):
     def test_every_recipe_uses_known_blocks_and_builds_a_house_of_its_size(self):
         kit = house_kit.Kit()
@@ -397,14 +413,16 @@ class Houses(unittest.TestCase):
     def test_a_house_in_another_state_has_its_size_and_its_door(self):
         kit = house_kit.Kit()
         states = house_kit.states()
-        self.assertEqual(list(states["eel_mongers_shack_front"]), ["mended"])
+        self.assertEqual(list(states["eel_mongers_shack_front"]), ["mended", "nice"])
         for name, house in kit.cfg["houses"].items():
             if "of" not in house:
                 continue
             plain = kit.cfg["houses"][house["of"][0]]
             self.assertEqual(kit.size(name), kit.size(house["of"][0]))
-            self.assertEqual(house["walls"], plain["walls"])
-            door = lambda h: [p for p in h["on"] if p[0].startswith("door")]
+            # Mended, she keeps her walls; the proper little house of stage 5 has new ones.
+            if house["of"][1] != "nice":
+                self.assertEqual(house["walls"], plain["walls"])
+            door = lambda h: [p[1:] for p in h["on"] if p[0].startswith("door")]  # its place, not its look
             self.assertEqual(door(house), door(plain))
             self.assertFalse(np.array_equal(np.asarray(kit.build(name)), np.asarray(kit.build(house["of"][0]))))
 
@@ -566,6 +584,28 @@ class CatArt(unittest.TestCase):
             np.testing.assert_array_equal(cat[..., 3], grey[..., 3])
             np.testing.assert_array_equal(cat[eyes], grey[eyes])
             self.assertGreater(np.abs(cat - grey)[fur].max(1).mean(), 25, name)
+
+
+class GullArt(unittest.TestCase):
+    def test_its_body_stays_where_it_is_while_the_wings_beat(self):
+        gull = HERE.parents[1] / "assets" / "animals" / "gull"
+        fly = np.asarray(Image.open(gull / "gull_fly.png")).astype(int)
+
+        def beak(img):
+            """The middle of the beak: the yellow on the right."""
+            yellow = (img[..., 3] > 200) & (img[..., 0] - img[..., 2] > 90)
+            yellow[:, :60] = False
+            ys, xs = np.where(yellow)
+            return xs.mean(), ys.mean()
+        one, two = beak(fly[:, :96]), beak(fly[:, 96:])
+        self.assertAlmostEqual(one[0], two[0], delta=2)
+        self.assertAlmostEqual(one[1], two[1], delta=2)
+        # Nothing is cut off at the edge of a picture.
+        for name in ("idle", "cry", "fly"):
+            strip = np.asarray(Image.open(gull / f"gull_{name}.png"))[..., 3]
+            for x in range(0, strip.shape[1], 96):
+                cell = strip[:, x:x + 96] > 127
+                self.assertFalse(cell[[0, -1]].any() or cell[:, [0, -1]].any(), name)
 
 
 class Funicular(unittest.TestCase):

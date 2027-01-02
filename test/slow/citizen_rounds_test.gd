@@ -42,9 +42,11 @@ func _citizens() -> Array[Citizen]:
 func test_everyone_walks_all_the_way_round_and_can_be_talked_to() -> void:
 	await get_tree().physics_frame
 	var titles: Dictionary = (load(CitizenTalk.DIALOGUE) as DialogueResource).titles
-	assert_int(_citizens().size()).is_equal(45)
+	assert_int(_citizens().size()).is_equal(46)
 	for c: Citizen in _citizens():
 		var who: String = String(c.citizen_id)
+		if PhaseOnly.of(c) is MinnowOut:
+			continue  # not out yet: mud_kid_job_play_test walks with her
 		assert_object(c.talk).override_failure_message(who).is_not_null()
 		assert_bool(titles.has(who)).override_failure_message(who).is_true()
 		assert_int(c.lines.size()).override_failure_message(who).is_equal(3)

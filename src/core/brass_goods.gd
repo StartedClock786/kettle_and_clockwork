@@ -19,6 +19,10 @@ const CANDLE: StringName = ConsumableRules.CANDLE
 ## ([EelLady]).
 const EELS: StringName = &"eels"
 const EEL_LICENCE: StringName = &"eel_licence"
+## What the mud kid sells at her market stall ([CitizenTalk]): her eels, the same
+## three a rest as in her shack.
+const STALL_GOODS: Array[StringName] = [EELS]
+const STALL_NAME: String = "The Eel Stall"
 ## The Barber-Dentist's: the mud kid's IOU ([MudKid]), once per game. It is there
 ## from the day he signed it, and nothing else is sold there.
 const MUD_IOU: StringName = &"mud_iou"
@@ -118,12 +122,12 @@ static func is_sold_out(data: SaveData, id: StringName, region: StringName,
 
 ## True if [param region] sells [param id] at all: a known good; a lasting
 ## upgrade only where there is one; soup only once the pot is set up; the mud kid's
-## IOU only once he has signed it.
+## IOU only once he has signed it, and not after he paid it himself.
 static func is_offered(data: SaveData, id: StringName, region: StringName) -> bool:
 	if id == SOUP:
 		return data.soup_pots.has(region)
 	if id == MUD_IOU:
-		return data.mud_kid.has_medicine()
+		return data.mud_kid.owes() or data.mud_kid.iou_paid
 	if LASTING.has(id):
 		return SaveData.UPGRADE_REGIONS.has(region)
 	return NAMES.has(id)

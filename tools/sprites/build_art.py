@@ -10,7 +10,7 @@ Figures: sprites.json (sprite_cleanup.py). Ground: wharf_ground.json
 fish and basket: eel_lady_art.py. The street cats and the caches: cat_art.py. The Great Falls: falls_art.py, with cave_art.py. The cliff and
 its gates: cliff_art.py. The funicular: funicular_art.py. The signs, the
 drawbridge, the hoist and the boats: quay_art.py. The mud kid's boat and
-his small things: mudlark_art.py. Previews and the report
+his small things: mudlark_art.py. The eel lady's market stall: stall_art.py. Previews and the report
 stay in the work folder (default: tools/sprites/out). Import the project in
 Godot afterwards (opening the editor does it).
 """
@@ -30,6 +30,7 @@ import funicular_art
 import ground_tiles
 import house_kit
 import quay_art
+import stall_art
 import mudlark_art
 import sprite_cleanup
 
@@ -86,7 +87,7 @@ def build(here, assets, out):
         needed += [here / f for f in house_kit.sources(houses)]
     needed += [here / "source" / n for n in ("wharf_stairs.png",)]
     needed += [here / f for f in eel_lady_art.sources() + cat_art.sources() + falls_art.sources() + cliff_art.sources() + funicular_art.sources()
-               + mudlark_art.sources() + quay_art.sources()]
+               + mudlark_art.sources() + stall_art.sources() + quay_art.sources()]
     missing = [p.name for p in needed if not p.exists()]
     if missing:
         sys.exit("Missing in %s: %s" % (here / "source", ", ".join(missing)))
@@ -118,6 +119,7 @@ def build(here, assets, out):
     states.update(moving)
     states.update(mudlark_art.things())
     states.update(house_kit.states(here / "houses.json"))
+    states.update(stall_art.states())
     states.update(cat_art.props(out / "animals"))
     painted_over = cat_art.coats(out / "animals")
 

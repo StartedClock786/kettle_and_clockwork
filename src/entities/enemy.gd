@@ -577,12 +577,13 @@ func _damage_taken_mult() -> float:
 	return 1.0
 
 
-## A player attack landed here: citizens and cats within their scatter radius run
+## A player attack landed here: citizens, cats and gulls within their scatter radius run
 ## (Slice 3 section 4.9). Bleed ticks are not attacks and do not call it.
 func _alert_citizens() -> void:
 	if is_inside_tree():
 		get_tree().call_group(&"citizens", &"notice_hit", global_position)
 		get_tree().call_group(StreetCat.GROUP, &"notice_hit", global_position)
+		get_tree().call_group(Gull.GROUP, &"notice_hit", global_position)
 
 
 ## A staggering hit landed and this enemy survived (Slice 3 section 4.4).

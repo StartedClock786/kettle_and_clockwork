@@ -129,16 +129,23 @@ func owns(good_id: String, region_id: String = "citadel") -> bool:
 
 
 ## News of the eel lady's ([EelLady]) that she has not told yet: "net" (she has
-## one now), "house" (it is mended) or "licence" (it was paid for her). Her
-## line raises the flag that goes with it, so she says it once. Of the net and
-## the house she tells only the newest: with the house she raises both flags.
+## one now), "house" (it is mended), "market" (her stall is open), "boss" (the house
+## is properly nice) or "licence" (it was paid for her). Her line raises the flag
+## that goes with it, so she says it once. Of all but the licence she tells only the
+## newest.
 func eel_news(what: String) -> bool:
 	match what:
 		"net":
 			return data.eel_lady.has_net() and not data.eel_lady.is_known() \
 					and not data.flag(EelLady.NET_TOLD)
 		"house":
-			return data.eel_lady.is_known() and not data.flag(EelLady.HOUSE_TOLD)
+			return data.eel_lady.is_known() and not data.eel_lady.has_market() \
+					and not data.flag(EelLady.HOUSE_TOLD)
+		"market":
+			return data.eel_lady.has_market() and not data.eel_lady.is_boss() \
+					and not data.flag(EelLady.MARKET_TOLD)
+		"boss":
+			return data.eel_lady.is_boss() and not data.flag(EelLady.BOSS_TOLD)
 		"licence":
 			return data.eel_lady.licence and not data.flag(EelLady.LICENCE_TOLD)
 	return false
@@ -150,22 +157,39 @@ func eel_helped() -> bool:
 
 
 ## News of the mud kid's ([MudKid]) that he has not told yet: "tonic" (he bought
-## the Leaky Ledger's), "medicine" (the real one, on an IOU) or "iou" (it was paid
-## for him). His line raises the flag that goes with it, so he says it once. Of the
-## tonic and the medicine he tells only the newest.
+## the Leaky Ledger's), "medicine" (the real one, on an IOU), "iou" (it was paid
+## for him), "early" (he works at the stall before his time) or "job" (he works, and
+## has a house). His line raises the flag that goes with it, so he says it once. Of
+## the tonic, the medicine and the job he tells only the newest.
 func mud_news(what: String) -> bool:
 	match what:
 		"tonic":
 			return data.mud_kid.has_tonic() and not data.mud_kid.has_medicine() \
 					and not data.flag(MudKid.TONIC_TOLD)
 		"medicine":
-			return data.mud_kid.has_medicine() and not data.flag(MudKid.MEDICINE_TOLD)
+			return data.mud_kid.has_medicine() and not data.mud_kid.has_house() \
+					and not data.flag(MudKid.MEDICINE_TOLD)
 		"iou":
 			return data.mud_kid.iou_paid and not data.flag(MudKid.IOU_TOLD)
+		"early":
+			return data.eel_lady.has_market() and not data.mud_kid.has_house() \
+					and not data.flag(MudKid.EARLY_TOLD)
+		"job":
+			return data.mud_kid.has_house() and not data.flag(MudKid.JOB_TOLD)
 	return false
 
 
-## How far the mud kid is, 1 to 3.
+## True when he paid his IOU himself, because no player did.
+func mud_paid_himself() -> bool:
+	return data.mud_kid.paid_himself()
+
+
+## True once the eel lady's stall on Baker's Row is there.
+func market_open() -> bool:
+	return data.eel_lady.has_market()
+
+
+## How far the mud kid is, 1 to 5.
 func mud_stage() -> int:
 	return data.mud_kid.stage
 

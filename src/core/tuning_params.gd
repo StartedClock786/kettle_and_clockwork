@@ -168,6 +168,7 @@ static func slice4_5() -> Array[TuningParam]:
 			["mud_rest_points", 0.0, 50.0, 1.0, true],
 			["mud_glint_points", 0.0, 50.0, 1.0, true],
 			["mud_iou_points", 0.0, 50.0, 1.0, true],
+			["mud_job_points", 0.0, 50.0, 1.0, true],
 			["mud_min_rests", 1.0, 20.0, 1.0, true],
 			["gag_eel_price", 0.0, 500.0, 1.0, true],
 			["gag_hat_price", 0.0, 500.0, 1.0, true],

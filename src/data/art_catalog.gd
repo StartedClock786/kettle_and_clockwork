@@ -606,6 +606,13 @@ const TABLE: Dictionary = {
 		"base": &"idle",
 		"anims": {&"idle": [1, 24, 1.0, true], &"walk": [2, 24, 14.0, true]},
 	},
+	# The gull ([Gull]). While it flies its "feet" are its belly, with its legs
+	# drawn in: [constant Gull.LEGS] makes up for it.
+	&"gull": {
+		"path": "res://assets/animals/gull/gull_", "view": SIDE, "head": 15, "height": 32, "feet": 24,
+		"base": &"idle",
+		"anims": {&"idle": [1, 24, 1.0, true], &"cry": [1, 24, 1.0, true], &"fly": [2, 24, 6.0, true]},
+	},
 	&"cork_float": {
 		"path": "res://assets/props/cork_float/cork_float_", "view": SIDE, "head": 4, "height": 16, "feet": 14,
 		"base": &"idle",
@@ -676,6 +683,24 @@ const TABLE: Dictionary = {
 		"path": "res://assets/props/mudlark_boat/mudlark_boat_",
 		"view": SIDE, "head": 32, "base": &"idle", "height": 48, "feet": 44,
 		"anims": {&"idle": [1, 128, 1.0, true]},
+	},
+	# The small house in the boat's place, from his stage 4 on: free-standing, its foot on
+	# the ground line (tools/sprites/houses.json).
+	&"mud_kids_house_front": {
+		"path": "res://assets/props/mud_kids_house_front/mud_kids_house_front_",
+		"view": SIDE, "head": 80, "base": &"idle", "height": 80, "feet": 80,
+		"anims": {&"idle": [1, 80, 1.0, true]},
+	},
+	# His sister once she is well, on her walks ([MinnowOut]).
+	&"minnow": {
+		"path": "res://assets/people/minnow/minnow_", "view": FOUR, "head": 30,
+		"base": &"walk_down", "shadow": Vector2(13.0, 5.0), "stride": PEOPLE_STRIDE * 0.75,
+		"anims": {
+			&"walk_down": [4, 64, WALK_FPS, true],
+			&"walk_up": [4, 64, WALK_FPS, true],
+			&"walk_right": [4, 64, WALK_FPS, true],
+			&"walk_left": [4, 64, WALK_FPS, true],
+		},
 	},
 	# His sister in front of the boat ([Minnow]), and the small things that tell
 	# how the two are doing. All of it is seen from the front only.
@@ -884,7 +909,8 @@ const TABLE: Dictionary = {
 	&"eel_mongers_shack_front": {
 		"path": "res://assets/props/eel_mongers_shack_front/eel_mongers_shack_front_",
 		"view": SIDE, "head": 80, "base": &"idle", "height": 96, "feet": 80,
-		"anims": {&"idle": [1, 144, 1.0, true], &"mended": [1, 144, 1.0, true]},
+		"anims": {&"idle": [1, 144, 1.0, true], &"mended": [1, 144, 1.0, true],
+			&"nice": [1, 144, 1.0, true]},
 	},
 	&"knot_exactly_front": {
 		"path": "res://assets/props/knot_exactly_front/knot_exactly_front_",
@@ -909,6 +935,13 @@ const TABLE: Dictionary = {
 		"path": "res://assets/props/goods_barrel/goods_barrel_",
 		"view": SIDE, "head": 18, "base": &"idle", "height": 24, "feet": 22,
 		"anims": {&"idle": [1, 16, 1.0, true]},
+	},
+	# Her market stall ([EelStall]), 160 world px high: open, with more on it once the mud
+	# kid runs it, and shut for the night (tools/sprites/stall_art.py).
+	&"eel_stall": {
+		"path": "res://assets/props/eel_stall/eel_stall_",
+		"view": SIDE, "head": 76, "base": &"open", "height": 80, "feet": 76,
+		"anims": {&"open": [1, 84, 1.0, true], &"rich": [1, 84, 1.0, true], &"shut": [1, 84, 1.0, true]},
 	},
 	# Free-standing: two storeys and a roof, so it hides more behind it.
 	&"customs_house_front": {

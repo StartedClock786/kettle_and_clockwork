@@ -420,10 +420,10 @@ func test_six_citizens_swap_at_night_on_the_same_waypoints() -> void:
 	var day_only: Array[Citizen] = []
 	var night_only: Array[Citizen] = []
 	var all: Array = _of_type(Citizen)
-	assert_int(all.size()).is_equal(45)
+	assert_int(all.size()).is_equal(46)  # with Minnow, who comes out once she is well
 	for c: Citizen in all:
 		var po: PhaseOnly = PhaseOnly.of(c)
-		if po == null:
+		if po == null or po is MinnowOut:
 			continue
 		if po.when == DayPhase.Show.DAY:
 			day_only.append(c)

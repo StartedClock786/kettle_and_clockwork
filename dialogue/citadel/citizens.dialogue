@@ -6,6 +6,16 @@
 
 ~ citadel_citizen_01
 # The mud kid's news (Mud Kid Plan section 3). All of it is a draft, open to veto.
+if mud_news("job")
+	if mud_paid_himself()
+		Mudlark: Paid it. All of it. I kept the paper.
+	else
+		Mudlark: First wages. And nothing to pay with them. I counted twice.
+	Mudlark: We've got a house. It's got a door. Minnow keeps opening it.
+	do set_flag("mud_job_told")
+	do set_flag("mud_early_told")
+	do set_flag("mud_medicine_told")
+	do set_flag("mud_tonic_told")
 if mud_news("medicine")
 	Mudlark: Proper medicine this time. From the tooth man, up on the Row.
 	if mud_owes()
@@ -19,7 +29,14 @@ if mud_news("tonic")
 if mud_news("iou")
 	Mudlark: The tooth man gave me my paper back. He looked sad about it.
 	do set_flag("mud_iou_told")
-if boss_beaten()
+if mud_stage() >= 4
+	if phase() == "night"
+		Mudlark: Minnow's asleep. She does it quietly now.
+	elif market_open()
+		Mudlark: Can't stop. The stall's waiting. It can't say so, but I know.
+	else
+		Mudlark: I carry, she shouts. We're good at it.
+elif boss_beaten()
 	Mudlark: Collector's gone? Mud's still taxed, mind. Just less.
 else
 	Mudlark: Found a boot today. Found its fine, too.
@@ -34,9 +51,47 @@ elif active_hero == "vampire"
 	Vampire: Then the puddles have taste.
 => END
 
+~ citadel_citizen_01_visit
+# Behind the counter of the eel lady's stall, by day (CitizenTalk): his shop opens
+# afterwards. All of it is a draft but the line of his stage 5, which the user chose.
+if mud_news("early")
+	Mudlark: She asked if I can count. I can count eels.
+	do set_flag("mud_early_told")
+if mud_news("job")
+	if mud_paid_himself()
+		Mudlark: Paid it. All of it. I kept the paper.
+	else
+		Mudlark: First wages. And nothing to pay with them. I counted twice.
+	Mudlark: We've got a house. It's got a door. Minnow keeps opening it.
+	do set_flag("mud_job_told")
+	do set_flag("mud_early_told")
+	do set_flag("mud_medicine_told")
+	do set_flag("mud_tonic_told")
+if mud_news("iou")
+	Mudlark: The tooth man gave me my paper back. He looked sad about it.
+	do set_flag("mud_iou_told")
+if mud_stage() >= 5
+	Mudlark: I'm in charge up here. She checks twice a day.
+else
+	Mudlark: Eels! Three for two brass! Fresh today. I checked, and one bit me.
+if active_hero == "brute"
+	Mudlark: Mind the awning.
+	Brute: It should mind me.
+elif active_hero == "gunslinger"
+	Mudlark: Bullets aren't money. I asked her.
+	Gunslinger: Worth asking.
+elif active_hero == "vampire"
+	Mudlark: No garlic on these. I looked, in case you came.
+	Vampire: How civil. Somebody raised you well.
+=> END
+
 ~ citadel_citizen_01_glint
 # A glint is given to him (CitizenTalk): nothing is asked and nothing is paid.
-if mud_stage() >= 3
+if mud_stage() >= 4
+	Mudlark: Brass! I don't dig any more. I still look, though.
+elif market_open() and phase() == "day"
+	Mudlark: Brass! I'll put it by for Minnow. Not in with the eels.
+elif mud_stage() >= 3
 	Mudlark: Brass! Minnow, look! She's waving at it.
 elif mud_stage() == 2
 	Mudlark: Brass! That's half a bottle of roof!
@@ -63,6 +118,18 @@ elif active_hero == "vampire"
 ~ citadel_citizen_03
 # The eel lady's news (Eel Lady Plan section 5) is the same here and in
 # citadel_interiors.dialogue. All of it is a draft, open to veto.
+if eel_news("boss")
+	Eel-Monger: That's my house. I walked past it twice this morning.
+	Eel-Monger: I still fish myself, mind. I trust nobody else with the eels.
+	do set_flag("eel_boss_told")
+	do set_flag("eel_market_told")
+	do set_flag("eel_house_told")
+	do set_flag("eel_net_told")
+if eel_news("market")
+	Eel-Monger: I've got a stall now. Up on the Row. The boy sells, I shout.
+	do set_flag("eel_market_told")
+	do set_flag("eel_house_told")
+	do set_flag("eel_net_told")
 if eel_news("house")
 	if eel_helped()
 		Eel-Monger: New roof. Your brass is up there somewhere, holding off the rain.
@@ -775,4 +842,26 @@ elif active_hero == "gunslinger"
 elif active_hero == "vampire"
 	Kitchen Maid: Cook says to hide the garlic when you visit. I hid it in the soup.
 	Vampire: Then I shall admire the soup from the hall.
+=> END
+
+~ citadel_minnow
+# The mud kid's sister, well again (Mud Kid Plan, section 4b). All of it is a draft.
+if not flag("minnow_met")
+	do set_flag("minnow_met")
+	Minnow: I've only ever heard this place. It's bigger than it sounds.
+elif boss_beaten()
+	Minnow: The big clock's stopped. I miss it. Nobody else does.
+elif mud_stage() >= 5 and market_open()
+	Minnow: My brother's in charge of a whole table.
+else
+	Minnow: That's the river! I always thought somebody was snoring.
+if active_hero == "brute"
+	Minnow: I know your steps. I thought you were a cart.
+	Brute: Sometimes I pull one.
+elif active_hero == "gunslinger"
+	Minnow: You're the one who jingles.
+	Gunslinger: Spurs. Don't tell anyone.
+elif active_hero == "vampire"
+	Minnow: I never heard you. Not once.
+	Vampire: Thank you. One does practise.
 => END
