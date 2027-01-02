@@ -96,7 +96,7 @@ region_id = &"citadel"
 is_combat_region = true
 cols = 381
 rows = 254
-wall_rects = Array[Rect2i]([Rect2i(338, 197, 22, 32), Rect2i(338, 233, 22, 20), Rect2i(1, 194, 79, 1), Rect2i(83, 194, 95, 1), Rect2i(182, 194, 110, 1), Rect2i(295, 194, 46, 1), Rect2i(1, 195, 79, 1), Rect2i(83, 195, 95, 1), Rect2i(182, 195, 110, 1), Rect2i(295, 195, 46, 1), Rect2i(1, 196, 79, 1), Rect2i(83, 196, 95, 1), Rect2i(182, 196, 110, 1), Rect2i(295, 196, 46, 1), Rect2i(1, 197, 54, 1), Rect2i(64, 197, 16, 1), Rect2i(83, 197, 13, 1), Rect2i(104, 197, 74, 1), Rect2i(182, 197, 33, 1), Rect2i(224, 197, 30, 1), Rect2i(265, 197, 27, 1), Rect2i(295, 197, 33, 1), Rect2i(337, 197, 1, 1), Rect2i(1, 198, 54, 1), Rect2i(64, 198, 16, 1), Rect2i(83, 198, 13, 1), Rect2i(104, 198, 74, 1), Rect2i(182, 198, 33, 1), Rect2i(224, 198, 30, 1), Rect2i(265, 198, 27, 1), Rect2i(295, 198, 33, 1), Rect2i(337, 198, 1, 1), Rect2i(1, 199, 54, 1), Rect2i(64, 199, 16, 1), Rect2i(83, 199, 13, 1), Rect2i(104, 199, 74, 1), Rect2i(182, 199, 33, 1), Rect2i(224, 199, 30, 1), Rect2i(265, 199, 27, 1), Rect2i(295, 199, 33, 1), Rect2i(337, 199, 1, 1)])
+wall_rects = Array[Rect2i]([Rect2i(338, 197, 22, 32), Rect2i(338, 233, 22, 20), Rect2i(1, 194, 79, 1), Rect2i(83, 194, 95, 1), Rect2i(182, 194, 110, 1), Rect2i(295, 194, 46, 1), Rect2i(1, 195, 79, 1), Rect2i(83, 195, 95, 1), Rect2i(182, 195, 110, 1), Rect2i(295, 195, 46, 1), Rect2i(1, 196, 79, 1), Rect2i(83, 196, 95, 1), Rect2i(182, 196, 110, 1), Rect2i(295, 196, 46, 1), Rect2i(1, 197, 54, 1), Rect2i(64, 197, 16, 1), Rect2i(83, 197, 95, 1), Rect2i(182, 197, 33, 1), Rect2i(224, 197, 30, 1), Rect2i(265, 197, 27, 1), Rect2i(295, 197, 33, 1), Rect2i(337, 197, 1, 1), Rect2i(1, 198, 54, 1), Rect2i(64, 198, 16, 1), Rect2i(83, 198, 95, 1), Rect2i(182, 198, 33, 1), Rect2i(224, 198, 30, 1), Rect2i(265, 198, 27, 1), Rect2i(295, 198, 33, 1), Rect2i(337, 198, 1, 1), Rect2i(1, 199, 54, 1), Rect2i(64, 199, 16, 1), Rect2i(83, 199, 13, 1), Rect2i(104, 199, 74, 1), Rect2i(182, 199, 33, 1), Rect2i(224, 199, 30, 1), Rect2i(265, 199, 27, 1), Rect2i(295, 199, 33, 1), Rect2i(337, 199, 1, 1)])
 walkable_rects = Array[Rect2i]([Rect2i(1, 197, 359, 50), Rect2i(20, 169, 320, 27), Rect2i(40, 124, 280, 44), Rect2i(60, 102, 240, 21), Rect2i(80, 57, 200, 44), Rect2i(100, 23, 160, 33), Rect2i(140, 1, 80, 21), Rect2i(176, 247, 8, 6), Rect2i(176, 196, 8, 1), Rect2i(176, 168, 8, 1), Rect2i(176, 123, 8, 1), Rect2i(176, 101, 8, 1), Rect2i(176, 56, 8, 1), Rect2i(176, 22, 8, 1), Rect2i(79, 196, 4, 1), Rect2i(291, 196, 4, 1), Rect2i(73, 168, 4, 1), Rect2i(273, 168, 4, 1), Rect2i(91, 123, 4, 1), Rect2i(266, 101, 4, 1), Rect2i(116, 56, 4, 1), Rect2i(360, 229, 20, 4)])
 
 [node name="Ground" type="TileMapLayer" parent="."]
@@ -1853,7 +1853,7 @@ spawn_id = &"impound_vault_door"
 y_sort_enabled = true
 
 [node name="BehindTheFalls" type="Node2D" parent="Caches"]
-position = Vector2(3200, 6340)
+position = Vector2(3262, 6376)
 script = ExtResource("21")
 cache_id = &"behind_the_falls"
 note = "behind the great falls (once dry)"
@@ -4373,7 +4373,7 @@ garlic = 2
 
 [node name="WharfC2" type="Node2D" parent="Encounters"]
 y_sort_enabled = true
-position = Vector2(3200, 6800)
+position = Vector2(3200, 6820)
 script = ExtResource("74")
 cluster_name = &"wharf_c2"
 hidden_until_flag = &"garlic_keepers_arrived"
