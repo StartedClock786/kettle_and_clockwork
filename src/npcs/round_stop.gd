@@ -24,11 +24,17 @@ extends Marker2D
 @export var sieve: bool = false
 ## Belongs to the round only while the eel lady has a net on her rack
 ## (&"net": the way to the rack and back), or only while she has none
-## (&"no_net"); empty for always. Read when the region is loaded.
+## (&"no_net"); for the mud kid, only on days he spends in that place ([method
+## MudKid.place]); for the eel lady's customers, only while he runs the stall
+## ([constant Citizen.QUEUE]). Empty for always. Read when the region is loaded.
 @export var only: StringName = &""
+## The round begins here when the region is loaded, in the middle of its pause: he is
+## at work already.
+@export var starts: bool = false
 ## She sees to her net on the rack here ([CitizenCatch]).
 @export var rack: bool = false
 ## Part of a visit to the eel lady's shack: it belongs to the round only by day
 ## and once she is known ([method EelLady.is_known]), and may lie on the Grand
-## Stair and in the citizen's [member Citizen.visit_district].
+## Stair and in the citizen's [member Citizen.visit_district]. The mud kid's way to
+## the stall is one too, on the days he works there.
 @export var visit: bool = false

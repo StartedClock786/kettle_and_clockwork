@@ -571,6 +571,7 @@ CITIZEN_ART = {
     # Not painted yet (ArtCatalog.WAITING): placeholders until the sheets come.
     "citadel_citizen_10": "citizen_queuer",
     "citadel_citizen_11": "citizen_market_shopper",
+    "citadel_minnow": "minnow",
 }
 # The day market's stalls on Baker's Row, round Ambrose (shut at night).
 MARKET_STALLS = [(6600, 5880), (6800, 5880), (7200, 5880), (7400, 5880)]
@@ -786,6 +787,8 @@ CITIZEN_PEOPLE = {
         "I watch the Tally and the Tally watches me. It has never blinked."),
     "citadel_citizen_39": ("Kitchen Maid",
         "Forty cabbages for one dinner. Thirty-nine are for show."),
+    "citadel_minnow": ("Minnow",
+        "That bell! I know that one. It's round!"),
 }
 
 
@@ -909,6 +912,54 @@ CITIZEN_VISITS = {
         [(VISIT_DOWN, 5500, 0, ""), (VISIT_DOWN, 6520, 0, ""), (7144, 6520, 0, ""), (7144, 6440, 28, "left"),
          (7144, 6520, 0, ""), (VISIT_UP, 6520, 0, ""), (VISIT_UP, 5500, 0, "")]),
 }
+
+# The eel lady's stall in the market on Baker's Row, by day, from her stage 4 on
+# (Eel Lady Plan, part 4; EelStall): its ground line, and the width and depth of its
+# solid ground. West of the day market's first stall, out of the Market Watch's way.
+EEL_STALL = (6470, 5880)
+EEL_STALL_SOLID = (144, 16)
+# Where the mud kid spends his days once he works for her (Mud Kid Plan, part 3;
+# MudKid.place()): the mark of the round (RoundStop.only) -> its stops (x, y, seconds,
+# look, indoors). He begins the day at the stop he stays longest at. CITIZEN_ROUNDS has
+# the round of the days he digs.
+# At the stall he stands behind the counter. His way there is a visit like those of
+# the eel lady's customers: the same exception, checked the same way.
+MUD_KID = "citadel_citizen_01"
+MUD_LINE = "Eels! Fresh today. I checked."
+STALL_BEHIND = (EEL_STALL[0], EEL_STALL[1] - 28)
+# From the boat to the Grand Stair and back: south round the enemies by the falls, then
+# over the Stair Bridge; out on one side, home on the other.
+MUD_OUT = [BOAT_HOME + (15, "", True), (BOAT[0], PAST_MINNOW, 0, ""), (2780, PAST_MINNOW, 0, ""), (2780, 7190, 0, ""), (VISIT_UP, 7190, 0, "")]
+MUD_BACK = [(VISIT_DOWN, 7170, 0, ""), (2760, 7170, 0, ""), (2760, PAST_MINNOW + 20, 0, ""), (BOAT[0], PAST_MINNOW + 20, 0, "")]
+MUD_ROUND_WAYS = {
+    # With a corner at the foot of the stair: a fright on it sends him back only that far.
+    "stall": MUD_OUT + [(VISIT_UP, 6500, 0, ""), (VISIT_UP, 5680, 0, ""), (EEL_STALL[0], 5680, 0, ""), STALL_BEHIND + (600, "down"),
+                        (EEL_STALL[0], 5660, 0, ""), (VISIT_DOWN, 5660, 0, ""), (VISIT_DOWN, 6520, 0, "")] + MUD_BACK,
+    # While she has no stall yet: beside her door, on the side her customers leave free.
+    "shack": MUD_OUT + [(VISIT_UP, 6500, 0, ""), (7208, 6500, 0, ""), (7208, 6440, 600, "down"), (7208, 6520, 0, ""),
+                        (VISIT_DOWN, 6520, 0, "")] + MUD_BACK,
+    # At night, once they have a house: a look at the river before bed.
+    "home": [BOAT_HOME + (60, "", True), (BOAT[0], PAST_MINNOW, 12, "down")],
+}
+# Her two customers stop at the stall too, by day, once he runs it (user, 31 Dec
+# 2026): citizen id -> the stop of their own round after which they go there, and the
+# way (x, y, seconds, look), in front of the counter.
+QUEUE_TIME = 45.0
+CITIZEN_SPEED = 50.0  # CitizenTuning.wander_speed
+QUEUE_WAYS = {
+    "citadel_citizen_10": ((6400, 5620), [(6400, 5700, 0, ""), (6380, 5700, 0, ""), (6380, 5920, 0, ""), (6446, 5920, 30.4, "up"),
+                                          (6380, 5920, 0, ""), (6380, 5620, 0, "")]),
+    "citadel_citizen_11": ((6700, 5800), [(6560, 5800, 0, ""), (6560, 5920, 0, ""), (6494, 5920, 32.0, "up"), (6560, 5920, 0, ""),
+                                          (6560, 5800, 0, ""), (6700, 5800, 0, "")]),
+}
+# Minnow, well again (Mud Kid Plan, section 4b): in at their door, along the quay and
+# to the river, all by day. She is no citizen of the layout: nothing else moves for her.
+MINNOW = "citadel_minnow"
+MINNOW_LINES = ["Water's this way. I can hear it.", "Good morning, boat! Good morning, other boat!"]
+MINNOW_AFTER = "The big clock's stopped. I miss it a bit."
+MINNOW_ROUND = [BOAT_HOME + (10, "", True), (BOAT[0], PAST_MINNOW, 3, "down"), (BOAT[0] + 130, PAST_MINNOW, 0, ""),
+                (BOAT[0] + 130, 6560, 5, "right"), (2780, 6560, 8, "right"), (2780, 6700, 7, "right"), (2780, 6590, 0, ""),
+                (2000, 6590, 6, "up"), (2000, PAST_MINNOW, 6, "down"), (BOAT[0], PAST_MINNOW, 0, "")]
 
 # The street cats of the Wharf (user, 29 Dec 2026): node name -> art, only by
 # night, and the round: (x, y, what it does there (CatStop.does), 1 looks right
@@ -1938,8 +1989,9 @@ def solid_houses(lay):
 
 
 def solid_things():
-    """The solid ground of the things before the fronts, there or not (NetRack)."""
-    return [(x - w // 2, y - h, w, h) for x, y, w, h in FRONT_THINGS.values()] \
+    """The solid ground of the things before the fronts and of the eel lady's stall,
+    there or not (NetRack, EelStall)."""
+    return [(EEL_STALL[0] - EEL_STALL_SOLID[0] // 2, EEL_STALL[1] - EEL_STALL_SOLID[1]) + EEL_STALL_SOLID] + [(x - w // 2, y - h, w, h) for x, y, w, h in FRONT_THINGS.values()] \
         + [(BOAT[0] - BOAT_SOLID[0] // 2, BOAT[1] - BOAT_SOLID[1]) + BOAT_SOLID]
 
 
@@ -2063,6 +2115,57 @@ def visit_legs(cid, did, lay):
     return stops
 
 
+def way_problems(lay, cid, way, closed=True, far=250):
+    """Checks a way straight along and across: floor, past everything solid, clear of
+    every cluster member and [far] px from every patrol."""
+    houses = solid_houses(lay) + solid_things()
+    for a, b in zip(way, way[1:] + (way[:1] if closed else [])):
+        assert a[0] == b[0] or a[1] == b[1], "%s: %r to %r is diagonal" % (cid, a, b)
+        n = max(1, int(math.dist(a, b) // 8))
+        for k in range(n + 1):
+            p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
+            assert way_ok(p, houses), "%s: blocked at %r" % (cid, p)
+            for g in COMBAT:
+                assert not g.path or path_dist(p, g.path, g.closed) >= far, "%s: %s's way at %r" % (cid, g.gid, p)
+
+
+def mud_rounds(lay):
+    """His other rounds, checked: (stop, mark, starts, visit)."""
+    out = []
+    for mark, stops in MUD_ROUND_WAYS.items():
+        way_problems(lay, MUD_KID + " " + mark, [s[:2] for s in stops])
+        longest = max((s for s in stops), key=lambda s: s[2])
+        assert all(math.dist(longest[:2], q) >= 70 for q in ROUND_KEEP_CLEAR), mark
+        crossings = 0
+        for a, b in zip(stops, stops[1:] + stops[:1]):
+            if district_at(*a[:2]) != district_at(*b[:2]):
+                crossings += 1
+                assert a[0] == b[0] and abs(a[0] - STAIR_X) <= 128 - 32, "%s: crosses beside the stair" % mark
+        assert crossings == (2 if mark == "stall" else 0), mark
+        for s in stops:
+            indoors = len(s) > 4
+            out.append((s[:4] + (indoors,), mark, s is longest and not indoors, mark == "stall" and not indoors))
+    return out
+
+
+def queue_ways(cid, did, stops, lay):
+    """[cid]'s round with the way to the stall put in: (stop, mark)."""
+    after, way = QUEUE_WAYS[cid]
+    at = [i for i, s in enumerate(stops) if s[:2] == after]
+    assert len(at) == 1, "%s: no stop %r" % (cid, after)
+    # Her own round passes the Market Watch at 224 px; they take fright at 200.
+    way_problems(lay, cid, [after] + [s[:2] for s in way] + [stops[(at[0] + 1) % len(stops)][:2]], False, 210)
+    assert all(district_at(*s[:2]) == did for s in way), cid
+    # Both rounds grow by the same time, or the two would no longer meet at her door.
+    line = [after] + [s[:2] for s in way] + [stops[(at[0] + 1) % len(stops)][:2]]
+    longer = sum(math.dist(p, q) for p, q in zip(line, line[1:])) - math.dist(line[0], line[-1])
+    longer = longer / CITIZEN_SPEED + sum(s[2] for s in way)
+    assert abs(longer - QUEUE_TIME) < 0.1, "%s: the stall takes %.1f s, not %.1f" % (cid, longer, QUEUE_TIME)
+    out = [(s, "") for s in stops]
+    out[at[0] + 1:at[0] + 1] = [(s + (False,), "queue") for s in way]
+    return out
+
+
 def clutter_ground(art, x, y):
     """The ground a piece of clutter lies on, in world px (its picture's width)."""
     with open(os.path.join(ROOT, "tools/sprites/houses.json")) as src:
@@ -2094,6 +2197,8 @@ def check_clutter(lay):
     for cid, did, *_ in lay.citizens:
         stops = citizen_round(cid, did, lay)
         ways.append((cid, [q[:2] for q in stops + stops[:1]], 14))
+        if cid == MUD_KID:
+            ways += [(cid, [q[:2] for q in way + way[:1]], 14) for way in MUD_ROUND_WAYS.values()]
         if cid == RACK_CITIZEN:
             ways.append((cid, [q[:2] for q, only in rack_round(stops, did, lay) if only != "no_net"], 14))
         if cid in CITIZEN_VISITS:
@@ -2104,6 +2209,7 @@ def check_clutter(lay):
             way += [(x, y)] + ([(x + look * MOUSE_AT, y), (x, y)] if hole else [])
         ways.append((name, way + way[:1], 8))
     ways += [(g.gid, g.path + (g.path[:1] if g.closed else []), 48) for g in COMBAT if g.path]
+    ways.append((MINNOW, [q[:2] for q in MINNOW_ROUND + MINNOW_ROUND[:1]], 14))
     ways += [("the Miller", MILLER_WALK, 20), ("Dossie", [DOSSIE_GATE_WALK, CAMP_GATE_SPAWN], 20)]
     free = [("the Grand Stair", (STAIR_X - 128, 6400, 256, 1700)), ("the landing", landing_rect("wharf")),
             ("the bargee's place", BARGEE_PLACE), ("the eel lady's rack", (6740, 6400, 440, 110)),
@@ -2190,11 +2296,16 @@ def write_citizen(sc, E, lay, cid, did, stops, lines, after, seed, colour, visit
         + citizen_art(cid) + [
         ("district_id", '&"%s"' % did)]
         + ([("visit_district", '&"%s"' % VISIT_DISTRICT), ("visit_line", gd_str(CITIZEN_VISITS[cid][0]))]
-           if visit else []) + [
+           if visit else [])
+        + ([("visit_district", '&"bakers_row"'), ("visit_line", gd_str(MUD_LINE))] if cid == MUD_KID else []) + [
         ("lines", "PackedStringArray(%s)" % ", ".join(gd_str(l) for l in [own] + lines)),
         ("after_boss_lines", "PackedStringArray(%s)" % gd_str(after)),
         ("spread_seed", str(seed)), ("body_color", colour)])
     marked = rack_round(stops, did, lay) if cid == RACK_CITIZEN else [(s, "") for s in stops]
+    if cid in QUEUE_WAYS:
+        marked = queue_ways(cid, did, stops, lay)
+    elif cid == MUD_KID:
+        marked = [(s, "mud") for s in stops]
     for k, ((x, y, secs, look, indoors), only) in enumerate(marked):
         if k == 1:
             write_visit(sc, E, n, visit, (x0, y0))
@@ -2208,6 +2319,16 @@ def write_citizen(sc, E, lay, cid, did, stops, lines, after, seed, colour, visit
                 + ([("digs", "true")] if (x, y) in DIG_SPOTS and secs else [])
                 + ([("only", '&"%s"' % only)] if only else [])
                 + ([("rack", "true")] if (x, y) == RACK_SPOT else []))
+    if cid == MUD_KID:
+        for k, ((x, y, secs, look, indoors), mark, starts, visits) in enumerate(mud_rounds(lay)):
+            sc.node("%s%d" % (mark.capitalize(), k + 1), "Marker2D", "Citizens/" + n,
+                    [("position", vec((x - x0, y - y0))), ("script", E(sc.res("Script", "res://src/npcs/round_stop.gd"))),
+                     ("pause", "%.1f" % secs)]
+                    + ([("look", '&"%s"' % look)] if look else [])
+                    + ([("indoors", "true")] if indoors else [])
+                    + [("only", '&"%s"' % mark)]
+                    + ([("starts", "true")] if starts else [])
+                    + ([("visit", "true")] if visits else []))
 
 
 def write_visit(sc, E, n, visit, start):
@@ -2697,6 +2818,10 @@ def write_citadel(lay):
             ("stalls", "PackedVector2Array(%s)" % ", ".join(
                 "%s, %s" % (f(x), f(y)) for x, y in MARKET_STALLS))])
 
+    sc.node("EelStall", "Node2D", ".", [("position", vec(EEL_STALL)),
+            ("script", E(R("Script", "res://src/world/eel_stall.gd"))), ("art_id", '&"eel_stall"'),
+            ("footprint", "Rect2(%d, %d, %d, %d)" % (-EEL_STALL_SOLID[0] // 2, -EEL_STALL_SOLID[1], *EEL_STALL_SOLID))])
+
     sc.node("Fronts", "Node2D", ".", YSORT)
     prop = E(R("Script", "res://src/world/art_prop.gd"))
     for iid, name, did, p in lay.doors:
@@ -2760,6 +2885,12 @@ def write_citadel(lay):
         # Slice 4 chunk 17: a swapped citizen keeps the day only.
         if cid in [d for d, _, _, _ in NIGHT_SWAPS]:
             sc.node("PhaseOnly", "Node", "Citizens/" + n, [("script", E(phase_only)), ("when", "0")])
+    # The mud kid's sister, once she is well (MinnowOut).
+    way_problems(lay, MINNOW, [s[:2] for s in MINNOW_ROUND])
+    write_citizen(sc, E, lay, MINNOW, "wharf", [s[:4] + (len(s) > 4,) for s in MINNOW_ROUND], MINNOW_LINES, MINNOW_AFTER, 40,
+                  col((0.9, 0.8, 0.6, 1)))
+    sc.node("PhaseOnly", "Node", "Citizens/" + pascal(MINNOW),
+            [("script", E(sc.res("Script", "res://src/world/minnow_out.gd"))), ("when", "0")])
     # Slice 4 chunk 17: the night citizens walk the swapped ones' waypoints.
     by_id = {c[0]: c for c in lay.citizens}
     for day_id, nid, lines, ab in NIGHT_SWAPS:

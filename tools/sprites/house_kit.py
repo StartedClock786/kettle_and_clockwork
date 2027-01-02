@@ -19,7 +19,8 @@ houses.json holds:
                are the middle of its bottom edge, from the house's bottom left
                corner (y upward). More words: "flip" mirrors it, "level" keeps it
                upright on a house that leans, "above" lays it over the roof, "soft"
-               fades its two sides out, so pieces of ground run into each other.
+               fades its two sides out, so pieces of ground run into each other,
+               "straight" levels one that was painted slanting (the flower box).
       "sunk"   true: the foot fades into the ground, except in front of the door
       "block"  this house's own block size, in place of BLOCK
       "stack"  instead of all this: other houses, the top one first, standing
@@ -60,6 +61,22 @@ def scaled(piece, width, height):
 def ridge(columns):
     """The first solid row at the edge of a roof block."""
     return int(np.median((columns[:, :, 3] > 128).argmax(axis=0)))
+
+
+def straight(img):
+    """[img] slid column by column until its lower edge is level: what was painted
+    turned a little to the side is seen from the front."""
+    solid = np.asarray(img)[:, :, 3] > 128
+    columns = np.flatnonzero(solid.any(axis=0))
+    foot = img.height - solid[::-1].argmax(axis=0)
+    slope, start = np.polyfit(columns, foot[columns], 1)
+    line = slope * np.arange(img.width) + start
+    down = line.max() - line
+    out = np.zeros((img.height + int(np.ceil(down.max())), img.width, 4), np.uint8)
+    for x, d in enumerate(down.round().astype(int)):
+        out[d:d + img.height, x] = np.asarray(img)[:, x]
+    picture = Image.fromarray(out)
+    return picture.crop((0, picture.getbbox()[1], picture.width, picture.getbbox()[3]))
 
 
 class Kit:
@@ -228,6 +245,8 @@ class Kit:
         name, x, y, width = item[0], *(v * self.block / 100 for v in item[1:4])
         art = self.pieces[name] if name in self.pieces else self.roofs[name]
         img = scaled(art, round(width), round(art.shape[0] * width / art.shape[1]))
+        if "straight" in item:
+            img = straight(img)
         if "flip" in item:
             img = img.transpose(Image.FLIP_LEFT_RIGHT)
         if "soft" in item:

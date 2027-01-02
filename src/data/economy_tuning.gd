@@ -84,6 +84,8 @@ extends Resource
 @export var mud_rest_points: int = 2
 @export var mud_glint_points: int = 1
 @export var mud_iou_points: int = 2
+## For every rest in which he works for the eel lady.
+@export var mud_job_points: int = 1
 ## Never a new stage in fewer rests than this.
 @export var mud_min_rests: int = 2
 

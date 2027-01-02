@@ -37,6 +37,10 @@
       ["plank", "timber", "mooring", "rope"],
       ["net", "net_folded", "hurdle", "wheel"]
     ]},
+    {"file": "source/kit_details.png", "kind": "pieces", "rows": [
+      ["tray", "loaf", "fish_sandwich", "wrapped", "scale"],
+      ["lantern", "flower_box", "table", "teacup", "straw"]
+    ]},
     {"file": "source/wharf_kit.png", "kind": "cuts", "boxes": {
       "bucket_a": [1226, 274, 1266, 363], "bucket_b": [1289, 274, 1328, 362]
     }}
@@ -103,6 +107,20 @@
       "roof": ["tin_right~", "tin", "tin_right"],
       "on": [["door_patched", 150, 0, 70], ["window_crooked", 62, 34, 38], ["window_crooked", 214, 34, 38, "flip"], ["eels", 258, 30, 46],
              ["sign", 150, 92, 56, "above"], ["stovepipe", 246, 120, 26, "above"]]
+    },
+    "eel_mongers_shack_nice": {
+      "of": ["eel_mongers_shack", "nice"],
+      "walls": [["plaster_left", "plaster", "plaster_right"]],
+      "roof": ["slate_left", "slate", "slate_left~"],
+      "on": [["door_tar", 150, 0, 70], ["window_open", 54, 34, 60], ["window_open", 212, 34, 52], ["flower_box", 54, 21, 48, "straight"],
+             ["flower_box", 212, 21, 42, "straight"], ["lantern", 103, 50, 17], ["eels", 262, 30, 40], ["sign", 150, 92, 56, "above"],
+             ["chimney", 252, 132, 27, "above"]]
+    },
+    "mud_kids_house": {
+      "block": 160,
+      "walls": [["tar_left", "tar_right"]],
+      "roof": ["tin_right~", "tin_right"],
+      "on": [["door_askew", 82, 0, 58], ["window_crooked", 150, 32, 40], ["stovepipe", 158, 120, 26, "above"]]
     },
     "knot_exactly": {
       "walls": [["plaster_left", "plaster", "plaster_right"]],
