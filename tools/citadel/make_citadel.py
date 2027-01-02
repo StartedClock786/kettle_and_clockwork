@@ -944,10 +944,12 @@ MUD_ROUND_WAYS = {
 # Her two customers stop at the stall too, by day, once he runs it (user, 31 Dec
 # 2026): citizen id -> the stop of their own round after which they go there, and the
 # way (x, y, seconds, look), in front of the counter.
+QUEUE_TIME = 45.0
+CITIZEN_SPEED = 50.0  # CitizenTuning.wander_speed
 QUEUE_WAYS = {
-    "citadel_citizen_10": ((6400, 5620), [(6400, 5700, 0, ""), (6380, 5700, 0, ""), (6380, 5920, 0, ""), (6446, 5920, 30, "up"),
+    "citadel_citizen_10": ((6400, 5620), [(6400, 5700, 0, ""), (6380, 5700, 0, ""), (6380, 5920, 0, ""), (6446, 5920, 30.4, "up"),
                                           (6380, 5920, 0, ""), (6380, 5620, 0, "")]),
-    "citadel_citizen_11": ((6700, 5800), [(6560, 5800, 0, ""), (6560, 5920, 0, ""), (6494, 5920, 25, "up"), (6560, 5920, 0, ""),
+    "citadel_citizen_11": ((6700, 5800), [(6560, 5800, 0, ""), (6560, 5920, 0, ""), (6494, 5920, 32.0, "up"), (6560, 5920, 0, ""),
                                           (6560, 5800, 0, ""), (6700, 5800, 0, "")]),
 }
 # Minnow, well again (Mud Kid Plan, section 4b): in at their door, along the quay and
@@ -2154,6 +2156,11 @@ def queue_ways(cid, did, stops, lay):
     # Her own round passes the Market Watch at 224 px; they take fright at 200.
     way_problems(lay, cid, [after] + [s[:2] for s in way] + [stops[(at[0] + 1) % len(stops)][:2]], False, 210)
     assert all(district_at(*s[:2]) == did for s in way), cid
+    # Both rounds grow by the same time, or the two would no longer meet at her door.
+    line = [after] + [s[:2] for s in way] + [stops[(at[0] + 1) % len(stops)][:2]]
+    longer = sum(math.dist(p, q) for p, q in zip(line, line[1:])) - math.dist(line[0], line[-1])
+    longer = longer / CITIZEN_SPEED + sum(s[2] for s in way)
+    assert abs(longer - QUEUE_TIME) < 0.1, "%s: the stall takes %.1f s, not %.1f" % (cid, longer, QUEUE_TIME)
     out = [(s, "") for s in stops]
     out[at[0] + 1:at[0] + 1] = [(s + (False,), "queue") for s in way]
     return out

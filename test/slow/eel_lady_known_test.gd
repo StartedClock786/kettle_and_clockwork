@@ -125,7 +125,8 @@ func _shack() -> ArtProp:
 func _waits(c: Citizen, visit: bool) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for stop: Node in c.get_children():
-		if stop is RoundStop and (stop as RoundStop).visit == visit and (stop as RoundStop).pause != 0.0:
+		if stop is RoundStop and (stop as RoundStop).visit == visit and (stop as RoundStop).pause != 0.0 \
+				and (stop as RoundStop).only != Citizen.QUEUE:  # the stall: mud_kid_job_play_test
 			out.append((stop as RoundStop).global_position)
 	return out
 
@@ -374,9 +375,20 @@ func test_at_stage_3_they_walk_all_the_way_down_and_home_again() -> void:
 ## Hour after hour, both are at her door together in every round.
 func test_they_meet_at_her_door_every_time() -> void:
 	_start(3)
+	await _meet_every_time(720.0)
+
+
+## At stage 5 both stop at the market stall too, for the same time.
+func test_they_still_meet_when_they_stop_at_the_stall() -> void:
+	_start(5)
+	_gs.data.mud_kid.stage = 5
+	await _meet_every_time(855.0)
+
+
+func _meet_every_time(seconds: float) -> void:
 	await _to_the_citadel()
 	var both: Array[int] = []
-	for i: int in roundi(720.0 / DT):
+	for i: int in roundi(seconds / DT):
 		var there: int = 0
 		for id: StringName in CUSTOMERS:
 			_citizen(id).process_tick(DT)
@@ -431,7 +443,9 @@ func test_every_other_citizen_stays_home_and_off_the_stair() -> void:
 			continue
 		others += 1
 		assert_bool(c.brain.beyond.has_area()).is_false()
-		assert_str(c.visit_district).is_empty()
+		# The mud kid may leave only on the days he works at her stall, which is not yet.
+		assert_str(c.visit_district).is_equal("bakers_row" if c.citizen_id == MudlarkBoat.BROTHER else "")
+		assert_bool(c.makes_visits()).is_false()
 		var n: int = c.brain.waypoints.size()
 		for i: int in n:
 			var a: Vector2 = c.brain.waypoints[i]
@@ -450,7 +464,7 @@ func test_every_other_citizen_stays_home_and_off_the_stair() -> void:
 				c.brain.alarm(c.global_position + Vector2(90, 0).rotated(i))
 			BodyMotion.move(c, c.brain.step(c.global_position, DT))
 			assert_bool(area.has_point(c.global_position)).override_failure_message(c.name).is_true()
-	assert_int(others).is_equal(43)
+	assert_int(others).is_equal(44)  # with Minnow
 
 
 ## A blow from every side at every part of the way. Who was on the way there

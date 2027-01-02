@@ -3266,7 +3266,7 @@ only = &"queue"
 [node name="Stop7" type="Marker2D" parent="Citizens/CitadelCitizen10"]
 position = Vector2(446, 440)
 script = ExtResource("74")
-pause = 30.0
+pause = 30.4
 look = &"up"
 only = &"queue"
 
@@ -3384,7 +3384,7 @@ only = &"queue"
 [node name="Stop7" type="Marker2D" parent="Citizens/CitadelCitizen11"]
 position = Vector2(-530, 420)
 script = ExtResource("74")
-pause = 25.0
+pause = 32.0
 look = &"up"
 only = &"queue"
 
