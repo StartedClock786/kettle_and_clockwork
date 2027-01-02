@@ -1019,10 +1019,12 @@ func discover_campfire(campfire_id: StringName) -> bool:
 ## The eel lady and the mud kid get on with their lives in every rest, but not in
 ## the one after a wipe ([param after_wipe]).
 func rest_at(campfire_id: StringName, region_id: StringName, after_wipe: bool = false) -> void:
-	if not after_wipe and data.eel_lady.rest(economy()):
-		trips.erase(EEL_LADY)  # a new stage begins with a new day
 	if not after_wipe:
-		data.mud_kid.rest(economy())
+		# The day the stall opens he has not worked there yet.
+		var market: bool = data.eel_lady.has_market()
+		if data.eel_lady.rest(economy()):
+			trips.erase(EEL_LADY)  # a new stage begins with a new day
+		data.mud_kid.rest(economy(), market)
 	data.discover_campfire(campfire_id)
 	data.respawn_campfire = campfire_id
 	party_hp.clear()

@@ -48,6 +48,7 @@ mud_stage_points = 6
 mud_rest_points = 2
 mud_glint_points = 1
 mud_iou_points = 2
+mud_job_points = 1
 mud_min_rests = 2
 gag_eel_price = 5
 gag_hat_price = 10

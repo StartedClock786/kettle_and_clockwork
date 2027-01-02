@@ -32,6 +32,18 @@ Landlord: Tonic. It's roof. It's good roof.
 ~ eel_mongers_shack
 # The eel lady's news (Eel Lady Plan section 5) is the same here and in
 # citadel/citizens.dialogue. All of it is a draft, open to veto.
+if eel_news("boss")
+	Eel-Monger: That's my house. I walked past it twice this morning.
+	Eel-Monger: I still fish myself, mind. I trust nobody else with the eels.
+	do set_flag("eel_boss_told")
+	do set_flag("eel_market_told")
+	do set_flag("eel_house_told")
+	do set_flag("eel_net_told")
+if eel_news("market")
+	Eel-Monger: I've got a stall now. Up on the Row. The boy sells, I shout.
+	do set_flag("eel_market_told")
+	do set_flag("eel_house_told")
+	do set_flag("eel_net_told")
 if eel_news("house")
 	if eel_helped()
 		Eel-Monger: New roof. Your brass is up there somewhere, holding off the rain.

@@ -14,20 +14,40 @@ extends RefCounted
 ## until he has it.
 ##
 ## A wipe is no rest for him: nothing here is called then.
+##
+## He works for the eel lady from stage 4 on, or, before that, as soon as her market
+## stall is open (the early job): every rest then counts for more. Where he spends
+## the day follows from both ([method place]). An IOU the player never paid he pays
+## himself at stage 4 ([method paid_himself]).
 
 enum Glint { SHINES, CARRIED, GIVEN }
 
 const FIRST: int = 1
-const LAST: int = 3
+const LAST: int = 5
 ## The stage at which he buys the Leaky Ledger's tonic and Minnow is seen.
 const TONIC: int = 2
 ## The stage at which she has real medicine, and he has signed for it.
 const MEDICINE: int = 3
+## The stage at which he works for the eel lady for good, has paid his IOU, and the
+## boat has become a house; Minnow is well.
+const JOB: int = 4
+## The stage at which he runs the stall.
+const CHIEF: int = 5
+
+## Where he is ([method place]), which is also what his round's stops are marked
+## with ([member RoundStop.only]): in the mud; behind the eel lady's stall on Baker's
+## Row; beside her shack, while she has no stall yet; at home.
+const MUD: StringName = &"mud"
+const STALL: StringName = &"stall"
+const SHACK: StringName = &"shack"
+const HOME: StringName = &"home"
 
 ## Flags, raised by his dialogue: this news has been told.
 const TONIC_TOLD: StringName = &"mud_tonic_told"
 const MEDICINE_TOLD: StringName = &"mud_medicine_told"
 const IOU_TOLD: StringName = &"mud_iou_told"
+const EARLY_TOLD: StringName = &"mud_early_told"
+const JOB_TOLD: StringName = &"mud_job_told"
 
 var stage: int = FIRST
 var points: int = 0
@@ -51,9 +71,32 @@ func has_medicine() -> bool:
 	return stage >= MEDICINE
 
 
+func has_house() -> bool:
+	return stage >= JOB
+
+
 ## His IOU is in the barber-dentist's drawer, unpaid.
 func owes() -> bool:
-	return has_medicine() and not iou_paid
+	return has_medicine() and stage < JOB and not iou_paid
+
+
+## Nobody paid it for him, so he did, from his wages.
+func paid_himself() -> bool:
+	return stage >= JOB and not iou_paid
+
+
+## He works for the eel lady; [param market]: her stall is open.
+func works(market: bool) -> bool:
+	return market or stage >= JOB
+
+
+## Where he spends the day, or the [param night], when the stall is shut.
+func place(market: bool, night: bool) -> StringName:
+	if night:
+		return HOME if stage >= JOB else MUD
+	if market:
+		return STALL
+	return SHACK if stage >= JOB else MUD
 
 
 ## The player had a hand in it.
@@ -88,9 +131,11 @@ func pay_iou(e: EconomyTuning) -> bool:
 	return true
 
 
-## The party rested. True when he moved up a stage.
-func rest(e: EconomyTuning) -> bool:
-	points += e.mud_rest_points + (e.mud_glint_points if glint == Glint.GIVEN else 0)
+## The party rested. True when he moved up a stage. [param market]: the eel lady's
+## stall was open before this rest, so he worked there.
+func rest(e: EconomyTuning, market: bool = false) -> bool:
+	points += e.mud_rest_points + (e.mud_glint_points if glint == Glint.GIVEN else 0) \
+		+ (e.mud_job_points if works(market) else 0)
 	if glint != Glint.CARRIED:
 		glint = Glint.SHINES
 		glint_spot += 1

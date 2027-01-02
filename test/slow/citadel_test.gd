@@ -544,7 +544,7 @@ func test_the_citizens_live_in_their_districts_clear_of_the_clusters() -> void:
 		var po: PhaseOnly = PhaseOnly.of(c)
 		if po != null and po.when == DayPhase.Show.NIGHT:
 			night += 1
-		else:
+		elif not po is MinnowOut:  # she comes out once she is well
 			counts[c.district_id] = int(counts.get(c.district_id, 0)) + 1
 			ids[c.citizen_id] = true
 		assert_object(c.district).override_failure_message(String(c.citizen_id)).is_not_null()
@@ -552,8 +552,8 @@ func test_the_citizens_live_in_their_districts_clear_of_the_clusters() -> void:
 		var points: Array[Vector2] = [c.global_position]
 		for m: Node in c.get_children():
 			if m is RoundStop and (m as RoundStop).visit:
-				# The eel lady's two customers alone leave their district.
-				assert_bool(c.citizen_id in [&"citadel_citizen_10", &"citadel_citizen_11"]).is_true()
+				# The eel lady's two customers and her seller alone leave their district.
+				assert_bool(c.citizen_id in [MudlarkBoat.BROTHER, &"citadel_citizen_10", &"citadel_citizen_11"]).is_true()
 				var at: Vector2 = (m as Marker2D).global_position
 				assert_array([&"wharf", &"bakers_row"]).contains([_district_of(at)])
 				for q: Vector2 in members:
