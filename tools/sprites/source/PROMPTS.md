@@ -856,7 +856,7 @@ Reference: `cat_walk.png`
 
 > Same art style, outline, shading and level of detail as the reference image. Two small animals for a game, bold, simple shapes, easy to recognise at a very small size. Sprite sheet, exactly 2 rows of separate pictures, every picture an exact side view facing right. Row 1, 3 pictures of one small brown mouse with big round ears and a long thin tail, each at least 150 pixels long: 1 sitting up on its hind legs, looking around; 2 running, the legs stretched apart; 3 running, the legs gathered under the body. Row 2, 4 pictures of one plump white and grey seagull with a yellow beak and a cheeky look, all at the same scale, each at least 180 pixels tall when standing: 1 standing with folded wings; 2 standing, beak wide open, screeching; 3 flying, wings raised high; 4 flying, wings pushed down. Pictures 2 and 3 of the mouse and pictures 3 and 4 of the gull are never copies of each other. Light from the upper left. Transparent background, wide empty gaps between pictures and rows. No other objects, no text, no ground shadow, no effects.
 
-The mouse is in the game, the gull not yet.
+The mouse and the gull are in the game.
 
 ## citizen_queuer_painted.png, citizen_queuer.png
 

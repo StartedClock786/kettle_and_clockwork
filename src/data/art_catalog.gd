@@ -606,6 +606,13 @@ const TABLE: Dictionary = {
 		"base": &"idle",
 		"anims": {&"idle": [1, 24, 1.0, true], &"walk": [2, 24, 14.0, true]},
 	},
+	# The gull ([Gull]). While it flies its "feet" are its belly, with its legs
+	# drawn in: [constant Gull.LEGS] makes up for it.
+	&"gull": {
+		"path": "res://assets/animals/gull/gull_", "view": SIDE, "head": 15, "height": 32, "feet": 24,
+		"base": &"idle",
+		"anims": {&"idle": [1, 24, 1.0, true], &"cry": [1, 24, 1.0, true], &"fly": [2, 24, 6.0, true]},
+	},
 	&"cork_float": {
 		"path": "res://assets/props/cork_float/cork_float_", "view": SIDE, "head": 4, "height": 16, "feet": 14,
 		"base": &"idle",

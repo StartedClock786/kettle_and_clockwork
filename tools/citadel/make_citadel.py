@@ -987,6 +987,24 @@ CATS = {
         (1000, 7440, "", -1), (760, 7520, "sleep", 1)]),
 }
 MOUSE_AT = 122                          # CatBrain.MOUSE_AT
+# The gulls, only by day: node name -> perches (x, y, how high it sits, 1 looks
+# right or -1 left, and the boat it sits on). A height of 0 is the ground. The
+# others stand on top of a mooring post, a pile or a boat: x and the height are
+# measured on its picture, and y is 1 below its ground line, so that the gull is
+# in front of it. No two gulls share a perch.
+GULLS = {
+    "Gull1": [(486, 6407, 72, 1), (1500, 6549, 26, 1), (900, 6640, 0, 1), (565, 6407, 41, -1)],
+    "Gull2": [(2380, 6549, 26, -1), (2127, 6407, 43, 1), (1900, 6650, 0, 1)],
+    "Gull3": [(3885, 6407, 37, 1), (4900, 6549, 26, -1), (4450, 6650, 0, -1)],
+    # These two hang about where the eel lady catches her fish.
+    "Gull4": [(6480, 6549, 26, 1), (6412, 6407, 42, 1), (6700, 6650, 0, 1)],
+    "Gull5": [(7150, 6640, 0, -1), (6990, 6655, 0, -1), (7560, 6630, 0, -1)],
+    "Gull6": [(8760, 6549, 26, 1), (9280, 6549, 26, -1), (9000, 6640, 0, 1)],
+    "Gull7": [(9724, 6407, 77, -1), (10080, 6549, 26, 1), (9700, 6640, 0, 1), (9772, 6407, 70, 1)],
+    "Gull8": [(10983, 6507, 92, -1, "MooredBarge"), (10770, 6501, 26, 1), (10411, 6407, 90, 1),
+              (11177, 6507, 58, -1, "MooredBarge")],
+    "Gull9": [(10780, 7731, 26, 1), (10870, 7773, 37, 1, "SunkSkiff"), (10500, 7600, 0, 1)],
+}
 
 CITIZEN_COLORS = [(0.85, 0.72, 0.55), (0.6, 0.75, 0.85), (0.8, 0.6, 0.75),
                   (0.7, 0.8, 0.55), (0.9, 0.85, 0.7), (0.75, 0.65, 0.5)]
@@ -2285,6 +2303,35 @@ def write_cats(sc, E, lay):
                     [("script", E(sc.res("Script", "res://src/world/phase_only.gd"))), ("when", "1")])
 
 
+def write_gulls(sc, E, lay):
+    """The gulls, under Gulls. They fly, so only where they sit is checked."""
+    sc.node("Gulls", "Node2D", ".", YSORT)
+    houses = solid_houses(lay) + solid_things()
+    busy = [d[3] for d in lay.doors] + [c[2] for c in lay.caches + NEW_CACHES] + [p for _, p, _ in SIGNPOSTS]
+    tops = [(x, y) for _, x, y in CLUTTER] + MOORING_POSTS + [b[2] for b in BOATS]
+    boats = [b[0] for b in BOATS]
+    taken = [p[:2] for perches in GULLS.values() for p in perches]
+    assert len(set(taken)) == len(taken), "two gulls on one perch"
+    script = E(sc.res("Script", "res://src/npcs/gull_perch.gd"))
+    for name, perches in GULLS.items():
+        assert len(perches) >= 2, "%s has nowhere to fly to" % name
+        x0, y0 = perches[0][:2]
+        sc.node(name, "Node2D", "Gulls", [("position", vec((x0, y0))),
+                ("script", E(sc.res("Script", "res://src/npcs/gull.gd")))])
+        for k, (x, y, height, look, *boat) in enumerate(perches):
+            if height == 0:
+                assert way_ok((x, y), houses) and district_at(x, y) == "wharf", "%s: cannot stand at %r" % (name, (x, y))
+                assert all(math.dist((x, y), q) >= 60 for q in busy), "%s: in the way at %r" % (name, (x, y))
+            else:
+                assert any(y == ty + 1 and abs(x - tx) < 180 for tx, ty in tops), "%s: nothing under %r" % (name, (x, y))
+            assert not boat or boat[0] in boats, boat
+            sc.node("Perch%d" % (k + 1), "Marker2D", "Gulls/" + name, [("position", vec((x - x0, y - y0))),
+                    ("script", script)] + ([("height", "%.1f" % height)] if height else []) + [("look", "%.1f" % look)]
+                    + [("boat", 'NodePath("../../../Boats/%s")' % b) for b in boat])
+        sc.node("PhaseOnly", "Node", "Gulls/" + name,
+                [("script", E(sc.res("Script", "res://src/world/phase_only.gd"))), ("when", "0")])
+
+
 def write_citizen(sc, E, lay, cid, did, stops, lines, after, seed, colour, visit=()):
     """One citizen with its round, under Citizens."""
     name, own = CITIZEN_PEOPLE[cid]
@@ -2877,6 +2924,7 @@ def write_citadel(lay):
 
     write_clutter(sc, E, lay)
     write_cats(sc, E, lay)
+    write_gulls(sc, E, lay)
     sc.node("Citizens", "Node2D", ".", [("y_sort_enabled", "true")])
     for cid, did, wps, lines, seed, c, ab in lay.citizens:
         n = pascal(cid)
