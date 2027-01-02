@@ -115,6 +115,8 @@ func test_no_stall_before_her_stage_4_and_shut_at_night() -> void:
 		assert_bool(_stall().visible).is_true()
 		assert_object(_stall().body).is_not_null()
 		assert_str(_stall().state).is_equal("rich" if his == 5 else "open")
+		assert_bool(_stall().picture.is_shown()).is_true()
+		assert_str(_stall().picture.animation).is_equal(_stall().state)
 		await _enter(his, 4, DayPhase.NIGHT)
 		assert_bool(_stall().visible).is_true()
 		assert_bool(_stall().is_open()).is_false()

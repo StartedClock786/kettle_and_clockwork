@@ -929,6 +929,13 @@ const TABLE: Dictionary = {
 		"view": SIDE, "head": 18, "base": &"idle", "height": 24, "feet": 22,
 		"anims": {&"idle": [1, 16, 1.0, true]},
 	},
+	# Her market stall ([EelStall]), 160 world px high: open, with more on it once the mud
+	# kid runs it, and shut for the night (tools/sprites/stall_art.py).
+	&"eel_stall": {
+		"path": "res://assets/props/eel_stall/eel_stall_",
+		"view": SIDE, "head": 76, "base": &"open", "height": 80, "feet": 76,
+		"anims": {&"open": [1, 84, 1.0, true], &"rich": [1, 84, 1.0, true], &"shut": [1, 84, 1.0, true]},
+	},
 	# Free-standing: two storeys and a roof, so it hides more behind it.
 	&"customs_house_front": {
 		"path": "res://assets/props/customs_house_front/customs_house_front_",
