@@ -128,7 +128,7 @@ func test_the_rock_beside_the_alcove_stops_a_hero_and_the_way_in_stays_open() ->
 		p.move_and_collide(Vector2(3200 - from.x, 0))
 		assert_float(absf(p.global_position.x - 3200.0)).is_greater(200.0)
 	p.global_position = Vector2(3130, 6520)
-	assert_object(p.move_and_collide(Vector2(0, -160))).is_null()
+	assert_object(p.move_and_collide(Vector2(0, 6400 - 6520))).is_null()  # past the door at y 6420
 	assert_bool(falls.is_passable()).is_true()
 
 
@@ -151,6 +151,28 @@ func test_what_hides_a_hero_goes_see_through() -> void:
 	art.refresh()
 	assert_float(_above(art.rock)).is_equal(1.0)
 	assert_float(art.water.modulate.a).is_equal_approx(Tuning.art.behind_alpha, 0.001)
+
+
+## Bug of 31 Dec 2026: he went through the bars and up into the rock over the cell,
+## until only his hat showed.
+func test_behind_the_falls_nobody_walks_into_the_rock_over_the_cell() -> void:
+	var falls: FallsCurtain = _load(false, true)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var p: Player = _router.current_region().player(1)
+	p.set_physics_process(false)
+	var top: float = falls.alcove().position.y
+	for x: float in [3104.0, 3117.0, 3140.0, 3240.0, 3262.0, 3296.0]:
+		p.global_position = Vector2(x, 6450)
+		for i: int in 40:
+			BodyMotion.move(p, Vector2(0, -4))
+		# In front of the bars, his head under the stone over them.
+		assert_float(p.global_position.y).is_greater(top + FallsArt.CELL_LINE)
+		assert_float(p.global_position.y).is_less(6400.0)
+	for spot: CacheSpot in get_tree().get_nodes_in_group(&"cache_spots"):
+		if spot.cache_id == &"behind_the_falls":
+			assert_float(spot.global_position.y).is_greater(falls.art.cell.global_position.y)
+			assert_bool(falls.alcove().has_point(spot.global_position)).is_true()
 
 
 func test_he_stands_behind_the_bars_until_the_cell_is_opened() -> void:

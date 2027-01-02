@@ -199,7 +199,9 @@ CLIFF_ROWS = (194, 6)
 CLIFF_TOP, CLIFF_LINE = 6200, 6404      # its picture, and the ground line of the gates
 CLIFF_GATES = [("GrandStairGate", 178, 4, "great", 63), ("MillRaceGate", 80, 3, "small", 46),
                ("CargoGate", 292, 3, "small", 46)]
-CLIFF_ALCOVE = (96, 8)                  # the falls' own rock and curtain (FallsCurtain)
+# Behind the falls only the cliff's last row is floor (from y 6368): any deeper and a
+# hero goes through the gaol's bars into the rock over the cave.
+CLIFF_ALCOVE = (96, 8)
 # On the brink: rock (art cliff_peak_N) and x. Clear of gates, houses and caches.
 CLIFF_PEAKS = [(3, 420), (1, 980), (2, 1420), (4, 2250), (1, 2930), (4, 3480), (3, 3640), (2, 4300), (3, 4980),
                (1, 6420), (3, 6600), (4, 7480), (2, 7960), (1, 8800), (3, 9080), (2, 9900), (4, 10260)]
@@ -223,7 +225,7 @@ def raise_cliff(lay):
     row, rows = CLIFF_ROWS
     for y in range(row, row + rows):
         quay = y >= WALKABLE[0][1]
-        gaps = gates + (houses + [CLIFF_ALCOVE] if quay else [])
+        gaps = gates + (houses if quay else []) + ([CLIFF_ALCOVE] if y == row + rows - 1 else [])
         for x, _, w, _ in between(_WEST, RIVER_X0 if quay else 341, y, gaps):
             WALL_RECTS.append((x, y, w, 1))
             for xx in range(x, x + w):
@@ -1022,7 +1024,7 @@ CLUSTER_CLEARANCE = 450
 
 # --- hidden caches (doc section 10): reserved spots, two or more per district ---
 CACHES = [
-    ("behind_the_falls", "wharf", (3200, 6340), "behind the great falls (once dry)"),
+    ("behind_the_falls", "wharf", (3262, 6376), "behind the great falls (once dry)"),
     ("under_the_stair_bridge", "wharf", (5960, 6780), "under the Stair Bridge"),
     ("funicular_trestle", "bakers_row", (4660, 5600), "on the funicular's trestles"),
     ("mill_race", "bakers_row", (2760, 6200), "in the mill-race, by the falls"),
@@ -1040,7 +1042,7 @@ CACHES = [
 
 # Slice 4 chunk 17 (plan sections 4.2 and 5): every catalogued cache keeps
 # 400 px from every cluster member. Two reserved spots moved inside their
-# screens for it: behind_the_falls 20 px north (still behind the falls),
+# screens for it: behind_the_falls (in front of the gaol's bars, beside its door),
 # hedge_maze_heart from (7300, 3150) to the maze's west end, just inside the
 # Night Gate (the Tax Arena's signature cluster stands at (7400, 2900)).
 # The catalog's two new outdoor spots (not layout points, like Nell, so
@@ -1107,7 +1109,8 @@ CROSS_TIER_CLEAR = 200
 # Notice (challenge id) or None. Moves (doc section 0 allows about 200 px):
 # - gilded_c3 100 px west and 100 px south, so its members keep 400 px from
 #   the Courtyard Monks' path (the doc's spots were 343 px apart);
-# - wharf_c2 50 px south, so the water gaol's door does not open into it.
+# - wharf_c2 70 px south, so the water gaol's door does not open into it and the
+#   cache behind the falls keeps its 400 px.
 # - outer_ward_c2 50 px north and the siege's group C 50 px north, clear of
 #   the tier below (CROSS_TIER_CLEAR) and of the Courtyard Monks' new path.
 # Chunk 17 also moved six of chunk 16's story doors (the Barracks, the
@@ -1116,7 +1119,7 @@ CROSS_TIER_CLEAR = 200
 # member (DOOR_CLEAR).
 CLUSTERS = [
     ("wharf_c1", "wharf", "Mudlark Dig", (2000, 7600), ["D"] * 5 + ["W", "gSh"], "citadel_wharf_c1"),
-    ("wharf_c2", "wharf", "Garlic Keepers", (3200, 6800), ["gW"] * 3 + ["gH", "W"], None),
+    ("wharf_c2", "wharf", "Garlic Keepers", (3200, 6820), ["gW"] * 3 + ["gH", "W"], None),
     ("wharf_c3", "wharf", "Toll-Bridge Toughs", (8600, 7700), ["W", "W", "S", "D", "D"], None),
     ("garrison_c1", "garrison_steps", "The Drill Yard", (8200, 4900),
      ["H", "W", "W", "W", "S", "S", "Sh"], "citadel_garrison_c1"),

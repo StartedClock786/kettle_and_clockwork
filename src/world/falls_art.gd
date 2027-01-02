@@ -4,9 +4,9 @@ extends Node2D
 ## the water over it, its foam, and the thin trickles while it is dry. A child of
 ## the [FallsCurtain], which holds the state; this only shows it. No collision.
 ##
-## Each layer sorts by the ground it stands on, so a hero in the dry alcove is in
-## front of the rock face and behind the bars, and behind the water when he comes
-## along the ledge. What hides a hero goes see-through (plan section 2 row 11):
+## Each layer sorts by the ground it stands on, so a hero in the alcove is in front
+## of the rock face and of the cell's bars, and behind the water when he comes along
+## the ledge. What hides a hero goes see-through (plan section 2 row 11):
 ## the water in front of him, or the part of it all that reaches up on the next
 ## tier.
 
@@ -18,6 +18,10 @@ const ROCK_SHADER: Shader = preload("res://src/world/falls_rock.gdshader")
 const TRICKLE_SHADER: Shader = preload("res://src/world/trickle.gdshader")
 
 ## The ground lines the layers sort by, down from the top of the alcove.
+## The whole cell sorts by the rock at the back of the floor (y 6368, CLIFF_ALCOVE in
+## make_citadel.py), so everyone who can walk here is in front of its bars.
+const CELL_LINE: float = 66.0
+## Where the bars' foot is drawn.
 const BARS_LINE: float = 92.0
 ## Whoever sits in the cell: just behind the bars.
 const FIGURE_LINE: float = 88.0
@@ -66,6 +70,8 @@ const HERO := Vector2(40.0, 90.0)
 var falls: FallsCurtain
 var rock: ActorSprite
 var bars: Array[ActorSprite] = []
+## Holds the one in the cell and the bars before him.
+var cell: Node2D
 var ground: Sprite2D
 var pond: Sprite2D
 var water: Sprite2D
@@ -103,7 +109,15 @@ func _ready() -> void:
 	ground.position.y = top - GROUND_UP
 	pond.position.y = top - POND_UP
 	rock = _picture(ROCK, top)
-	bars = [_picture(BARS, top + BARS_LINE)]
+	cell = Node2D.new()
+	cell.name = "Cell"
+	cell.position.y = top + CELL_LINE
+	add_child(cell)
+	figure = Node2D.new()
+	figure.name = "Figure"
+	figure.position.y = FIGURE_LINE - CELL_LINE
+	cell.add_child(figure)
+	bars = [_picture(BARS, BARS_LINE - CELL_LINE, cell)]
 	boulder = Node2D.new()
 	boulder.name = "Boulder"
 	boulder.position.y = BOULDER_LINE
@@ -117,10 +131,6 @@ func _ready() -> void:
 	boulder.add_child(stone)
 	add_child(boulder)
 	pour = _sheet("pour", Vector2.ZERO, Vector2(4, POUR_FOOT), BOULDER_LINE + 1.0, TRICKLE_SHADER)
-	figure = Node2D.new()
-	figure.name = "Figure"
-	figure.position.y = top + FIGURE_LINE
-	add_child(figure)
 	var foot: float = falls.size.y / 2.0
 	water = _sheet("sheet", Vector2(falls.size.x, falls.size.y + WATER_UP - WATER_SHORT),
 		Vector2(0, foot - WATER_SHORT), foot - 2.0, WATER_SHADER)
@@ -276,7 +286,7 @@ func _rock_width() -> float:
 	return float(ArtCatalog.entry(ROCK)["anims"][&"idle"][1]) * ArtCatalog.ART_SCALE
 
 
-func _picture(id: StringName, line: float) -> ActorSprite:
+func _picture(id: StringName, line: float, on: Node2D = self) -> ActorSprite:
 	var sprite := ActorSprite.new()
 	sprite.name = String(id).to_pascal_case()
 	sprite.position.y = line
@@ -285,7 +295,7 @@ func _picture(id: StringName, line: float) -> ActorSprite:
 	mat.shader = ROCK_SHADER
 	mat.set_shader_parameter(&"brim", ROCK_UP / (ArtCatalog.frame_height(id) * ArtCatalog.ART_SCALE))
 	sprite.material = mat
-	add_child(sprite)
+	on.add_child(sprite)
 	return sprite
 
 

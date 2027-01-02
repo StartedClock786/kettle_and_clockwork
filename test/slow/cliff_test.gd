@@ -102,6 +102,8 @@ func test_nothing_the_layout_placed_is_inside_the_rock() -> void:
 	for node: Node in spots:
 		if not node is Node2D or not _region.is_ancestor_of(node):
 			continue
+		if node is CitadelLandmark and (node as CitadelLandmark).look == CitadelLandmark.Look.FALLS:
+			continue  # the rock itself: only its name hangs there
 		var at: Vector2 = (node as Node2D).global_position
 		if at.y < BRINK or at.y >= FOOT + 12.0 or at.x >= 10816.0:
 			continue
